@@ -73,16 +73,28 @@
 
 <script>
   /* =====================================================================
-     CONFIG — must match Code.gs values exactly.
-     See SETUP-GUIDE-AR.md for how to fill these in.
+     CONFIG
+     No password, secret or API key is stored in this file. The dashboard
+     password is checked by the Apps Script backend, which keeps it (and the
+     Gemini key) in Script Properties. See SETUP-GUIDE-AR.md, step 6.
      ===================================================================== */
   const WEBAPP_URL = 'PASTE_YOUR_APPS_SCRIPT_WEB_APP_URL_HERE';
-  const SECRET_KEY = 'DRRAMY';
 
-  // This is a simple client-side gate to keep casual visitors out.
-  // It is NOT strong security — anyone who reads the page source can see it.
-  // Do not use this page for highly sensitive data.
-  const DASHBOARD_PASSWORD = 'DRRAMY';
+  // Held in memory for this tab only — never in storage, never in the repo.
+  let sessionToken = '';
+
+  const configured = Boolean(WEBAPP_URL) && WEBAPP_URL.startsWith('https://script.google.com/');
+
+  // Every call goes through one POST helper. text/plain keeps it a simple
+  // CORS request, which Apps Script web apps accept without a preflight.
+  async function api(payload) {
+    const resp = await fetch(WEBAPP_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    });
+    return resp.json();
+  }
 
   const lockScreen = document.getElementById('lock-screen');
   const dashboard = document.getElementById('dashboard');
@@ -90,24 +102,43 @@
   const unlockBtn = document.getElementById('unlock-btn');
   const lockError = document.getElementById('lock-error');
 
-  function unlock() {
-    if (passInput.value === DASHBOARD_PASSWORD) {
-      sessionStorage.setItem('admin_unlocked', '1');
-      lockScreen.style.display = 'none';
-      dashboard.style.display = 'block';
-      loadData();
-    } else {
+  async function unlock() {
+    const entered = passInput.value;
+    if (!entered) return;
+
+    if (!configured) {
+      lockError.textContent = 'The dashboard backend is not set up yet (WEBAPP_URL in admin.html).';
       lockError.style.display = 'block';
+      return;
+    }
+
+    lockError.style.display = 'none';
+    unlockBtn.disabled = true;
+    unlockBtn.textContent = 'Checking…';
+
+    try {
+      const data = await api({ action: 'auth', password: entered });
+
+      if (data && data.result === 'success' && data.token) {
+        sessionToken = data.token;
+        passInput.value = '';
+        lockScreen.style.display = 'none';
+        dashboard.style.display = 'block';
+        loadData();
+      } else {
+        lockError.textContent = 'Incorrect password.';
+        lockError.style.display = 'block';
+      }
+    } catch (err) {
+      lockError.textContent = 'Cannot reach the server. Check WEBAPP_URL.';
+      lockError.style.display = 'block';
+    } finally {
+      unlockBtn.disabled = false;
+      unlockBtn.textContent = 'Unlock';
     }
   }
   unlockBtn.addEventListener('click', unlock);
   passInput.addEventListener('keydown', e => { if (e.key === 'Enter') unlock(); });
-
-  if (sessionStorage.getItem('admin_unlocked') === '1') {
-    lockScreen.style.display = 'none';
-    dashboard.style.display = 'block';
-    loadData();
-  }
 
   document.getElementById('refresh-btn')?.addEventListener('click', loadData);
 
@@ -115,17 +146,16 @@
     const container = document.getElementById('list-container');
     container.innerHTML = '<div class="loading-state">Loading…</div>';
 
-    if (!WEBAPP_URL || WEBAPP_URL.includes('PASTE_YOUR_APPS_SCRIPT_WEB_APP_URL_HERE')) {
+    if (!configured) {
       container.innerHTML = '<div class="empty-state">⚙️ Please configure WEBAPP_URL in admin.html first (see SETUP-GUIDE-AR.md).</div>';
       return;
     }
 
     try {
-      const resp = await fetch(`${WEBAPP_URL}?key=${encodeURIComponent(SECRET_KEY)}`);
-      const data = await resp.json();
+      const data = await api({ action: 'list', token: sessionToken });
 
-      if (data.result !== 'success') {
-        container.innerHTML = `<div class="empty-state">❌ ${data.error || 'Unable to load data.'}</div>`;
+      if (!data || data.result !== 'success') {
+        container.innerHTML = `<div class="empty-state">❌ ${(data && data.error) || 'Unable to load data.'}</div>`;
         return;
       }
 
@@ -170,7 +200,7 @@
           const row = btn.getAttribute('data-row');
           btn.textContent = '…';
           try {
-            await fetch(`${WEBAPP_URL}?key=${encodeURIComponent(SECRET_KEY)}&action=markRead&row=${row}`);
+            await api({ action: 'markRead', token: sessionToken, row: row });
             loadData();
           } catch { btn.textContent = '✓ Mark as read'; }
         });

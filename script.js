@@ -386,8 +386,12 @@ function showFormMsg(msg, isError = false) {
   setTimeout(() => { el.style.display = 'none'; el.style.borderColor = ''; el.style.background = ''; el.style.color = ''; }, 7000);
 }
 
-// ===== AI CHAT (Gemini Integration) =====
-const GEMINI_API_KEY = 'AQ.Ab8RN6I422fSTA43062V5z9itcBULKSa8dfjpTcw0DRsvX0ujg';
+// ===== AI CHAT (Gemini through an Apps Script backend) =====
+// The Gemini API key is NOT stored in this file. It lives in the Apps Script
+// project's Script Properties, and this page only talks to that endpoint.
+// Paste the deployed chat web-app URL here (see SETUP-GUIDE-AR.md, step 9).
+// Until it is set, the chat panel shows as "coming soon" and stays disabled.
+const AI_CHAT_WEBAPP_URL = ''; // e.g. 'https://script.google.com/macros/s/AKfy.../exec'
 
 function initAIChat() {
   const btn = document.getElementById('ai-chat-btn');
@@ -405,11 +409,13 @@ function initAIChat() {
     if (!modal.contains(e.target) && !btn.contains(e.target)) modal.classList.remove('active');
   });
 
-  if (chatInput) chatInput.disabled = false;
-  if (chatSendBtn) chatSendBtn.disabled = false;
+  const chatReady = AI_CHAT_WEBAPP_URL && AI_CHAT_WEBAPP_URL.startsWith('https://script.google.com/');
+
+  if (chatInput) chatInput.disabled = !chatReady;
+  if (chatSendBtn) chatSendBtn.disabled = !chatReady;
 
   const comingSoonMsg = document.getElementById('ai-coming');
-  if (comingSoonMsg) comingSoonMsg.parentElement.style.display = 'none';
+  if (comingSoonMsg) comingSoonMsg.parentElement.style.display = chatReady ? 'none' : '';
 
   async function sendMessage() {
     const text = chatInput.value.trim();
@@ -419,28 +425,31 @@ function initAIChat() {
     chatInput.value = '';
     const loadingId = appendMessage('...', 'bot', true);
 
+    if (!chatReady) {
+      updateMessage(loadingId, currentLang === 'ar'
+        ? 'المساعد الذكي قيد التجهيز حالياً. يمكنك التواصل مع د. رامي من خلال نموذج الاتصال أو واتساب.'
+        : 'The AI assistant is being set up. You can reach Dr. Yousry through the contact form or WhatsApp.');
+      return;
+    }
+
     try {
-      const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${GEMINI_API_KEY}`, {
+      // The backend holds the Gemini key and the assistant's instructions.
+      const response = await fetch(AI_CHAT_WEBAPP_URL, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          system_instruction: {
-            parts: [{ text: "أنت مساعد ذكي للدكتور رامي يسري (مستشار دولي في حوكمة الذكاء الاصطناعي والأمن السيبراني). مهمتك الإجابة على استفسارات زوار الموقع باحترافية، وإرشادهم للتواصل عبر نموذج الاتصال أو الواتساب عند الحاجة. أجب باختصار وبلغة المستخدم." }]
-          },
-          contents: [{ parts: [{ text: text }] }]
-        })
+        // text/plain keeps this a "simple" CORS request to Apps Script.
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'chat', message: text, lang: currentLang })
       });
 
       const data = await response.json();
-      
-      if (data.error) {
-        console.error('API Error:', data.error);
+
+      if (!data || data.result !== 'success' || !data.reply) {
+        console.error('AI chat error:', data && data.error);
         updateMessage(loadingId, 'عذراً، حدث خطأ في النظام. يرجى المحاولة لاحقاً.');
         return;
       }
 
-      const botReply = data.candidates[0].content.parts[0].text;
-      updateMessage(loadingId, botReply);
+      updateMessage(loadingId, data.reply);
     } catch (error) {
       console.error('Fetch Error:', error);
       updateMessage(loadingId, 'عذراً، هناك مشكلة في الاتصال بالإنترنت.');
