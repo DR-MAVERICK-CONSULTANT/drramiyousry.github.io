@@ -391,7 +391,7 @@ function showFormMsg(msg, isError = false) {
 // project's Script Properties, and this page only talks to that endpoint.
 // Paste the deployed chat web-app URL here (see SETUP-GUIDE-AR.md, step 9).
 // Until it is set, the chat panel shows as "coming soon" and stays disabled.
-const AI_CHAT_WEBAPP_URL = ''; // e.g. 'https://script.google.com/macros/s/AKfy.../exec'
+const AI_CHAT_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbzxiTacHvdP_gnT2udX7wSxzMy8o9-okjoicEZdhUPEaRSwlkgwu6RWicAKGZ6AFJlsFg/exec';
 
 function initAIChat() {
   const btn = document.getElementById('ai-chat-btn');
