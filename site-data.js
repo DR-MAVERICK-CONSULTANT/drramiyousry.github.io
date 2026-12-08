@@ -6,7 +6,7 @@
            site keeps working normally.
    ================================================================ */
 window.SITE_CONFIG = {
-  apiUrl: '',
+  apiUrl: 'https://script.google.com/macros/s/AKfycbyf1QRzzllxaW9ai3y3n30D3YB9J-ICWQJae7Z2Ag3M3ABXkCOyvodIJuQtYimosVqB/exec',
 
   weatherLat: 30.0444,
   weatherLon: 31.2357,
