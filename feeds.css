@@ -49,6 +49,7 @@
   text-transform: uppercase;
   color: var(--text-secondary);
   white-space: nowrap;
+  unicode-bidi: plaintext;
 }
 .live-head-right {
   display: flex;
@@ -76,6 +77,7 @@
   font-size: 13px;
   color: var(--text-secondary);
   white-space: nowrap;
+  unicode-bidi: plaintext;
 }
 .wx-chip[hidden] { display: none; }
 .wx-chip .wx-icon { font-size: 16px; line-height: 1; }
@@ -118,6 +120,10 @@
   flex: 1 1 auto;
   display: flex;
   align-items: center;
+  /* LTR inside, so the track always starts at the viewport's left edge and a
+     negative translateX scrolls it. Without this the RTL row right-aligned the
+     13,000px track and every item sat off-screen (empty bars on the AR page). */
+  direction: ltr;
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 24px), transparent);
           mask-image: linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 24px), transparent);
 }
@@ -126,14 +132,13 @@
   align-items: center;
   gap: 0;
   white-space: nowrap;
-  will-change: transform;
-  animation: tickerLtr 90s linear infinite;
+  /* Motion is driven from feeds.js: one requestAnimationFrame stepper for every
+     viewport. A CSS keyframe animation on a 13,000px track promotes one huge
+     composited layer and drops glyph runs mid-word, and it also overrode the
+     JS transform, so the two fought each other. Track stays LTR so English
+     headlines read left to right on the Arabic page too. */
+  direction: ltr;
 }
-.ticker-row:hover .ticker-track,
-.ticker-row:focus-within .ticker-track { animation-play-state: paused; }
-@keyframes tickerLtr { from { transform: translateX(0) } to { transform: translateX(-50%) } }
-[dir="rtl"] .ticker-track { animation-name: tickerRtl; }
-@keyframes tickerRtl { from { transform: translateX(0) } to { transform: translateX(50%) } }
 
 .ticker-item {
   display: inline-flex;
@@ -143,9 +148,12 @@
   font-size: 13.5px;
   color: var(--text-secondary);
   white-space: nowrap;
-  max-width: 70vw;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  unicode-bidi: plaintext;
+  /* No width cap and no clipping: a capped item cut its own headline mid-word
+     on phones (52vw is 203px at 390 wide), which read as dropped characters. */
+  flex: 0 0 auto;
+  max-width: none;
+  overflow: visible;
 }
 .ticker-item:hover { color: var(--primary); }
 .ticker-item .ti-sep { color: var(--border-hover); }
@@ -441,7 +449,7 @@
 /* ---------- responsive ---------- */
 @media (max-width: 720px) {
   .live-band { padding: 14px 0 20px; }
-  .ticker-item { font-size: 12.5px; padding: 0 14px; max-width: 62vw; }
+  .ticker-item { font-size: 12.5px; padding: 0 14px; max-width: none; }
   .ticker-label { padding: 0 10px; font-size: 10px; letter-spacing: 1px; }
   .news-summary { grid-template-columns: 1fr; }
   .news-summary img { max-height: 200px; object-fit: cover; }
@@ -723,3 +731,294 @@ body.rails-on .edge-rails { opacity: 1; }
   .hero-photo-ring, .hero-photo-ring.ring-2 { display: none !important; }
 }
 @media (min-width: 1100px) { .container { padding-inline: 104px; } }
+
+/* =====================================================================
+   v8 (Dec 2026)
+   1. the publisher logo replaces the bare source name on a news card
+   2. Arabic cards mirror: badge, source and date follow the title
+   3. at wide widths the pinned photo, the right rail, the two fixed
+      buttons and the ticker band no longer sit on top of each other
+   ===================================================================== */
+
+/* a light plate keeps a dark favicon readable on the dark card */
+.nc-src-logo { max-width: 132px; max-height: 56px; width: auto; height: auto; object-fit: contain;
+  background: #f4f9ff; border-radius: 10px; padding: 7px 9px;
+  box-shadow: 0 2px 14px rgba(0,0,0,0.35); }
+
+.news-card[dir="rtl"], .news-box[dir="rtl"] { text-align: right; }
+
+@media (min-width: 1100px) {
+  /* the pinned photo sits in the right 18-122px of the screen; keep the
+     ticker rows and the band header clear of it */
+  .live-band-inner { padding-inline: 150px; }
+  /* the two fixed buttons move beside the right rail instead of on it */
+  .whatsapp-float, .ai-chat-btn { right: 108px; }
+  .wa-tooltip { right: 148px; }
+}
+
+/* =====================================================================
+   v8 (Dec 2026), part 2
+   4. the News entry block: a slow red breathing glow, two sector buttons
+   5. the ticker chips are links to the filtered news page
+   6. phone pass: 390 / 430 px
+   7. one close control, same corner, 44px tap target
+   ===================================================================== */
+
+/* ---------- News entry ---------- */
+.news-entry { position: relative; padding: 34px 0 30px; text-align: center; }
+.news-entry-title {
+  font-family: var(--font-tech);
+  font-size: clamp(2.4rem, 9vw, 4rem);
+  line-height: 1.05;
+  letter-spacing: 0.02em;
+  margin: 0 0 6px;
+  color: #fff;
+  text-shadow: 0 0 14px rgba(255,45,63,0.35), 0 0 38px rgba(255,45,63,0.14);
+  animation: newsGlow 6s ease-in-out infinite;
+}
+@keyframes newsGlow {
+  0%, 100% { text-shadow: 0 0 12px rgba(255,45,63,0.30), 0 0 34px rgba(255,45,63,0.12); }
+  50%      { text-shadow: 0 0 26px rgba(255,45,63,0.72), 0 0 66px rgba(255,45,63,0.40); }
+}
+.news-entry-sub { color: var(--text-muted); font-size: 0.92rem; margin: 0 auto 18px; max-width: 520px; }
+.news-entry-actions { display: flex; gap: 12px; justify-content: center; align-items: center; flex-wrap: wrap; }
+.news-entry-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 52px; padding: 0 28px; border-radius: 999px;
+  font-family: var(--font-main); font-weight: 700; font-size: 1rem;
+  text-decoration: none; border: 1px solid transparent;
+  transition: var(--transition);
+}
+.news-entry-btn.cyber { background: linear-gradient(135deg, #7b2fff, #b46bff); color: #f7f2ff; border-color: rgba(180,107,255,0.55); }
+.news-entry-btn.ai { background: linear-gradient(135deg, #00d4ff, #4ea8ff); color: #04101f; border-color: rgba(0,212,255,0.55); }
+.news-entry-btn:hover { transform: translateY(-1px); box-shadow: 0 8px 26px rgba(0,0,0,0.35); }
+
+/* the sector chip in the ticker is a link to that sector's list */
+a.ticker-label { text-decoration: none; cursor: pointer; }
+a.ticker-label:hover { filter: brightness(1.08); }
+a.ticker-label:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+
+/* ---------- one close control, same corner, same size ---------- */
+.news-close, .follow-close, .lightbox-close, .album-viewer-close, .chat-close {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 44px; min-height: 44px; padding: 0;
+  border-radius: 50%; border: 1px solid var(--border);
+  background: rgba(4,13,26,0.92); color: var(--text-primary);
+  font-size: 1.45rem; line-height: 1; cursor: pointer;
+}
+.news-close, .follow-close { position: absolute; top: 8px; inset-inline-end: 8px; }
+.album-viewer { position: fixed; }
+.album-viewer-close { position: absolute; top: 10px; inset-inline-end: 10px; z-index: 2; }
+.album-viewer-head { position: relative; padding-inline-end: 58px; }
+.admin-close {
+  position: fixed; top: 14px; inset-inline-end: 14px; z-index: 9999;
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 44px; height: 44px; border-radius: 50%;
+  border: 1px solid var(--border); background: rgba(4,13,26,0.92);
+  color: var(--text-primary); font-size: 1.45rem; line-height: 1; text-decoration: none;
+}
+
+/* ---------- phone pass ---------- */
+@media (max-width: 720px) {
+  /* the marquee runs on a phone through the JS stepper, not a 7,000px layer */
+  .ticker-track { animation: none !important; }
+  /* No scroll container and no per-item width cap: each headline keeps its
+     natural width and the whole row is one moving strip. */
+  .ticker-viewport { overflow: hidden; }
+  .ticker-item { max-width: none; font-size: 12.5px; padding: 0 12px; }
+  .news-entry { padding: 26px 0 22px; }
+  .news-entry-actions { gap: 10px; }
+  .news-entry-btn { min-height: 50px; padding: 0 22px; font-size: 0.95rem; flex: 1 1 44%; max-width: 220px; }
+}
+
+@media (max-width: 768px) {
+  /* the subpage close now sits in the flow at the top of the content, so it
+     scrolls away instead of floating over the news list */
+  .back-nav {
+    position: static; top: auto; left: auto; right: auto;
+    display: flex; justify-content: flex-end; gap: 8px;
+    padding: calc(var(--top-bar-height, 44px) + var(--nav-height, 64px) + 8px) 14px 0;
+  }
+  .subpage-content { padding-top: 10px !important; }
+  .back-nav .back-btn, .back-nav .close-btn { min-height: 44px; padding: 0 16px; }
+  .wa-tooltip { display: none; }
+}
+
+/* the two fixed buttons become one docked bar on a phone, so they never sit
+   on top of body text */
+.float-dock { display: contents; }
+@media (max-width: 768px) {
+  .float-dock {
+    display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 1200;
+    align-items: center; justify-content: flex-end; gap: 12px; padding: 8px 14px;
+    background: rgba(4,13,26,0.97); border-top: 1px solid var(--border);
+    backdrop-filter: blur(10px);
+  }
+  .float-dock .whatsapp-float, .float-dock .ai-chat-btn {
+    position: static; width: 46px; height: 46px; margin: 0;
+    bottom: auto; right: auto; box-shadow: none;
+  }
+  .float-dock .whatsapp-float .wa-pulse { display: none; }
+  body { padding-bottom: 72px; }
+}
+/* the three credential tags are absolutely placed decorations on desktop; on a
+   phone they become a wrapping row under the photo so they cannot collide */
+@media (max-width: 768px) {
+  /* the three credential tags live inside .about-card-3d and are absolute
+     decorations on desktop; on a phone the card becomes a wrapping row so the
+     photo sits above the tags and no tag can land on another */
+  .about-visual { display: block; width: 100%; }
+  .about-card-3d {
+    width: 100%; padding-bottom: 0;
+    display: flex; flex-wrap: wrap; justify-content: center;
+    align-items: flex-start; gap: 8px;
+  }
+  .about-card-3d .card-inner {
+    position: static; inset: auto; flex: 0 0 100%; aspect-ratio: 100 / 110;
+  }
+  .about-card-3d .card-front { height: 100%; }
+  .about-card-3d .floating-tag {
+    position: static; inset: auto; animation: none; margin: 0;
+    white-space: nowrap; font-size: 0.78rem; padding: 6px 10px; max-width: 100%;
+  }
+  body.rtl-mode .about-card-3d .floating-tag { left: auto; right: auto; }
+}
+.news-badge.tech { background: rgba(255,215,0,0.14); color: var(--gold); border: 1px solid rgba(255,215,0,0.4); }
+
+@media (max-width: 480px) {
+  /* top bar: the clock and the session only, nothing wraps */
+  #top-country, .top-time-label, #tb-session, .top-bar-left .top-bar-icon { display: none; }
+  .top-bar-inner { padding: 0 10px; gap: 8px; }
+  .top-bar-left, .top-bar-right { font-size: 0.72rem; gap: 5px; }
+  .top-clock { font-size: 0.75rem; white-space: nowrap; }
+
+  /* counters: 2 x 2, the "+" stays on the number's line */
+  .hero-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 0; padding: 14px 8px; }
+  .stat-divider { display: none; }
+  .stat-item { padding: 4px 6px; flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 0 2px; }
+  .stat-num { font-size: 1.45rem; }
+  .stat-label { flex: 1 0 100%; font-size: 0.62rem; }
+
+  /* filters scroll sideways instead of being cut off */
+  .news-filters { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -ms-overflow-style: none; padding-bottom: 4px; }
+  .news-filters::-webkit-scrollbar { display: none; }
+  .news-filters .news-chip { flex: 0 0 auto; }
+
+  /* the brief is a teaser on a phone: a tall render used to push the list a
+     full screen down, so it is cropped here and the PDF link opens it whole */
+  .news-summary img { max-height: 230px; object-fit: cover; object-position: top; background: #fff; }
+  .news-entry-actions { flex-direction: row; }
+  .news-entry-btn { flex: 1 1 0; max-width: none; padding: 0 14px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .news-entry-title { animation: none; text-shadow: 0 0 16px rgba(255,45,63,0.45), 0 0 40px rgba(255,45,63,0.18); }
+}
+
+/* v8: the third sector button, and the pinned photo on a phone */
+.news-entry-btn.tech { background: linear-gradient(135deg, #ffd700, #ffb347); color: #231a00; border-color: rgba(255,215,0,0.55); }
+@media (max-width: 520px) {
+  /* the photo stays with the hero on a phone instead of floating over the text below it */
+  .hero-photo-wrapper { position: absolute !important; }
+}
+
+/* ===== NEWS FLOATING CONTROL + SECTOR MENU ===== */
+.news-fab { position: fixed; right: 26px; bottom: 166px; z-index: 999; }
+.news-float {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: 56px; padding: 0 18px; border-radius: 28px; border: none; cursor: pointer;
+  background: linear-gradient(135deg, #ff2d3f, #ff7a3d); color: #fff;
+  font-family: var(--font-main); font-weight: 800; font-size: 0.95rem;
+  box-shadow: 0 4px 25px rgba(255,45,63,0.45);
+  transition: var(--transition);
+}
+.news-float:hover { transform: translateY(-2px); box-shadow: 0 10px 34px rgba(255,45,63,0.6); }
+.news-float .nf-svg { width: 20px; height: 20px; flex: 0 0 auto; }
+.news-menu {
+  position: absolute; right: 0; bottom: calc(100% + 10px);
+  width: 232px; padding: 8px; z-index: 1300;
+  background: #081321; border: 1px solid var(--border); border-radius: 14px;
+  box-shadow: 0 18px 44px rgba(0,0,0,0.6);
+}
+.news-menu[hidden] { display: none; }
+.news-menu-head { display: flex; align-items: center; justify-content: space-between; padding: 0 4px 8px 6px; }
+.news-menu-title { font-family: var(--font-tech); font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted); }
+.news-menu-close {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 38px; height: 38px; border-radius: 50%; cursor: pointer;
+  border: 1px solid var(--border); background: rgba(4,13,26,0.9);
+  color: var(--text-primary); font-size: 1.05rem; line-height: 1;
+}
+.news-menu-item {
+  display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 0 12px;
+  border-radius: 10px; text-decoration: none; font-weight: 700; font-size: 0.95rem;
+  color: var(--text-primary);
+}
+.news-menu-item + .news-menu-item { margin-top: 4px; }
+.nm-dot { width: 10px; height: 10px; border-radius: 50%; flex: 0 0 auto; }
+.nm-cyber { background: rgba(123,47,255,0.14); border: 1px solid rgba(123,47,255,0.42); }
+.nm-cyber .nm-dot { background: #b46bff; }
+.nm-ai { background: rgba(0,212,255,0.12); border: 1px solid rgba(0,212,255,0.38); }
+.nm-ai .nm-dot { background: #00d4ff; }
+.nm-tech { background: rgba(255,215,0,0.12); border: 1px solid rgba(255,215,0,0.42); }
+.nm-tech .nm-dot { background: var(--gold); }
+.news-menu-item:active { filter: brightness(1.15); }
+
+@media (max-width: 768px) {
+  .float-dock .news-fab { position: relative; right: auto; bottom: auto; }
+  .float-dock .news-float { height: 46px; padding: 0 14px; font-size: 0.85rem; box-shadow: none; }
+  .float-dock .news-float .nf-svg { width: 18px; height: 18px; }
+  .news-menu { width: min(240px, calc(100vw - 28px)); }
+  .news-menu-close { width: 44px; height: 44px; }
+}
+
+/* ===== HIS MARK (his own artwork: still + video + eye crop) ===== */
+.ai-mark-band { padding: 4px 24px 56px; display: flex; justify-content: center; }
+.ai-mark-inner { display: flex; flex-direction: column; align-items: center; gap: 18px; width: 100%; max-width: 320px; }
+.ai-mark-hook {
+  margin: 0; text-align: center;
+  font-size: 0.95rem; font-weight: 700; letter-spacing: 0.02em;
+  color: var(--text-secondary);
+}
+.ai-mark-figure {
+  margin: 0; width: 100%; aspect-ratio: 9 / 16;
+  border-radius: 22px; overflow: hidden;
+  border: 1px solid var(--border);
+  background: #08111c;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+}
+.ai-mark-video { display: block; width: 100%; height: 100%; object-fit: cover; }
+@media (max-width: 480px) {
+  .ai-mark-band { padding: 0 18px 44px; }
+  .ai-mark-inner { max-width: 76vw; gap: 14px; }
+}
+/* the eye crop in the two small circles, in place of the emoji */
+.ai-chat-btn .ai-icon { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; object-position: center; display: block; }
+.chat-avatar img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; object-position: center; display: block; }
+
+/* ===== chat panel: his video at the top on the first open, plus the slow ring ===== */
+.ai-chat-btn.has-mark .ai-pulse { display: none; }
+.ai-chat-btn.has-mark::after {
+  content: ''; position: absolute; inset: -7px; border-radius: 50%;
+  border: 1.5px solid rgba(0, 212, 255, 0.35);
+  box-shadow: 0 0 20px rgba(0, 212, 255, 0.28);
+  animation: ai-breathe 4.5s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes ai-breathe {
+  0%, 100% { opacity: 0.22; transform: scale(0.94); }
+  50% { opacity: 0.8; transform: scale(1.05); }
+}
+.ai-chat-modal.has-mark { max-height: min(600px, calc(100vh - 132px)); }
+.chat-mark {
+  flex: 0 0 auto; position: relative; height: 158px; overflow: hidden;
+  border-bottom: 1px solid var(--border); background: #08111c;
+}
+.chat-mark-video { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 16%; }
+@media (max-width: 480px) {
+  .chat-mark { height: 148px; }
+  .ai-chat-modal.has-mark { max-height: min(560px, calc(100vh - 150px)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ai-chat-btn.has-mark::after { animation: none; opacity: 0.45; transform: none; }
+}

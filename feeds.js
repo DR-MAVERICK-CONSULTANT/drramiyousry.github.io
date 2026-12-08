@@ -16,6 +16,15 @@ window.__isPortrait = function (u) {
       || /\/images\/profile\./.test(s);
 };
 
+/* Shared with the card code further down: a predominantly Arabic title
+   mirrors its whole card. */
+window.__isArabicTitle = function (v) {
+  var s = String(v || '');
+  var ar = (s.match(/[\u0600-\u06FF]/g) || []).length;
+  var lat = (s.match(/[A-Za-z]/g) || []).length;
+  return ar > 0 && ar >= lat;
+};
+
 (function () {
   'use strict';
 
@@ -28,13 +37,16 @@ window.__isPortrait = function (u) {
   function isAr() { return lang() === 'ar'; }
   function t(en, ar) { return isAr() ? ar : en; }
 
+  /* every language the site offers, not just en and ar: read data-<lang> and
+     fall back to data-en so a missing translation never blanks an element */
   function localizeStatic() {
+    var code = lang();
     document.querySelectorAll('[data-en]').forEach(function (n) {
-      var v = isAr() ? n.getAttribute('data-ar') : n.getAttribute('data-en');
+      var v = n.getAttribute('data-' + code) || n.getAttribute('data-en');
       if (v) n.textContent = v;
     });
     document.querySelectorAll('[data-ph-en]').forEach(function (n) {
-      var v = isAr() ? n.getAttribute('data-ph-ar') : n.getAttribute('data-ph-en');
+      var v = n.getAttribute('data-ph-' + code) || n.getAttribute('data-ph-en');
       if (v) n.setAttribute('placeholder', v);
     });
   }
@@ -94,6 +106,10 @@ window.__isPortrait = function (u) {
   function hostOf(url) {
     try { return new URL(url).hostname.replace(/^www\./, ''); } catch (e) { return ''; }
   }
+
+  /* A predominantly Arabic title mirrors its whole card, so the badge,
+     the source and the date follow the text instead of sitting opposite it. */
+  function isArabicTitle(v) { return window.__isArabicTitle(v); }
 
   function fmtDate(iso) {
     if (!iso) return '';
@@ -182,9 +198,47 @@ window.__isPortrait = function (u) {
     }
     row.hidden = false;
     try { (window.__feed = window.__feed || {})[row.getAttribute('data-sector')] = items; } catch (e) {}
-    // slow the animation down as the list grows, so reading speed stays even
-    var secs = Math.max(40, items.length * 7);
-    track.style.animationDuration = secs + 's';
+  }
+
+  /* One JS-stepped marquee for every viewport. The CSS keyframe animation that
+     used to run here promoted a 13,000px composited layer, dropped glyph runs
+     mid-word and overrode this transform, so the two implementations fought. */
+  function startTickerMarquee() {
+    var calm = typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (calm) return; /* reduced motion: the strip stays still and readable */
+    Array.prototype.forEach.call(document.querySelectorAll('.ticker-row'), function (row) {
+      var vp = row.querySelector('.ticker-viewport');
+      var tr = row.querySelector('.ticker-track');
+      if (!vp || !tr || vp.__marquee) return;
+      vp.__marquee = true;
+      var paused = false, last = 0, x = 0;
+      row.addEventListener('pointerdown', function () { paused = true; });
+      row.addEventListener('pointerup', function () { paused = false; });
+      row.addEventListener('pointercancel', function () { paused = false; });
+      row.addEventListener('mouseenter', function () { paused = true; });
+      row.addEventListener('mouseleave', function () { paused = false; });
+      row.addEventListener('focusin', function () { paused = true; });
+      row.addEventListener('focusout', function () { paused = false; });
+      /* Move the track with a transform rather than scrolling the viewport:
+         a scrolling layer drops glyph runs mid-word while it moves. No
+         will-change here, so the track is not promoted into one huge layer. */
+      function step(ts) {
+        if (!last) last = ts;
+        var dt = Math.min(64, ts - last);
+        last = ts;
+        if (!paused) {
+          var half = tr.scrollWidth / 2;
+          if (half > 0) {
+            x -= dt * 0.045;
+            if (-x >= half) x += half;
+            tr.style.transform = 'translateX(' + x + 'px)';
+          }
+        }
+        window.requestAnimationFrame(step);
+      }
+      window.requestAnimationFrame(step);
+    });
   }
 
   function loadSector(sector) {
@@ -211,7 +265,7 @@ window.__isPortrait = function (u) {
     parts.forEach(function (p) {
       var s = el('span', 'live-stat');
       s.appendChild(el('b', null, String(p[0])));
-      s.appendChild(document.createTextNode(p[1]));
+      s.appendChild(document.createTextNode(' ' + p[1]));
       box.appendChild(s);
     });
     box.hidden = false;
@@ -221,6 +275,7 @@ window.__isPortrait = function (u) {
     if (!document.getElementById('live-band')) return;
     renderWeather();
     Promise.all([loadSector('ai'), loadSector('cyber')]).then(function () {
+      startTickerMarquee();
       if (typeof window.__buildRails === 'function') window.__buildRails();
       withCache('stats', { action: 'stats' }).then(renderStats).catch(function () {});
     });
@@ -238,7 +293,8 @@ window.__isPortrait = function (u) {
     var list = document.getElementById('news-list');
     if (!list) return;
     var items = newsState.items.filter(function (it) {
-      if (newsState.filter === 'all') return true;
+      /* the ai / cyber / tech lists are already fetched scoped to that sector */
+      if (newsState.filter === 'all' || newsState.filter === 'tech') return true;
       if (newsState.filter === 'pdf') return it.k === 'pdf';
       return (it.s || 'ai') === newsState.filter;
     });
@@ -255,13 +311,20 @@ window.__isPortrait = function (u) {
 
     items.forEach(function (it) {
       var card = el('a', 'news-card');
+      card.setAttribute('dir', isArabicTitle(it.t) ? 'rtl' : 'ltr');
       card.href = it.u || '#';
       card.target = '_blank';
       card.rel = 'noopener';
 
       var top = el('div', 'news-card-top');
       var sector = (it.s || 'ai');
-      top.appendChild(newsBadge(sector === 'cyber' ? 'cyber' : 'ai', sector === 'cyber' ? 'CYBER' : 'AI'));
+      /* on the technology view every card is labelled Technology; the sector
+         field underneath is untouched so the filters keep working */
+      var techView = (newsState.filter === 'tech');
+      top.appendChild(newsBadge(
+        techView ? 'tech' : (sector === 'cyber' ? 'cyber' : 'ai'),
+        techView ? 'TECHNOLOGY' : (sector === 'cyber' ? 'CYBER' : 'AI')
+      ));
       if (it.k === 'pdf') top.appendChild(newsBadge('pdf', 'REPORT'));
       if (it.i >= 9) top.appendChild(newsBadge('top', 'TOP'));
       if (it.d) top.appendChild(el('span', 'news-meta', fmtDate(it.d)));
@@ -279,21 +342,38 @@ window.__isPortrait = function (u) {
     var list = document.getElementById('news-list');
     if (!list) return;
 
+    /* news.html?sector=ai|cyber|pdf opens the page already filtered, and the
+       list is fetched for that sector alone so it always has a full set. */
+    var wanted = '';
+    try { wanted = String(new URLSearchParams(location.search).get('sector') || '').toLowerCase(); } catch (e) { wanted = ''; }
+    if (['ai', 'cyber', 'tech', 'pdf', 'all'].indexOf(wanted) < 0) wanted = '';
+    if (wanted) {
+      newsState.filter = wanted;
+      document.querySelectorAll('.news-chip').forEach(function (c) {
+        c.classList.toggle('active', (c.getAttribute('data-filter') || 'all') === wanted);
+      });
+    }
+
+    function loadNews(filter) {
+      var apiSector = (filter === 'ai' || filter === 'cyber' || filter === 'tech') ? filter : 'all';
+      withCache('news_' + apiSector, { action: 'news', sector: apiSector, limit: 60 })
+        .then(function (data) {
+          newsState.items = (data && data.items) || [];
+          newsState.filter = filter;
+          renderNews();
+        })
+        .catch(function () { newsState.filter = filter; renderNews(); });
+    }
+
     document.querySelectorAll('.news-chip').forEach(function (chip) {
       chip.addEventListener('click', function () {
         document.querySelectorAll('.news-chip').forEach(function (c) { c.classList.remove('active'); });
         chip.classList.add('active');
-        newsState.filter = chip.getAttribute('data-filter') || 'all';
-        renderNews();
+        loadNews(chip.getAttribute('data-filter') || 'all');
       });
     });
 
-    withCache('news_all', { action: 'news', sector: 'all', limit: 60 })
-      .then(function (data) {
-        newsState.items = (data && data.items) || [];
-        renderNews();
-      })
-      .catch(function () { renderNews(); });
+    loadNews(wanted || 'all');
 
     withCache('stats', { action: 'stats' }).then(function (s) {
       if (!s) return;
@@ -484,9 +564,9 @@ document.addEventListener('DOMContentLoaded', function () {
   function tr(en, ar) { return lang2() === 'ar' ? ar : en; }
 
   function localizeNew() {
-    var isAr = lang2() === 'ar';
-    document.querySelectorAll('[data-en][data-ar]').forEach(function (n) {
-      var v = isAr ? n.getAttribute('data-ar') : n.getAttribute('data-en');
+    var code = lang2();
+    document.querySelectorAll('[data-en]').forEach(function (n) {
+      var v = n.getAttribute('data-' + code) || n.getAttribute('data-en');
       if (v) n.textContent = v;
     });
   }
@@ -611,6 +691,8 @@ document.addEventListener('DOMContentLoaded', function () {
   window.__openNewsCard = function (it) {
     if (!nModal || !it) return;
     var sector = (it.s || 'ai');
+    var nBox = document.querySelector('#news-modal .news-box');
+    if (nBox) { nBox.setAttribute('dir', window.__isArabicTitle(it.t) ? 'rtl' : 'ltr'); }
     var sec = document.getElementById('news-card-sector');
     if (sec) { sec.textContent = sector === 'cyber' ? 'CYBER' : 'AI'; }
     var urg = document.getElementById('news-card-urgent');
@@ -630,7 +712,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     var imp = document.getElementById('news-card-imp');
     if (imp) {
-      var impTxt = (typeof it.i === 'number') ? tr('Importance ', 'الأهمية ') + it.i + '/10' : '';
+      var impTxt = (typeof it.i === 'number' && it.i > 0) ? tr('Importance ', 'الأهمية ') + it.i + '/10' : '';
       if (it.k === 'pdf') impTxt = tr('Full report (PDF) on the platform', 'تقرير كامل (PDF) على المنصة');
       imp.textContent = impTxt;
       imp.hidden = !impTxt;
@@ -657,7 +739,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (logoUrl) {
           var lg = document.createElement('img');
           lg.className = 'nc-src-logo';
-          lg.alt = '';
+          lg.alt = host || tr('Original source', 'المصدر الأصلي');
           lg.decoding = 'async';
           nm.hidden = true;
           lg.onload = function () {
@@ -764,4 +846,46 @@ document.addEventListener('DOMContentLoaded', function () {
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', onScroll);
   document.addEventListener('DOMContentLoaded', onScroll);
+})();
+
+/* ---------------------------------------------------------------- */
+/*  NEWS FLOATING CONTROL                                            */
+/*  One tap opens the sector menu; tapping the control again, tapping */
+/*  outside it, the close control or Escape all close it.            */
+/* ---------------------------------------------------------------- */
+(function () {
+  var fab = document.getElementById('news-float');
+  var menu = document.getElementById('news-menu');
+  if (!fab || !menu) return;
+
+  function setOpen(open) {
+    menu.hidden = !open;
+    fab.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+
+  fab.addEventListener('click', function (ev) {
+    ev.preventDefault();
+    ev.stopPropagation();
+    setOpen(menu.hidden);
+  });
+
+  var closeBtn = document.getElementById('news-menu-close');
+  if (closeBtn) {
+    closeBtn.addEventListener('click', function (ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      setOpen(false);
+      try { fab.focus(); } catch (err) {}
+    });
+  }
+
+  document.addEventListener('click', function (ev) {
+    if (menu.hidden) return;
+    if (menu.contains(ev.target) || fab.contains(ev.target)) return;
+    setOpen(false);
+  });
+
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape' && !menu.hidden) setOpen(false);
+  });
 })();

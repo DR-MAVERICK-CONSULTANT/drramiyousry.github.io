@@ -58,9 +58,18 @@
   .lead-tags span.st-lost{ color:#ff9966; border-color:rgba(255,153,102,0.4); }
   .lead-tags span.pr-high{ color:#ff2d3f; border-color:rgba(255,45,63,0.45); }
   .save-hint{ font-size:0.68rem; color:var(--text-muted); margin-top:8px; }
+  /* this page does not load feeds.css, so the way out is styled here: same
+     corner, same 44px thumb target as every other close control */
+  .admin-close{ position:fixed; top:14px; inset-inline-end:14px; z-index:9999;
+    display:inline-flex; align-items:center; justify-content:center;
+    width:44px; height:44px; border-radius:50%;
+    border:1px solid var(--border); background:rgba(4,13,26,0.92);
+    color:var(--text-primary); font-size:1.45rem; line-height:1; text-decoration:none; }
+  .admin-close:focus-visible{ outline:2px solid var(--primary); outline-offset:2px; }
 </style>
 </head>
 <body class="ltr-mode admin-body">
+  <a class="admin-close" href="index.html" aria-label="Close and go back to the site">✕</a>
 
 <div id="lock-screen">
   <div class="lock-box">
