@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://dr-maverick-consultant.github.io/drramiyousry.github.io/sitemap.xml

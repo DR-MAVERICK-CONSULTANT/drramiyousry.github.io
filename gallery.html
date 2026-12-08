@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Gallery — Dr. Ramy Yousry</title>
+  <meta name="description" content="Photos from conferences, lectures and training programmes by Dr. Ramy Yousry."/>
+  <link rel="canonical" href="https://dr-maverick-consultant.github.io/drramiyousry.github.io/gallery.html"/>
+  <meta property="og:type" content="website"/>
+  <meta property="og:title" content="Gallery — Dr. Ramy Yousry"/>
+  <meta property="og:description" content="Conference, lecture and training photos."/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+  <link rel="stylesheet" href="feeds.css"/>
+</head><body class="ltr-mode feeds-page">
+  <div id="particles-container"></div>
+  <canvas class="neural-canvas" id="neural-canvas"></canvas>
+
+  <!-- TOP BAR -->
+  <div class="top-bar" id="top-bar">
+    <div class="top-bar-inner">
+      <div class="top-bar-left">
+        <span class="top-bar-icon">🌍</span>
+        <span class="top-time-label" id="tb-your-time">Your Time</span>
+        <span class="top-clock" id="top-clock">--:--:--</span>
+        <span class="top-timezone" id="top-timezone"></span>
+      </div>
+      <div class="top-bar-center"><span class="top-bar-icon pulse-green">●</span><span id="tb-available">Available for collaboration</span></div>
+      <div class="top-bar-right">
+        <span class="top-bar-icon">⏱</span>
+        <span class="top-session-label" id="tb-session">Session</span>
+        <span class="top-session" id="session-timer">00:00</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- NAVBAR -->
+  <nav class="navbar scrolled" id="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="nav-logo">
+        <span class="logo-icon">⬡</span>
+        <span class="logo-text">Dr. Ramy Yousry</span>
+      </a>
+      <ul class="nav-links" id="nav-links">
+        <li><a href="index.html#about" id="nav-about">About</a></li>
+        <li><a href="expertise.html" id="nav-expertise">Expertise</a></li>
+        <li><a href="experience.html" id="nav-experience">Career</a></li>
+        <li><a href="certifications.html" id="nav-certifications">Certifications</a></li>
+        <li><a href="conferences.html" id="nav-conferences">Conferences</a></li>
+        <li><a href="portfolio.html" id="nav-portfolio" class="nav-highlight">Portfolio</a></li>
+        <li><a href="news.html" id="nav-news" data-en="News" data-ar="أخبار">News</a></li>
+        <li><a href="index.html#contact" id="nav-contact">Contact</a></li>
+      </ul>
+      <div class="nav-actions">
+        <div class="lang-switcher" id="lang-switcher">
+          <button class="lang-btn" data-lang="en">EN</button>
+          <button class="lang-btn" data-lang="ar">AR</button>
+          <button class="lang-btn" data-lang="fr">FR</button>
+        </div>
+        <button class="nav-toggle" id="nav-toggle"><span></span><span></span><span></span></button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- BACK NAV -->
+  <div class="back-nav">
+    <button class="back-btn"><span>← Go Back</span></button>
+    <a href="index.html" class="close-btn"><span>✕ Close</span></a>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="subpage-content gallery-wrap">
+    <div class="subpage-hero fade-in">
+      <span class="subpage-tag" data-en="In pictures" data-ar="بالصور">In pictures</span>
+      <h1 class="subpage-title" data-en="Gallery" data-ar="المعرض">Gallery</h1>
+      <p class="subpage-subtitle" data-en="Conferences, lectures and training programmes. Open albums need no sign-in; private albums are released per person after approval." data-ar="مؤتمرات ومحاضرات وبرامج تدريبية. الألبومات المفتوحة مش محتاجة تسجيل، والخاصة بتفتح لكل شخص بعد الموافقة.">Conferences, lectures and training programmes. Open albums need no sign-in; private albums are released per person after approval.</p>
+    </div>
+
+    <div class="gallery-grid" id="gallery-grid"></div>
+
+    <div class="gate-box">
+      <h3 data-en="Request access to a private album" data-ar="اطلب دخول ألبوم خاص">Request access to a private album</h3>
+      <p data-en="Send your name and email. Dr. Ramy reviews each request and you get a link once it is approved." data-ar="ابعت اسمك وإيميلك، ود. رامي بيراجع كل طلب وبيوصلك لينك بعد الموافقة.">Send your name and email. Dr. Ramy reviews each request and you get a link once it is approved.</p>
+      <form class="gate-form" id="gate-form">
+        <input type="text" name="name" required data-ph-en="Your name" data-ph-ar="اسمك" placeholder="Your name"/>
+        <input type="email" name="email" required data-ph-en="Your email" data-ph-ar="إيميلك" placeholder="Your email"/>
+        <button type="submit" data-en="Request access" data-ar="اطلب الدخول">Request access</button>
+      </form>
+      <div class="gate-msg" id="gate-msg"></div>
+    </div>
+  </div>
+
+  <div class="album-viewer" id="album-viewer">
+    <div class="album-viewer-head">
+      <h3 id="album-viewer-title"></h3>
+      <button class="album-viewer-close" id="album-viewer-close" type="button" data-en="Close" data-ar="إغلاق">Close</button>
+    </div>
+    <iframe class="album-viewer-frame" id="album-viewer-frame" title="Album" loading="lazy"></iframe>
+  </div>
+
+  <script src="i18n.js"></script>
+  <script src="script.js"></script>
+  <script src="site-data.js"></script>
+  <script src="feeds.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      initSubPage();
+      document.title = (document.documentElement.lang === 'ar' ? 'المعرض' : 'Gallery') + ' — Dr. Ramy Yousry';
+    });
+  </script>
+</body>
+</html>

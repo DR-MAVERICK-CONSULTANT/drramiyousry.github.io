@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>News — Dr. Ramy Yousry</title>
+  <meta name="description" content="Live AI and cybersecurity news from Dr. Ramy Yousry's intelligence platform, with the daily visual brief and weekly reports."/>
+  <link rel="canonical" href="https://dr-maverick-consultant.github.io/drramiyousry.github.io/news.html"/>
+  <meta property="og:type" content="website"/>
+  <meta property="og:title" content="News — Dr. Ramy Yousry"/>
+  <meta property="og:description" content="Live AI and cybersecurity news, updated through the day."/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+  <link rel="stylesheet" href="feeds.css"/>
+</head><body class="ltr-mode feeds-page">
+  <div id="particles-container"></div>
+  <canvas class="neural-canvas" id="neural-canvas"></canvas>
+
+  <!-- TOP BAR -->
+  <div class="top-bar" id="top-bar">
+    <div class="top-bar-inner">
+      <div class="top-bar-left">
+        <span class="top-bar-icon">🌍</span>
+        <span class="top-time-label" id="tb-your-time">Your Time</span>
+        <span class="top-clock" id="top-clock">--:--:--</span>
+        <span class="top-timezone" id="top-timezone"></span>
+      </div>
+      <div class="top-bar-center"><span class="top-bar-icon pulse-green">●</span><span id="tb-available">Available for collaboration</span></div>
+      <div class="top-bar-right">
+        <span class="top-bar-icon">⏱</span>
+        <span class="top-session-label" id="tb-session">Session</span>
+        <span class="top-session" id="session-timer">00:00</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- NAVBAR -->
+  <nav class="navbar scrolled" id="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="nav-logo">
+        <span class="logo-icon">⬡</span>
+        <span class="logo-text">Dr. Ramy Yousry</span>
+      </a>
+      <ul class="nav-links" id="nav-links">
+        <li><a href="index.html#about" id="nav-about">About</a></li>
+        <li><a href="expertise.html" id="nav-expertise">Expertise</a></li>
+        <li><a href="experience.html" id="nav-experience">Career</a></li>
+        <li><a href="certifications.html" id="nav-certifications">Certifications</a></li>
+        <li><a href="conferences.html" id="nav-conferences">Conferences</a></li>
+        <li><a href="portfolio.html" id="nav-portfolio" class="nav-highlight">Portfolio</a></li>
+        <li><a href="news.html" id="nav-news" data-en="News" data-ar="أخبار" class="active">News</a></li>
+        <li><a href="index.html#contact" id="nav-contact">Contact</a></li>
+      </ul>
+      <div class="nav-actions">
+        <div class="lang-switcher" id="lang-switcher">
+          <button class="lang-btn" data-lang="en">EN</button>
+          <button class="lang-btn" data-lang="ar">AR</button>
+          <button class="lang-btn" data-lang="fr">FR</button>
+        </div>
+        <button class="nav-toggle" id="nav-toggle"><span></span><span></span><span></span></button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- BACK NAV -->
+  <div class="back-nav">
+    <button class="back-btn"><span>← Go Back</span></button>
+    <a href="index.html" class="close-btn"><span>✕ Close</span></a>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="subpage-content news-wrap">
+    <div class="subpage-hero fade-in">
+      <span class="subpage-tag" data-en="Live from the platform" data-ar="من المنصة مباشرة">Live from the platform</span>
+      <h1 class="subpage-title" data-en="News" data-ar="الأخبار">News</h1>
+      <p class="subpage-subtitle" data-en="The latest AI and cybersecurity items collected by Dr. Ramy Yousry's intelligence platform, updated through the day. Every item opens its original source." data-ar="آخر أخبار الذكاء الاصطناعي والأمن السيبراني من منصة د. رامي يسري، بتتحدث على مدار اليوم. كل خبر بيفتح مصدره الأصلي.">The latest AI and cybersecurity items collected by Dr. Ramy Yousry's intelligence platform, updated through the day. Every item opens its original source.</p>
+    </div>
+
+    <div class="news-summary" id="news-summary" hidden>
+      <img id="ns-img" alt="Latest visual brief" hidden/>
+      <div class="ns-src-block" id="ns-src" hidden>
+        <span class="ns-src-name">Ramy Intelligence</span>
+        <span class="ns-src-label" data-en="source" data-ar="المصدر">source</span>
+      </div>
+      <div>
+        <h3 data-en="Latest visual brief" data-ar="آخر ملخص مرئي">Latest visual brief</h3>
+        <p><span data-en="A picture digest of the day's most important items." data-ar="ملخص مصوّر لأهم أخبار اليوم.">A picture digest of the day's most important items.</span> <span class="news-meta" id="ns-date"></span></p>
+        <div class="ns-links">
+          <a id="ns-pdf" href="#" target="_blank" rel="noopener" hidden data-en="Open the PDF" data-ar="افتح الـPDF">Open the PDF</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="news-filters" role="tablist">
+      <button class="news-chip active" data-filter="all" data-en="All" data-ar="الكل" type="button">All</button>
+      <button class="news-chip" data-filter="ai" data-en="AI" data-ar="ذكاء اصطناعي" type="button">AI</button>
+      <button class="news-chip" data-filter="cyber" data-en="Cybersecurity" data-ar="أمن سيبراني" type="button">Cybersecurity</button>
+      <button class="news-chip" data-filter="pdf" data-en="Reports" data-ar="تقارير" type="button">Reports</button>
+    </div>
+
+    <div class="news-list" id="news-list">
+      <div class="news-state" data-en="Loading the latest items…" data-ar="بيتم تحميل الأخبار…">Loading the latest items…</div>
+    </div>
+  </div>
+
+  <script src="i18n.js"></script>
+  <script src="script.js"></script>
+  <script src="site-data.js"></script>
+  <script src="feeds.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      initSubPage();
+      document.title = (document.documentElement.lang === 'ar' ? 'الأخبار' : 'News') + ' — Dr. Ramy Yousry';
+    });
+  </script>
+</body>
+</html>

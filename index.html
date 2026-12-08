@@ -6,10 +6,39 @@
   <title>Dr. Ramy Yousry | International Consultant — AI Governance & Cybersecurity</title>
   <meta name="description" content="Dr. Ramy Yousry — International Consultant in AI Governance and Cybersecurity, Cambridge Certified International Trainer with 20+ years experience."/>
   <meta name="keywords" content="Ramy Yousry, AI Governance, Cybersecurity, International Consultant, Trainer, Cambridge"/>
+  <link rel="canonical" href="https://dr-maverick-consultant.github.io/drramiyousry.github.io/"/>
+  <meta property="og:type" content="website"/>
+  <meta property="og:site_name" content="Dr. Ramy Yousry"/>
+  <meta property="og:title" content="Dr. Ramy Yousry | International Consultant — AI Governance &amp; Cybersecurity"/>
+  <meta property="og:description" content="International consultant in AI governance and cybersecurity, Cambridge certified trainer, 20+ years and 3000+ trainees."/>
+  <meta property="og:url" content="https://dr-maverick-consultant.github.io/drramiyousry.github.io/"/>
+  <meta property="og:image" content="https://dr-maverick-consultant.github.io/drramiyousry.github.io/images/profile.jpg"/>
+  <meta property="og:locale" content="en_US"/>
+  <meta property="og:locale:alternate" content="ar_EG"/>
+  <meta name="twitter:card" content="summary_large_image"/>
+  <meta name="twitter:title" content="Dr. Ramy Yousry | International Consultant"/>
+  <meta name="twitter:description" content="AI governance and cybersecurity consultant, Cambridge certified trainer."/>
+  <meta name="twitter:image" content="https://dr-maverick-consultant.github.io/drramiyousry.github.io/images/profile.jpg"/>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Dr. Ramy Yousry M. A. Hashem",
+    "alternateName": "Dr. Ramy Yousry",
+    "jobTitle": "International Consultant — AI Governance & Cybersecurity",
+    "url": "https://dr-maverick-consultant.github.io/drramiyousry.github.io/",
+    "image": "https://dr-maverick-consultant.github.io/drramiyousry.github.io/images/profile.jpg",
+    "email": "cyber.security.consultant2030@gmail.com",
+    "telephone": "+201143150888",
+    "knowsAbout": ["AI Governance", "Cybersecurity", "Digital Transformation", "Prompt Engineering", "Digital Forensics", "Critical Infrastructure Protection"],
+    "sameAs": ["https://www.linkedin.com/in/dr-ramy-yousry-b92b22340"]
+  }
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800&family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet"/>
   <link rel="stylesheet" href="style.css"/>
+  <link rel="stylesheet" href="feeds.css"/>
 </head>
 <body class="ltr-mode">
 
@@ -51,6 +80,7 @@
         <li><a href="certifications.html" id="nav-certifications">Certifications</a></li>
         <li><a href="conferences.html" id="nav-conferences">Conferences</a></li>
         <li><a href="portfolio.html" id="nav-portfolio" class="nav-highlight">Portfolio</a></li>
+        <li><a href="news.html" id="nav-news" data-en="News" data-ar="أخبار">News</a></li>
         <li><a href="#contact" id="nav-contact">Contact</a></li>
       </ul>
       <div class="nav-actions">
@@ -82,7 +112,7 @@
       <div class="hero-photo-wrapper">
         <div class="hero-photo-ring"></div>
         <div class="hero-photo-ring ring-2"></div>
-        <img src="images/profile.jpg" alt="Dr. Ramy Yousry" class="hero-photo"/>
+        <img src="images/profile.jpg" alt="Dr. Ramy Yousry" class="hero-photo" id="hero-photo-img" role="button" tabindex="0" aria-label="Enlarge photo"/>
         <div class="hero-photo-badge">PhD</div>
       </div>
       <h1 class="hero-name" id="hero-name">Dr. Ramy Yousry M. A. Hashem</h1>
@@ -128,6 +158,36 @@
     <div class="hero-scroll-indicator">
       <div class="scroll-dot"></div>
       <span id="hero-scroll">Scroll Down</span>
+    </div>
+  </section>
+
+  <!-- ===== LIVE INTELLIGENCE BAND ===== -->
+  <section class="live-band" id="live-band" aria-label="Live news feed">
+    <div class="live-band-inner">
+      <div class="live-head">
+        <div class="live-head-left">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span class="live-title" data-en="Live intelligence" data-ar="النبض الحيّ">Live intelligence</span>
+        </div>
+        <div class="live-head-right">
+          <span class="wx-chip" id="wx-chip" hidden></span>
+          <button class="follow-btn" id="follow-btn" type="button" data-en="🔔 Follow the news" data-ar="🔔 تابع الأخبار">🔔 Follow the news</button>
+          <a class="live-more" href="news.html" data-en="All news →" data-ar="كل الأخبار ←">All news →</a>
+          <a class="live-more" href="gallery.html" data-en="Gallery →" data-ar="المعرض ←">Gallery →</a>
+        </div>
+      </div>
+
+      <div class="ticker-row" data-sector="ai" hidden>
+        <span class="ticker-label"><span class="tl-icon" aria-hidden="true">🤖</span>AI</span>
+        <div class="ticker-viewport"><div class="ticker-track"></div></div>
+      </div>
+
+      <div class="ticker-row" data-sector="cyber" hidden>
+        <span class="ticker-label"><span class="tl-icon" aria-hidden="true">🛡️</span>CYBER</span>
+        <div class="ticker-viewport"><div class="ticker-track"></div></div>
+      </div>
+
+      <div class="live-stats" id="live-stats" hidden></div>
     </div>
   </section>
 
@@ -377,6 +437,8 @@
             <li><a href="experience.html" id="fl-experience">Career</a></li>
             <li><a href="certifications.html" id="fl-certs">Certifications</a></li>
             <li><a href="portfolio.html" id="fl-portfolio">Portfolio</a></li>
+            <li><a href="news.html" data-en="News" data-ar="أخبار">News</a></li>
+            <li><a href="gallery.html" data-en="Gallery" data-ar="المعرض">Gallery</a></li>
             <li><a href="#contact" id="fl-contact">Contact</a></li>
           </ul>
         </div>
@@ -437,5 +499,62 @@
 
   <script src="i18n.js"></script>
   <script src="script.js"></script>
+  <script src="site-data.js"></script>
+  <script src="feeds.js"></script>
+
+<!-- ===== HERO PHOTO LIGHTBOX ===== -->
+<div class="lightbox" id="lightbox" hidden aria-hidden="true">
+  <button class="lightbox-close" id="lightbox-close" type="button" aria-label="Close">&times;</button>
+  <img class="lightbox-img" id="lightbox-img" alt="Dr. Ramy Yousry"/>
+</div>
+
+
+<!-- ===== NEWS ITEM CARD (opens from the ticker) — design from his Drive template ===== -->
+<div class="news-modal" id="news-modal" hidden aria-hidden="true">
+  <div class="news-box" role="dialog" aria-modal="true" aria-labelledby="news-card-title">
+    <span class="nc-edge" aria-hidden="true"></span>
+    <button class="news-close" id="news-close" type="button" aria-label="Close">&times;</button>
+    <div class="nc-top">
+      <span class="nc-shield" aria-hidden="true">RV</span>
+      <span class="nc-urgent" id="news-card-urgent" hidden data-en="TOP STORY" data-ar="خبر مهم">TOP STORY</span>
+    </div>
+    <div class="nc-body">
+      <div class="nc-media" id="news-card-media"><span data-en="story image" data-ar="صورة الخبر">story image</span></div>
+      <div class="nc-side">
+        <div class="nc-cyan nc-sector" id="news-card-sector">AI</div>
+        <h3 class="nc-cyan nc-head" id="news-card-title"></h3>
+        <div class="nc-cyan nc-src" id="news-card-source"></div>
+      </div>
+    </div>
+    <div class="nc-gold" id="news-card-note" hidden></div>
+    <div class="nc-red" id="news-card-imp"></div>
+    <div class="nc-foot">
+      <span class="nc-bars" aria-hidden="true">////</span>
+      <span class="nc-handle">@dr_ramy_yousry</span>
+      <span class="nc-name" data-ar="د. رامي يسري">Dr. Ramy Yousry</span>
+    </div>
+    <div class="news-card-actions">
+      <a class="news-open" id="news-card-open" href="#" target="_blank" rel="noopener" data-en="Open the original article" data-ar="افتح الخبر الأصلي">Open the original article</a>
+      <button class="follow-btn" id="news-card-follow" type="button" data-en="🔔 Get the PDF brief" data-ar="🔔 خد ملخص الـ PDF">🔔 Get the PDF brief</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== FOLLOW THE NEWS ===== -->
+<div class="follow-modal" id="follow-modal" hidden aria-hidden="true">
+  <div class="follow-box" role="dialog" aria-modal="true" aria-labelledby="follow-title">
+    <button class="follow-close" id="follow-close" type="button" aria-label="Close">&times;</button>
+    <h3 id="follow-title" data-en="Follow the news" data-ar="تابع الأخبار">Follow the news</h3>
+    <p class="follow-sub" data-en="Leave your email and we will send you the visual PDF brief from Dr. Ramy's platform." data-ar="سيب إيميلك ونبعتلك ملخص الـ PDF من منصة د. رامي.">Leave your email and we will send you the visual PDF brief from Dr. Ramy's platform.</p>
+    <form id="follow-form">
+      <input type="text" id="follow-name" name="Name" placeholder="Your name" autocomplete="name"/>
+      <input type="email" id="follow-email" name="Email" placeholder="Your email" autocomplete="email" required/>
+      <button type="submit" class="follow-submit" data-en="Ask to follow" data-ar="اطلب المتابعة">Ask to follow</button>
+    </form>
+    <div class="follow-msg" id="follow-msg" hidden></div>
+  </div>
+</div>
+
 </body>
 </html>
+
