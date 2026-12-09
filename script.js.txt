@@ -34,16 +34,26 @@ function initTopBar() {
 }
 
 async function fetchCountry() {
+  var countryEl = document.getElementById('top-country');
   try {
-    const res = await fetch('https://ipapi.co/json/');
-    const data = await res.json();
-    const countryEl = document.getElementById('top-country');
-    if (countryEl && data.country_name) {
-      countryEl.textContent = data.country_name + ' | ';
+    var cached = localStorage.getItem('drr_country');
+    if (cached && countryEl) countryEl.textContent = cached + ' | ';
+  } catch (e) {}
+  /* the lookup is cosmetic: run it after the page has finished loading */
+  var go = async function () {
+    try {
+      const res = await fetch('https://ipapi.co/json/');
+      const data = await res.json();
+      if (countryEl && data.country_name) {
+        countryEl.textContent = data.country_name + ' | ';
+        try { localStorage.setItem('drr_country', data.country_name); } catch (e) {}
+      }
+    } catch(e) {
+      console.log('Country fetch failed');
     }
-  } catch(e) { 
-    console.log('Country fetch failed'); 
-  }
+  };
+  if (document.readyState === 'complete') setTimeout(go, 1500);
+  else window.addEventListener('load', function () { setTimeout(go, 1500); });
 }
 
 function updateClock() {
@@ -592,3 +602,4 @@ function setSubEl(id, text) {
   const el = document.getElementById(id);
   if (el && text !== undefined) el.textContent = text;
 }
+
