@@ -192,9 +192,17 @@ window.__isArabicTitle = function (v) {
       return a;
     }
 
+    /* the strip follows the page language: Arabic items on the Arabic page,
+       the Latin-script ones on the English and French pages. If a sector has
+       almost nothing in that language the full list is used, so a ticker is
+       never left empty. */
+    var wantAr = isAr();
+    var pick = items.filter(function (it) { return isArabicTitle(it.t) === wantAr; });
+    var shown = pick.length >= 3 ? pick : items;
+
     // two passes so the loop is seamless
     for (var pass = 0; pass < 2; pass++) {
-      items.forEach(function (it) { track.appendChild(makeItem(it)); });
+      shown.forEach(function (it) { track.appendChild(makeItem(it)); });
     }
     row.hidden = false;
     try { (window.__feed = window.__feed || {})[row.getAttribute('data-sector')] = items; } catch (e) {}
@@ -212,14 +220,29 @@ window.__isArabicTitle = function (v) {
       var tr = row.querySelector('.ticker-track');
       if (!vp || !tr || vp.__marquee) return;
       vp.__marquee = true;
-      var paused = false, last = 0, x = 0;
-      row.addEventListener('pointerdown', function () { paused = true; });
-      row.addEventListener('pointerup', function () { paused = false; });
-      row.addEventListener('pointercancel', function () { paused = false; });
-      row.addEventListener('mouseenter', function () { paused = true; });
-      row.addEventListener('mouseleave', function () { paused = false; });
+      var paused = false, last = 0, x = 0, hold = null;
+      /* a finger pauses the strip only while it is down. Hover only exists on a
+         mouse: on a phone the browser fires mouseenter after a tap and never
+         fires mouseleave, which left the ticker frozen for the rest of the
+         visit. */
+      var fine = false;
+      try { fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches; } catch (e) {}
+      if (fine) {
+        row.addEventListener('mouseenter', function () { paused = true; });
+        row.addEventListener('mouseleave', function () { paused = false; });
+      }
+      row.addEventListener('pointerdown', function () {
+        paused = true;
+        if (hold) clearTimeout(hold);
+        /* safety: if the matching pointerup never arrives, move again */
+        hold = setTimeout(function () { paused = false; }, 2500);
+      });
+      function release() { paused = false; if (hold) { clearTimeout(hold); hold = null; } }
+      row.addEventListener('pointerup', release);
+      row.addEventListener('pointercancel', release);
+      row.addEventListener('pointerleave', release);
       row.addEventListener('focusin', function () { paused = true; });
-      row.addEventListener('focusout', function () { paused = false; });
+      row.addEventListener('focusout', release);
       /* Move the track with a transform rather than scrolling the viewport:
          a scrolling layer drops glyph runs mid-word while it moves. No
          will-change here, so the track is not promoted into one huge layer. */
@@ -253,6 +276,30 @@ window.__isArabicTitle = function (v) {
       .catch(function () { row.hidden = true; return []; });
   }
 
+  var AR_MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+  function arMonthYear(iso) {
+    var p = String(iso || '').split('-');
+    if (p.length < 2) return '';
+    return AR_MONTHS[(parseInt(p[1], 10) || 1) - 1] + ' ' + p[0];
+  }
+
+  /* سطر الأرشيف: العدد الحقيقي والمدى الحقيقي من الشيتات نفسها */
+  function archiveText(a) {
+    if (!a || !a.total) return '';
+    var spanAr, spanEn;
+    if (a.months >= 2) {
+      spanAr = a.months + ' أشهر'; spanEn = a.months + ' months';
+    } else if (a.weeks >= 2) {
+      spanAr = a.weeks + ' أسابيع'; spanEn = a.weeks + ' weeks';
+    } else {
+      spanAr = a.days + ' يومًا'; spanEn = a.days + ' days';
+    }
+    return t(
+      a.total + ' items in the archive since ' + a.oldest + ' (' + spanEn + ')',
+      a.total.toLocaleString('en-US') + ' خبرًا في الأرشيف منذ ' + arMonthYear(a.oldest) + ' (' + spanAr + ')'
+    );
+  }
+
   function renderStats(stats) {
     var box = document.getElementById('live-stats');
     if (!box || !stats) return;
@@ -268,6 +315,12 @@ window.__isArabicTitle = function (v) {
       s.appendChild(document.createTextNode(' ' + p[1]));
       box.appendChild(s);
     });
+    var arch = archiveText(stats.archive);
+    if (arch) {
+      var a = el('span', 'live-stat live-stat-archive');
+      a.appendChild(document.createTextNode(arch));
+      box.appendChild(a);
+    }
     box.hidden = false;
   }
 
@@ -309,31 +362,90 @@ window.__isArabicTitle = function (v) {
       return;
     }
 
-    items.forEach(function (it) {
-      var card = el('a', 'news-card');
-      card.setAttribute('dir', isArabicTitle(it.t) ? 'rtl' : 'ltr');
+    items.forEach(function (it, idx) {
+      /* his card template: dark navy card, a neon-framed image panel, the
+         Arabic headline, the summary under it, three small outlined boxes, a
+         red "read the full story" button, the brand line at the foot.
+         Everything below comes from real feed fields; a field that is not in
+         the feed yet is simply not rendered. */
+      var card = el('a', 'nc');
+      var arTitle = isArabicTitle(it.t);
+      card.setAttribute('dir', arTitle ? 'rtl' : 'ltr');
       card.href = it.u || '#';
       card.target = '_blank';
       card.rel = 'noopener';
 
-      var top = el('div', 'news-card-top');
       var sector = (it.s || 'ai');
-      /* on the technology view every card is labelled Technology; the sector
-         field underneath is untouched so the filters keep working */
       var techView = (newsState.filter === 'tech');
-      top.appendChild(newsBadge(
-        techView ? 'tech' : (sector === 'cyber' ? 'cyber' : 'ai'),
-        techView ? 'TECHNOLOGY' : (sector === 'cyber' ? 'CYBER' : 'AI')
-      ));
-      if (it.k === 'pdf') top.appendChild(newsBadge('pdf', 'REPORT'));
-      if (it.i >= 9) top.appendChild(newsBadge('top', 'TOP'));
-      if (it.d) top.appendChild(el('span', 'news-meta', fmtDate(it.d)));
-      var src = it.src || hostOf(it.u);
-      if (src) top.appendChild(el('span', 'news-meta', src));
-      card.appendChild(top);
+      var sectorLabel = techView ? 'TECHNOLOGY' : (sector === 'cyber' ? 'CYBER' : 'AI');
+      var sectorClass = techView ? 'tech' : (sector === 'cyber' ? 'cyber' : 'ai');
 
-      card.appendChild(el('h3', null, it.t || ''));
-      if (it.n) card.appendChild(el('p', 'news-note', it.n));
+      var head = el('div', 'nc-head');
+      var left = el('div', 'nc-head-left');
+      var shield = document.createElement('img');
+      shield.className = 'nc-shield';
+      shield.src = 'images/ry-shield.png';
+      shield.alt = '';
+      shield.setAttribute('aria-hidden', 'true');
+      shield.width = 46; shield.height = 40; shield.loading = 'lazy';
+      left.appendChild(shield);
+      var num = el('span', 'nc-num', String(idx + 1));
+      left.appendChild(num);
+      var pill = el('span', 'nc-pill ' + sectorClass, sectorLabel);
+      left.appendChild(pill);
+      if (it.k === 'pdf') left.appendChild(el('span', 'nc-pill pdf', 'REPORT'));
+      head.appendChild(left);
+      head.appendChild(el('span', 'nc-cta', t('Read the full story', 'اقرأ الخبر كاملاً')));
+      card.appendChild(head);
+
+      var body = el('div', 'nc-body');
+
+      var media = el('div', 'nc-media');
+      var img = document.createElement('img');
+      var imgSrc = it.imageUrl || it.ImageUrl || it.image || it.img || it.thumb || '';
+      img.alt = '';
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      if (imgSrc) {
+        img.src = imgSrc;
+        img.onerror = function () { img.remove(); media.classList.add('is-empty'); };
+      } else {
+        media.classList.add('is-empty');
+      }
+      if (imgSrc) media.appendChild(img);
+      if (!imgSrc) {
+        var mark = document.createElement('img');
+        mark.className = 'nc-mark';
+        mark.src = 'images/ry-shield.png';
+        mark.alt = '';
+        mark.loading = 'lazy';
+        media.appendChild(mark);
+      }
+      body.appendChild(media);
+
+      var text = el('div', 'nc-text');
+      text.appendChild(el('h3', 'nc-title', it.t || ''));
+      var summary = it.summary || it.Summary || it.sum || it.excerpt || '';
+      if (summary) text.appendChild(el('p', 'nc-excerpt', summary));
+
+      var boxes = el('div', 'nc-boxes');
+      var src = it.src || hostOf(it.u);
+      if (src) boxes.appendChild(el('span', 'nc-box', src));
+      if (it.d) boxes.appendChild(el('span', 'nc-box', fmtDate(it.d)));
+      var langCode = String(it.language || it.Language || it.lang || '').toLowerCase().slice(0, 2);
+      var langLabel = langCode === 'ar' ? t('Arabic', 'عربي')
+        : langCode === 'en' ? t('English', 'إنجليزي')
+        : langCode === 'de' ? t('German', 'ألماني') : '';
+      if (langLabel) boxes.appendChild(el('span', 'nc-box', langLabel));
+      if (boxes.children.length) text.appendChild(boxes);
+      body.appendChild(text);
+      card.appendChild(body);
+
+      var foot = el('div', 'nc-foot');
+      foot.appendChild(el('span', 'nc-handle', '@dr_ramy_yousry'));
+      foot.appendChild(el('span', 'nc-sign', 'د. رامي يسري'));
+      card.appendChild(foot);
+
       list.appendChild(card);
     });
   }
@@ -606,13 +718,11 @@ document.addEventListener('DOMContentLoaded', function () {
   var fForm = document.getElementById('follow-form');
   var fMsg = document.getElementById('follow-msg');
 
+  /* Both old buttons (the band's "Follow the news" and the news card's PDF brief)
+     open the top-bar signup panel. The old modal keeps its markup but no longer
+     collects anything and has no transport of its own. */
   function openFollow() {
-    if (!fModal) return;
-    fModal.hidden = false;
-    fModal.setAttribute('aria-hidden', 'false');
-    document.body.style.overflow = 'hidden';
-    var em = document.getElementById('follow-email');
-    if (em) setTimeout(function () { em.focus(); }, 60);
+    if (window.openFollowPanel) { window.openFollowPanel(); return; }
   }
   function shutFollow() {
     if (!fModal) return;
@@ -620,7 +730,8 @@ document.addEventListener('DOMContentLoaded', function () {
     fModal.setAttribute('aria-hidden', 'true');
     document.body.style.overflow = '';
   }
-  if (fBtn) fBtn.addEventListener('click', openFollow);
+  /* stop the click here: the panel closes itself on any click outside it */
+  if (fBtn) fBtn.addEventListener('click', function (e) { e.stopPropagation(); openFollow(); });
   if (fClose) fClose.addEventListener('click', shutFollow);
   if (fModal) fModal.addEventListener('click', function (e) { if (e.target === fModal) shutFollow(); });
 
@@ -628,55 +739,6 @@ document.addEventListener('DOMContentLoaded', function () {
     if (e.key !== 'Escape') return;
     shutBox(); shutFollow(); shutNews();
   });
-
-  function showMsg(text, isErr) {
-    if (!fMsg) return;
-    fMsg.hidden = false;
-    fMsg.className = 'follow-msg' + (isErr ? ' err' : '');
-    fMsg.textContent = text;
-  }
-
-  if (fForm) {
-    fForm.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var name = (document.getElementById('follow-name') || {}).value || '';
-      var email = (document.getElementById('follow-email') || {}).value || '';
-      if (!email || email.indexOf('@') < 1) {
-        showMsg(tr('Please enter a valid email.', 'اكتب إيميل صحيح من فضلك.'), true);
-        return;
-      }
-      var btn = fForm.querySelector('.follow-submit');
-      if (btn) { btn.disabled = true; btn.textContent = tr('Sending…', 'بيتبعت…'); }
-
-      var url = '';
-      try { if (typeof SHEET_WEBAPP_URL === 'string') url = SHEET_WEBAPP_URL; } catch (err) { url = ''; }
-
-      var fd = new FormData();
-      fd.append('Name', name);
-      fd.append('Email', email);
-      fd.append('Phone', '');
-      fd.append('Interest', 'News follow-up (PDF brief)');
-      fd.append('Message', 'Asked to follow the news and receive the visual PDF brief.');
-      fd.append('Type', 'Follow');
-      fd.append('Source', 'Homepage live band');
-
-      var done = function (ok) {
-        if (btn) { btn.disabled = false; btn.textContent = tr('Ask to follow', 'اطلب المتابعة'); }
-        if (ok) {
-          showMsg(tr('Done — your request is in. The next PDF brief goes to ' + email + '.', 'تم — طلبك وصل. ملخص الـ PDF الجاي هيتبعت على ' + email + '.'), false);
-          fForm.reset();
-        } else {
-          showMsg(tr('Could not send right now. Email cyber.security.consultant2030@gmail.com and we will add you.', 'مقدرناش نبعتها دلوقتي. ابعت على cyber.security.consultant2030@gmail.com ونضيفك.'), true);
-        }
-      };
-
-      if (!url) { done(false); return; }
-      fetch(url, { method: 'POST', body: fd, mode: 'no-cors' })
-        .then(function () { done(true); })
-        .catch(function () { done(false); });
-    });
-  }
-
 
   /* ---------- news item card (second layer of the ticker) ---------- */
   var nModal = document.getElementById('news-modal');
@@ -778,7 +840,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }
   if (nClose) nClose.addEventListener('click', shutNews);
   if (nModal) nModal.addEventListener('click', function (e) { if (e.target === nModal) shutNews(); });
-  if (nFollow) nFollow.addEventListener('click', function () { shutNews(); openFollow(); });
+  if (nFollow) nFollow.addEventListener('click', function (e) { e.stopPropagation(); shutNews(); openFollow(); });
 
   /* keep the new bits in the right language when the switcher is used */
   document.addEventListener('DOMContentLoaded', localizeNew);
@@ -888,4 +950,49 @@ document.addEventListener('DOMContentLoaded', function () {
   document.addEventListener('keydown', function (ev) {
     if (ev.key === 'Escape' && !menu.hidden) setOpen(false);
   });
+})();
+
+/* =====================================================================
+   Scroll progress — a thick blue bar down one edge that fills as the page
+   scrolls, so the reader can see how far down they are. It sits on the
+   inline-start edge: in English that is the left side, in Arabic the right,
+   which keeps it clear of the assistant panel and the red news pill on the
+   other side. It measures the real document height, so it reaches the end
+   exactly when the page does.
+   ===================================================================== */
+(function () {
+  function init() {
+    if (document.querySelector('.scroll-progress')) return;
+    var bar = document.createElement('div');
+    bar.className = 'scroll-progress';
+    bar.setAttribute('aria-hidden', 'true');
+    var fill = document.createElement('div');
+    fill.className = 'scroll-progress-fill';
+    bar.appendChild(fill);
+    document.body.appendChild(bar);
+
+    var reduce = false;
+    try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+    if (reduce) fill.style.transition = 'none';
+
+    function update() {
+      var doc = document.documentElement;
+      var max = doc.scrollHeight - window.innerHeight;
+      var y = window.pageYOffset || doc.scrollTop || 0;
+      var pct = max > 1 ? (y / max) : 0;
+      if (pct < 0) pct = 0;
+      if (pct > 1) pct = 1;
+      fill.style.height = (pct * 100).toFixed(2) + '%';
+    }
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    window.addEventListener('orientationchange', update);
+    /* a page that grows after load (news, gallery) keeps the bar honest */
+    if (window.ResizeObserver && document.body) {
+      try { new ResizeObserver(update).observe(document.body); } catch (e) {}
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
 })();

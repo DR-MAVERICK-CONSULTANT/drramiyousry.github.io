@@ -276,6 +276,18 @@ function initCounterAnimations() {
   const statsEl = document.querySelector('.hero-stats');
   if (!statsEl) return;
 
+  /* The real numbers live in the HTML so crawlers, link previews and
+     no-JS visitors read them. The animation is an enhancement on top:
+     read the target from the served text, keep it as the resting value,
+     and only animate when motion is welcome. */
+  counters.forEach(c => {
+    const served = parseInt((c.textContent || '').replace(/[^0-9]/g, ''), 10);
+    const target = served || parseInt(c.getAttribute('data-target'), 10) || 0;
+    c.setAttribute('data-target', String(target));
+    c.textContent = target.toLocaleString();
+  });
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
   const obs = new IntersectionObserver(entries => {
     if (entries[0].isIntersecting && !animated) {
       animated = true;
@@ -295,6 +307,7 @@ function animateNumber(el, target, duration) {
     current += step;
     if (current >= target) { current = target; clearInterval(timer); }
     el.textContent = Math.floor(current).toLocaleString();
+    if (current === target) el.textContent = target.toLocaleString();
   }, 16);
 }
 

@@ -847,7 +847,7 @@ a.ticker-label:focus-visible { outline: 2px solid var(--primary); outline-offset
 /* the two fixed buttons become one docked bar on a phone, so they never sit
    on top of body text */
 .float-dock { display: contents; }
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-height: 560px) {
   .float-dock {
     display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 1200;
     align-items: center; justify-content: flex-end; gap: 12px; padding: 8px 14px;
@@ -972,26 +972,8 @@ a.ticker-label:focus-visible { outline: 2px solid var(--primary); outline-offset
   .news-menu-close { width: 44px; height: 44px; }
 }
 
-/* ===== HIS MARK (his own artwork: still + video + eye crop) ===== */
-.ai-mark-band { padding: 4px 24px 56px; display: flex; justify-content: center; }
-.ai-mark-inner { display: flex; flex-direction: column; align-items: center; gap: 18px; width: 100%; max-width: 320px; }
-.ai-mark-hook {
-  margin: 0; text-align: center;
-  font-size: 0.95rem; font-weight: 700; letter-spacing: 0.02em;
-  color: var(--text-secondary);
-}
-.ai-mark-figure {
-  margin: 0; width: 100%; aspect-ratio: 9 / 16;
-  border-radius: 22px; overflow: hidden;
-  border: 1px solid var(--border);
-  background: #08111c;
-  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
-}
-.ai-mark-video { display: block; width: 100%; height: 100%; object-fit: cover; }
-@media (max-width: 480px) {
-  .ai-mark-band { padding: 0 18px 44px; }
-  .ai-mark-inner { max-width: 76vw; gap: 14px; }
-}
+/* ===== HIS MARK (his own artwork: still + video + eye crop) =====
+   v9: the mid-page band is gone; the face lives in the hero and the top bar instead. */
 /* the eye crop in the two small circles, in place of the emoji */
 .ai-chat-btn .ai-icon { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; object-position: center; display: block; }
 .chat-avatar img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; object-position: center; display: block; }
@@ -1014,7 +996,7 @@ a.ticker-label:focus-visible { outline: 2px solid var(--primary); outline-offset
   flex: 0 0 auto; position: relative; height: 158px; overflow: hidden;
   border-bottom: 1px solid var(--border); background: #08111c;
 }
-.chat-mark-video { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 16%; }
+.chat-mark-video { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 26%; }
 @media (max-width: 480px) {
   .chat-mark { height: 148px; }
   .ai-chat-modal.has-mark { max-height: min(560px, calc(100vh - 150px)); }
@@ -1022,3 +1004,498 @@ a.ticker-label:focus-visible { outline: 2px solid var(--primary); outline-offset
 @media (prefers-reduced-motion: reduce) {
   .ai-chat-btn.has-mark::after { animation: none; opacity: 0.45; transform: none; }
 }
+
+/* =====================================================================
+   v9 (Dec 2026)
+   1. his mask face above his own portrait in the hero, and a compact
+      version in the top bar. All three open the assistant.
+   2. a ground for every section, so the page reads as places instead of
+      one long slab.
+   ===================================================================== */
+
+/* --- the face above his portrait (hero) --- */
+.hero-photo-wrapper { transform: translateY(calc(78% + 12px)); }
+.hero-mask {
+  position: absolute; inset-inline-end: 0; bottom: calc(100% + 12px);
+  width: 78%; height: 78%; padding: 0; margin: 0; display: block;
+  border: 2px solid rgba(0, 212, 255, 0.45); border-radius: 50%;
+  background: #08111c; overflow: hidden; cursor: pointer; z-index: 4;
+  box-shadow: 0 0 22px rgba(0, 212, 255, 0.35), 0 0 46px rgba(123, 47, 255, 0.18);
+  transition: box-shadow 0.4s ease, border-color 0.4s ease;
+}
+.hero-mask:hover, .hero-mask:focus-visible {
+  border-color: rgba(0, 212, 255, 0.85);
+  box-shadow: 0 0 30px rgba(0, 212, 255, 0.55), 0 0 60px rgba(123, 47, 255, 0.28);
+}
+.hero-mask-video { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; }
+.hero-mask::after {
+  content: ''; position: absolute; inset: -6px; border-radius: 50%;
+  border: 1px solid rgba(0, 212, 255, 0.3);
+  animation: ai-breathe 5.5s ease-in-out infinite; pointer-events: none;
+}
+.hero-photo { cursor: pointer; }
+
+/* --- the same face, compact, in the top bar --- */
+.nav-face {
+  width: 34px; height: 34px; padding: 0; margin-inline-end: 10px;
+  border-radius: 50%; border: 1.5px solid rgba(0, 212, 255, 0.45);
+  background: #08111c; overflow: hidden; cursor: pointer; flex: 0 0 auto;
+  box-shadow: 0 0 14px rgba(0, 212, 255, 0.25);
+  transition: box-shadow 0.35s ease, border-color 0.35s ease;
+}
+.nav-face:hover, .nav-face:focus-visible {
+  border-color: rgba(0, 212, 255, 0.85);
+  box-shadow: 0 0 20px rgba(0, 212, 255, 0.5);
+}
+.nav-face-img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+@media (max-width: 768px) { .nav-face { width: 30px; height: 30px; margin-inline-end: 6px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-mask::after { animation: none; opacity: 0.45; }
+}
+
+/* --- one ground per section --- */
+#about {
+  background:
+    radial-gradient(900px 420px at 12% 0%, rgba(0, 212, 255, 0.09), transparent 62%),
+    linear-gradient(180deg, rgba(4, 13, 26, 0.55), rgba(6, 18, 36, 0.85));
+}
+#expertise {
+  background:
+    radial-gradient(880px 460px at 88% 6%, rgba(123, 47, 255, 0.13), transparent 64%),
+    linear-gradient(180deg, rgba(6, 18, 36, 0.9), rgba(5, 14, 28, 0.95));
+}
+#portfolio-preview {
+  background:
+    radial-gradient(760px 380px at 50% -6%, rgba(0, 212, 255, 0.16), transparent 66%),
+    radial-gradient(700px 420px at 84% 34%, rgba(123, 47, 255, 0.12), transparent 70%),
+    linear-gradient(165deg, #050f1f 0%, #081a33 46%, #050f1f 100%);
+}
+#contact {
+  background:
+    radial-gradient(820px 420px at 50% 104%, rgba(0, 212, 255, 0.12), transparent 66%),
+    linear-gradient(180deg, rgba(4, 13, 26, 0.9), #030a14);
+}
+.news-entry {
+  background: radial-gradient(620px 300px at 50% -10%, rgba(255, 45, 63, 0.07), transparent 70%);
+}
+/* where one place ends and the next begins */
+#about::before, #expertise::before, #portfolio-preview::before, #contact::before {
+  content: ''; position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+  width: min(1180px, 92%); height: 1px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(0, 212, 255, 0.4), rgba(123, 47, 255, 0.34), transparent);
+}
+#portfolio-preview::before {
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(0, 212, 255, 0.65), rgba(123, 47, 255, 0.55), transparent);
+  box-shadow: 0 0 18px rgba(0, 212, 255, 0.35);
+  animation: v9-breathe-line 7s ease-in-out infinite;
+}
+@keyframes v9-breathe-line {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) { #portfolio-preview::before { animation: none; } }
+
+/* --- the Follow control in the wordmark slot (replaces the hexagon + name) --- */
+.nav-follow {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 7px 15px 7px 13px; border-radius: 999px;
+  border: 1px solid rgba(0, 212, 255, 0.38);
+  background: linear-gradient(135deg, rgba(0, 212, 255, 0.14), rgba(123, 47, 255, 0.12));
+  color: var(--text-primary); text-decoration: none;
+  font-family: var(--font-main); font-weight: 700; font-size: 0.92rem; letter-spacing: 0.02em;
+  box-shadow: 0 0 16px rgba(0, 212, 255, 0.18);
+  transition: box-shadow 0.35s ease, border-color 0.35s ease, transform 0.35s ease;
+}
+.nav-follow:hover, .nav-follow:focus-visible {
+  border-color: rgba(0, 212, 255, 0.8);
+  box-shadow: 0 0 24px rgba(0, 212, 255, 0.45);
+  transform: translateY(-1px);
+}
+.nav-follow-bell {
+  display: inline-flex; width: 18px; height: 18px; color: var(--primary);
+  transform-origin: 50% 12%;
+  animation: nav-bell 5s ease-in-out infinite;
+}
+.nav-follow-bell svg { width: 100%; height: 100%; display: block; }
+@keyframes nav-bell {
+  0%, 64%, 100% { transform: rotate(0deg); }
+  72% { transform: rotate(8deg); }
+  80% { transform: rotate(-6deg); }
+  88% { transform: rotate(3deg); }
+  94% { transform: rotate(0deg); }
+}
+@media (max-width: 768px) {
+  .nav-follow { padding: 6px 12px 6px 10px; font-size: 0.84rem; gap: 6px; }
+  .nav-follow-bell { width: 16px; height: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .nav-follow-bell { animation: none; } }
+
+/* --- the signup panel behind the Follow control --- */
+.follow-pop { position: fixed; z-index: 2600; left: var(--fp-x, 18px); top: var(--fp-y, 84px); }
+.follow-pop[hidden] { display: none; }
+.follow-card {
+  position: relative; width: min(340px, calc(100vw - 28px));
+  padding: 18px 18px 16px; border-radius: 18px;
+  background: linear-gradient(180deg, #081426, #050e1c);
+  border: 1px solid rgba(0, 212, 255, 0.28);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 26px rgba(0, 212, 255, 0.12);
+}
+.fp-close {
+  position: absolute; top: 10px; inset-inline-end: 10px; width: 32px; height: 32px;
+  border-radius: 50%; border: 1px solid var(--border); background: rgba(0, 212, 255, 0.06);
+  color: var(--text-primary); font-size: 1.1rem; line-height: 1; cursor: pointer;
+}
+.fp-title { margin: 0 0 4px; font-size: 1.05rem; color: var(--text-primary); }
+.fp-sub { margin: 0 0 12px; font-size: 0.82rem; color: var(--text-muted); }
+.fp-label {
+  display: block; font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--text-muted); margin: 10px 0 5px;
+}
+#fp-name, #fp-email, #fp-phone {
+  width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
+  background: rgba(4, 13, 26, 0.9); color: var(--text-primary);
+  font-family: var(--font-main); font-size: 0.92rem;
+}
+#fp-name:focus, #fp-email:focus, #fp-phone:focus {
+  outline: none; border-color: rgba(0, 212, 255, 0.65); box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.12);
+}
+#fp-email[aria-invalid="true"], #fp-phone[aria-invalid="true"] { border-color: rgba(255, 90, 90, 0.7); }
+.fp-consent { margin: 10px 0 12px; font-size: 0.74rem; line-height: 1.55; color: var(--text-muted); }
+.fp-submit {
+  width: 100%; padding: 11px 16px; border-radius: 999px; border: none; cursor: pointer;
+  font-family: var(--font-main); font-weight: 700; font-size: 0.95rem; color: #04101f;
+  background: var(--gradient-primary); box-shadow: 0 0 18px rgba(0, 212, 255, 0.35);
+  transition: var(--transition);
+}
+.fp-submit:disabled { opacity: 0.7; cursor: default; }
+.fp-status { margin: 10px 0 0; font-size: 0.8rem; min-height: 1em; }
+.fp-status.is-error { color: #ff8a8a; }
+.fp-status.is-ok { color: #6ef0b0; }
+.fp-status.is-sending { color: var(--text-muted); }
+#fp-form.is-done .fp-submit { background: linear-gradient(135deg, #00e08a, #00d4ff); }
+@media (max-width: 768px) {
+  .follow-pop { left: 0; right: 0; top: auto; bottom: 0; }
+  .follow-card { width: 100%; border-radius: 20px 20px 0 0; padding: 18px 16px 22px; }
+}
+
+/* --- interests: compact chips, multi-select is the default --- */
+.fp-fieldset { border: 0; padding: 0; margin: 12px 0 0; }
+.fp-fieldset .fp-label { margin: 0 0 7px; }
+.fp-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+.fp-chip { position: relative; display: inline-flex; align-items: center; }
+.fp-chip input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.fp-chip span {
+  display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px;
+  border: 1px solid var(--border); background: rgba(0, 212, 255, 0.05);
+  color: var(--text-secondary); font-size: 0.8rem; font-weight: 600; cursor: pointer;
+  transition: var(--transition);
+}
+.fp-chip span::before {
+  content: ''; width: 13px; height: 13px; border-radius: 4px;
+  border: 1.5px solid rgba(0, 212, 255, 0.45); flex: 0 0 auto;
+}
+.fp-chip input:checked + span {
+  border-color: rgba(0, 212, 255, 0.75); background: rgba(0, 212, 255, 0.16);
+  color: var(--text-primary); box-shadow: 0 0 14px rgba(0, 212, 255, 0.18);
+}
+.fp-chip input:checked + span::before {
+  content: '✓'; font-size: 10px; line-height: 13px; text-align: center;
+  color: #04101f; background: var(--primary); border-color: var(--primary);
+}
+.fp-chip input:focus-visible + span { outline: 2px solid rgba(0, 212, 255, 0.6); outline-offset: 2px; }
+/* --- delivery time: two segments, nothing else --- */
+.fp-seg { display: flex; border: 1px solid var(--border); border-radius: 999px; overflow: hidden; }
+.fp-seg label { position: relative; flex: 1 1 0; }
+.fp-seg input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.fp-seg span {
+  display: block; text-align: center; padding: 8px 10px; font-size: 0.82rem; font-weight: 600;
+  color: var(--text-secondary); cursor: pointer; transition: var(--transition);
+}
+.fp-seg input:checked + span { background: var(--gradient-primary); color: #04101f; }
+.fp-seg input:focus-visible + span { outline: 2px solid rgba(0, 212, 255, 0.6); outline-offset: -2px; }
+@media (max-width: 768px) {
+  .fp-chip span { padding: 6px 10px; font-size: 0.76rem; }
+  .follow-card { max-height: 84vh; overflow-y: auto; }
+}
+
+/* honeypot: present for bots, out of the way for people, never widens the page */
+.fp-hp, .follow-hp { position: absolute; left: -1px; top: -1px; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none; }
+
+
+/* =====================================================================
+   v10 (Dec 2026) — the phone pass
+   1. the assistant panel is measured against the visible screen (not
+      100vh, which on a phone is taller than what you can see), so its
+      header can never be pushed off the top and its input can never sit
+      under the browser toolbar.
+   2. the close control is a labelled 48px button instead of a bare glyph.
+   3. every tap target on a phone is at least 40px, and the floating
+      buttons dock at the bottom in landscape too instead of landing on
+      the hero portrait.
+   ===================================================================== */
+@media (max-width: 768px), (max-height: 560px) {
+  .ai-chat-modal, .ai-chat-modal.has-mark {
+    top: auto;
+    right: 10px;
+    bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+    width: min(420px, calc(100vw - 20px));
+    max-height: calc(100vh - 190px);
+    max-height: calc(100svh - 190px);
+  }
+  body.rtl-mode .ai-chat-modal { right: auto; left: 10px; }
+  .chat-header { position: sticky; top: 0; z-index: 3; flex: 0 0 auto; }
+  .chat-input-area { flex: 0 0 auto; }
+  .chat-mark { height: 112px; }
+  .chat-close {
+    min-width: 48px; min-height: 48px; padding: 0 14px; gap: 8px;
+    border-radius: 24px; border: 0;
+    background: linear-gradient(135deg, #00d4ff, #7b2fff);
+    color: #04101d; font-size: 1.05rem; font-weight: 700;
+    box-shadow: 0 6px 18px rgba(0, 212, 255, 0.35);
+  }
+  .chat-close .chat-close-txt { display: inline; font-size: 0.82rem; font-weight: 700; }
+}
+
+.chat-close-txt { display: none; }
+
+@media (max-width: 768px) {
+  /* phone tap targets */
+  .nav-face { width: 40px; height: 40px; margin-inline-end: 8px; }
+  .lang-btn { min-height: 40px; }
+  .nav-toggle { width: 44px; height: 44px; }
+  .nav-follow, .follow-btn { min-height: 44px; }
+  .live-more { min-height: 40px; display: inline-flex; align-items: center; padding: 8px 10px; }
+}
+
+/* --- LinkedIn: a recognisable badge a visitor can tap, not a bare word --- */
+.social-link.li-social { color: #4aa8e0; }
+.social-link.li-social:hover {
+  color: #7cc4f0; border-color: #0a66c2;
+  box-shadow: 0 8px 20px rgba(10, 102, 194, 0.35);
+}
+.footer-li-row { margin-top: 8px; }
+.footer-li {
+  display: inline-flex; align-items: center; gap: 8px;
+  min-height: 44px; padding: 0 14px; border-radius: 999px;
+  border: 1px solid rgba(74, 168, 224, 0.45);
+  background: rgba(10, 102, 194, 0.14);
+  color: #e8f4fd; font-weight: 700; font-size: 0.85rem; text-decoration: none;
+  transition: background 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+}
+.footer-li svg { width: 18px; height: 18px; flex: 0 0 auto; }
+.footer-li:hover {
+  background: rgba(10, 102, 194, 0.3); border-color: #4aa8e0; transform: translateY(-1px);
+}
+@media (max-width: 768px) {
+  .social-link { width: 44px; height: 44px; }
+  .hero-socials { gap: 10px; }
+}
+
+/* a phone held sideways has almost no height: drop the video banner there so
+   the header, the messages and the input all fit, and the Close button stays
+   on screen */
+@media (max-height: 460px) {
+  .chat-mark { display: none; }
+  .ai-chat-modal.has-mark { max-height: calc(100svh - 96px); }
+  .chat-header { padding: 10px 14px; }
+  .chat-messages { padding: 12px 14px; }
+}
+
+/* sideways phone: the red Top News pill moves to the bottom left, above the
+   dock, so it no longer lands on his hero portrait, and it sits under the
+   assistant panel instead of on top of it */
+@media (min-width: 769px) and (max-height: 560px) {
+  .news-fab { right: auto; left: 14px; bottom: 74px; z-index: 900; }
+  body.rtl-mode .news-fab { left: auto; right: 14px; }
+}
+
+/* the top bar has to hold the Follow control, his face, three languages, the
+   theme picker and the menu button. On the narrowest phones that is wider than
+   the screen, which pushed the menu button off the right edge. Everything keeps
+   its place, at a size that fits 360px. */
+@media (max-width: 480px) {
+  .nav-container { padding-inline: 8px; }
+  .nav-follow { padding: 8px 8px; font-size: 0.72rem; gap: 4px; }
+  .nav-follow-bell svg { width: 14px; height: 14px; }
+  .nav-face { width: 36px; height: 36px; margin-inline-end: 6px; }
+  .nav-actions { gap: 4px; }
+  .lang-switcher { gap: 1px; padding: 2px; }
+  .lang-btn { min-height: 34px; padding: 0 5px; font-size: 0.66rem; }
+  .theme-select { font-size: 0.66rem; padding: 4px 0; max-width: 58px; }
+  .nav-toggle { width: 40px; height: 40px; }
+}
+
+/* ===== scroll progress: a thick blue bar down one edge ===== */
+.scroll-progress {
+  position: fixed; top: 0; bottom: 0;
+  inset-inline-start: 0; inset-inline-end: auto;
+  width: 10px; z-index: 60; pointer-events: none;
+  background: rgba(255, 255, 255, 0.045);
+}
+.scroll-progress-fill {
+  width: 100%; height: 0;
+  background: linear-gradient(180deg, #00d4ff 0%, #2f8bff 45%, #7b2fff 100%);
+  box-shadow: 0 0 14px rgba(0, 212, 255, 0.55);
+  transition: height 0.12s linear;
+  border-end-start-radius: 5px;
+}
+@media (max-width: 768px) { .scroll-progress { width: 8px; } }
+/* on a phone the docked bar owns the bottom edge, so the progress bar stops
+   above it instead of disappearing behind it */
+@media (max-width: 768px), (max-height: 560px) { .scroll-progress { bottom: 62px; } }
+
+/* =====================================================================
+   News cards in his own template (Dec 2026)
+   ===================================================================== */
+.nc {
+  position: relative; display: block; overflow: hidden;
+  margin: 0 0 18px; padding: 18px 22px 12px;
+  border-radius: 16px; border: 1px solid rgba(0, 212, 255, 0.18);
+  background:
+    radial-gradient(120% 140% at 100% 0%, rgba(0, 212, 255, 0.07), transparent 60%),
+    linear-gradient(160deg, #0a1626 0%, #071120 60%, #06101c 100%);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.35);
+  color: var(--text-primary); text-decoration: none;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+.nc:hover, .nc:focus-visible { border-color: rgba(0, 212, 255, 0.45); box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45); }
+.nc::before {
+  content: ''; position: absolute; inset-block-start: 0; inset-inline: 0; height: 2px;
+  background: linear-gradient(90deg, #00d4ff, #2f8bff, #7b2fff); opacity: 0.75;
+}
+.nc::after {
+  content: ''; position: absolute; inset-block: 0; inset-inline-end: 0; width: 3px;
+  background: linear-gradient(180deg, #00d4ff, #2f8bff 45%, #7b2fff); opacity: 0.85;
+}
+.nc-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; direction: ltr; }
+.nc-head-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.nc-num {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 30px; height: 30px; padding: 0 6px; border-radius: 9px;
+  border: 1px solid rgba(255, 209, 102, 0.5);
+  color: #ffd166; font-family: var(--font-tech); font-weight: 700; font-size: 0.85rem;
+}
+.nc-pill {
+  display: inline-flex; align-items: center; height: 30px; padding: 0 12px;
+  border-radius: 999px; font-family: var(--font-tech); font-weight: 700;
+  font-size: 0.7rem; letter-spacing: 1.2px; color: #04101d;
+}
+.nc-pill.ai { background: linear-gradient(135deg, #00d4ff, #4ea8ff); }
+.nc-pill.cyber { background: linear-gradient(135deg, #7b2fff, #b46bff); color: #f4f0ff; }
+.nc-pill.tech { background: linear-gradient(135deg, #ffd166, #ffb020); }
+.nc-pill.pdf { background: #ff2d3f; color: #fff; }
+.nc-cta {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; padding: 0 20px; border-radius: 12px;
+  background: linear-gradient(135deg, #ff2d3f, #ff5a3d); color: #fff;
+  font-weight: 800; font-size: 0.85rem; white-space: nowrap;
+  box-shadow: 0 6px 20px rgba(255, 45, 63, 0.35);
+}
+.nc-body { display: grid; grid-template-columns: 300px 1fr; gap: 22px; align-items: start; }
+.nc[dir="rtl"] .nc-body { grid-template-columns: 1fr 300px; }
+.nc[dir="rtl"] .nc-media { order: 2; }
+.nc[dir="rtl"] .nc-text { order: 1; }
+.nc-media {
+  position: relative; height: 240px; border-radius: 14px; overflow: hidden;
+  border: 2px solid #ffd166;
+  box-shadow: 0 0 20px rgba(255, 209, 102, 0.35), inset 0 0 24px rgba(255, 209, 102, 0.12);
+  background: radial-gradient(80% 80% at 50% 40%, #0d1d31, #06101c);
+  display: flex; align-items: center; justify-content: center;
+}
+.nc-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.nc-media.is-empty img.nc-mark {
+  width: 86px; height: 86px; border-radius: 50%; object-fit: cover; opacity: 0.62;
+  box-shadow: 0 0 26px rgba(0, 212, 255, 0.35); border: 1px solid rgba(0, 212, 255, 0.4);
+}
+.nc-title { font-size: 1.22rem; line-height: 1.65; font-weight: 800; color: #fff; margin: 0 0 10px; }
+.nc-excerpt {
+  font-size: 0.92rem; line-height: 1.9; color: #b9cbdd; margin: 0 0 14px;
+  display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;
+}
+.nc-boxes { display: flex; flex-wrap: wrap; gap: 10px; }
+.nc-box {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 40px; padding: 6px 14px; border-radius: 10px;
+  border: 1px solid rgba(0, 212, 255, 0.45); background: rgba(0, 212, 255, 0.05);
+  color: #9fc2dd; font-size: 0.74rem; line-height: 1.4; text-align: center;
+}
+.nc-foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; direction: ltr;
+  margin-top: 16px; padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.09); font-size: 0.74rem;
+}
+.nc-handle { color: #ff6b6b; font-weight: 700; letter-spacing: 0.02em; }
+.nc-sign { color: #ffd166; font-weight: 700; }
+
+@media (max-width: 768px) {
+  .nc { padding: 14px 14px 10px; border-radius: 14px; margin-bottom: 14px; }
+  .nc-body, .nc[dir="rtl"] .nc-body { grid-template-columns: 1fr; gap: 12px; }
+  .nc-media, .nc[dir="rtl"] .nc-media { order: 1; height: 172px; }
+  .nc-text, .nc[dir="rtl"] .nc-text { order: 2; }
+  .nc-title { font-size: 1.02rem; line-height: 1.7; }
+  .nc-excerpt { font-size: 0.9rem; line-height: 1.85; -webkit-line-clamp: 5; }
+  .nc-cta { min-height: 42px; padding: 0 14px; font-size: 0.8rem; }
+  .nc-boxes { display: flex; flex-wrap: wrap; gap: 8px; }
+  .nc-box { flex: 1 1 30%; min-width: 0; padding: 6px 8px; font-size: 0.7rem; }
+  .nc-boxes .nc-box:first-child { flex: 1 1 100%; }
+  .nc-media.is-empty, .nc[dir="rtl"] .nc-media.is-empty { height: 132px; }
+}
+
+
+.news-summary img#ns-img { display: none !important; }
+.news-summary .ns-links a {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 46px; padding: 0 18px; border-radius: 12px;
+  font-weight: 800; font-size: 0.86rem;
+  border-color: rgba(0, 212, 255, 0.45); color: #e8f4fd;
+}
+
+/* =====================================================================
+   Follow control: the visual top-left of the header, both directions
+   ===================================================================== */
+.navbar .nav-container { direction: ltr; }
+html[dir="rtl"] .navbar .nav-logo,
+html[dir="rtl"] .navbar .nav-follow,
+html[dir="rtl"] .navbar .nav-links { direction: rtl; }
+/* the action group keeps its own left-to-right order in Arabic too, so the menu
+   button always sits in the far right corner, well away from the Follow pill,
+   and the language buttons always read EN · AR · FR */
+.navbar .nav-actions { direction: ltr; }
+.navbar .nav-container { padding-left: 30px; padding-right: 24px; }
+html[dir="rtl"] .navbar .nav-container { padding-left: 24px; padding-right: 30px; }
+@media (max-width: 768px) {
+  .navbar .nav-container { padding-left: 12px; padding-right: 8px; gap: 4px; }
+  html[dir="rtl"] .navbar .nav-container { padding-left: 8px; padding-right: 12px; }
+}
+@media (max-width: 400px) {
+  .navbar .nav-container { gap: 2px; }
+  .lang-switcher .lang-btn { padding: 5px 7px; }
+}
+
+/* --- the panel: channel and time as two simple choices --- */
+.fp-field { margin: 0; }
+.follow-card [hidden] { display: none !important; }
+.fp-seg span { padding: 9px 8px; }
+@media (max-width: 400px) {
+  .fp-seg span { font-size: 0.76rem; padding: 9px 4px; }
+}
+
+/* =====================================================================
+   His shield in the corner of every news card
+   ===================================================================== */
+.nc-shield {
+  flex: 0 0 auto; display: block; width: 46px; height: 40px;
+  object-fit: cover; object-position: center;
+  border-radius: 9px;
+  border: 1px solid rgba(0, 212, 255, 0.32);
+  box-shadow: 0 0 12px rgba(0, 212, 255, 0.18);
+  background: #0b1626;
+}
+@media (max-width: 768px) {
+  .nc-shield { width: 40px; height: 35px; border-radius: 8px; }
+}
+
+/* the WhatsApp note: what it will be, and that it is not live yet */
+.fp-note { margin: 8px 0 0; font-size: 0.72rem; line-height: 1.55; color: var(--text-muted); }
