@@ -240,11 +240,13 @@
           </div>
         </div>
         <div class="about-visual fade-in">
-          <div class="about-card-3d">
-            <div class="card-inner"><div class="card-front">
-              <img src="images/portrait-plain.jpg" alt="Dr. Ramy Yousry" class="about-photo"/>
-              <div class="card-glow"></div>
-            </div></div>
+          <div class="about-card-3d" id="about-card">
+            <div class="about-media">
+              <video class="about-video is-on" poster="images/poster-artificial-intelligence.jpg" muted playsinline preload="auto" width="960" height="540" aria-label="Artificial Intelligence"><source src="images/title-artificial-intelligence.mp4" type="video/mp4"/></video>
+              <video class="about-video" poster="images/poster-cybersecurity.jpg" muted playsinline preload="none" width="960" height="540" aria-label="Cybersecurity"><source src="images/title-cybersecurity.mp4" type="video/mp4"/></video>
+              <video class="about-video" poster="images/poster-digital-transformation.jpg" muted playsinline preload="none" width="960" height="540" aria-label="Digital Transformation"><source src="images/title-digital-transformation.mp4" type="video/mp4"/></video>
+              <video class="about-video" poster="images/poster-information-technology.jpg" muted playsinline preload="none" width="960" height="540" aria-label="Information Technology"><source src="images/title-information-technology.mp4" type="video/mp4"/></video>
+            </div>
             <div class="floating-tag tag-1"><span>🛡️</span><span>Cybersecurity</span></div>
             <div class="floating-tag tag-2"><span>🤖</span><span>AI Governance</span></div>
             <div class="floating-tag tag-3"><span>🎓</span><span>Int'l Trainer</span></div>
@@ -534,7 +536,7 @@
       <div class="chat-msg bot"><div class="msg-bubble coming-soon" id="ai-coming">🚧 This feature is under development. Coming soon with advanced AI!</div></div>
       <div class="chat-msg bot">
         <div class="quick-actions">
-          <button class="quick-btn" id="ai-register-btn" onclick="document.getElementById('ai-chat-modal').classList.remove('active');document.getElementById('contact').scrollIntoView({behavior:'smooth'})">📝 Register My Info</button>
+          <button class="quick-btn" id="ai-register-btn" onclick="document.getElementById('ai-chat-modal').style.display='none';document.getElementById('contact').scrollIntoView({behavior:'smooth'})">📝 Register My Info</button>
           <a href="https://wa.me/14489958107" target="_blank" class="quick-btn" id="ai-wa-btn">💬 Direct WhatsApp</a>
         </div>
       </div>
@@ -551,6 +553,7 @@
   <script src="script.js"></script>
   <script src="site-data.js"></script>
   <script src="follow-submit.js"></script>
+  <script src="about-reels.js" defer></script>
   <script src="follow-nav.js"></script>
   <script src="feeds.js"></script>
   <script>

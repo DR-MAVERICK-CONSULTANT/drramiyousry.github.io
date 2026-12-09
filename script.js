@@ -416,10 +416,12 @@ function initAIChat() {
 
   if (!btn || !modal) return;
 
-  btn.addEventListener('click', () => modal.classList.add('active'));
-  closeBtn?.addEventListener('click', () => modal.classList.remove('active'));
+  const openChat = () => { modal.classList.add('active'); modal.style.display = 'flex'; };
+  const closeChat = () => { modal.style.display = 'none'; };
+  btn.addEventListener('click', openChat);
+  closeBtn?.addEventListener('click', closeChat);
   document.addEventListener('click', e => {
-    if (!modal.contains(e.target) && !btn.contains(e.target)) modal.classList.remove('active');
+    if (!modal.contains(e.target) && !btn.contains(e.target)) closeChat();
   });
 
   const chatReady = AI_CHAT_WEBAPP_URL && AI_CHAT_WEBAPP_URL.startsWith('https://script.google.com/');

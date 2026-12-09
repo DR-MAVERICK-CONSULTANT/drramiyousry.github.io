@@ -1499,3 +1499,66 @@ html[dir="rtl"] .navbar .nav-container { padding-left: 24px; padding-right: 30px
 
 /* the WhatsApp note: what it will be, and that it is not live yet */
 .fp-note { margin: 8px 0 0; font-size: 0.72rem; line-height: 1.55; color: var(--text-muted); }
+
+
+
+/* ===== r9 (Dec 2026): closing the assistant must be instant and reliable =====
+   The panel is closed by toggling its own display, never by removing the open class,
+   because dropping that class on a phone wedges the render of the blurred fixed layer
+   and the panel appears not to close. Open still animates in, and stops dead under
+   prefers-reduced-motion. */
+.ai-chat-modal { backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+.ai-chat-modal.active { animation: ai-panel-in .18s ease-out both; }
+@keyframes ai-panel-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) { .ai-chat-modal.active { animation: none; } }
+
+/* ===== r10 (Dec 2026): the about card keeps its credentials, not a portrait =====
+   The photo is gone, so the visual column becomes a compact credential panel: the
+   same three tags, stacked and centred on the same card surface, no ratio box left. */
+.about-card-3d {
+  padding-bottom: 0 !important;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 12px;
+  padding: 26px 22px;
+  border: 1px solid var(--border); border-radius: 20px;
+  background: var(--bg-glass);
+  box-shadow: 0 18px 50px rgba(0, 212, 255, 0.10);
+}
+.about-card-3d .floating-tag {
+  position: static !important; inset: auto !important;
+  animation: none !important; margin: 0;
+  white-space: nowrap; font-size: 0.9rem; padding: 9px 16px;
+}
+@media (max-width: 768px) {
+  .about-card-3d { padding: 18px 14px; gap: 8px; }
+  .about-card-3d .floating-tag { font-size: 0.82rem; padding: 7px 12px; }
+}
+
+/* ===== r11 (Dec 2026): the about card carries the three title clips =====
+   One 16:9 clip on the card surface, the three credential tags in a row under
+   it, and the same panel border and glow as before. */
+.about-card-3d {
+  display: flex; flex-wrap: wrap; justify-content: center; align-items: center;
+  gap: 10px; padding: 14px 14px 18px;
+}
+.about-media {
+  position: relative; flex: 0 0 100%; width: 100%;
+  aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden;
+  background: #08111c; box-shadow: inset 0 0 0 1px var(--border);
+}
+.about-video {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; opacity: 0; transition: opacity .6s ease;
+}
+.about-video.is-on { opacity: 1; }
+.about-card-3d .floating-tag { font-size: 0.82rem; padding: 7px 12px; }
+@media (prefers-reduced-motion: reduce) {
+  .about-video { transition: none; }
+}
+@media (max-width: 768px) {
+  .about-card-3d { padding: 10px 10px 14px; gap: 8px; }
+  .about-card-3d .floating-tag { font-size: 0.78rem; padding: 6px 10px; }
+}
