@@ -136,9 +136,7 @@
   <!-- ===== HERO ===== -->
   <section class="hero" id="hero">
     <div class="hero-bg" aria-hidden="true">
-      <video id="hero-bg-video" muted loop playsinline preload="none" poster="poster-neural.jpg" aria-hidden="true" tabindex="-1">
-        <source src="hero-neural.mp4" type="video/mp4"/>
-      </video>
+      <canvas id="hero-net"></canvas>
     </div>
     <div class="hero-grid-overlay"></div>
     <div class="hero-content">
@@ -155,6 +153,10 @@
       <h1 class="hero-name" id="hero-name">Dr. Ramy Yousry M. A. Hashem</h1>
       <p class="hero-title" id="hero-title">AI Governance &middot; Cybersecurity &middot; Training</p>
       <p class="hero-subtitle" id="hero-subtitle">Cambridge Certified International Trainer</p>
+      <button class="hero-ask" id="hero-ask" type="button" aria-haspopup="dialog" aria-controls="ai-chat-modal">
+        <span class="hero-ask-dot" aria-hidden="true"></span>
+        <span class="hero-ask-text" data-en="Ask the assistant about my work" data-ar="اسأل المساعد عن أعمالي" data-fr="Interroger l'assistant sur mon travail">Ask the assistant about my work</span>
+      </button>
       <div class="hero-stats">
         <div class="stat-item">
           <span class="stat-num" data-target="25">25</span><span>+</span>
@@ -196,6 +198,38 @@
     <div class="hero-scroll-indicator">
       <div class="scroll-dot"></div>
       <span id="hero-scroll">Scroll Down</span>
+    </div>
+  </section>
+
+  <!-- ===== INSIDE: BOOKS + ARTICLES ===== -->
+  <section class="inside-band" id="inside" aria-labelledby="inside-h">
+    <div class="container">
+      <div class="inside-head">
+        <span class="section-tag" data-en="Inside the site" data-ar="داخل الموقع" data-fr="À l'intérieur">Inside the site</span>
+        <h2 class="inside-h" id="inside-h" data-en="Books and writing" data-ar="مؤلفات وكتابات" data-fr="Livres et écrits">Books and writing</h2>
+      </div>
+      <div class="inside-grid">
+        <a class="inside-tile inside-tile-books" href="books.html">
+          <span class="inside-media">
+            <img src="images/books/legal-structure-digital-state-cover.jpg" alt="" width="585" height="795" loading="lazy" decoding="async"/>
+          </span>
+          <span class="inside-text">
+            <span class="inside-kicker" data-en="Books" data-ar="المؤلفات" data-fr="Livres">Books</span>
+            <span class="inside-line" data-en="Two books on law and technology, with their covers and a short description of each." data-ar="كتابان في القانون والتقنية، بغلافيهما وتعريف قصير بكل منهما." data-fr="Deux livres sur le droit et la technologie, avec leurs couvertures et une courte présentation de chacun.">Two books on law and technology, with their covers and a short description of each.</span>
+            <span class="inside-go" data-en="Open the books" data-ar="افتح صفحة المؤلفات" data-fr="Ouvrir les livres">Open the books</span>
+          </span>
+        </a>
+        <a class="inside-tile inside-tile-articles" href="articles.html">
+          <span class="inside-media">
+            <img src="images/articles/forum-egypt-eleqtisade.jpg" alt="" width="1000" height="625" loading="lazy" decoding="async"/>
+          </span>
+          <span class="inside-text">
+            <span class="inside-kicker" data-en="Articles and talks" data-ar="المقالات والمشاركات" data-fr="Articles et interventions">Articles and talks</span>
+            <span class="inside-line" data-en="Nine published pieces, each with the outlet that carried it and a link to read it." data-ar="تسع مقالات منشورة، مع المنبر الذي نشرها ورابط لقراءتها." data-fr="Neuf articles publiés, avec le média qui les a repris et un lien pour les lire.">Nine published pieces, each with the outlet that carried it and a link to read it.</span>
+            <span class="inside-go" data-en="Open the articles" data-ar="افتح صفحة المقالات" data-fr="Ouvrir les articles">Open the articles</span>
+          </span>
+        </a>
+      </div>
     </div>
   </section>
 
@@ -566,6 +600,7 @@
 
   <script src="phone-codes.js" defer></script>
   <script src="i18n.js" defer></script>
+  <script src="hero-net.js" defer></script>
   <script src="script.js" defer></script>
   <script src="site-data.js" defer></script>
   <script src="follow-submit.js" defer></script>

@@ -1611,6 +1611,14 @@ body .hero-photo-wrapper { transform: none; }
 }
 .hero .hero-grid-overlay { opacity: .28; }
 .hero .hero-content { position: relative; z-index: 2; }
+/* a long name should not leave one short word on its own line */
+.hero .hero-name { text-wrap: balance; }
+/* on a phone the portrait sits above the name and was clipping the first
+   letter of it: the name starts below the circle, in every language */
+@media (max-width: 768px) {
+  .hero .hero-photo-wrapper { margin-bottom: 0; }
+  .hero .hero-name { margin-top: 18px; }
+}
 
 .hero .hero-badge {
   border-radius: 100px;
@@ -1905,4 +1913,152 @@ html[dir="rtl"] .input-wrapper.phone-wrap .phone-code {
 html[dir="rtl"] .input-wrapper.phone-wrap input#phone { border-radius: 11px 0 0 11px; }
 @media (max-width: 420px) {
   .input-wrapper.phone-wrap .phone-code { max-width: 112px; font-size: 0.8rem; padding: 12px 6px; }
+}
+
+/* ===== inside the site: books + articles, right under the hero ===== */
+.inside-band { position: relative; padding: 6px 0 34px; }
+.inside-head { text-align: center; margin: 0 0 20px; }
+.inside-h { font-size: clamp(1.3rem, 2.6vw, 1.85rem); font-weight: 800; color: var(--text-primary); margin: 10px 0 0; line-height: 1.3; }
+.inside-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.inside-tile {
+  display: grid; grid-template-columns: 158px 1fr; gap: 16px; align-items: center;
+  padding: 14px; border: 1px solid var(--border); border-radius: 18px;
+  background: var(--bg-glass); text-decoration: none; color: inherit;
+  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+}
+.inside-tile:hover, .inside-tile:focus-visible {
+  transform: translateY(-2px); border-color: rgba(0, 212, 255, 0.45);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.38);
+}
+.inside-media { display: block; height: 172px; border-radius: 12px; overflow: hidden; background: rgba(4, 13, 26, 0.6); }
+.inside-media img { width: 100%; height: 100%; display: block; object-fit: cover; }
+/* the cover is portrait: shown whole on its own plate, never cropped */
+.inside-tile-books .inside-media { background: linear-gradient(180deg, rgba(8, 22, 40, 0.9), rgba(4, 13, 26, 0.9)); }
+.inside-tile-books .inside-media img { object-fit: contain; padding: 7px; }
+.inside-text { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.inside-kicker { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--primary); }
+.inside-line { font-size: 0.9rem; line-height: 1.6; color: var(--text-secondary); }
+.inside-go { font-size: 0.86rem; font-weight: 700; color: var(--primary); margin-top: 2px; }
+.inside-go::after { content: ' \2192'; display: inline-block; }
+html[dir="rtl"] .inside-go::after { content: ' \2190'; }
+.inside-tile:hover .inside-go { text-decoration: underline; }
+body.light-mode .inside-tile { background: #fff; box-shadow: 0 8px 22px rgba(12, 32, 60, 0.1); }
+body.light-mode .inside-media { background: #eef4f9; }
+body.light-mode .inside-tile-books .inside-media { background: linear-gradient(180deg, #f4f8fb, #e8eff6); }
+@media (max-width: 860px) {
+  .inside-band { padding: 4px 0 26px; }
+  .inside-head { margin-bottom: 16px; }
+  .inside-grid { grid-template-columns: 1fr; gap: 12px; }
+  .inside-tile { grid-template-columns: 92px 1fr; gap: 12px; padding: 12px; border-radius: 16px; }
+  .inside-media { height: 116px; border-radius: 10px; }
+  .inside-line { font-size: 0.85rem; }
+  .inside-go { font-size: 0.82rem; }
+}
+
+/* the assistant is offered in the hero, not only at the foot of the page:
+   a quiet line under the name and title, not a third pill */
+.hero .hero-ask {
+  display: inline-flex; align-items: center; gap: 9px; margin: 14px 0 0;
+  padding: 7px 15px 7px 13px; border-radius: 100px; cursor: pointer;
+  border: 1px dashed rgba(0, 212, 255, 0.42);
+  background: rgba(6, 20, 30, 0.34);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  color: var(--text-secondary); font-family: var(--font-main);
+  font-size: 0.86rem; font-weight: 600; line-height: 1.2;
+  transition: border-color 0.22s ease, color 0.22s ease, background 0.22s ease;
+}
+.hero .hero-ask:hover, .hero .hero-ask:focus-visible {
+  border-color: rgba(0, 212, 255, 0.9); color: var(--text-primary);
+  background: rgba(0, 212, 255, 0.1);
+}
+.hero .hero-ask-dot {
+  width: 8px; height: 8px; border-radius: 50%; flex: 0 0 auto;
+  background: #38e1ff; box-shadow: 0 0 10px #38e1ff;
+  animation: askPulse 2.6s ease-in-out infinite;
+}
+@keyframes askPulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.55; transform: scale(0.82); } }
+@media (prefers-reduced-motion: reduce) { .hero .hero-ask-dot { animation: none; } }
+@media (max-width: 768px) {
+  .hero .hero-ask { font-size: 0.8rem; padding: 6px 13px 6px 11px; margin-top: 12px; }
+}
+body.light-mode .hero .hero-ask { background: rgba(255, 255, 255, 0.82); border-color: rgba(0, 112, 140, 0.45); color: #23414f; }
+body.light-mode .hero .hero-ask:hover, body.light-mode .hero .hero-ask:focus-visible { border-color: rgba(0, 112, 140, 0.9); color: #0d2a34; }
+
+/* feeds.css sets .hero-content to position:static, which dropped its z-index,
+   so the clip and its scrim painted OVER the hero text and buttons. Putting the
+   content back above them restores the real brightness of the subtitle and the
+   primary button. */
+.hero .hero-content { position: relative !important; z-index: 3 !important; }
+
+/* =====================================================================
+   HERO BACKGROUND: THE NETWORK
+   Drawn on a canvas inside .hero-bg, which is absolutely positioned inside the
+   hero and the hero clips its overflow. So the network is bounded by the hero
+   section: it does not extend behind the sections below and it does not follow
+   the scroll. A poster image sits under the canvas for the moment before the
+   first frame, or if canvas is unavailable.
+   ===================================================================== */
+.hero .hero-bg { background: #03070d url(poster-neural.jpg) center/cover no-repeat; }
+.hero .hero-bg canvas { display: block; width: 100%; height: 100%; }
+body.light-mode .hero .hero-bg { background-color: #eef5fa; }
+/* a soft scrim so the name and the buttons keep their contrast over the nodes */
+.hero .hero-bg::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(90% 70% at 50% 46%, rgba(3, 7, 13, 0.1), rgba(3, 7, 13, 0.55) 100%);
+}
+body.light-mode .hero .hero-bg::after {
+  background: radial-gradient(90% 70% at 50% 46%, rgba(238, 245, 250, 0.15), rgba(238, 245, 250, 0.6) 100%);
+}
+
+/* the phone layout: the portrait sat on the first letter of the name. This
+   rule lives at the end of the file because an earlier .hero .hero-name rule
+   would otherwise win on order. */
+@media (max-width: 768px) {
+  .hero .hero-name { margin-top: 20px; }
+  .hero .hero-photo-wrapper { margin-bottom: 0; }
+}
+
+/* On a phone the portrait belongs above the name, centred, the way the design
+   had it. feeds.css pins it fixed to the corner, which put it beside the
+   subtitle and against the end of the name. */
+@media (max-width: 768px) {
+  .hero .hero-photo-wrapper {
+    position: static !important; inset: auto !important;
+    margin: 0 auto 12px !important; z-index: 1 !important;
+    width: 84px !important; height: 84px !important;
+  }
+  .hero .hero-photo-wrapper::before { display: none !important; }
+  .hero .hero-photo { width: 84px !important; height: 84px !important; }
+  .hero .hero-name { margin-top: 0 !important; }
+}
+
+/* On a phone the mascot is fixed to the viewport and the hero is taller than
+   the screen, so he landed on the social row and the CTAs. While the hero is
+   on screen he steps aside; he comes back as soon as the visitor scrolls past
+   it, which is where the design puts him anyway. Desktop is untouched. */
+/* the compact pass below brought the social row back above the dock, so the
+   mascot no longer needs to step aside while the hero is on screen */
+@media (max-width: 768px) {
+  .mascot-stage { transition: opacity 0.25s ease; }
+}
+
+/* Phone hero, compact pass: the hero grew taller than the screen, which pushed
+   the social row under the floating dock. Everything below tightens the same
+   elements rather than adding padding, which cannot move top-anchored content. */
+@media (max-width: 768px) {
+  .hero { padding-top: calc(var(--top-bar-height, 44px) + var(--nav-height, 64px) - 10px) !important; }
+  .hero-content { gap: 2px !important; }
+  .hero-badge { margin-bottom: 4px !important; font-size: 0.62rem !important; padding: 4px 9px !important; }
+  .hero .hero-photo-wrapper { width: 66px !important; height: 66px !important; margin: 0 auto 6px !important; }
+  .hero .hero-photo { width: 66px !important; height: 66px !important; }
+  .hero .hero-name { font-size: clamp(1.15rem, 5.4vw, 1.55rem) !important; margin: 0 0 4px !important; }
+  .hero .hero-title { font-size: 0.82rem !important; margin: 0 0 2px !important; }
+  .hero .hero-subtitle { font-size: 0.78rem !important; margin: 0 !important; }
+  .hero .hero-ask { margin-top: 8px !important; padding: 5px 11px 5px 9px !important; font-size: 0.74rem !important; }
+  .hero-stats { margin: 8px auto !important; padding: 4px 10px !important; gap: 2px !important; }
+  .hero-stats .stat-num { font-size: 1.45rem !important; }
+  .hero-stats .stat-label { font-size: 0.62rem !important; }
+  .hero-cta { margin-top: 2px !important; gap: 6px !important; }
+  .hero-cta .btn-primary, .hero-cta .btn-secondary { padding: 9px 16px !important; font-size: 0.84rem !important; }
+  .hero-socials { margin-top: 8px !important; }
 }

@@ -443,7 +443,86 @@ function initAIChat() {
     if (!btn || !btn.contains(e.target)) { if (!modal.contains(e.target)) closeChat(); }
   });
   /* Pip, or any other control, opens and closes the panel through these */
+  /* One id per browser session, so the assistant can cap how many messages a
+     single visitor gets without storing anything that identifies them. */
+  function chatSessionId_() {
+    try {
+      var k = 'drr_chat_session';
+      var v = sessionStorage.getItem(k);
+      if (!v) {
+        v = (window.crypto && crypto.randomUUID)
+          ? crypto.randomUUID()
+          : 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+        sessionStorage.setItem(k, v);
+      }
+      return v;
+    } catch (e) {
+      return '';
+    }
+  }
+
+  /* ---- the hero network ------------------------------------------------
+     Drawn inside the hero only. Mounted once, re-mounted when the theme or the
+     width changes, paused while the hero is off screen, and frozen to a still
+     frame when the visitor asks for reduced motion. */
+  (function heroNetwork() {
+    var canvas = document.getElementById('hero-net');
+    if (!canvas || !window.DRRNet) return;
+    var reduce = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+    var mounted = null;
+    var timer = 0;
+
+    function theme() {
+      return document.body.classList.contains('light-mode') ? 'light' : 'dark';
+    }
+    function mount() {
+      if (!canvas.getBoundingClientRect().width) return;
+      window.DRRNet.pause();
+      mounted = window.DRRNet.mount(canvas, { theme: theme(), seed: 20261211 });
+      if (reduce && reduce.matches) {
+        window.DRRNet.still(0);
+      } else {
+        window.DRRNet.play();
+      }
+    }
+    function remount() {
+      clearTimeout(timer);
+      timer = setTimeout(mount, 120);
+    }
+
+    mount();
+    window.addEventListener('resize', remount);
+    if (reduce && reduce.addEventListener) reduce.addEventListener('change', mount);
+    if (window.MutationObserver) {
+      new MutationObserver(remount).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    }
+    if (window.IntersectionObserver) {
+      new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (reduce && reduce.matches) return;
+          if (e.isIntersecting) window.DRRNet.play(); else window.DRRNet.pause();
+          /* the walking mascot is fixed to the viewport, so on a phone it lands
+             on the hero's social row while the hero is on screen. Mark the
+             state and let the stylesheet keep him out of the way. */
+          document.body.classList.toggle('hero-in-view', e.isIntersecting);
+        });
+      }, { threshold: 0 }).observe(document.querySelector('.hero'));
+    }
+  })();
+
   window.openAIChat = openChat;
+
+  /* the hero invitation opens the same chat as the floating entry points */
+  var heroAsk = document.getElementById('hero-ask');
+  if (heroAsk) {
+    heroAsk.addEventListener('click', function (e) {
+      e.preventDefault();
+      /* the document-level outside-click handler would close it again in the
+         same gesture, so the press stops here */
+      e.stopPropagation();
+      openChat();
+    });
+  }
   window.closeAIChat = closeChat;
 
   const chatReady = AI_CHAT_WEBAPP_URL && AI_CHAT_WEBAPP_URL.startsWith('https://script.google.com/');
@@ -475,7 +554,7 @@ function initAIChat() {
         method: 'POST',
         // text/plain keeps this a "simple" CORS request to Apps Script.
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ action: 'chat', message: text, lang: currentLang })
+        body: JSON.stringify({ action: 'chat', message: text, lang: currentLang, session: chatSessionId_() })
       });
 
       const data = await response.json();
