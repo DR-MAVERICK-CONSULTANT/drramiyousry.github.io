@@ -22,26 +22,31 @@
     + '  <div class="follow-card" role="dialog" aria-modal="false" aria-labelledby="fp-title">'
     + '    <button class="fp-close" id="fp-close" type="button" aria-label="Close">&times;</button>'
     + '    <h3 class="fp-title" id="fp-title" data-en="Follow the news" data-ar="تابع الأخبار" data-fr="Suivre l\'actualité">Follow the news</h3>'
-    + '    <p class="fp-sub" data-en="His AI and cyber news summary, set up the way you prefer." data-ar="ملخص أخبار الذكاء الاصطناعي والأمن السيبراني، بالشكل اللي يناسبك." data-fr="Son résumé d\'actualités IA et cybersécurité, selon vos préférences.">His AI and cyber news summary, set up the way you prefer.</p>'
+    + '    <p class="fp-sub" data-en="His AI and cyber news summary, set up the way you prefer." data-ar="ملخص أخبار الذكاء الاصطناعي والأمن السيبراني بالشكل الذي يناسبك." data-fr="Son résumé d\'actualités IA et cybersécurité, selon vos préférences.">His AI and cyber news summary, set up the way you prefer.</p>'
     + '    <form id="fp-form" novalidate>'
+    + '      <div class="fp-fields" id="fp-fields">'
     + '      <div class="fp-hp" aria-hidden="true"><label for="fp-website">Website</label><input id="fp-website" name="website" type="text" tabindex="-1" autocomplete="off"/></div>'
     + '      <label class="fp-label" for="fp-name" data-en="Name" data-ar="الاسم" data-fr="Nom">Name</label>'
     + '      <input id="fp-name" name="name" type="text" autocomplete="name" placeholder="Your name"/>'
     + '      <fieldset class="fp-fieldset">'
     + '        <legend class="fp-label" data-en="Preferred channel" data-ar="الطريقة المفضلة" data-fr="Canal préféré">Preferred channel</legend>'
     + '        <div class="fp-seg" id="fp-channel">'
-    + '          <label><input type="radio" name="channel" value="email" checked/><span data-en="Email" data-ar="إيميل" data-fr="E-mail">Email</span></label>'
-    + '          <label><input type="radio" name="channel" value="whatsapp"/><span data-en="WhatsApp · coming soon" data-ar="واتساب · قريبًا" data-fr="WhatsApp · bientôt">WhatsApp · coming soon</span></label>'
+    + '          <label><input type="radio" name="channel" value="email" checked/><span data-en="Email" data-ar="بريد إلكتروني" data-fr="E-mail">Email</span></label>'
+    + '          <label><input type="radio" name="channel" value="whatsapp"/><span data-en="WhatsApp" data-ar="واتساب" data-fr="WhatsApp">WhatsApp</span></label>'
     + '        </div>'
     + '      </fieldset>'
     + '      <div class="fp-field" id="fp-email-field">'
-    + '        <label class="fp-label" for="fp-email" data-en="Email" data-ar="الإيميل" data-fr="E-mail">Email</label>'
+    + '        <label class="fp-label" for="fp-email" data-en="Email" data-ar="البريد الإلكتروني" data-fr="E-mail">Email</label>'
     + '        <input id="fp-email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com"/>'
     + '      </div>'
     + '      <div class="fp-field" id="fp-phone-field" hidden>'
     + '        <label class="fp-label" for="fp-phone" data-en="WhatsApp number" data-ar="رقم الواتساب" data-fr="Numéro WhatsApp">WhatsApp number</label>'
-    + '        <input id="fp-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+20 100 000 0000"/>'
-    + '        <p class="fp-note" data-en="WhatsApp will be a weekly summary. It is coming soon and not available yet." data-ar="واتساب هيبقى ملخص أسبوعي. لسه مش متاح، جاي قريبًا." data-fr="WhatsApp portera un résumé hebdomadaire. Bientôt disponible, pas encore actif.">WhatsApp will be a weekly summary. It is coming soon and not available yet.</p>'
+    + '        <div class="fp-phone-wrap">'
+    + '          <label class="fp-sr" for="fp-phone-code" data-en="Country code" data-ar="كود الدولة" data-fr="Indicatif pays">Country code</label>'
+    + '          <select id="fp-phone-code" class="phone-code"><option value="+20">مصر +20</option></select>'
+    + '          <input id="fp-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+20 000 000 000"/>'
+    + '        </div>'
+    + '        <p class="fp-note" data-en="One summary a week on WhatsApp." data-ar="ملخص واحد كل أسبوع على واتساب." data-fr="Un résumé par semaine sur WhatsApp.">One summary a week on WhatsApp.</p>'
     + '      </div>'
     + '      <fieldset class="fp-fieldset">'
     + '        <legend class="fp-label" data-en="Preferred time" data-ar="الوقت المفضل" data-fr="Heure préférée">Preferred time</legend>'
@@ -52,11 +57,19 @@
     + '        </div>'
     + '      </fieldset>'
     + '      <fieldset class="fp-fieldset">'
-    + '        <legend class="fp-label" data-en="Interests (pick one or more)" data-ar="الاهتمامات (اختار واحد أو أكتر)" data-fr="Centres d\'intérêt (un ou plusieurs)">Interests (pick one or more)</legend>'
+    + '        <legend class="fp-label" data-en="Interest (pick one)" data-ar="الاهتمام (اختيار واحد)" data-fr="Intérêt (un seul choix)">Interest (pick one)</legend>'
     + '        <div class="fp-chips" id="fp-chips"></div>'
     + '      </fieldset>'
-    + '      <p class="fp-consent" data-en="By sending your details you will get the news and summaries, and you can unsubscribe at any time." data-ar="بإرسال بياناتك هتوصلك الأخبار والملخصات، وتقدر تلغي الاشتراك في أي وقت." data-fr="En envoyant vos informations, vous recevrez les actualités et les résumés, et vous pouvez vous désabonner à tout moment.">By sending your details you will get the news and summaries, and you can unsubscribe at any time.</p>'
+    + '      <p class="fp-consent" data-en="By sending your details you will get the news and summaries, and you can unsubscribe at any time." data-ar="بإرسال بياناتك تصلك الأخبار والملخصات، ويمكنك إلغاء الاشتراك في أي وقت." data-fr="En envoyant vos informations, vous recevrez les actualités et les résumés, et vous pouvez vous désabonner à tout moment.">By sending your details you will get the news and summaries, and you can unsubscribe at any time.</p>'
     + '      <button class="fp-submit" id="fp-submit" type="submit" data-en="Follow" data-ar="متابعة" data-fr="Suivre">Follow</button>'
+    + '      </div>'
+    + '      <div class="fp-success" id="fp-success" hidden>'
+    + '        <div class="fp-success-mark" aria-hidden="true">✓</div>'
+    + '        <h4 class="fp-success-title" id="fp-success-title"></h4>'
+    + '        <p class="fp-success-line" id="fp-success-line"></p>'
+    + '        <p class="fp-success-hint" id="fp-success-hint"></p>'
+    + '        <button class="fp-success-close" id="fp-success-close" type="button">Close</button>'
+    + '      </div>'
     + '      <p class="fp-status" id="fp-status" role="status" aria-live="polite"></p>'
     + '    </form>'
     + '  </div>'
@@ -65,7 +78,7 @@
   /* the Follow control's own styles. feeds.css already carries them on the
      feed pages, so this copy is only written into pages that do not load it
      (expertise, experience, certifications, conferences, portfolio). */
-  var STYLE = ".nav-follow {\n  display: inline-flex; align-items: center; gap: 8px;\n  padding: 7px 15px 7px 13px; border-radius: 999px;\n  border: 1px solid rgba(0, 212, 255, 0.38);\n  background: linear-gradient(135deg, rgba(0, 212, 255, 0.14), rgba(123, 47, 255, 0.12));\n  color: var(--text-primary); text-decoration: none;\n  font-family: var(--font-main); font-weight: 700; font-size: 0.92rem; letter-spacing: 0.02em;\n  box-shadow: 0 0 16px rgba(0, 212, 255, 0.18);\n  transition: box-shadow 0.35s ease, border-color 0.35s ease, transform 0.35s ease;\n}\n.nav-follow:hover, .nav-follow:focus-visible {\n  border-color: rgba(0, 212, 255, 0.8);\n  box-shadow: 0 0 24px rgba(0, 212, 255, 0.45);\n  transform: translateY(-1px);\n}\n.nav-follow-bell {\n  display: inline-flex; width: 18px; height: 18px; color: var(--primary);\n  transform-origin: 50% 12%;\n  animation: nav-bell 5s ease-in-out infinite;\n}\n.nav-follow-bell svg { width: 100%; height: 100%; display: block; }\n@keyframes nav-bell {\n  0%, 64%, 100% { transform: rotate(0deg); }\n  72% { transform: rotate(8deg); }\n  80% { transform: rotate(-6deg); }\n  88% { transform: rotate(3deg); }\n  94% { transform: rotate(0deg); }\n}\n@media (max-width: 768px) {\n  .nav-follow { padding: 6px 12px 6px 10px; font-size: 0.84rem; gap: 6px; }\n  .nav-follow-bell { width: 16px; height: 16px; }\n}\n@media (prefers-reduced-motion: reduce) { .nav-follow-bell { animation: none; } }\n.follow-pop { position: fixed; z-index: 2600; left: var(--fp-x, 18px); top: var(--fp-y, 84px); }\n.follow-pop[hidden] { display: none; }\n.follow-card {\n  position: relative; width: min(340px, calc(100vw - 28px));\n  padding: 18px 18px 16px; border-radius: 18px;\n  background: linear-gradient(180deg, #081426, #050e1c);\n  border: 1px solid rgba(0, 212, 255, 0.28);\n  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 26px rgba(0, 212, 255, 0.12);\n}\n.fp-close {\n  position: absolute; top: 10px; inset-inline-end: 10px; width: 32px; height: 32px;\n  border-radius: 50%; border: 1px solid var(--border); background: rgba(0, 212, 255, 0.06);\n  color: var(--text-primary); font-size: 1.1rem; line-height: 1; cursor: pointer;\n}\n.fp-title { margin: 0 0 4px; font-size: 1.05rem; color: var(--text-primary); }\n.fp-sub { margin: 0 0 12px; font-size: 0.82rem; color: var(--text-muted); }\n.fp-label {\n  display: block; font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase;\n  color: var(--text-muted); margin: 10px 0 5px;\n}\n#fp-name, #fp-email, #fp-phone {\n  width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);\n  background: rgba(4, 13, 26, 0.9); color: var(--text-primary);\n  font-family: var(--font-main); font-size: 0.92rem;\n}\n#fp-name:focus, #fp-email:focus, #fp-phone:focus {\n  outline: none; border-color: rgba(0, 212, 255, 0.65); box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.12);\n}\n#fp-email[aria-invalid=\"true\"], #fp-phone[aria-invalid=\"true\"] { border-color: rgba(255, 90, 90, 0.7); }\n.fp-consent { margin: 10px 0 12px; font-size: 0.74rem; line-height: 1.55; color: var(--text-muted); }\n.fp-submit {\n  width: 100%; padding: 11px 16px; border-radius: 999px; border: none; cursor: pointer;\n  font-family: var(--font-main); font-weight: 700; font-size: 0.95rem; color: #04101f;\n  background: var(--gradient-primary); box-shadow: 0 0 18px rgba(0, 212, 255, 0.35);\n  transition: var(--transition);\n}\n.fp-submit:disabled { opacity: 0.7; cursor: default; }\n.fp-status { margin: 10px 0 0; font-size: 0.8rem; min-height: 1em; }\n.fp-status.is-error { color: #ff8a8a; }\n.fp-status.is-ok { color: #6ef0b0; }\n.fp-status.is-sending { color: var(--text-muted); }\n#fp-form.is-done .fp-submit { background: linear-gradient(135deg, #00e08a, #00d4ff); }\n@media (max-width: 768px) {\n  .follow-pop { left: 0; right: 0; top: auto; bottom: 0; }\n  .follow-card { width: 100%; border-radius: 20px 20px 0 0; padding: 18px 16px 22px; }\n}\n.fp-fieldset { border: 0; padding: 0; margin: 12px 0 0; }\n.fp-fieldset .fp-label { margin: 0 0 7px; }\n.fp-chips { display: flex; flex-wrap: wrap; gap: 7px; }\n.fp-chip { position: relative; display: inline-flex; align-items: center; }\n.fp-chip input { position: absolute; opacity: 0; width: 1px; height: 1px; }\n.fp-chip span {\n  display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px;\n  border: 1px solid var(--border); background: rgba(0, 212, 255, 0.05);\n  color: var(--text-secondary); font-size: 0.8rem; font-weight: 600; cursor: pointer;\n  transition: var(--transition);\n}\n.fp-chip span::before {\n  content: ''; width: 13px; height: 13px; border-radius: 4px;\n  border: 1.5px solid rgba(0, 212, 255, 0.45); flex: 0 0 auto;\n}\n.fp-chip input:checked + span {\n  border-color: rgba(0, 212, 255, 0.75); background: rgba(0, 212, 255, 0.16);\n  color: var(--text-primary); box-shadow: 0 0 14px rgba(0, 212, 255, 0.18);\n}\n.fp-chip input:checked + span::before {\n  content: '✓'; font-size: 10px; line-height: 13px; text-align: center;\n  color: #04101f; background: var(--primary); border-color: var(--primary);\n}\n.fp-chip input:focus-visible + span { outline: 2px solid rgba(0, 212, 255, 0.6); outline-offset: 2px; }\n.fp-seg { display: flex; border: 1px solid var(--border); border-radius: 999px; overflow: hidden; }\n.fp-seg label { position: relative; flex: 1 1 0; }\n.fp-seg input { position: absolute; opacity: 0; width: 1px; height: 1px; }\n.fp-seg span {\n  display: block; text-align: center; padding: 8px 10px; font-size: 0.82rem; font-weight: 600;\n  color: var(--text-secondary); cursor: pointer; transition: var(--transition);\n}\n.fp-seg input:checked + span { background: var(--gradient-primary); color: #04101f; }\n.fp-seg input:focus-visible + span { outline: 2px solid rgba(0, 212, 255, 0.6); outline-offset: -2px; }\n@media (max-width: 768px) {\n  .fp-chip span { padding: 6px 10px; font-size: 0.76rem; }\n  .follow-card { max-height: 84vh; overflow-y: auto; }\n}\n.fp-hp, .follow-hp { position: absolute; left: -1px; top: -1px; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none; }\n.navbar .nav-container { direction: ltr; }\nhtml[dir=\"rtl\"] .navbar .nav-logo,\nhtml[dir=\"rtl\"] .navbar .nav-follow,\nhtml[dir=\"rtl\"] .navbar .nav-links { direction: rtl; }\n.navbar .nav-actions { direction: ltr; }\n.navbar .nav-container { padding-left: 30px; padding-right: 24px; }\nhtml[dir=\"rtl\"] .navbar .nav-container { padding-left: 24px; padding-right: 30px; }\n@media (max-width: 768px) {\n  .navbar .nav-container { padding-left: 12px; padding-right: 8px; gap: 4px; }\n  html[dir=\"rtl\"] .navbar .nav-container { padding-left: 8px; padding-right: 12px; }\n}\n@media (max-width: 400px) {\n  .navbar .nav-container { gap: 2px; }\n  .lang-switcher .lang-btn { padding: 5px 7px; }\n}\n.fp-field { margin: 0; }\n.follow-card [hidden] { display: none !important; }\n.fp-seg span { padding: 9px 8px; }\n@media (max-width: 400px) {\n  .fp-seg span { font-size: 0.76rem; padding: 9px 4px; }\n}";
+  var STYLE = ".nav-follow {\n  display: inline-flex; align-items: center; gap: 8px;\n  padding: 7px 15px 7px 13px; border-radius: 999px;\n  border: 1px solid rgba(0, 212, 255, 0.38);\n  background: linear-gradient(135deg, rgba(0, 212, 255, 0.14), rgba(123, 47, 255, 0.12));\n  color: var(--text-primary); text-decoration: none;\n  font-family: var(--font-main); font-weight: 700; font-size: 0.92rem; letter-spacing: 0.02em;\n  box-shadow: 0 0 16px rgba(0, 212, 255, 0.18);\n  transition: box-shadow 0.35s ease, border-color 0.35s ease, transform 0.35s ease;\n}\n.nav-follow:hover, .nav-follow:focus-visible {\n  border-color: rgba(0, 212, 255, 0.8);\n  box-shadow: 0 0 24px rgba(0, 212, 255, 0.45);\n  transform: translateY(-1px);\n}\n.nav-follow-bell {\n  display: inline-flex; width: 18px; height: 18px; color: var(--primary);\n  transform-origin: 50% 12%;\n  animation: nav-bell 5s ease-in-out infinite;\n}\n.nav-follow-bell svg { width: 100%; height: 100%; display: block; }\n@keyframes nav-bell {\n  0%, 64%, 100% { transform: rotate(0deg); }\n  72% { transform: rotate(8deg); }\n  80% { transform: rotate(-6deg); }\n  88% { transform: rotate(3deg); }\n  94% { transform: rotate(0deg); }\n}\n@media (max-width: 768px) {\n  .nav-follow { padding: 6px 12px 6px 10px; font-size: 0.84rem; gap: 6px; }\n  .nav-follow-bell { width: 16px; height: 16px; }\n}\n@media (prefers-reduced-motion: reduce) { .nav-follow-bell { animation: none; } }\n.follow-pop { position: fixed; z-index: 2600; left: var(--fp-x, 18px); top: var(--fp-y, 84px); }\n.follow-pop[hidden] { display: none; }\n.follow-card {\n  position: relative; width: min(340px, calc(100vw - 28px));\n  padding: 18px 18px 16px; border-radius: 18px;\n  background: linear-gradient(180deg, #081426, #050e1c);\n  border: 1px solid rgba(0, 212, 255, 0.28);\n  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 26px rgba(0, 212, 255, 0.12);\n}\n.fp-close {\n  position: absolute; top: 10px; inset-inline-end: 10px; width: 32px; height: 32px;\n  border-radius: 50%; border: 1px solid var(--border); background: rgba(0, 212, 255, 0.06);\n  color: var(--text-primary); font-size: 1.1rem; line-height: 1; cursor: pointer;\n}\n.fp-title { margin: 0 0 4px; font-size: 1.05rem; color: var(--text-primary); }\n.fp-sub { margin: 0 0 12px; font-size: 0.82rem; color: var(--text-muted); }\n.fp-label {\n  display: block; font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase;\n  color: var(--text-muted); margin: 10px 0 5px;\n}\n#fp-name, #fp-email, #fp-phone {\n  width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);\n  background: rgba(4, 13, 26, 0.9); color: var(--text-primary);\n  font-family: var(--font-main); font-size: 0.92rem;\n}\n#fp-name:focus, #fp-email:focus, #fp-phone:focus {\n  outline: none; border-color: rgba(0, 212, 255, 0.65); box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.12);\n}\n#fp-email[aria-invalid=\"true\"], #fp-phone[aria-invalid=\"true\"] { border-color: rgba(255, 90, 90, 0.7); }\n.fp-consent { margin: 10px 0 12px; font-size: 0.74rem; line-height: 1.55; color: var(--text-muted); }\n.fp-submit {\n  width: 100%; padding: 11px 16px; border-radius: 999px; border: none; cursor: pointer;\n  font-family: var(--font-main); font-weight: 700; font-size: 0.95rem; color: #04101f;\n  background: var(--gradient-primary); box-shadow: 0 0 18px rgba(0, 212, 255, 0.35);\n  transition: var(--transition);\n}\n.fp-submit:disabled { opacity: 0.7; cursor: default; }\n.fp-status { margin: 10px 0 0; font-size: 0.8rem; min-height: 1em; }\n.fp-status.is-error { color: #ff8a8a; }\n.fp-status.is-ok { color: #6ef0b0; }\n.fp-status.is-sending { color: var(--text-muted); }\n#fp-form.is-done .fp-submit { background: linear-gradient(135deg, #00e08a, #00d4ff); }\n@media (max-width: 768px) {\n  .follow-pop { left: 0; right: 0; top: auto; bottom: 0; }\n  .follow-card { width: 100%; border-radius: 20px 20px 0 0; padding: 18px 16px 22px; }\n}\n.fp-fieldset { border: 0; padding: 0; margin: 12px 0 0; }\n.fp-fieldset .fp-label { margin: 0 0 7px; }\n.fp-chips { display: flex; flex-wrap: wrap; gap: 7px; }\n.fp-chip { position: relative; display: inline-flex; align-items: center; }\n.fp-chip input { position: absolute; opacity: 0; width: 1px; height: 1px; }\n.fp-chip span {\n  display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px;\n  border: 1px solid var(--border); background: rgba(0, 212, 255, 0.05);\n  color: var(--text-secondary); font-size: 0.8rem; font-weight: 600; cursor: pointer;\n  transition: var(--transition);\n}\n.fp-chip span::before {\n  content: ''; width: 13px; height: 13px; border-radius: 4px;\n  border: 1.5px solid rgba(0, 212, 255, 0.45); flex: 0 0 auto;\n}\n.fp-chip input:checked + span {\n  border-color: rgba(0, 212, 255, 0.75); background: rgba(0, 212, 255, 0.16);\n  color: var(--text-primary); box-shadow: 0 0 14px rgba(0, 212, 255, 0.18);\n}\n.fp-chip input:checked + span::before {\n  content: '✓'; font-size: 10px; line-height: 13px; text-align: center;\n  color: #04101f; background: var(--primary); border-color: var(--primary);\n}\n.fp-chip input:focus-visible + span { outline: 2px solid rgba(0, 212, 255, 0.6); outline-offset: 2px; }\n/* one sector only: the chip reads as a radio, not a tick box */\n.fp-chip input[type='radio'] + span::before { border-radius: 50%; }\n.fp-chip input[type='radio']:checked + span::before { content: '\u25cf'; font-size: 9px; line-height: 13px; }\n.fp-success { text-align: center; padding: 8px 2px 2px; }\n.fp-success-mark { width: 46px; height: 46px; margin: 0 auto 10px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.35rem; color: #04101f; background: linear-gradient(135deg, #00e08a, #00d4ff); box-shadow: 0 0 22px rgba(0, 224, 138, 0.35); }\n.fp-success-title { margin: 0 0 6px; font-size: 1rem; color: var(--text-primary); }\n.fp-success-line { margin: 0 0 7px; font-size: 0.92rem; font-weight: 700; color: #6ef0b0; }\n.fp-success-hint { margin: 0 0 12px; font-size: 0.78rem; line-height: 1.55; color: var(--text-muted); }\n.fp-success-close { width: 100%; padding: 10px 16px; border-radius: 999px; cursor: pointer; border: 1px solid rgba(0, 212, 255, 0.45); background: rgba(0, 212, 255, 0.08); color: var(--text-primary); font-family: var(--font-main); font-weight: 700; font-size: 0.9rem; }\n.fp-success-close:hover, .fp-success-close:focus-visible { border-color: rgba(0, 212, 255, 0.85); }\n.fp-seg { display: flex; border: 1px solid var(--border); border-radius: 999px; overflow: hidden; }\n.fp-seg label { position: relative; flex: 1 1 0; }\n.fp-seg input { position: absolute; opacity: 0; width: 1px; height: 1px; }\n.fp-seg span {\n  display: block; text-align: center; padding: 8px 10px; font-size: 0.82rem; font-weight: 600;\n  color: var(--text-secondary); cursor: pointer; transition: var(--transition);\n}\n.fp-seg input:checked + span { background: var(--gradient-primary); color: #04101f; }\n.fp-seg input:focus-visible + span { outline: 2px solid rgba(0, 212, 255, 0.6); outline-offset: -2px; }\n@media (max-width: 768px) {\n  .fp-chip span { padding: 6px 10px; font-size: 0.76rem; }\n  .follow-card { max-height: 84vh; overflow-y: auto; }\n}\n.fp-phone-wrap { display: flex; align-items: stretch; gap: 0; direction: ltr; }\n.fp-phone-wrap .phone-code {\n  flex: 0 0 auto; max-width: 128px; border-radius: 10px 0 0 10px;\n  border: 1px solid var(--border); border-right: 0;\n  background: rgba(0, 212, 255, 0.06); color: var(--text-secondary);\n  font-family: var(--font-main); font-size: 0.86rem; padding: 10px 6px; cursor: pointer;\n}\n.fp-phone-wrap input#fp-phone { border-radius: 0 10px 10px 0; flex: 1 1 auto; min-width: 0; direction: ltr; }\nhtml[dir=\"rtl\"] .fp-phone-wrap { direction: rtl; }\nhtml[dir=\"rtl\"] .fp-phone-wrap .phone-code { border-radius: 0 10px 10px 0; border-right: 1px solid var(--border); border-left: 0; }\nhtml[dir=\"rtl\"] .fp-phone-wrap input#fp-phone { border-radius: 10px 0 0 10px; }\n.fp-hp, .follow-hp { position: absolute; left: -1px; top: -1px; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none; }\n.navbar .nav-container { direction: ltr; }\nhtml[dir=\"rtl\"] .navbar .nav-logo,\nhtml[dir=\"rtl\"] .navbar .nav-follow,\nhtml[dir=\"rtl\"] .navbar .nav-links { direction: rtl; }\n.navbar .nav-actions { direction: ltr; }\n.navbar .nav-container { padding-left: 30px; padding-right: 24px; }\nhtml[dir=\"rtl\"] .navbar .nav-container { padding-left: 24px; padding-right: 30px; }\n@media (max-width: 768px) {\n  .navbar .nav-container { padding-left: 12px; padding-right: 8px; gap: 4px; }\n  html[dir=\"rtl\"] .navbar .nav-container { padding-left: 8px; padding-right: 12px; }\n}\n@media (max-width: 400px) {\n  .navbar .nav-container { gap: 2px; }\n  .lang-switcher .lang-btn { padding: 5px 7px; }\n}\n.fp-field { margin: 0; }\n.follow-card [hidden] { display: none !important; }\n.fp-seg span { padding: 9px 8px; }\n@media (max-width: 400px) {\n  .fp-seg span { font-size: 0.76rem; padding: 9px 4px; }\n}";
 
   /* on a phone the wordmark gives way to the pill, the same way it does on the
      homepage, so the menu button keeps its corner */
@@ -94,6 +107,21 @@
       var v = n.getAttribute('data-' + l) || n.getAttribute('data-en');
       if (v) n.textContent = v;
     });
+    var nI = document.getElementById('fp-name');
+    var eI = document.getElementById('fp-email');
+    if (nI) nI.placeholder = l === 'ar' ? 'اسمك' : (l === 'fr' ? 'Votre nom' : 'Your name');
+    if (eI) eI.placeholder = l === 'fr' ? 'vous@exemple.com' : 'you@example.com';
+    if (window.DRRPhoneCodes) window.DRRPhoneCodes.fillAll();
+  }
+
+  /* the panel turns up on pages that do not load phone-codes.js themselves */
+  function ensureCodes() {
+    if (window.DRRPhoneCodes) { window.DRRPhoneCodes.fillAll(); return; }
+    var sc = document.createElement('script');
+    sc.src = 'phone-codes.js';
+    sc.async = true;
+    sc.onload = function () { if (window.DRRPhoneCodes) window.DRRPhoneCodes.fillAll(); };
+    document.head.appendChild(sc);
   }
 
   function build() {
@@ -121,6 +149,12 @@
     Array.prototype.forEach.call(document.querySelectorAll('.lang-btn'), function (b) {
       b.addEventListener('click', function () { setTimeout(localize, 60); });
     });
+    /* the page sets <html lang> after this runs, so follow it: placeholders and
+       the country list are not covered by the data- attributes */
+    try {
+      new MutationObserver(function () { localize(); })
+        .observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+    } catch (e) {}
   }
 
   function wire() {
@@ -131,6 +165,7 @@
     var nameI = document.getElementById('fp-name');
     var emailI = document.getElementById('fp-email');
     var phoneI = document.getElementById('fp-phone');
+    var codeSel = document.getElementById('fp-phone-code');
     var emailField = document.getElementById('fp-email-field');
     var phoneField = document.getElementById('fp-phone-field');
     var submit = document.getElementById('fp-submit');
@@ -138,6 +173,15 @@
     var closeBtn = document.getElementById('fp-close');
     var consentEl = form.querySelector('.fp-consent');
     var lastFocus = null;
+    var fields = document.getElementById('fp-fields');
+    var successBox = document.getElementById('fp-success');
+    var successTitle = document.getElementById('fp-success-title');
+    var successLine = document.getElementById('fp-success-line');
+    var successHint = document.getElementById('fp-success-hint');
+    var successClose = document.getElementById('fp-success-close');
+    var sending = false;   /* one submit in flight, whatever the button says */
+    var autoClose = 0;
+    var chosen = '';
 
     /* one array drives the chips: drop an entry to drop a chip */
     var INTERESTS = [
@@ -153,7 +197,7 @@
         var l = document.createElement('label');
         l.className = 'fp-chip';
         var inp = document.createElement('input');
-        inp.type = 'checkbox'; inp.name = 'interests'; inp.value = it.id;
+        inp.type = 'radio'; inp.name = 'interest'; inp.value = it.id;
         if (i === 0) inp.checked = true;
         var sp = document.createElement('span');
         sp.setAttribute('data-en', it.en);
@@ -174,6 +218,7 @@
       var wa = channel() === 'whatsapp';
       emailField.hidden = wa;
       phoneField.hidden = !wa;
+      if (wa) ensureCodes();
       if (moveFocus) { (wa ? phoneI : emailI).focus(); }
     }
     form.addEventListener('change', function (e) {
@@ -191,16 +236,71 @@
       pop.style.setProperty('--fp-x', Math.round(r.left) + 'px');
       pop.style.setProperty('--fp-y', Math.round(r.bottom + 10) + 'px');
     }
+    /* back to the form: what the panel shows every time it opens, and what the
+       success block leaves behind when the visitor closes it */
+    function resetPanel() {
+      if (autoClose) { clearTimeout(autoClose); autoClose = 0; }
+      if (successBox) successBox.hidden = true;
+      if (fields) fields.hidden = false;
+      form.classList.remove('is-done');
+      form.removeAttribute('aria-busy');
+      submit.disabled = false;
+      submit.textContent = msg('Follow', 'متابعة', 'Suivre');
+      setStatus('', '');
+    }
+
+    /* the sector's own name, in the visitor's language */
+    function sectorName(id) {
+      var lg = lang();
+      for (var i = 0; i < INTERESTS.length; i++) {
+        if (INTERESTS[i].id === id) {
+          return lg === 'ar' ? INTERESTS[i].ar : (lg === 'fr' ? INTERESTS[i].fr : INTERESTS[i].en);
+        }
+      }
+      return id;
+    }
+
+    /* a real success: the form gives way to a block that names the sector, says
+       it can be changed by following again with the same email, closes itself
+       in a few seconds and offers its own Close button */
+    function showSuccess(updated) {
+      var name = sectorName(chosen);
+      setStatus('', '');
+      if (fields) fields.hidden = true;
+      if (successBox) successBox.hidden = false;
+      form.classList.add('is-done');
+      form.removeAttribute('aria-busy');
+      if (successTitle) {
+        successTitle.textContent = updated
+          ? msg('Sector updated', 'تم تغيير القسم', 'Secteur mis à jour')
+          : msg('You are on the list', 'تم! أنت الآن في القائمة', 'C\'est fait, vous êtes inscrit');
+      }
+      if (successLine) {
+        successLine.textContent = msg('You chose: ' + name, 'القسم الذي اخترته: ' + name, 'Secteur choisi : ' + name);
+      }
+      if (successHint) {
+        successHint.textContent = msg(
+          'You can change it any time: follow again with the same email and pick another sector.',
+          'يمكنك تغييره في أي وقت: تابع مرة أخرى بنفس البريد الإلكتروني واختر قسمًا آخر.',
+          'Vous pouvez le changer à tout moment : suivez à nouveau avec le même e-mail et choisissez un autre secteur.'
+        );
+      }
+      if (successClose) successClose.textContent = msg('Close', 'إغلاق', 'Fermer');
+      if (autoClose) clearTimeout(autoClose);
+      autoClose = setTimeout(function () { autoClose = 0; close(); }, 6000);
+    }
+
     function open() {
       lastFocus = document.activeElement;
+      resetPanel();
       place();
       pop.hidden = false;
       pop.setAttribute('aria-hidden', 'false');
       btn.setAttribute('aria-expanded', 'true');
-      setStatus('', '');
       (channel() === 'whatsapp' ? phoneI : emailI).focus();
     }
     function close() {
+      if (autoClose) { clearTimeout(autoClose); autoClose = 0; }
       pop.hidden = true;
       pop.setAttribute('aria-hidden', 'true');
       btn.setAttribute('aria-expanded', 'false');
@@ -208,6 +308,7 @@
     }
     btn.addEventListener('click', function (e) { e.stopPropagation(); if (pop.hidden) open(); else close(); });
     closeBtn.addEventListener('click', close);
+    if (successClose) successClose.addEventListener('click', close);
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !pop.hidden) close(); });
     document.addEventListener('click', function (e) {
       if (!pop.hidden && !pop.contains(e.target) && !btn.contains(e.target)) close();
@@ -220,28 +321,40 @@
     window.addEventListener('scroll', function () { if (!pop.hidden) place(); }, { passive: true });
 
     var MSG = {
-      get bad() { return msg('Enter a valid email', 'اكتب إيميل صحيح', 'Saisissez un e-mail valide'); },
-      get badPhone() { return msg('Enter a valid WhatsApp number', 'اكتب رقم واتساب صحيح', 'Saisissez un numéro WhatsApp valide'); },
+      get bad() { return msg('Enter a valid email', 'أدخل بريدًا إلكترونيًا صحيحًا', 'Saisissez un e-mail valide'); },
+      get badPhone() { return msg('Enter a valid WhatsApp number', 'أدخل رقم واتساب صحيحًا', 'Saisissez un numéro WhatsApp valide'); },
       get sending() { return msg('Sending...', '...جارٍ الإرسال', 'Envoi...'); },
-      get ok() { return msg('Done! Check your inbox to confirm.', 'تم! بص على إيميلك لتأكيد الاشتراك', 'C\'est fait ! Vérifiez votre boîte pour confirmer.'); },
-      get okWa() { return msg('Done! We have your details.', 'تم! وصلتنا بياناتك.', 'C\'est fait ! Nous avons vos informations.'); },
-      get okOnList() { return msg('You are on the list.', 'انت على القائمة.', 'Vous êtes inscrit.'); },
-      get fail() { return msg('Could not send right now. Try again.', 'مش راضي يتبعت دلوقتي. حاول تاني', 'Envoi impossible pour le moment. Réessayez.'); },
-      get noInterest() { return msg('Pick at least one interest', 'اختار اهتمام واحد على الأقل', 'Choisissez au moins un centre d\'intérêt'); },
-      get done() { return msg('Done', 'تم', 'Terminé'); },
-      get retry() { return msg('Try again', 'حاول تاني', 'Réessayer'); }
+      get fail() {
+        return msg(
+          'We could not send it just now. Check your connection and press the button again. Your details are still here.',
+          'مش عارفين نبعت طلبك دلوقتي. اتأكد من النت وجرب تاني بالزرار اللي تحت، بياناتك لسه زي ما هي.',
+          'Envoi impossible pour le moment. Vérifiez votre connexion et appuyez à nouveau : vos informations sont toujours là.'
+        );
+      },
+      get busy() {
+        return msg(
+          'The form is busy right now. Wait a minute and press again.',
+          'الخدمة مشغولة شوية دلوقتي. استنى دقيقة وجرب تاني.',
+          'Le service est très sollicité. Patientez une minute et réessayez.'
+        );
+      },
+      get noInterest() { return msg('Pick one interest', 'اختر اهتمامًا واحدًا', 'Choisissez un centre d\'intérêt'); },
+      get retry() { return msg('Try again', 'أعد المحاولة', 'Réessayer'); }
     };
 
     form.addEventListener('submit', function (e) {
       e.preventDefault();
+      /* Enter in a field fires submit even when the button is disabled, so the
+         form itself refuses a second send while one is in flight */
+      if (sending) return;
       var ch = channel();
       var email = (emailI.value || '').trim();
       var phone = (phoneI.value || '').trim();
       var name = (nameI.value || '').trim();
       var timeEl = form.querySelector('input[name="time"]:checked');
       var time = timeEl ? timeEl.value : 'morning';
-      var interests = [].filter.call(form.querySelectorAll('input[name="interests"]'), function (i) { return i.checked; })
-        .map(function (i) { return i.value; });
+      var pickEl = form.querySelector('input[name="interest"]:checked');
+      var interest = pickEl ? pickEl.value : '';
 
       if (ch === 'email') {
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
@@ -260,19 +373,35 @@
           return;
         }
         phoneI.removeAttribute('aria-invalid');
+        /* typed as a national number, sent with its country code */
+        if (window.DRRPhoneCodes && codeSel) {
+          phone = window.DRRPhoneCodes.withCode(phoneI, codeSel) || phone;
+        } else if (codeSel) {
+          phone = codeSel.value + digits.replace(/^\+/, '').replace(/^0+/, '');
+        }
       }
-      if (!interests.length) { setStatus('error', MSG.noInterest); return; }
+      if (!interest) { setStatus('error', MSG.noInterest); return; }
+      chosen = interest;
 
+      sending = true;
       submit.disabled = true;
       form.classList.add('is-sending');
+      form.setAttribute('aria-busy', 'true');
       setStatus('sending', MSG.sending);
       var hp = document.getElementById('fp-website');
-      if (!window.FollowSubmit) { setStatus('error', MSG.fail); submit.disabled = false; form.classList.remove('is-sending'); return; }
+      if (!window.FollowSubmit) {
+        sending = false;
+        setStatus('error', MSG.fail);
+        submit.disabled = false;
+        form.classList.remove('is-sending');
+        form.removeAttribute('aria-busy');
+        return;
+      }
       window.FollowSubmit.submit({
         name: name,
         email: ch === 'email' ? email : '',
         phone: ch === 'whatsapp' ? phone : '',
-        interests: interests.join(','),
+        interests: interest,
         time: time,
         channel: ch,
         slot: time,
@@ -281,17 +410,18 @@
         source: location.pathname + '#nav-follow',
         website: hp ? hp.value : ''
       }).then(function (res) {
+        sending = false;
         form.classList.remove('is-sending');
-        form.classList.add('is-done');
-        setStatus('ok', ch === 'whatsapp' ? MSG.okWa : ((res && res.status === 'pending') ? MSG.ok : MSG.okOnList));
-        submit.textContent = MSG.done;
-        emailI.disabled = true; phoneI.disabled = true; nameI.disabled = true;
+        showSuccess(!!(res && res.status === 'updated'));
       }).catch(function (err) {
+        sending = false;
         var code = err && err.message;
         form.classList.remove('is-sending');
+        form.removeAttribute('aria-busy');
         setStatus('error', code === 'no_interests' ? MSG.noInterest
           : (code === 'invalid_email' ? MSG.bad
-          : (code === 'invalid_phone' ? MSG.badPhone : MSG.fail)));
+          : (code === 'invalid_phone' ? MSG.badPhone
+          : (code === 'busy' ? MSG.busy : MSG.fail))));
         submit.disabled = false;
         submit.textContent = MSG.retry;
       });

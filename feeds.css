@@ -1175,6 +1175,27 @@ a.ticker-label:focus-visible { outline: 2px solid var(--primary); outline-offset
   color: #04101f; background: var(--primary); border-color: var(--primary);
 }
 .fp-chip input:focus-visible + span { outline: 2px solid rgba(0, 212, 255, 0.6); outline-offset: 2px; }
+
+/* one sector only: the chip reads as a radio, not a tick box */
+.fp-chip input[type='radio'] + span::before { border-radius: 50%; }
+.fp-chip input[type='radio']:checked + span::before { content: '●'; font-size: 9px; line-height: 13px; }
+/* the success block that replaces the form once the follow really landed */
+.fp-success { text-align: center; padding: 8px 2px 2px; }
+.fp-success-mark {
+  width: 46px; height: 46px; margin: 0 auto 10px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.35rem; color: #04101f; background: linear-gradient(135deg, #00e08a, #00d4ff);
+  box-shadow: 0 0 22px rgba(0, 224, 138, 0.35);
+}
+.fp-success-title { margin: 0 0 6px; font-size: 1rem; color: var(--text-primary); }
+.fp-success-line { margin: 0 0 7px; font-size: 0.92rem; font-weight: 700; color: #6ef0b0; }
+.fp-success-hint { margin: 0 0 12px; font-size: 0.78rem; line-height: 1.55; color: var(--text-muted); }
+.fp-success-close {
+  width: 100%; padding: 10px 16px; border-radius: 999px; cursor: pointer;
+  border: 1px solid rgba(0, 212, 255, 0.45); background: rgba(0, 212, 255, 0.08);
+  color: var(--text-primary); font-family: var(--font-main); font-weight: 700; font-size: 0.9rem;
+}
+.fp-success-close:hover, .fp-success-close:focus-visible { border-color: rgba(0, 212, 255, 0.85); }
 /* --- delivery time: two segments, nothing else --- */
 .fp-seg { display: flex; border: 1px solid var(--border); border-radius: 999px; overflow: hidden; }
 .fp-seg label { position: relative; flex: 1 1 0; }
@@ -1650,3 +1671,8 @@ body.light-mode .ticker-item .ti-sep { color: #9aa8b8; }
 @media (max-width: 720px) {
   .ticker-item { padding: 6px 12px; margin: 0 5px; border-radius: 9px; font-size: 12.5px; }
 }
+
+/* the source's own logo in the card's image panel: contained, never stretched,
+   and only used when the article has no image of its own */
+.nc-mark.nc-logo { width: auto; max-width: 62%; max-height: 62%; object-fit: contain; }
+.nc-box-pub { white-space: nowrap; }

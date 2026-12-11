@@ -4,13 +4,13 @@
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Dr. Ramy Yousry | International Consultant in Information Technology, AI Governance & Cybersecurity</title>
-  <meta name="description" content="Dr. Ramy Yousry — International Consultant in Information Technology, AI Governance and Cybersecurity, Cambridge Certified International Trainer with 20+ years experience."/>
+  <meta name="description" content="Dr. Ramy Yousry — International Consultant in Information Technology, AI Governance and Cybersecurity, Cambridge Certified International Trainer with 25+ years experience."/>
   <meta name="keywords" content="Ramy Yousry, AI Governance, Cybersecurity, International Consultant, Trainer, Cambridge"/>
   <link rel="canonical" href="https://dr-maverick-consultant.github.io/drramiyousry.github.io/"/>
   <meta property="og:type" content="website"/>
   <meta property="og:site_name" content="Dr. Ramy Yousry"/>
   <meta property="og:title" content="Dr. Ramy Yousry | International Consultant in Information Technology, AI Governance &amp; Cybersecurity"/>
-  <meta property="og:description" content="International consultant in AI governance and cybersecurity, Cambridge certified trainer, 20+ years and 3000+ trainees."/>
+  <meta property="og:description" content="International consultant in AI governance and cybersecurity, Cambridge certified trainer, 25+ years and 3000+ trainees."/>
   <meta property="og:url" content="https://dr-maverick-consultant.github.io/drramiyousry.github.io/"/>
   <meta property="og:image" content="https://dr-maverick-consultant.github.io/drramiyousry.github.io/images/profile.jpg"/>
   <meta property="og:locale" content="en_US"/>
@@ -40,9 +40,27 @@
   <link rel="dns-prefetch" href="https://api.open-meteo.com"/>
   <link rel="dns-prefetch" href="https://ipapi.co"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@400;700;900&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet"/>
   <link rel="stylesheet" href="style.css"/>
   <link rel="stylesheet" href="feeds.css"/>
+  <link rel="stylesheet" href="dock.css"/>
+  <style>
+    /* the trainee count is still going up: one small dated line under the figure */
+    .hero .stat-item > .stat-note {
+      display: inline-flex; align-items: center; gap: 3px;
+      margin-top: 5px; font-size: 0.5rem; line-height: 1.2;
+      letter-spacing: 0.04em; white-space: nowrap;
+      color: rgba(167, 195, 214, 0.75);
+    }
+    .hero .stat-note-arrow { color: #38e1ff; font-size: 0.64rem; line-height: 1; }
+    body.light-mode .hero .stat-item > .stat-note { color: #5c7386; }
+    body.light-mode .hero .stat-note-arrow { color: #0086ad; }
+    body.rtl-mode .hero .stat-note { direction: rtl; letter-spacing: 0; }
+    @media (max-width: 767px) {
+      .hero .stat-item > .stat-note { font-size: 0.56rem; }
+    }
+  </style>
+  <link rel="stylesheet" href="mascot.css"/>
 </head>
 <body class="ltr-mode">
 
@@ -73,6 +91,7 @@
   <!-- ===== NAVBAR ===== -->
   <nav class="navbar" id="navbar">
     <div class="nav-container">
+      <a href="index.html" class="nav-logo" aria-label="Dr. Ramy Yousry — home"><span class="logo-icon">⬡</span><span class="logo-text">Dr. Ramy Yousry</span></a>
       <!-- Follow control in the wordmark slot. Change FOLLOW_URL in one place to point it at
            the newsletter, LinkedIn or WhatsApp; until he chooses, it stays inert. -->
       <button class="nav-follow" id="nav-follow" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="follow-pop">
@@ -92,12 +111,11 @@
         <li><a href="conferences.html" id="nav-conferences">Conferences</a></li>
         <li><a href="portfolio.html" id="nav-portfolio" class="nav-highlight">Portfolio</a></li>
         <li><a href="news.html" id="nav-news" data-en="News" data-ar="أخبار">News</a></li>
+        <li><a href="books.html" id="nav-books" data-en="Books" data-ar="المؤلفات" data-fr="Livres">Books</a></li>
+        <li><a href="articles.html" id="nav-articles" data-en="Articles" data-ar="المقالات والمشاركات" data-fr="Articles">Articles</a></li>
         <li><a href="#contact" id="nav-contact">Contact</a></li>
       </ul>
       <div class="nav-actions">
-        <button class="nav-face" id="nav-face" type="button" aria-label="Open the AI assistant">
-          <img class="nav-face-img" id="nav-face-img" src="images/portrait-sm.jpg" alt="" width="34" height="34" decoding="async"/>
-        </button>
         <div class="lang-switcher" id="lang-switcher">
           <button class="lang-btn active" data-lang="en">EN</button>
           <button class="lang-btn" data-lang="ar">AR</button>
@@ -117,6 +135,11 @@
 
   <!-- ===== HERO ===== -->
   <section class="hero" id="hero">
+    <div class="hero-bg" aria-hidden="true">
+      <video id="hero-bg-video" muted loop playsinline preload="none" poster="poster-neural.jpg" aria-hidden="true" tabindex="-1">
+        <source src="hero-neural.mp4" type="video/mp4"/>
+      </video>
+    </div>
     <div class="hero-grid-overlay"></div>
     <div class="hero-content">
       <div class="hero-badge">
@@ -124,26 +147,24 @@
         <span id="hero-badge">Available for International Collaboration</span>
       </div>
       <div class="hero-photo-wrapper">
-        <button class="hero-mask" id="hero-mask" type="button" aria-label="Open the AI assistant">
-          <img class="hero-mask-video" id="hero-mask-img" src="images/portrait-sm.jpg" alt="" width="240" height="401" decoding="async"/>
-        </button>
         <div class="hero-photo-ring"></div>
         <div class="hero-photo-ring ring-2"></div>
         <img src="images/profile-sm.jpg" data-full="images/profile.jpg" width="190" height="190" fetchpriority="high" decoding="async" alt="Dr. Ramy Yousry" class="hero-photo" id="hero-photo-img" role="button" tabindex="0" aria-label="Open the AI assistant"/>
         <div class="hero-photo-badge">PhD</div>
       </div>
       <h1 class="hero-name" id="hero-name">Dr. Ramy Yousry M. A. Hashem</h1>
-      <p class="hero-title" id="hero-title">International Consultant in Information Technology, AI Governance & Cybersecurity</p>
-      <p class="hero-subtitle" id="hero-subtitle">Cambridge Certified International Trainer | 20+ Years | 3000+ Trainees</p>
+      <p class="hero-title" id="hero-title">AI Governance &middot; Cybersecurity &middot; Training</p>
+      <p class="hero-subtitle" id="hero-subtitle">Cambridge Certified International Trainer</p>
       <div class="hero-stats">
         <div class="stat-item">
-          <span class="stat-num" data-target="20">20</span><span>+</span>
+          <span class="stat-num" data-target="25">25</span><span>+</span>
           <span class="stat-label" id="stat-years">Years Exp.</span>
         </div>
         <div class="stat-divider"></div>
         <div class="stat-item">
           <span class="stat-num" data-target="3000">3,000</span><span>+</span>
           <span class="stat-label" id="stat-trainees">Trainees</span>
+          <div class="stat-note" id="stat-trainees-note"><span class="stat-note-arrow" aria-hidden="true">&#8599;</span><span id="stat-trainees-note-text">as of Dec 2026</span></div>
         </div>
         <div class="stat-divider"></div>
         <div class="stat-item">
@@ -157,13 +178,10 @@
         </div>
       </div>
       <div class="hero-cta">
-        <a href="#contact" class="btn-primary" id="hero-cta1">Get In Touch</a>
-        <a href="#about" class="btn-secondary" id="hero-cta2">Learn More</a>
+        <a href="#contact" class="btn-primary" id="hero-cta1">Start a Project</a>
+        <a href="#about" class="btn-secondary" id="hero-cta2">See the Work</a>
       </div>
       <div class="hero-socials">
-        <a href="mailto:cyber.security.consultant2030@gmail.com" class="social-link" title="Email">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-        </a>
         <a href="https://wa.me/14489958107" target="_blank" class="social-link" title="WhatsApp" id="wa-social">
           <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
         </a>
@@ -239,10 +257,11 @@
       </div>
       <div class="about-grid">
         <div class="about-text fade-in">
-          <p class="about-lead" id="about-lead">PhD holder in Digital Transformation, specializing in Cyber Legislation, with over twenty years of experience designing and implementing specialized training programs in AI and Cybersecurity.</p>
+          <p class="about-lead" id="about-lead">PhD holder in Digital Transformation, specializing in Cyber Legislation, with over twenty-five years of experience designing and implementing specialized training programs in AI and Cybersecurity.</p>
           <p class="about-body" id="about-body">Cambridge-certified international trainer with an outstanding record in building technical curricula and leading training and education teams.</p>
+          <p class="about-body about-offer" id="about-consulting">Available for corporate consulting in institutional and organisational development, human-resource development, and technology and management advisory.</p>
+          <p class="about-body about-offer" id="about-fellowship">Holder of a fellowship from the Faculty of Mass Communication, Cairo University. Available for public relations and corporate communication advisory.</p>
           <div class="about-contact-grid">
-            <div class="contact-chip"><span class="chip-icon">📧</span><a href="mailto:cyber.security.consultant2030@gmail.com">cyber.security.consultant2030@gmail.com</a></div>
             <div class="contact-chip"><span class="chip-icon">🇪🇬</span><a href="tel:+201143150888">+201143150888</a></div>
             <div class="contact-chip"><span class="chip-icon">🇺🇸</span><a href="tel:+14489958107">+14489958107</a></div>
             <div class="contact-chip"><span class="chip-icon">🇬🇧</span><a href="tel:+447358890600">+447358890600</a></div>
@@ -376,10 +395,6 @@
           <h3 id="contact-info-title">Contact Information</h3>
           <div class="info-items">
             <div class="info-item">
-              <div class="info-icon">📧</div>
-              <div><strong>Email</strong><a href="mailto:cyber.security.consultant2030@gmail.com">cyber.security.consultant2030@gmail.com</a></div>
-            </div>
-            <div class="info-item">
               <div class="info-icon">📞</div>
               <div><strong>🇪🇬 Egypt</strong><a href="tel:+201143150888">+201143150888</a></div>
             </div>
@@ -420,9 +435,10 @@
             </div>
             <div class="form-group">
               <label for="phone" id="lbl-phone">Mobile Number *</label>
-              <div class="input-wrapper">
+              <div class="input-wrapper phone-wrap">
                 <span class="input-icon">📱</span>
-                <input type="tel" id="phone" name="phone" placeholder="+1 xxx xxx xxxx" required/>
+                <select id="phone-code" name="phone_code" class="phone-code" aria-label="Country code"></select>
+                <input type="tel" id="phone" name="phone" placeholder="+20 100 000 0000" required/>
               </div>
             </div>
             <div class="form-group">
@@ -484,11 +500,10 @@
         </div>
         <div class="footer-contact">
           <h4 id="footer-contact-title">Contact</h4>
-          <p>📧 <a href="mailto:cyber.security.consultant2030@gmail.com">cyber.security.consultant2030@gmail.com</a></p>
+          <p class="footer-li-row" style="margin-top:0"><a class="footer-li" href="https://www.linkedin.com/in/ramy-yousry" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn profile of Dr. Ramy Yousry" id="footer-linkedin"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg><span>LinkedIn</span></a></p>
           <p>🇪🇬 <a href="tel:+201143150888">+201143150888</a></p>
           <p>🇺🇸 <a href="tel:+14489958107">+14489958107</a></p>
           <p>🇬🇧 <a href="tel:+447358890600">+447358890600</a></p>
-          <p class="footer-li-row"><a class="footer-li" href="https://www.linkedin.com/in/ramy-yousry" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn profile of Dr. Ramy Yousry" id="footer-linkedin"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg><span>LinkedIn</span></a></p>
         </div>
       </div>
       <div class="footer-bottom">
@@ -521,24 +536,15 @@
     <span class="wa-tooltip" id="wa-tooltip">Chat Now</span>
   </a>
 
-  <!-- ===== AI CHAT ===== -->
-  <div class="ai-chat-btn has-mark" id="ai-chat-btn">
-    <div class="ai-pulse"></div>
-    <img class="ai-icon" src="images/portrait-sm.jpg" alt="" width="56" height="56" decoding="async" onerror="this.style.display='none'"/>
-    <span class="ai-tooltip" id="ai-tooltip">AI Assistant</span>
-  </div>
   </div><!-- /.float-dock -->
   <div class="ai-chat-modal" id="ai-chat-modal">
     <div class="chat-header">
-      <div class="chat-avatar"><img src="images/portrait-sm.jpg" alt="" width="42" height="42" loading="lazy" decoding="async" onerror="this.style.display='none'"/></div>
+      <div class="chat-avatar"><img src="images/orion-84.png" alt="" width="42" height="42" loading="lazy" decoding="async" onerror="this.style.display='none'"/></div>
       <div class="chat-info">
         <h4 id="ai-title">AI Assistant — Dr. Ramy</h4>
         <span class="chat-status" id="ai-status">Online Now</span>
       </div>
       <button class="chat-close" id="chat-close" type="button" aria-label="Close the assistant"><span class="chat-close-x" aria-hidden="true">✕</span><span class="chat-close-txt" data-en="Close" data-ar="إغلاق" data-fr="Fermer">Close</span></button>
-    </div>
-    <div class="chat-mark" id="chat-mark" hidden>
-      <img class="chat-mark-video" id="chat-mark-img" src="images/portrait-plain.jpg" alt="" loading="lazy" decoding="async"/>
     </div>
     <div class="chat-messages" id="chat-messages">
       <div class="chat-msg bot"><div class="msg-bubble" id="ai-welcome">Hello! I'm Dr. Ramy Yousry's AI Assistant. How can I help you today? 👋</div></div>
@@ -558,6 +564,7 @@
     </div>
   </div>
 
+  <script src="phone-codes.js" defer></script>
   <script src="i18n.js" defer></script>
   <script src="script.js" defer></script>
   <script src="site-data.js" defer></script>
@@ -565,6 +572,7 @@
   <script src="about-reels.js" defer></script>
   <script src="follow-nav.js" defer></script>
   <script src="feeds.js" defer></script>
+  <script src="dock.js" defer></script>
   <script>
   /* the compact face in the top bar: same clip, held still under reduced motion */
   (function () {
@@ -590,11 +598,10 @@
 
   /* chat panel: first open in a visit shows his video at the top, later opens go straight to the messages */
   (function () {
-    var btn = document.getElementById('ai-chat-btn');
     var modal = document.getElementById('ai-chat-modal');
     var mark = document.getElementById('chat-mark');
     var v = document.getElementById('chat-mark-video');
-    if (!btn || !modal) return;
+    if (!modal) return;
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     /* per page load: a fresh load counts as a fresh visit, moving between pages does not */
     var bannerSeen = false;
@@ -616,9 +623,13 @@
     }
     function openChat() {
       if (!modal.classList.contains('active')) modal.classList.add('active');
+      modal.style.display = 'flex';
       showBanner();
     }
-    /* the mask in the hero, his own portrait, and the compact face in the top bar all open the assistant */
+    /* Pip opens the panel through this, and so do the mask in the hero, his own
+       portrait and the compact face in the top bar */
+    window.openAIChat = openChat;
+    window.closeAIChat = function () { modal.classList.remove('active'); };
     ['hero-mask', 'hero-photo-img', 'nav-face'].forEach(function (id) {
       var el = document.getElementById(id);
       if (!el) return;
@@ -630,13 +641,6 @@
         if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') { e.preventDefault(); openChat(); }
       });
     });
-    /* capture phase: read the panel state before the site's own handler toggles it */
-    document.addEventListener('click', function (e) {
-      if (!e.target || !e.target.closest || !e.target.closest('#ai-chat-btn')) return;
-      var opening = !modal.classList.contains('active');
-      if (!opening) { if (v) v.pause(); return; }
-      showBanner();
-    }, true);
     /* closing the panel by any route stops the video and puts the banner away,
        so a later open in the same page load goes straight to the messages */
     new MutationObserver(function () {
@@ -704,6 +708,50 @@
   </div>
 </div>
 
+<script>
+/* hero background: poster first, clip only after the page is interactive */
+(function () {
+  var box = document.querySelector('.hero-bg');
+  if (!box) return;
+  var v = box.querySelector('video');
+  if (!v) return;
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var phone = window.matchMedia && window.matchMedia('(max-width: 767px)').matches;
+  var saveData = navigator.connection && navigator.connection.saveData;
+  if (reduce || phone || saveData) {
+    v.removeAttribute('autoplay');
+    v.preload = 'none';
+    box.setAttribute('data-mode', reduce ? 'reduced-motion' : (phone ? 'phone-poster' : 'save-data'));
+    return;
+  }
+  box.setAttribute('data-mode', 'video');
+  var started = false, graceUntil = 0;
+  function play() { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+  function start() {
+    if (started) return;
+    started = true;
+    graceUntil = Date.now() + 2500;
+    v.preload = 'auto';
+    v.load();
+    v.addEventListener('loadeddata', play);
+    v.addEventListener('canplay', play);
+    setTimeout(play, 1500);
+  }
+  var idle = window.requestIdleCallback || function (fn) { return setTimeout(fn, 400); };
+  function afterLoad() { setTimeout(function () { idle(start); }, 1200); }
+  if (document.readyState === 'complete') afterLoad();
+  else window.addEventListener('load', afterLoad);
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (rows) {
+      rows.forEach(function (r) {
+        if (!started || Date.now() < graceUntil) return;
+        if (r.isIntersecting) play(); else v.pause();
+      });
+    }, { threshold: 0, rootMargin: '80px' }).observe(box);
+  }
+})();
+</script>
+  <script src="mascot.js" defer></script>
 </body>
 </html>
 

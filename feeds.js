@@ -198,6 +198,18 @@ window.__isArabicTitle = function (v) {
   }
 
   /* ---------------- tickers ---------------- */
+  /* some feed titles arrive with HTML entities (&apos; &#8220; &amp;). The
+     drawer already decodes them; the band must too, or the raw code is printed. */
+  var decodeBox = null;
+  function dec(v) {
+    if (v == null) return '';
+    var str = String(v);
+    if (str.indexOf('&') < 0) return str;
+    if (!decodeBox) decodeBox = document.createElement('textarea');
+    decodeBox.innerHTML = str;
+    return decodeBox.value;
+  }
+
   function buildTicker(row, items) {
     var track = row.querySelector('.ticker-track');
     if (!track) return;
@@ -213,11 +225,11 @@ window.__isArabicTitle = function (v) {
         if (typeof window.__openNewsCard === 'function') { ev.preventDefault(); window.__openNewsCard(it); }
       });
       if (it.k === 'pdf') a.appendChild(el('span', 'ti-pdf', 'PDF'));
-      a.appendChild(el('span', 'ti-title', it.t || ''));
+      a.appendChild(el('span', 'ti-title', dec(it.t)));
       var src = it.src || hostOf(it.u);
       if (src) {
         a.appendChild(el('span', 'ti-sep', '·'));
-        a.appendChild(el('span', 'ti-src', src));
+        a.appendChild(el('span', 'ti-src', dec(src)));
       }
       return a;
     }
@@ -244,6 +256,9 @@ window.__isArabicTitle = function (v) {
     }
     row.hidden = false;
     try { (window.__feed = window.__feed || {})[row.getAttribute('data-sector')] = items; } catch (e) {}
+    /* the pinned bar at the bottom of the page reuses this payload, so it
+       never costs a second request */
+    try { if (window.__drrBarPush) window.__drrBarPush(sec, items); } catch (e) {}
   }
 
   /* One JS-stepped marquee for every viewport. The CSS keyframe animation that
@@ -480,9 +495,13 @@ window.__isArabicTitle = function (v) {
       }
       if (imgSrc) media.appendChild(img);
       if (!imgSrc) {
+        /* his order: the article's own image, then the source's logo, and only
+           then the RY shield. Both new fields are optional, so an old row with
+           neither still gets the shield exactly as before. */
+        var logoUrl = String(it.logo || '');
         var mark = document.createElement('img');
-        mark.className = 'nc-mark';
-        mark.src = 'images/ry-shield.png';
+        mark.className = logoUrl ? 'nc-mark nc-logo' : 'nc-mark';
+        mark.src = logoUrl || 'images/ry-shield.png';
         mark.alt = '';
         mark.loading = 'lazy';
         media.appendChild(mark);
@@ -498,6 +517,12 @@ window.__isArabicTitle = function (v) {
       var src = it.src || hostOf(it.u);
       if (src) boxes.appendChild(el('span', 'nc-box', src));
       if (it.d) boxes.appendChild(el('span', 'nc-box', fmtDate(it.d)));
+      /* the item's own day and, when the feed carries a time, the time too.
+         Absent on older rows: then nothing is added and the card is unchanged. */
+      if (it.pub) {
+        var pubLabel = fmtPub(it.pub);
+        if (pubLabel) boxes.appendChild(el('span', 'nc-box nc-box-pub', pubLabel));
+      }
       var langCode = String(it.language || it.Language || it.lang || '').toLowerCase().slice(0, 2);
       var langLabel = langCode === 'ar' ? t('Arabic', 'عربي')
         : langCode === 'en' ? t('English', 'إنجليزي')
@@ -514,6 +539,25 @@ window.__isArabicTitle = function (v) {
 
       list.appendChild(card);
     });
+  }
+
+  /* The article's own publication time, in the page's language and Cairo time:
+     "7 Dec, 10:00 pm" / "7 ديسمبر، 10:00 م". The time is printed only when the
+     value actually carries one; a date-only value prints the day. */
+  function fmtPub(v) {
+    if (!v) return '';
+    var d = new Date(v);
+    if (!d || isNaN(d.getTime())) return '';
+    var lc = (document.documentElement.getAttribute('lang') || 'en').toLowerCase().slice(0, 2);
+    var locale = lc === 'ar' ? 'ar-EG' : (lc === 'fr' ? 'fr-FR' : 'en-GB');
+    var hasTime = /[T ]\d{1,2}:\d{2}/.test(String(v));
+    var opts = { timeZone: 'Africa/Cairo', day: 'numeric', month: 'short' };
+    if (hasTime) { opts.hour = '2-digit'; opts.minute = '2-digit'; }
+    try {
+      return new Intl.DateTimeFormat(locale, opts).format(d);
+    } catch (e) {
+      return '';
+    }
   }
 
   function initNewsPage() {

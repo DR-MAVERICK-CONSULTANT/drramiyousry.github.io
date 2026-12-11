@@ -1,0 +1,206 @@
+/* =====================================================================
+   THE DOCK, THE NEWS BAR AND THE WAY HOME
+   One file for every page, home and inner alike, so the three buttons
+   are the same everywhere. Load it after style.css (and after feeds.css
+   on the home page, which it overrides where the two overlap).
+
+   1. the assistant button carries the Orion face
+   2. one full-width news line pinned along the bottom, every item in the
+      colour of its sector, from the same three the LIVE INTELLIGENCE
+      rows use at the top
+   3. the dock lifted above that bar, and a quiet way back home
+   4. the rings fire once about every 60 seconds, not continuously
+   ===================================================================== */
+:root { --nb-h: 0px; }
+body.has-news-bar { --nb-h: 46px; }
+
+/* ---------- 1. the dock buttons ---------- */
+/* the pill and the menu, on a page that does not load feeds.css */
+.news-fab { position: fixed; right: 94px; bottom: calc(26px + var(--nb-h)); z-index: 999; }
+.news-float {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: 56px; padding: 0 18px; border-radius: 28px; border: none; cursor: pointer;
+  background: linear-gradient(135deg, #ff2d3f, #ff7a3d); color: #fff;
+  font-family: var(--font-main); font-weight: 800; font-size: 0.95rem;
+  box-shadow: 0 4px 25px rgba(255,45,63,0.45);
+  transition: var(--transition);
+}
+.news-float:hover { transform: translateY(-2px); box-shadow: 0 10px 34px rgba(255,45,63,0.6); }
+.news-float .nf-svg { width: 20px; height: 20px; flex: 0 0 auto; }
+.news-menu {
+  position: absolute; right: 0; bottom: calc(100% + 10px);
+  width: 232px; padding: 8px; z-index: 1300;
+  background: #081321; border: 1px solid var(--border); border-radius: 14px;
+  box-shadow: 0 18px 44px rgba(0,0,0,0.6);
+}
+.news-menu[hidden] { display: none; }
+.news-menu-head { display: flex; align-items: center; justify-content: space-between; padding: 0 4px 8px 6px; }
+.news-menu-title { font-family: var(--font-tech); font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted); }
+.news-menu-close {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 38px; height: 38px; border-radius: 50%; cursor: pointer;
+  border: 1px solid var(--border); background: rgba(4,13,26,0.9);
+  color: var(--text-primary); font-size: 1.05rem; line-height: 1;
+}
+body.light-mode .news-menu { background: #ffffff; }
+body.light-mode .news-menu-close { background: #eef2f7; }
+.news-menu-item {
+  display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 0 12px;
+  border-radius: 10px; text-decoration: none; font-weight: 700; font-size: 0.95rem;
+  color: var(--text-primary);
+}
+.news-menu-item + .news-menu-item { margin-top: 4px; }
+.nm-dot { width: 10px; height: 10px; border-radius: 50%; flex: 0 0 auto; }
+.nm-cyber { background: rgba(123,47,255,0.14); border: 1px solid rgba(123,47,255,0.42); }
+.nm-cyber .nm-dot { background: #b46bff; }
+.nm-ai { background: rgba(0,212,255,0.12); border: 1px solid rgba(0,212,255,0.38); }
+.nm-ai .nm-dot { background: #00d4ff; }
+.nm-tech { background: rgba(255,215,0,0.12); border: 1px solid rgba(255,215,0,0.42); }
+.nm-tech .nm-dot { background: var(--gold); }
+
+/* the assistant button: the face fills the circle */
+.whatsapp-float { bottom: calc(26px + var(--nb-h)); }
+.ai-chat-btn { bottom: calc(88px + var(--nb-h)); }
+.ai-chat-btn .ai-icon {
+  width: 100%; height: 100%; border-radius: 50%; object-fit: cover; object-position: center;
+  display: block; background: #0a1320;
+}
+.chat-avatar img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; object-position: center; display: block; }
+/* a thin light rim, so the dark glass still reads as a disc on the white page */
+body.light-mode .ai-chat-btn::before {
+  content: ''; position: absolute; inset: 0; border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.14);
+  pointer-events: none; z-index: 3;
+}
+.ai-chat-btn.has-mark::after {
+  content: ''; position: absolute; inset: -7px; border-radius: 50%;
+  border: 1.5px solid rgba(0, 212, 255, 0.35);
+  box-shadow: 0 0 20px rgba(0, 212, 255, 0.28);
+  pointer-events: none;
+}
+
+/* ---------- 2. the news bar ---------- */
+.news-bar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 950;
+  height: var(--nb-h);
+  display: flex; align-items: center;
+  background: #040d1a;
+  border-top: 1px solid var(--border);
+}
+.news-bar[hidden] { display: none; }
+body.light-mode .news-bar { background: #f8fafc; }
+.nb-strip {
+  position: relative; flex: 1 1 auto; height: 100%; overflow: hidden;
+  /* LTR inside, like the tickers: the track starts at the left edge and a
+     negative translateX scrolls it, on the Arabic page too */
+  direction: ltr;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 18px, #000 calc(100% - 18px), transparent);
+          mask-image: linear-gradient(90deg, transparent, #000 18px, #000 calc(100% - 18px), transparent);
+}
+.nb-track { display: inline-flex; align-items: center; height: 100%; white-space: nowrap; }
+.nb-item {
+  display: inline-flex; align-items: center; gap: 9px;
+  height: 100%; padding: 0 16px;
+  font-size: 13px; text-decoration: none; color: var(--text-secondary);
+}
+.nb-item + .nb-item { border-left: 1px solid var(--border); }
+.nb-item:hover .nb-title { color: var(--primary); }
+.nb-item:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+.nb-chip {
+  flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
+  height: 19px; padding: 0 8px; border-radius: 999px;
+  font-family: var(--font-tech); font-size: 9.5px; font-weight: 700; letter-spacing: 0.1em;
+}
+/* the three sector colours, read out of the LIVE INTELLIGENCE labels */
+.nb-chip.nb-ai    { background: linear-gradient(135deg, #00d4ff, #4ea8ff); color: #040d1a; }
+.nb-chip.nb-cyber { background: linear-gradient(135deg, #7b2fff, #b46bff); color: #f4f0ff; }
+.nb-chip.nb-tech  { background: linear-gradient(135deg, #ffb020, #ffd700); color: #1a1200; }
+.nb-title { color: var(--text-primary); font-weight: 600; }
+.nb-src { color: var(--text-muted); font-size: 11.5px; }
+
+/* the page keeps its last row clear of the bar, so the footer is never cut off */
+body.has-news-bar { padding-bottom: var(--nb-h); }
+
+/* ---------- 3. a quiet way home ---------- */
+.home-float {
+  position: fixed; left: 26px; bottom: calc(26px + var(--nb-h)); z-index: 999;
+  width: 44px; height: 44px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--bg-glass); border: 1px solid var(--border);
+  color: var(--text-secondary);
+  transition: var(--transition);
+}
+.home-float svg { width: 19px; height: 19px; }
+.home-float:hover { color: var(--primary); border-color: var(--border-glow); transform: translateY(-1px); }
+.home-float:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+body.light-mode .home-float { background: rgba(255,255,255,0.9); border-color: rgba(15,23,42,0.14); color: #334155; }
+body.light-mode .home-float:hover { color: #00708c; border-color: rgba(0,112,140,0.4); }
+
+/* ---------- 4. the rings: one clean expansion a minute ---------- */
+@keyframes dock-ring-once {
+  0%   { transform: scale(1);   opacity: 0; }
+  2%   { transform: scale(1);   opacity: 0.85; }
+  16%  { transform: scale(1.55); opacity: 0; }
+  100% { transform: scale(1.55); opacity: 0; }
+}
+@keyframes dock-halo-once {
+  0%   { transform: scale(0.94); opacity: 0; }
+  2%   { transform: scale(0.94); opacity: 0.8; }
+  18%  { transform: scale(1.16); opacity: 0; }
+  100% { transform: scale(1.16); opacity: 0; }
+}
+.wa-pulse, .ai-pulse { animation: dock-ring-once 60s ease-out infinite; }
+.ai-chat-btn.has-mark .ai-pulse { display: none; }
+.ai-chat-btn.has-mark::after { animation: dock-halo-once 60s ease-in-out infinite; }
+
+/* ---------- the phone: one docked bar ---------- */
+@media (max-width: 768px), (max-height: 560px) {
+  body.has-news-bar { --nb-h: 40px; }
+  .float-dock {
+    display: flex; position: fixed; left: 0; right: 0; bottom: var(--nb-h); z-index: 1200;
+    align-items: center; justify-content: flex-end; gap: 12px; padding: 8px 14px;
+    background: rgba(4,13,26,0.97); border-top: 1px solid var(--border);
+    backdrop-filter: blur(10px);
+  }
+  body.light-mode .float-dock { background: rgba(248,250,252,0.98); }
+  .float-dock .whatsapp-float, .float-dock .ai-chat-btn {
+    position: static; width: 46px; height: 46px; margin: 0;
+    bottom: auto; right: auto; box-shadow: none;
+  }
+  .float-dock .home-float {
+    position: static; left: auto; bottom: auto; margin-right: auto;
+    width: 40px; height: 40px; box-shadow: none;
+  }
+  .float-dock .news-fab { position: relative; right: auto; bottom: auto; }
+  .float-dock .news-float { height: 46px; padding: 0 14px; font-size: 0.85rem; box-shadow: none; }
+  .float-dock .news-float .nf-svg { width: 18px; height: 18px; }
+  .news-menu { width: min(240px, calc(100vw - 28px)); }
+  .news-menu-close { width: 44px; height: 44px; }
+  body { padding-bottom: calc(72px + var(--nb-h)); }
+  .ai-chat-modal, .ai-chat-modal.has-mark {
+    bottom: calc(74px + var(--nb-h) + env(safe-area-inset-bottom, 0px));
+    max-height: calc(100svh - 190px - var(--nb-h));
+  }
+  .nb-item { padding: 0 12px; font-size: 12px; gap: 7px; }
+  .nb-chip { height: 17px; padding: 0 7px; font-size: 9px; }
+  .nb-src { display: none; }
+}
+@media (min-width: 769px) {
+  .float-dock { display: contents; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wa-pulse, .ai-pulse { animation: none; opacity: 0; }
+  .ai-chat-btn.has-mark::after { animation: none; opacity: 0.45; transform: none; }
+  .nb-track { transform: none !important; }
+  .home-float, .news-float { transition: none; }
+}
+
+/* feeds.css pins the two circles at right:108 for the old mascot layout; the
+   row is Top News beside WhatsApp with the assistant above it, so both go
+   back to the right edge and the pill clears them by 12px */
+@media (min-width: 769px) {
+  .float-dock .whatsapp-float { right: 26px; bottom: calc(26px + var(--nb-h)); }
+  .float-dock .ai-chat-btn { right: 26px; bottom: calc(88px + var(--nb-h)); }
+  .float-dock .news-fab { right: 94px; bottom: calc(26px + var(--nb-h)); }
+}

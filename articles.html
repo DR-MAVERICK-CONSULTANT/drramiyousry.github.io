@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Articles — Dr. Ramy Yousry</title>
+  <meta name="description" content="Books and articles by Dr. Ramy Yousry."/>
+  <link rel="canonical" href="https://dr-maverick-consultant.github.io/drramiyousry.github.io/books.html"/>
+  <meta property="og:type" content="website"/>
+  <meta property="og:title" content="Books — Dr. Ramy Yousry"/>
+  <meta property="og:description" content="Books and articles by Dr. Ramy Yousry."/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+  <link rel="stylesheet" href="feeds.css"/>
+  <link rel="stylesheet" href="dock.css"/>
+  <link rel="stylesheet" href="mascot.css"/>
+</head><body class="ltr-mode feeds-page">
+  <div id="particles-container"></div>
+  <canvas class="neural-canvas" id="neural-canvas"></canvas>
+
+  <!-- TOP BAR -->
+  <div class="top-bar" id="top-bar">
+    <div class="top-bar-inner">
+      <div class="top-bar-left">
+        <span class="top-bar-icon">🌍</span>
+        <span class="top-time-label" id="tb-your-time">Your Time</span>
+        <span class="top-clock" id="top-clock">--:--:--</span>
+        <span class="top-timezone" id="top-timezone"></span>
+      </div>
+      <div class="top-bar-center"><span class="top-bar-icon pulse-green">●</span><span id="tb-available">Available for collaboration</span></div>
+      <div class="top-bar-right">
+        <span class="top-bar-icon">⏱</span>
+        <span class="top-session-label" id="tb-session">Session</span>
+        <span class="top-session" id="session-timer">00:00</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- NAVBAR -->
+  <nav class="navbar scrolled" id="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="nav-logo">
+        <span class="logo-icon">⬡</span>
+        <span class="logo-text">Dr. Ramy Yousry</span>
+      </a>
+      <ul class="nav-links" id="nav-links">
+        <li><a href="index.html#about" id="nav-about">About</a></li>
+        <li><a href="expertise.html" id="nav-expertise">Expertise</a></li>
+        <li><a href="experience.html" id="nav-experience">Career</a></li>
+        <li><a href="certifications.html" id="nav-certifications">Certifications</a></li>
+        <li><a href="conferences.html" id="nav-conferences">Conferences</a></li>
+        <li><a href="portfolio.html" id="nav-portfolio" class="nav-highlight">Portfolio</a></li>
+        <li><a href="news.html" id="nav-news" data-en="News" data-ar="أخبار">News</a></li>
+        <li><a href="books.html" id="nav-books" data-en="Books" data-ar="المؤلفات" data-fr="Livres">Books</a></li>
+        <li><a href="articles.html" id="nav-articles" data-en="Articles" data-ar="المقالات والمشاركات" data-fr="Articles" class="active">Articles</a></li>
+        <li><a href="index.html#contact" id="nav-contact">Contact</a></li>
+      </ul>
+      <div class="nav-actions">
+        <div class="lang-switcher" id="lang-switcher">
+          <button class="lang-btn" data-lang="en">EN</button>
+          <button class="lang-btn" data-lang="ar">AR</button>
+          <button class="lang-btn" data-lang="fr">FR</button>
+        </div>
+        <select id="theme-selector" class="theme-select" aria-label="Theme"><option value="auto">🌗 Auto</option><option value="dark">🌙 Dark</option><option value="light">☀️ Light</option></select>
+        <button class="nav-toggle" id="nav-toggle"><span></span><span></span><span></span></button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- BACK NAV -->
+  <div class="back-nav">
+    <button class="back-btn"><span>← Go Back</span></button>
+    <a href="index.html" class="close-btn"><span>✕ Close</span></a>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="subpage-content">
+    <div class="subpage-hero fade-in">
+      <span class="subpage-tag" data-en="Articles & Contributions" data-ar="المقالات والمشاركات">Articles & Contributions</span>
+      <h1 class="subpage-title" data-en="Articles" data-ar="المقالات والمشاركات" data-fr="Articles">Articles</h1>
+      <p class="subpage-subtitle" data-en="Articles and contributions by Dr. Ramy Yousry. Each one opens the original piece at its source." data-ar="مقالات ومشاركات د. رامي يسري، وكل مقال يفتح النص الأصلي عند مصدره." data-fr="Articles et contributions du Dr Ramy Yousry. Chacun ouvre le texte original à sa source.">Articles and contributions by Dr. Ramy Yousry. Each one opens the original piece at its source.</p>
+    </div>
+
+    <div class="conf-world" id="articles-grid"></div>
+
+    <!-- FACULTY OF MASS COMMUNICATION PROJECT -->
+    <section class="faculty" id="faculty">
+      <div class="faculty-head">
+        <span class="faculty-kicker" data-en="Academic project" data-ar="مشروع أكاديمي" data-fr="Projet académique">Academic project</span>
+        <h2 class="faculty-title"
+            data-en="The digital identity project at the Faculty of Mass Communication, Cairo University"
+            data-ar="مشروع بناء الهوية الرقمية في كلية الإعلام، جامعة القاهرة"
+            data-fr="Le projet d'identité numérique à la Faculté de communication de masse, Université du Caire">The digital identity project at the Faculty of Mass Communication, Cairo University</h2>
+        <p class="faculty-lede"
+           data-en="The course &quot;Building the digital identity of the organisation&quot; at Cairo University's Faculty of Mass Communication: the methods and forms of using AI technologies to shape an organisation's institutional identity. Supervised by Dr Rehab Abdel Moaz, prepared and executed by three of the faculty's students, as named on the assignment card."
+           data-ar="مقرر «بناء الهوية الرقمية للمنظمة» في كلية الإعلام بجامعة القاهرة: أساليب وأشكال توظيف تقنيات الذكاء الاصطناعي في تشكيل الهوية المؤسسية للمنظمة. بإشراف د. رحاب عبد المعز، وإعداد وتنفيذ ثلاثة من طلاب الكلية كما هو مذكور على بطاقة التكليف."
+           data-fr="Le cours « Construire l'identité numérique de l'organisation » à la Faculté de communication de masse de l'Université du Caire : les méthodes et les formes d'usage des technologies d'IA pour façonner l'identité institutionnelle d'une organisation. Sous la supervision de Mme Rehab Abdel Moaz, préparé et réalisé par trois étudiants de la faculté, tels que nommés sur la carte du devoir.">The course "Building the digital identity of the organisation" at Cairo University's Faculty of Mass Communication: the methods and forms of using AI technologies to shape an organisation's institutional identity. Supervised by Dr Rehab Abdel Moaz, prepared and executed by three of the faculty's students, as named on the assignment card.</p>
+      </div>
+
+      <figure class="shot-frame faculty-hero">
+        <img src="images/faculty/page-header.png" alt="" loading="lazy" decoding="async"/>
+      </figure>
+
+      <div class="faculty-projects">
+        <a class="shot-frame project-card" href="https://www.facebook.com/story.php?story_fbid=1701334642009894&amp;id=100064001236226" target="_blank" rel="noopener">
+          <img src="images/faculty/clip-02-poster.jpg" alt="" loading="lazy" decoding="async"/>
+          <span class="project-meta">
+            <span class="project-label" data-en="Project one" data-ar="المشروع الأول" data-fr="Projet un">Project one</span>
+            <span class="project-out" data-en="Watch on Facebook ↗" data-ar="شاهد على فيسبوك ↗" data-fr="Voir sur Facebook ↗">Watch on Facebook ↗</span>
+          </span>
+        </a>
+        <a class="shot-frame project-card" href="https://www.facebook.com/story.php?story_fbid=1703613935115298&amp;id=100064001236226" target="_blank" rel="noopener">
+          <img src="images/faculty/clip-03-poster.jpg" alt="" loading="lazy" decoding="async"/>
+          <span class="project-meta">
+            <span class="project-label" data-en="Project two" data-ar="المشروع الثاني" data-fr="Projet deux">Project two</span>
+            <span class="project-out" data-en="Watch on Facebook ↗" data-ar="شاهد على فيسبوك ↗" data-fr="Voir sur Facebook ↗">Watch on Facebook ↗</span>
+          </span>
+        </a>
+      </div>
+
+      <figure class="shot-frame faculty-post">
+        <img src="images/faculty/post-1.png" alt="" loading="lazy" decoding="async"/>
+      </figure>
+
+      <div class="faculty-pair">
+        <figure class="shot-frame"><img src="images/faculty/card-title.png" alt="" loading="lazy" decoding="async"/></figure>
+        <figure class="shot-frame"><img src="images/faculty/card-names.png" alt="" loading="lazy" decoding="async"/></figure>
+      </div>
+
+      <div class="faculty-links">
+        <span class="faculty-links-label" data-en="As published in" data-ar="كما نُشر في" data-fr="Publié dans">As published in</span>
+        <div class="faculty-link-row" id="faculty-links"></div>
+      </div>
+    </section>
+  </div>
+
+  <script src="i18n.js"></script>
+  <script src="script.js"></script>
+  <script src="site-data.js"></script>
+  <script src="follow-submit.js"></script>
+  <script src="follow-nav.js"></script>
+  <script src="articles-data.js"></script>
+  <script src="lists.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () { initSubPage(); });
+  </script>
+
+  <script src="dock.js" defer></script>
+  <script src="mascot.js" defer></script>
+</body>
+</html>

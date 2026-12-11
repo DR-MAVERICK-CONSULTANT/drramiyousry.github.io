@@ -211,11 +211,13 @@ function applyLanguage(lang) {
     'hero-subtitle': 'hero_subtitle', 'hero-cta1': 'hero_cta_primary', 'hero-cta2': 'hero_cta_secondary',
     'hero-scroll': 'hero_scroll',
     'stat-years': 'stat_years', 'stat-trainees': 'stat_trainees',
+    'stat-trainees-note-text': 'stat_trainees_note',
     'stat-programs': 'stat_programs', 'stat-conferences': 'stat_conferences',
     'tag-about': 'tag_about', 'tag-expertise': 'tag_expertise', 'tag-portfolio': 'tag_portfolio',
     'tag-contact': 'tag_contact',
     'h-about': 'h_about', 'h-expertise': 'h_expertise', 'h-portfolio': 'h_portfolio', 'h-contact': 'h_contact',
     'about-lead': 'about_lead', 'about-body': 'about_body',
+    'about-consulting': 'about_consulting', 'about-fellowship': 'about_fellowship',
     'contact-location': 'contact_location', 'contact-location2': 'contact_location',
     'contact-loc-label': 'contact_loc_label',
     'exp1-title': 'exp1_title', 'exp1-body': 'exp1_body', 'exp2-title': 'exp2_title', 'exp2-body': 'exp2_body',
@@ -341,6 +343,12 @@ function initForm() {
 
   form.addEventListener('submit', async e => {
     e.preventDefault();
+    /* the number goes out with its country code, whichever way it was typed */
+    try {
+      var codeSel = document.getElementById('phone-code');
+      var phoneEl = document.getElementById('phone');
+      if (codeSel && phoneEl && window.DRRPhoneCodes) window.DRRPhoneCodes.withCode(phoneEl, codeSel);
+    } catch (err) {}
     const btn = document.getElementById('submit-btn');
     const btnText = btn?.querySelector('.btn-text');
     const btnLoader = btn?.querySelector('.btn-loader');
@@ -424,15 +432,19 @@ function initAIChat() {
   const chatSendBtn = document.querySelector('.chat-send');
   const chatMessages = document.querySelector('.chat-messages');
 
-  if (!btn || !modal) return;
+  if (!modal) return;
 
   const openChat = () => { modal.classList.add('active'); modal.style.display = 'flex'; };
   const closeChat = () => { modal.style.display = 'none'; };
-  btn.addEventListener('click', openChat);
+  if (btn) btn.addEventListener('click', openChat);
   closeBtn?.addEventListener('click', closeChat);
   document.addEventListener('click', e => {
-    if (!modal.contains(e.target) && !btn.contains(e.target)) closeChat();
+    if (e.target && e.target.closest && e.target.closest('.mascot-stage')) return;
+    if (!btn || !btn.contains(e.target)) { if (!modal.contains(e.target)) closeChat(); }
   });
+  /* Pip, or any other control, opens and closes the panel through these */
+  window.openAIChat = openChat;
+  window.closeAIChat = closeChat;
 
   const chatReady = AI_CHAT_WEBAPP_URL && AI_CHAT_WEBAPP_URL.startsWith('https://script.google.com/');
 

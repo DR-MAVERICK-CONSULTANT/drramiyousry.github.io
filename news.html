@@ -13,6 +13,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800&display=swap" rel="stylesheet"/>
   <link rel="stylesheet" href="style.css"/>
   <link rel="stylesheet" href="feeds.css"/>
+  <link rel="stylesheet" href="dock.css"/>
+  <link rel="stylesheet" href="mascot.css"/>
 </head><body class="ltr-mode feeds-page">
   <div id="particles-container"></div>
   <canvas class="neural-canvas" id="neural-canvas"></canvas>
@@ -50,6 +52,8 @@
         <li><a href="conferences.html" id="nav-conferences">Conferences</a></li>
         <li><a href="portfolio.html" id="nav-portfolio" class="nav-highlight">Portfolio</a></li>
         <li><a href="news.html" id="nav-news" data-en="News" data-ar="أخبار" class="active">News</a></li>
+        <li><a href="books.html" id="nav-books" data-en="Books" data-ar="المؤلفات" data-fr="Livres">Books</a></li>
+        <li><a href="articles.html" id="nav-articles" data-en="Articles" data-ar="المقالات والمشاركات" data-fr="Articles">Articles</a></li>
         <li><a href="index.html#contact" id="nav-contact">Contact</a></li>
       </ul>
       <div class="nav-actions">
@@ -58,6 +62,7 @@
           <button class="lang-btn" data-lang="ar">AR</button>
           <button class="lang-btn" data-lang="fr">FR</button>
         </div>
+        <select id="theme-selector" class="theme-select" aria-label="Theme"><option value="auto">🌗 Auto</option><option value="dark">🌙 Dark</option><option value="light">☀️ Light</option></select>
         <button class="nav-toggle" id="nav-toggle"><span></span><span></span><span></span></button>
       </div>
     </div>
@@ -108,6 +113,10 @@
     </div>
   </div>
 
+  <!-- AI assistant: the same button and panel the other pages carry, so the
+       dock's third button has something to open here too -->
+  <div class="ai-chat-modal" id="ai-chat-modal"><div class="chat-header"><div class="chat-avatar"><img src="images/orion-92.png" alt="" width="34" height="34"/></div><div class="chat-info"><h4 id="ai-title">AI Assistant</h4><span class="chat-status" id="ai-status">Online</span></div><button class="chat-close" id="chat-close">✕</button></div><div class="chat-messages"><div class="chat-msg bot"><div class="msg-bubble" id="ai-welcome">Hello! 👋</div></div><div class="chat-msg bot"><div class="msg-bubble coming-soon" id="ai-coming">🚧 Coming soon!</div></div><div class="chat-msg bot"><div class="quick-actions"><a href="index.html#contact" class="quick-btn" id="ai-register-btn">📝 Register</a><a href="https://wa.me/14489958107" target="_blank" class="quick-btn" id="ai-wa-btn">💬 WhatsApp</a></div></div></div><div class="chat-input-area"><input type="text" id="chat-input" placeholder="Write..." disabled/><button class="chat-send" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button></div></div>
+
   <script src="i18n.js"></script>
   <script src="script.js"></script>
   <script src="site-data.js"></script>
@@ -120,5 +129,7 @@
       document.title = (document.documentElement.lang === 'ar' ? 'الأخبار' : 'News') + ' — Dr. Ramy Yousry';
     });
   </script>
+  <script src="dock.js" defer></script>
+  <script src="mascot.js" defer></script>
 </body>
 </html>
