@@ -5,7 +5,9 @@
    page reads this array and draws a card per item.
 
      {
-       cover: 'images/books/example.jpg',   // cover image, relative or absolute
+       cover: 'images/books/example.jpg',   // the single cover, used by the home tile
+       covers: { ar: '...', en: '...' },    // optional: one cover per language, shown
+                                            // as a pair with each title under its cover
        title: { en: '...', ar: '...', fr: '...' },
        desc:  { en: '...', ar: '...', fr: '...' },
        year:  '2026',                       // omit when the book carries none
@@ -19,6 +21,10 @@
 window.DRR_BOOKS = [
   {
     cover: 'images/books/legal-structure-digital-state-cover.jpg',
+    covers: {
+      ar: 'images/books/legal-structure-digital-state-cover.jpg',
+      en: 'images/books/legal-structure-digital-state-cover-en.jpg'
+    },
     title: {
       ar: 'البنية القانونية للدولة الرقمية: آليات مواءمة التشريعات الوطنية مع المعايير العالمية',
       en: 'The Legal Structure of the Digital State: aligning national legislation with global standards',
@@ -33,6 +39,10 @@ window.DRR_BOOKS = [
   },
   {
     cover: 'images/books/algorithmic-justice-cover.jpg',
+    covers: {
+      ar: 'images/books/algorithmic-justice-cover.jpg',
+      en: 'images/books/algorithmic-justice-cover-en.jpg'
+    },
     title: {
       ar: 'العدالة الخوارزمية في حوكمة الذكاء الاصطناعي وآليات الحدّ من التبعية الرقمية',
       en: 'Algorithmic Justice in AI Governance: curbing digital dependency',

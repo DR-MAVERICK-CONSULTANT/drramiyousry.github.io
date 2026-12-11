@@ -239,7 +239,6 @@ function applyLanguage(lang) {
     'wa-btn': 'wa_btn', 'wa-tooltip': 'wa_tooltip',
     'ai-tooltip': 'ai_tooltip', 'ai-title': 'ai_title', 'ai-status': 'ai_status',
     'ai-welcome': 'ai_welcome', 'ai-coming': 'ai_coming',
-    'ai-register-btn': 'ai_register_btn', 'ai-wa-btn': 'ai_wa_btn',
     'footer-desc': 'footer_desc', 'footer-links-title': 'footer_links',
     'footer-contact-title': 'footer_contact', 'footer-rights': 'footer_rights', 'footer-built': 'footer_built',
     'view-all-expertise': 'view_all',
@@ -349,57 +348,55 @@ function initForm() {
       var phoneEl = document.getElementById('phone');
       if (codeSel && phoneEl && window.DRRPhoneCodes) window.DRRPhoneCodes.withCode(phoneEl, codeSel);
     } catch (err) {}
+
     const btn = document.getElementById('submit-btn');
     const btnText = btn?.querySelector('.btn-text');
     const btnLoader = btn?.querySelector('.btn-loader');
-
     if (btn) btn.disabled = true;
     if (btnText) btnText.style.display = 'none';
     if (btnLoader) btnLoader.style.display = 'inline';
 
     const successEl = document.getElementById('form-success');
     const msgEl = document.getElementById('form-success-msg');
-    const t = (typeof translations !== 'undefined') ? translations[currentLang] : null;
-    
-    const sheetConfigured = SHEET_WEBAPP_URL && SHEET_WEBAPP_URL.startsWith('https://script.google.com/');
-    const formspreeConfigured = form.action && !form.action.includes('YOUR_FORMSPREE_ID');
+    const l = (document.documentElement.getAttribute('lang') || 'en').toLowerCase().slice(0, 2);
+    const say = (en, ar, fr) => (l === 'ar' ? ar : (l === 'fr' ? fr : en));
 
-    if (!sheetConfigured && !formspreeConfigured) {
-      showFormMsg('⚙️ Please configure the form backend first.', true);
-      if (btn) btn.disabled = false;
-      if (btnText) btnText.style.display = 'inline';
-      if (btnLoader) btnLoader.style.display = 'none';
-      return;
-    }
-
-    let sheetOk = !sheetConfigured;
-    let formspreeOk = !formspreeConfigured;
+    const fd = new FormData(form);
+    fd.append('action', 'contact');
 
     try {
-      if (sheetConfigured) {
-        try {
-          await fetch(SHEET_WEBAPP_URL, { method: 'POST', body: new FormData(form) });
-          sheetOk = true; 
-        } catch { sheetOk = false; }
-      }
+      const resp = await fetch(SHEET_WEBAPP_URL, { method: 'POST', body: fd });
+      const j = await resp.json().catch(() => null);
+      const accepted = !!(j && j.result === 'success' && (j.mailed || j.stored));
 
-      if (formspreeConfigured) {
-        try {
-          const resp = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { 'Accept': 'application/json' } });
-          formspreeOk = resp.ok;
-        } catch { formspreeOk = false; }
-      }
+      /* THE STORED PATH PLUGS IN HERE, and only here.
+         handleContact_ also writes a row to the Submissions sheet when the Apps
+         Script project's Script Property SUBMISSIONS_SHEET_ID points at that
+         sheet; the response then carries stored:true. The success line below is
+         worded so it stays true either way, so nothing else in the page has to
+         change when that property is set. */
+      if (j && j.stored) { /* a row was recorded as well as the email */ }
 
-      if (sheetOk || formspreeOk) {
+      if (accepted) {
         form.reset();
         if (successEl) { successEl.style.display = 'flex'; successEl.style.borderColor = ''; successEl.style.background = ''; successEl.style.color = ''; }
-        if (msgEl && t) msgEl.textContent = t.form_success;
+        if (msgEl) msgEl.textContent = say(
+          "Your message is on its way to Dr. Yousry's inbox.",
+          'رسالتك في طريقها إلى بريد د. رامي.',
+          'Votre message est parti dans la boîte du Dr Yousry.');
         setTimeout(() => { if (successEl) successEl.style.display = 'none'; }, 8000);
       } else {
-        throw new Error('Failed');
+        showFormMsg(say(
+          'We could not send it just now. Try WhatsApp or LinkedIn instead.',
+          'لم نتمكن من الإرسال الآن. جرّب واتساب أو لينكدإن.',
+          'Envoi impossible pour le moment. Essayez WhatsApp ou LinkedIn.'), true);
       }
-    } catch { showFormMsg('❌ An error occurred. Please try again.', true); }
-    finally {
+    } catch {
+      showFormMsg(say(
+        'We could not send it just now. Try WhatsApp or LinkedIn instead.',
+        'لم نتمكن من الإرسال الآن. جرّب واتساب أو لينكدإن.',
+        'Envoi impossible pour le moment. Essayez WhatsApp ou LinkedIn.'), true);
+    } finally {
       if (btn) btn.disabled = false;
       if (btnText) btnText.style.display = 'inline';
       if (btnLoader) btnLoader.style.display = 'none';
@@ -424,6 +421,17 @@ function showFormMsg(msg, isError = false) {
 // Until it is set, the chat panel shows as "coming soon" and stays disabled.
 const AI_CHAT_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbyrQEsq3d7pfe8WbzSBoeXjX4BJOP7HFdrX66fAXNBYangjjGwfDEf5pL3V4fNuyEdD/exec';
 
+/* The questions the assistant's opening message offers. One array, one line per
+   question: change the words here and nothing else moves. A tap sends the
+   question into the chat as the visitor's own message, in the language they are
+   reading, so the assistant answers it the same way it answers anything typed. */
+const CHAT_SUGGESTIONS = [
+  { en: 'What does Dr. Ramy do?',          ar: 'ماذا يفعل د. رامي؟',           fr: 'Que fait le Dr Ramy ?' },
+  { en: 'Consulting for companies',        ar: 'الاستشارات للشركات',           fr: 'Conseil aux entreprises' },
+  { en: 'Training programmes',             ar: 'البرامج التدريبية',             fr: 'Programmes de formation' },
+  { en: 'Qualifications and achievements', ar: 'المؤهلات والإنجازات',           fr: 'Qualifications et réalisations' }
+];
+
 function initAIChat() {
   const btn = document.getElementById('ai-chat-btn');
   const modal = document.getElementById('ai-chat-modal');
@@ -434,6 +442,27 @@ function initAIChat() {
 
   if (!modal) return;
 
+  /* the opening message's four questions, built from CHAT_SUGGESTIONS above.
+     data-en / data-ar / data-fr let the site's own localiser rewrite them when
+     the visitor switches language, and the tap sends whatever is on the button
+     at that moment. */
+  const suggestBox = document.getElementById('ai-suggest');
+  const suggestWrap = document.getElementById('ai-suggest-msg');
+  if (suggestBox) {
+    const code = (document.documentElement.getAttribute('lang') || 'en').toLowerCase().slice(0, 2);
+    CHAT_SUGGESTIONS.forEach(q => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chat-suggest-btn';
+      b.setAttribute('data-en', q.en);
+      b.setAttribute('data-ar', q.ar);
+      b.setAttribute('data-fr', q.fr);
+      b.textContent = q[code] || q.en;
+      b.addEventListener('click', () => sendMessage(b.textContent.trim()));
+      suggestBox.appendChild(b);
+    });
+  }
+
   const openChat = () => { modal.classList.add('active'); modal.style.display = 'flex'; };
   const closeChat = () => { modal.style.display = 'none'; };
   if (btn) btn.addEventListener('click', openChat);
@@ -442,6 +471,74 @@ function initAIChat() {
     if (e.target && e.target.closest && e.target.closest('.mascot-stage')) return;
     if (!btn || !btn.contains(e.target)) { if (!modal.contains(e.target)) closeChat(); }
   });
+  /* ---- voice input ------------------------------------------------------
+     Shown only where the browser has speech recognition. The transcript is
+     written into the input box, never straight into the conversation, so the
+     visitor reads and corrects it before sending. Nothing is recorded or kept
+     here: the browser's own recogniser does the work and the result is text. */
+  (function voiceInput() {
+    var mic = document.getElementById('chat-mic');
+    if (!mic || !chatInput) return;
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) return;                       /* no support: the button never appears */
+    var rec = null, listening = false, base = '';
+
+    function strings() {
+      var l = (document.documentElement.getAttribute('lang') || 'en').toLowerCase().slice(0, 2);
+      var tab = (typeof translations !== 'undefined' && translations[l]) ? translations[l] : null;
+      return {
+        say: (tab && tab.chat_mic) || 'Speak your message',
+        stop: (tab && tab.chat_mic_stop) || 'Stop listening',
+        denied: (tab && tab.chat_mic_denied) || 'The microphone is blocked. Type your message instead.',
+        locale: l === 'ar' ? 'ar-EG' : (l === 'fr' ? 'fr-FR' : 'en-US')
+      };
+    }
+
+    function paint(on) {
+      listening = on;
+      mic.classList.toggle('listening', on);
+      mic.setAttribute('aria-label', on ? strings().stop : strings().say);
+      mic.setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+
+    mic.hidden = false;
+    mic.setAttribute('aria-label', strings().say);
+
+    mic.addEventListener('click', function (ev) {
+      ev.preventDefault();
+      if (listening) { try { rec.stop(); } catch (e) {} return; }
+      var st = strings();
+      try { rec = new SR(); } catch (e) { mic.hidden = true; return; }
+      rec.lang = st.locale;
+      rec.interimResults = true;            /* words appear as they are spoken */
+      rec.continuous = false;
+      rec.maxAlternatives = 1;
+      base = chatInput.value && chatInput.value.trim() ? chatInput.value.replace(/\s*$/, ' ') : '';
+      rec.onresult = function (e) {
+        var txt = '';
+        for (var i = e.resultIndex; i < e.results.length; i++) txt += e.results[i][0].transcript;
+        chatInput.value = (base + txt).replace(/\s+/g, ' ');
+        chatInput.dispatchEvent(new Event('input', { bubbles: true }));
+      };
+      rec.onerror = function (e) {
+        paint(false);
+        /* a blocked or unavailable microphone is worth saying out loud, once */
+        if (e && (e.error === 'not-allowed' || e.error === 'service-not-allowed')) {
+          chatInput.placeholder = strings().denied;
+        }
+      };
+      rec.onend = function () { paint(false); };
+      try { rec.start(); paint(true); } catch (e) { paint(false); }
+    });
+
+    /* switching language mid-listen would leave the recogniser on the old one */
+    Array.prototype.forEach.call(document.querySelectorAll('.lang-btn'), function (b) {
+      b.addEventListener('click', function () {
+        if (listening && rec) { try { rec.stop(); } catch (e) {} }
+      });
+    });
+  })();
+
   /* Pip, or any other control, opens and closes the panel through these */
   /* One id per browser session, so the assistant can cap how many messages a
      single visitor gets without storing anything that identifies them. */
@@ -533,9 +630,15 @@ function initAIChat() {
   const comingSoonMsg = document.getElementById('ai-coming');
   if (comingSoonMsg) comingSoonMsg.parentElement.style.display = chatReady ? 'none' : '';
 
-  async function sendMessage() {
-    const text = chatInput.value.trim();
+  async function sendMessage(prefilled) {
+    /* called with a string when a suggested question is tapped, and with a
+       click event (or nothing) from the send button and the Enter key */
+    const text = (typeof prefilled === 'string' ? prefilled : chatInput.value).trim();
     if (!text) return;
+
+    /* the questions are an invitation, not part of the conversation: once
+       something is sent they leave the thread */
+    if (suggestWrap) suggestWrap.style.display = 'none';
 
     appendMessage(text, 'user');
     chatInput.value = '';
@@ -578,9 +681,9 @@ function initAIChat() {
     const id = 'msg-' + Date.now();
     msgDiv.innerHTML = `<div class="msg-bubble ${isLoading ? 'loading' : ''}" id="${id}">${escapeHtml(text)}</div>`;
     
-    const quickActions = chatMessages.querySelector('.quick-actions');
+    const quickActions = suggestWrap;
     if (quickActions) {
-      chatMessages.insertBefore(msgDiv, quickActions.parentElement);
+      chatMessages.insertBefore(msgDiv, quickActions);
     } else {
       chatMessages.appendChild(msgDiv);
     }

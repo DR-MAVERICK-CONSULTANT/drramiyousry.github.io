@@ -1055,17 +1055,29 @@ body.rtl-mode .ai-chat-modal { right: auto; left: 26px; }
 
 .coming-soon { border-color: rgba(255,107,53,0.3) !important; background: rgba(255,107,53,0.05) !important; color: rgba(255,200,150,0.9) !important; }
 
-.quick-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-.quick-btn {
-  background: var(--gradient-primary);
-  color: #000; border: none;
-  padding: 7px 13px; border-radius: 20px;
-  font-size: 0.78rem; font-weight: 700;
-  cursor: pointer; font-family: var(--font-main);
-  transition: var(--transition); white-space: nowrap;
-  display: inline-flex; align-items: center;
+/* the assistant's opening message offers four questions, not buttons: a tap
+   sends the question as the visitor's own message. Full width in the desktop
+   panel so the four read as a tidy list; two to a row on a phone. */
+.chat-suggest { display: flex; flex-wrap: wrap; gap: 7px; }
+.chat-suggest-btn {
+  flex: 1 1 100%;
+  background: rgba(0,212,255,0.08);
+  border: 1px solid rgba(0,212,255,0.30);
+  color: var(--text-primary);
+  padding: 8px 12px; border-radius: 12px;
+  font-size: 0.78rem; font-weight: 600; line-height: 1.35;
+  font-family: var(--font-main); text-align: start;
+  cursor: pointer; transition: var(--transition); max-width: 100%;
 }
-.quick-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 15px var(--primary-glow); color: #000; }
+.chat-suggest-btn:hover, .chat-suggest-btn:focus-visible {
+  border-color: rgba(0,212,255,0.72);
+  background: rgba(0,212,255,0.16);
+  box-shadow: 0 0 14px rgba(0,212,255,0.18);
+}
+@media (max-width: 480px) {
+  .chat-suggest { gap: 6px; }
+  .chat-suggest-btn { flex: 0 1 auto; font-size: 0.74rem; padding: 7px 10px; border-radius: 11px; }
+}
 
 .chat-input-area { display: flex; gap: 8px; padding: 14px 18px; border-top: 1px solid var(--border); }
 .chat-input-area input { flex: 1; background: var(--bg-glass); border: 1px solid var(--border); border-radius: 20px; padding: 9px 14px; color: var(--text-muted); font-family: var(--font-main); font-size: 0.82rem; outline: none; }
@@ -2061,4 +2073,139 @@ body.light-mode .hero .hero-bg::after {
   .hero-cta { margin-top: 2px !important; gap: 6px !important; }
   .hero-cta .btn-primary, .hero-cta .btn-secondary { padding: 9px 16px !important; font-size: 0.84rem !important; }
   .hero-socials { margin-top: 8px !important; }
+}
+
+/* ---------------------------------------------------------------------------
+   Books: both covers per book, each with its title underneath in its own
+   language. Two across, never cropped, never upscaled.
+   --------------------------------------------------------------------------- */
+.book-covers { display: flex; gap: 16px; align-items: flex-start; justify-content: center; flex-wrap: nowrap; }
+.book-cover { margin: 0; flex: 1 1 0; min-width: 0; max-width: 248px; }
+.book-cover img { width: 100%; height: auto; display: block; border-radius: 6px;
+  box-shadow: 0 10px 28px rgba(0,0,0,.45); }
+.book-cover figcaption { margin-top: 10px; font-size: .72rem; line-height: 1.5;
+  color: var(--text-secondary); text-align: center; }
+.book-cover figcaption[lang="ar"] { font-family: 'Cairo', sans-serif; }
+.book-cover figcaption h3 { font-size: .95rem; line-height: 1.4; font-weight: 700;
+  color: var(--text-primary); margin: 0; text-align: center; }
+@media (max-width: 420px) {
+  .book-covers { gap: 10px; }
+  .book-cover figcaption { font-size: .64rem; line-height: 1.45; }
+  .book-cover figcaption h3 { font-size: .82rem; line-height: 1.38; }
+}
+
+/* the voice button in the chat composer: only drawn where the browser can
+   listen, and only ever writes into the input box so the visitor can correct it */
+.chat-mic { width: 38px; height: 38px; border-radius: 50%; background: var(--bg-glass);
+  border: 1px solid var(--border); display: flex; align-items: center; justify-content: center;
+  cursor: pointer; color: var(--text-secondary); flex-shrink: 0; transition: color .2s, border-color .2s, box-shadow .2s; }
+.chat-mic[hidden] { display: none; }
+.chat-mic:hover { color: var(--accent); border-color: var(--accent); }
+.chat-mic.listening { color: var(--accent); border-color: var(--accent);
+  box-shadow: 0 0 0 4px rgba(0,212,255,.14); animation: micPulse 1.4s ease-in-out infinite; }
+@keyframes micPulse { 0%,100% { box-shadow: 0 0 0 3px rgba(0,212,255,.10); } 50% { box-shadow: 0 0 0 7px rgba(0,212,255,.05); } }
+@media (prefers-reduced-motion: reduce) { .chat-mic.listening { animation: none; } }
+
+/* ---------------------------------------------------------------------------
+   Follow card on the light theme. The card's own stylesheet gives it a dark
+   field, which is right on the dark site and reads as a hole punched in the
+   page on the light one. These rules carry a body.light-mode prefix so they
+   beat the card's own stylesheet whatever order the two land in.
+   --------------------------------------------------------------------------- */
+body.light-mode .follow-card {
+  background: linear-gradient(180deg, #ffffff, #f5f8fb);
+  border-color: var(--border);
+  box-shadow: 0 24px 60px rgba(15, 23, 42, .18), 0 0 0 1px rgba(15, 23, 42, .03);
+}
+body.light-mode .follow-card .fp-title { color: var(--text-primary); }
+body.light-mode .follow-card .fp-sub,
+body.light-mode .follow-card .fp-label,
+body.light-mode .follow-card .fp-consent { color: var(--text-secondary); }
+body.light-mode #fp-name,
+body.light-mode #fp-email,
+body.light-mode #fp-phone { background: #ffffff; color: var(--text-primary); border-color: var(--border); }
+body.light-mode .fp-phone-wrap .phone-code { background: #eef2f7; color: var(--text-secondary); border-color: var(--border); }
+body.light-mode .fp-chip span { background: #f2f5f9; color: var(--text-secondary); border-color: var(--border); }
+body.light-mode .fp-chip input:checked + span { background: rgba(0, 150, 190, .14); color: var(--text-primary); border-color: rgba(0, 150, 190, .5); }
+body.light-mode .fp-close { background: #f2f5f9; border-color: var(--border); color: var(--text-primary); }
+body.light-mode .fp-seg { border-color: var(--border); }
+body.light-mode .fp-seg span { color: var(--text-secondary); }
+body.light-mode .fp-status.is-error { color: #b42318; }
+body.light-mode .fp-status.is-ok,
+body.light-mode .fp-success-line { color: #047857; }
+body.light-mode .fp-success-title { color: var(--text-primary); }
+body.light-mode .fp-success-hint { color: var(--text-secondary); }
+body.light-mode .fp-success-close { color: var(--text-primary); border-color: rgba(0, 140, 190, .45); background: rgba(0, 150, 190, .08); }
+
+/* ---------------------------------------------------------------------------
+   The Contact door: one section line and one button in the page, one panel
+   holding the message form plus the two direct lines.
+   --------------------------------------------------------------------------- */
+.contact-door { max-width: 640px; margin: 0 auto; text-align: center; }
+.contact-line { color: var(--text-secondary); font-size: 1rem; line-height: 1.75; margin: 0 0 18px; }
+.contact-open-btn { display: inline-flex; width: auto; min-width: 210px; align-items: center; justify-content: center;
+  padding: 13px 36px; border-radius: 999px; }
+.contact-form-source { max-width: 640px; margin: 26px auto 0; }
+
+.contact-card { width: min(382px, calc(100vw - 28px)); max-height: 88vh; overflow-y: auto; }
+.cp-form-slot { margin-top: 4px; }
+.cp-form-slot .contact-form { display: grid; gap: 9px; }
+.cp-form-slot .form-header { display: none; }
+.cp-form-slot .form-group { margin: 0; }
+.cp-form-slot label { display: block; font-size: .7rem; letter-spacing: .06em; text-transform: uppercase;
+  color: var(--text-muted); margin-bottom: 5px; }
+.cp-form-slot .input-wrapper { position: relative; }
+.cp-form-slot .input-icon { display: none; }
+.cp-form-slot .form-group label { margin-bottom: 4px; }
+.cp-form-slot input,
+.cp-form-slot select,
+.cp-form-slot textarea { width: 100%; padding: 10px 12px; border-radius: 10px;
+  border: 1px solid var(--border); background: rgba(4, 13, 26, .9); color: var(--text-primary);
+  font-family: var(--font-main); font-size: .9rem; }
+.cp-form-slot textarea { resize: vertical; min-height: 66px; }
+.cp-form-slot .btn-submit { width: 100%; padding: 11px 16px; border-radius: 999px; border: none;
+  cursor: pointer; font-family: var(--font-main); font-weight: 700; font-size: .95rem;
+  color: #04101f; background: var(--gradient-primary); box-shadow: 0 0 18px rgba(0, 212, 255, .3); }
+.cp-form-slot .form-success { margin-top: 8px; font-size: .8rem; color: #6ef0b0; }
+body.light-mode .cp-form-slot input,
+body.light-mode .cp-form-slot select,
+body.light-mode .cp-form-slot textarea { background: #fff; color: var(--text-primary); }
+
+.cp-lines { display: grid; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+.cp-line { display: flex; align-items: center; gap: 11px; padding: 10px 12px; border-radius: 12px;
+  border: 1px solid var(--border); background: rgba(0, 212, 255, .05);
+  color: var(--text-primary); text-decoration: none; }
+.cp-line:hover, .cp-line:focus-visible { border-color: var(--border-hover); }
+.cp-line-mark { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px;
+  border-radius: 50%; flex: 0 0 auto; background: rgba(0, 212, 255, .14); color: var(--primary); }
+.cp-wa .cp-line-mark { color: #25d366; background: rgba(37, 211, 102, .14); }
+.cp-li .cp-line-mark { color: #0a66c2; background: rgba(10, 102, 194, .16); }
+.cp-line-text { display: flex; flex-direction: column; line-height: 1.3; }
+.cp-line-text strong { font-size: .9rem; }
+.cp-line-note { font-size: .72rem; color: var(--text-muted); }
+
+/* the assistant's one line pointing at the Contact door */
+.chat-contact-hint { margin: 0; padding: 10px 18px 0; font-size: .74rem; line-height: 1.5;
+  color: var(--text-muted); text-align: center; }
+.chat-contact-link { background: none; border: 0; padding: 0; font: inherit; color: var(--primary);
+  cursor: pointer; text-decoration: underline; }
+
+/* On a phone the two direct routes come first: WhatsApp is the likeliest tap,
+   so it must not sit under a form the visitor has to scroll past. The approved
+   order (form, then the routes) stays at 1440 where there is room. */
+@media (max-width: 768px) {
+  .contact-card { display: flex; flex-direction: column; }
+  .contact-card .fp-title { order: -2; }
+  .contact-card .fp-sub { order: -1; }
+  .contact-card .cp-lines {
+    order: 1; margin: 2px 0 14px; padding: 0 0 14px; border-top: 0;
+    border-bottom: 1px solid var(--border);
+    grid-template-columns: 1fr 1fr; gap: 8px;
+  }
+  .contact-card .cp-form-slot { order: 2; }
+  .contact-card .cp-line { padding: 9px 10px; gap: 8px; }
+  .contact-card .cp-line-note { display: none; }
+  .contact-card .cp-line-text strong { font-size: .82rem; }
+  .contact-card .cp-line-mark { width: 26px; height: 26px; }
+  .contact-card .cp-line-mark svg { width: 15px; height: 15px; }
 }

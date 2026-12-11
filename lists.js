@@ -37,10 +37,45 @@
     box.appendChild(p);
   }
 
+  function coverPair(item, l) {
+    /* both covers, each with the title underneath in the language of that
+       cover. The order follows the page's language, so the cover that speaks
+       the reader's language comes first. */
+    var row = el('div', 'book-covers');
+    var order = (l === 'ar') ? ['ar', 'en'] : ['en', 'ar'];
+    order.forEach(function (code) {
+      var src = item.covers && item.covers[code];
+      if (!src) return;
+      var fig = document.createElement('figure');
+      fig.className = 'book-cover';
+      fig.setAttribute('lang', code);
+      fig.setAttribute('dir', code === 'ar' ? 'rtl' : 'ltr');
+      var img = document.createElement('img');
+      img.src = src;
+      img.alt = pick(item.title, code);
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      fig.appendChild(img);
+      var cap = document.createElement('figcaption');
+      /* the reader's own language carries the card's heading, so the title is
+         not printed twice under the same pair of covers */
+      if (code === l) {
+        cap.appendChild(el('h3', null, pick(item.title, code)));
+      } else {
+        cap.textContent = pick(item.title, code);
+      }
+      fig.appendChild(cap);
+      row.appendChild(fig);
+    });
+    return row.children.length ? row : null;
+  }
+
   function bookCard(item) {
     var l = lang();
     var card = el('div', 'conf-world-card list-card');
-    if (item.cover) {
+    var pair = coverPair(item, l);
+    if (pair) card.appendChild(pair);
+    else if (item.cover) {
       var img = document.createElement('img');
       img.className = 'list-cover';
       img.src = item.cover;
@@ -51,7 +86,7 @@
     } else {
       card.appendChild(el('div', 'conf-flag-big', '📘'));
     }
-    card.appendChild(el('h3', null, pick(item.title, l)));
+    if (!pair) card.appendChild(el('h3', null, pick(item.title, l)));
     var d = pick(item.desc, l);
     if (d) card.appendChild(el('p', null, d));
     if (item.year || item.soon) {

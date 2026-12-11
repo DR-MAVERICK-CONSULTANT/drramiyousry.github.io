@@ -77,3 +77,12 @@ Drive site folder: https://drive.google.com/drive/folders/11GHN1dV2NO1NjxkbnTHF7
 - Phone layout: the long source name takes its own row, language + relative date sit side by side beneath it.
 - Verified at 360 / 390 / 430: scrollWidth equals viewport, no card or inner element overflows.
 - Zip: dr-ramy-site-v9-2026-12-09-r3.zip, 893,959 bytes, md5 9c83b81cff58377711daf409f397ce84.
+
+## Revision 9 - 2026-12-12 (this batch)
+
+- **Share card.** `images/share-card.jpg` is the card he picked, 1200x630 JPEG, 116,409 bytes. It is the `og:image`, the `twitter:image` and the image the hero photo opens. The portrait goes in whole, uncut, on its own background, framed in the slot.
+- **Follow panel.** An Email / WhatsApp toggle, then the fields that mode asks for. Email mode asks for the email alone. WhatsApp mode asks for the number and, directly under it, the email too, both required: the newsletter is delivered by email whichever mode is picked. The request carries `channel=email` or `channel=whatsapp` with the fields that mode asked for, and email mode sends no number at all. A missing or malformed email, or a missing number in WhatsApp mode, is stopped in the page before anything leaves the browser, so the old `missing_email` round trip cannot happen.
+- **Assistant panel.** The two buttons in the opening message are gone. Four suggested questions take their place, built from `CHAT_SUGGESTIONS` in `script.js`; a tap sends the question as the visitor's own message in the language they are reading. The contact path stays in the panel's footer hint and everywhere else on the page.
+- **Foreign headlines.** When a row carries the collector's Arabic rendering in `ar`, the card prints it directly under the original headline: one step smaller, muted, two lines at most, right-aligned. The headline stays as it was written and stays the loud element. A row with no `ar` renders exactly as before.
+- **News cards.** The feed carries no story image for any row yet, so the image slot is filled by a sector tile: the sector's own mark above the source's name, on a field tinted to that sector, edge to edge. The card date is an absolute Cairo stamp (weekday, day, month, time), never "4d ago".
+- **Supersedes, in the sections above:** `FOLLOW_ENDPOINT` is filled in `follow-submit.js` with the DRR Follow project's `/exec`, so the panel is live; the "real og:image fills the neon panel / rows without an image fall back to `images/ai-mark-eye.png` in a 132px panel" line no longer describes the cards; the relative date line no longer describes the cards.

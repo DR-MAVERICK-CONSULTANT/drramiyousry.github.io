@@ -142,13 +142,23 @@
   /* --------------------------------------------------------------- layout */
   function measure() {
     var pillEl = el('#news-float') || el('#news-fab');
-    var waEl = el('#whatsapp-float') || el('.whatsapp-float');
-    if (!pillEl || !waEl) return null;
+    if (!pillEl) return null;
 
     var vw = doc.documentElement.clientWidth;
     var vh = win.innerHeight;
-    var P = box(pillEl), W = box(waEl);
-    if (!P.width || !W.width) return null;
+    var P = box(pillEl);
+    if (!P.width) return null;
+
+    /* the dock row is measured from the dock itself: the WhatsApp button left
+       the dock, and the robot must not vanish because of it */
+    var waEl = el('#whatsapp-float') || el('.whatsapp-float');
+    var W = waEl ? box(waEl) : null;
+    if (!W || !W.width) {
+      var dockRow = el('.float-dock');
+      var d = dockRow ? box(dockRow) : null;
+      W = (d && d.width) ? d : { left: P.left, right: P.right, top: P.top, bottom: P.bottom,
+                                 width: 1, height: P.height };
+    }
 
     var dockTop = P.top;
     var dock = el('.float-dock');
@@ -156,7 +166,16 @@
       var d = box(dock);
       if (d.height > 0 && d.height < vh * 0.5) dockTop = Math.min(dockTop, d.top);
     }
-    return { vw: vw, vh: vh, pill: P, wa: W, dockTop: dockTop,
+    /* the news bar is a full-width strip across the bottom edge. It is not part
+       of the dock row, so the low walk has to stop at its top edge or he walks
+       across the headlines. */
+    var barTop = 0;
+    var nb = el('#news-bar');
+    if (nb) {
+      var nbx = box(nb);
+      if (nbx.height > 0 && nbx.height < vh * 0.4) barTop = nbx.top;
+    }
+    return { vw: vw, vh: vh, pill: P, wa: W, dockTop: dockTop, barTop: barTop,
              small: vw <= 768 || vh <= 560 };
   }
 
@@ -192,7 +211,8 @@
          Top News button. The low walk carries most of the cycle. */
       var rowTop = Math.min(g.pill.top, g.wa.top);
       var yTop = rowTop - 16;
-      var yLow = g.vh - 10;
+      /* stand on the news bar's top edge, not inside it */
+      var yLow = g.barTop ? g.barTop - 4 : g.vh - 10;
       var xRest = (g.pill.left + g.pill.right) / 2;
       var xRise = Math.max(24, g.pill.left - 60);
       /* three stages across the page, each ending in a stop, then a long rest

@@ -125,8 +125,10 @@
      negative translateX scrolls it. Without this the RTL row right-aligned the
      13,000px track and every item sat off-screen (empty bars on the AR page). */
   direction: ltr;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 24px), transparent);
-          mask-image: linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 24px), transparent);
+  /* a wider fade at both ends: a narrow one still let a headline be cut
+     mid-word as it came out from behind the sector label */
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 64px, #000 calc(100% - 64px), transparent);
+          mask-image: linear-gradient(90deg, transparent, #000 64px, #000 calc(100% - 64px), transparent);
 }
 .ticker-track {
   display: inline-flex;
@@ -1401,6 +1403,15 @@ a.ticker-label:focus-visible { outline: 2px solid var(--primary); outline-offset
   box-shadow: 0 0 26px rgba(0, 212, 255, 0.35); border: 1px solid rgba(0, 212, 255, 0.4);
 }
 .nc-title { font-size: 1.22rem; line-height: 1.65; font-weight: 800; color: #fff; margin: 0 0 10px; }
+/* the Arabic rendering of a headline that arrived in another language: under
+   the title, one step smaller, muted, two lines at most. The original keeps
+   the weight, so a Chinese or Russian headline still reads as the story. */
+.nc-title-ar {
+  margin: -4px 0 10px;
+  font-size: 1.02rem; line-height: 1.75; font-weight: 600;
+  color: #9fb4c6; text-align: start;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
 .nc-excerpt {
   font-size: 0.92rem; line-height: 1.9; color: #b9cbdd; margin: 0 0 14px;
   display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;
@@ -1426,12 +1437,19 @@ a.ticker-label:focus-visible { outline: 2px solid var(--primary); outline-offset
   .nc-media, .nc[dir="rtl"] .nc-media { order: 1; height: 172px; }
   .nc-text, .nc[dir="rtl"] .nc-text { order: 2; }
   .nc-title { font-size: 1.02rem; line-height: 1.7; }
+  .nc-title-ar { margin: -2px 0 8px; font-size: 0.9rem; line-height: 1.8; }
   .nc-excerpt { font-size: 0.9rem; line-height: 1.85; -webkit-line-clamp: 5; }
   .nc-cta { min-height: 42px; padding: 0 14px; font-size: 0.8rem; }
-  .nc-boxes { display: flex; flex-wrap: wrap; gap: 8px; }
-  .nc-box { flex: 1 1 30%; min-width: 0; padding: 6px 8px; font-size: 0.7rem; }
-  .nc-boxes .nc-box:first-child { flex: 1 1 100%; }
-  .nc-media.is-empty, .nc[dir="rtl"] .nc-media.is-empty { height: 132px; }
+  /* the meta on a phone stays chips: inline, sized to their text, side by side
+     under the title. Nothing on the card should read as a control except
+     "Read the full story". */
+  .nc-boxes { display: flex; flex-wrap: wrap; gap: 6px; }
+  .nc-box {
+    flex: 0 1 auto; min-width: 0; max-width: 100%;
+    min-height: 0; padding: 5px 10px; border-radius: 8px;
+    font-size: 0.68rem; line-height: 1.3;
+  }
+  .nc-media.is-empty, .nc[dir="rtl"] .nc-media.is-empty { height: 172px; }
 }
 
 
@@ -1676,3 +1694,46 @@ body.light-mode .ticker-item .ti-sep { color: #9aa8b8; }
    and only used when the article has no image of its own */
 .nc-mark.nc-logo { width: auto; max-width: 62%; max-height: 62%; object-fit: contain; }
 .nc-box-pub { white-space: nowrap; }
+
+/* ---- the image panel when a story carries no picture ----
+   The collector stores no story image yet, so every card lands here. Instead
+   of a favicon floating in a circle, the panel is filled edge to edge by the
+   sector's own tile: its mark above the source's name, on a field tinted to
+   that sector, with the gold frame replaced by the sector colour. */
+.nc-media.is-empty {
+  border-color: rgba(0, 212, 255, 0.30);
+  box-shadow: inset 0 0 34px rgba(0, 212, 255, 0.10), 0 0 18px rgba(0, 212, 255, 0.12);
+}
+.nc-tile {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 10px; padding: 16px; text-align: center; direction: ltr;
+}
+.nc-tile-ai {
+  background:
+    radial-gradient(90% 90% at 26% 18%, rgba(0, 212, 255, 0.22), rgba(6, 16, 28, 0) 68%),
+    linear-gradient(150deg, #071e2c 0%, #04101c 100%);
+}
+.nc-tile-cyber {
+  background:
+    radial-gradient(90% 90% at 74% 18%, rgba(123, 47, 255, 0.26), rgba(6, 16, 28, 0) 68%),
+    linear-gradient(150deg, #0a1226 0%, #050a14 100%);
+}
+.nc-tile-tech {
+  background:
+    radial-gradient(90% 90% at 26% 82%, rgba(0, 224, 138, 0.22), rgba(6, 16, 28, 0) 68%),
+    linear-gradient(150deg, #061a16 0%, #04100f 100%);
+}
+.nc-tile-mark { width: 54px; height: 54px; display: block; opacity: 0.92; }
+.nc-tile-ai .nc-tile-mark { color: #2fd4ef; filter: drop-shadow(0 0 12px rgba(47, 212, 239, 0.45)); }
+.nc-tile-cyber .nc-tile-mark { color: #9d7bff; filter: drop-shadow(0 0 12px rgba(123, 47, 255, 0.45)); }
+.nc-tile-tech .nc-tile-mark { color: #34e3a0; filter: drop-shadow(0 0 12px rgba(0, 224, 138, 0.42)); }
+.nc-tile-src {
+  max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: 0.82rem; font-weight: 800; letter-spacing: 0.04em; color: #dcebf7;
+}
+@media (max-width: 768px) {
+  .nc-tile { gap: 8px; padding: 12px; }
+  .nc-tile-mark { width: 44px; height: 44px; }
+  .nc-tile-src { font-size: 0.78rem; }
+}

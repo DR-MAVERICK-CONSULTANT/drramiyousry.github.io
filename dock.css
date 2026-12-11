@@ -95,22 +95,29 @@ body.light-mode .news-bar { background: #f8fafc; }
   /* LTR inside, like the tickers: the track starts at the left edge and a
      negative translateX scrolls it, on the Arabic page too */
   direction: ltr;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 18px, #000 calc(100% - 18px), transparent);
-          mask-image: linear-gradient(90deg, transparent, #000 18px, #000 calc(100% - 18px), transparent);
+  /* wide fade, so a headline is never cut mid-word at either end */
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 56px, #000 calc(100% - 56px), transparent);
+          mask-image: linear-gradient(90deg, transparent, #000 56px, #000 calc(100% - 56px), transparent);
 }
 .nb-track { display: inline-flex; align-items: center; height: 100%; white-space: nowrap; }
+/* The bar reads as the same component as the LIVE INTELLIGENCE rows: same
+   pastel pill, same sector badge, same sizes. It used to be plain text with a
+   small pale chip, which is the mismatch he flagged. */
 .nb-item {
-  display: inline-flex; align-items: center; gap: 9px;
-  height: 100%; padding: 0 16px;
-  font-size: 13px; text-decoration: none; color: var(--text-secondary);
+  display: inline-flex; align-items: center; gap: 10px;
+  height: calc(var(--nb-h) - 12px); margin: 0 5px; padding: 0 14px;
+  font-size: 13.5px; text-decoration: none; color: var(--text-secondary);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
 }
 .nb-item + .nb-item { border-left: 1px solid var(--border); }
 .nb-item:hover .nb-title { color: var(--primary); }
 .nb-item:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
 .nb-chip {
-  flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
-  height: 19px; padding: 0 8px; border-radius: 999px;
-  font-family: var(--font-tech); font-size: 9.5px; font-weight: 700; letter-spacing: 0.1em;
+  flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: calc(var(--nb-h) - 12px); min-height: 0; padding: 0 13px; border-radius: 7px;
+  font-family: var(--font-tech); font-size: 11px; font-weight: 700; letter-spacing: 1.5px;
 }
 /* the three sector colours, read out of the LIVE INTELLIGENCE labels */
 .nb-chip.nb-ai    { background: linear-gradient(135deg, #00d4ff, #4ea8ff); color: #040d1a; }
@@ -182,8 +189,9 @@ body.light-mode .home-float:hover { color: #00708c; border-color: rgba(0,112,140
     bottom: calc(74px + var(--nb-h) + env(safe-area-inset-bottom, 0px));
     max-height: calc(100svh - 190px - var(--nb-h));
   }
-  .nb-item { padding: 0 12px; font-size: 12px; gap: 7px; }
-  .nb-chip { height: 17px; padding: 0 7px; font-size: 9px; }
+  /* phone sizes follow the in-page ticker's phone sizes, not a second scale */
+  .nb-item { padding: 0 12px; font-size: 12.5px; gap: 8px; }
+  .nb-chip { height: calc(var(--nb-h) - 12px); padding: 0 10px; font-size: 10.5px; }
   .nb-src { display: none; }
 }
 @media (min-width: 769px) {
@@ -203,4 +211,22 @@ body.light-mode .home-float:hover { color: #00708c; border-color: rgba(0,112,140
   .float-dock .whatsapp-float { right: 26px; bottom: calc(26px + var(--nb-h)); }
   .float-dock .ai-chat-btn { right: 26px; bottom: calc(88px + var(--nb-h)); }
   .float-dock .news-fab { right: 94px; bottom: calc(26px + var(--nb-h)); }
+}
+
+/* ---------- 4. the Contact door, beside the way home ---------- */
+.contact-float {
+  position: fixed; left: 80px; bottom: calc(26px + var(--nb-h)); z-index: 999;
+  width: 44px; height: 44px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--bg-glass); border: 1px solid var(--border);
+  color: var(--text-secondary); transition: var(--transition);
+}
+.contact-float svg { width: 19px; height: 19px; }
+.contact-float:hover { color: var(--primary); border-color: var(--border-glow); transform: translateY(-1px); }
+.contact-float:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+body.light-mode .contact-float { background: rgba(255, 255, 255, .9); border-color: rgba(15, 23, 42, .14); color: #334155; }
+body.light-mode .contact-float:hover { color: #00708c; border-color: rgba(0, 112, 140, .4); }
+@media (max-width: 768px) {
+  .float-dock .contact-float { position: static; left: auto; bottom: auto;
+    width: 40px; height: 40px; box-shadow: none; }
 }

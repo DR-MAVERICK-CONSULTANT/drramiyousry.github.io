@@ -86,6 +86,19 @@
     return a;
   }
 
+  var CONTACT_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/><path d="m3 7 9 6 9-6"/></svg>';
+
+  function buildContact() {
+    var isHome = /(^|\/)(index\.html)?$/.test(location.pathname);
+    var a = el('a', 'contact-float', CONTACT_ICON);
+    a.id = 'contact-float';
+    a.href = isHome ? '#contact' : 'index.html#contact';
+    a.setAttribute('data-contact-open', '');
+    a.setAttribute('aria-label', label('Contact', 'تواصل'));
+    a.title = label('Contact', 'تواصل');
+    return a;
+  }
+
   function buildHome() {
     var isHome = /(^|\/)(index\.html)?$/.test(location.pathname);
     var a = el('a', 'home-float', HOME_ICON);
@@ -122,23 +135,14 @@
 
   function dock() {
     var aiBtn = document.getElementById('ai-chat-btn');
-    var wa = document.querySelector('.whatsapp-float');
     orionInto(aiBtn);
-    /* news.html and gallery.html carry no dock markup of their own */
-    if (!wa) {
-      wa = buildWhats();
-      var before = aiBtn || document.querySelector('.ai-chat-modal');
-      if (before && before.parentNode) before.parentNode.insertBefore(wa, before);
-      else document.body.appendChild(wa);
-    }
 
     var box = document.querySelector('.float-dock');
     if (!box) {
       box = el('div', 'float-dock');
-      var anchor = wa || aiBtn;
+      var anchor = aiBtn || document.querySelector('.ai-chat-modal');
       if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(box, anchor);
       else document.body.appendChild(box);
-      if (wa) box.appendChild(wa);
       if (aiBtn) box.appendChild(aiBtn);
     }
     if (!box.querySelector('.news-fab')) {
@@ -147,6 +151,14 @@
       wireMenu(fab);
     }
     if (!box.querySelector('.home-float')) box.insertBefore(buildHome(), box.firstChild);
+    /* the dock keeps home, contact and top. Contact opens the one Contact
+       door on the home page and walks to it from the inner pages. */
+    if (!document.querySelector('.contact-float')) {
+      var home = box.querySelector('.home-float');
+      var contact = buildContact();
+      if (home && home.parentNode === box) box.insertBefore(contact, home.nextSibling);
+      else box.appendChild(contact);
+    }
   }
 
   /* ---------------- the news bar ---------------- */

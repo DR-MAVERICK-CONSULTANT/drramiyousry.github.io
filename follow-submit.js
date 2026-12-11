@@ -15,7 +15,9 @@ var FOLLOW_ENDPOINT = 'https://script.google.com/macros/s/AKfycbz4Gleb3gN0nNrZPP
     return (document.documentElement.lang || '').toLowerCase().indexOf('ar') === 0 ? 'ar' : 'en';
   }
 
-  /* fields: name, email, interests ('ai,cyber'), slot ('morning'|'night'),
+  /* fields: name, email (always required: the digest goes there),
+     phone (optional WhatsApp number, kept rather than used for delivery),
+     interests ('ai,cyber'), slot ('morning'|'night'), channel ('email'),
      consent (the sentence the person actually saw), source, website (honeypot) */
   function submit(fields) {
     fields = fields || {};

@@ -132,26 +132,25 @@ window.__isArabicTitle = function (v) {
      the source and the date follow the text instead of sitting opposite it. */
   function isArabicTitle(v) { return window.__isArabicTitle(v); }
 
+  /* An absolute stamp in Cairo time. Never "4d ago": the weekday, the date
+     and the clock time, in the page's own language. The feed carries the
+     moment the collector wrote the row, so this is when the story reached the
+     site, printed plainly rather than counted backwards. */
   function fmtDate(iso) {
     if (!iso) return '';
     var d = new Date(iso);
-    if (isNaN(d)) return '';
-    var diff = (Date.now() - d.getTime()) / 1000;
-    if (diff < 3600) {
-      var m = Math.max(1, Math.round(diff / 60));
-      return t(m + 'm ago', 'من ' + m + ' دقيقة');
-    }
-    if (diff < 86400) {
-      var h = Math.round(diff / 3600);
-      return t(h + 'h ago', 'من ' + h + ' ساعة');
-    }
-    if (diff < 604800) {
-      var dd = Math.round(diff / 86400);
-      return t(dd + 'd ago', 'من ' + dd + ' يوم');
-    }
+    if (isNaN(d.getTime())) return '';
+    var lc = (document.documentElement.getAttribute('lang') || 'en').toLowerCase().slice(0, 2);
+    var locale = lc === 'ar' ? 'ar-EG' : (lc === 'fr' ? 'fr-FR' : 'en-GB');
     try {
-      return d.toLocaleDateString(isAr() ? 'ar-EG' : 'en-GB', { day: 'numeric', month: 'short' });
-    } catch (e) { return ''; }
+      return new Intl.DateTimeFormat(locale, {
+        timeZone: 'Africa/Cairo',
+        weekday: 'short', day: 'numeric', month: 'short',
+        hour: '2-digit', minute: '2-digit'
+      }).format(d);
+    } catch (e) {
+      return String(iso).slice(0, 16).replace('T', ' ');
+    }
   }
 
   /* ---------------- weather (no backend) ---------------- */
@@ -495,21 +494,46 @@ window.__isArabicTitle = function (v) {
       }
       if (imgSrc) media.appendChild(img);
       if (!imgSrc) {
-        /* his order: the article's own image, then the source's logo, and only
-           then the RY shield. Both new fields are optional, so an old row with
-           neither still gets the shield exactly as before. */
-        var logoUrl = String(it.logo || '');
-        var mark = document.createElement('img');
-        mark.className = logoUrl ? 'nc-mark nc-logo' : 'nc-mark';
-        mark.src = logoUrl || 'images/ry-shield.png';
-        mark.alt = '';
-        mark.loading = 'lazy';
-        media.appendChild(mark);
+        /* No story image. The news action returns none for any row yet, so the
+           slot gets a deliberate sector tile rather than a favicon floating in
+           a circle: the sector's own mark and the source's name, filling the
+           panel edge to edge. */
+        var tile = el('div', 'nc-tile nc-tile-' + sectorClass);
+        var mark = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        mark.setAttribute('class', 'nc-tile-mark');
+        mark.setAttribute('viewBox', '0 0 24 24');
+        mark.setAttribute('fill', 'none');
+        mark.setAttribute('stroke', 'currentColor');
+        mark.setAttribute('stroke-width', '1.6');
+        mark.setAttribute('stroke-linecap', 'round');
+        mark.setAttribute('stroke-linejoin', 'round');
+        mark.setAttribute('aria-hidden', 'true');
+        mark.innerHTML = sectorClass === 'cyber'
+          ? '<path d="M12 3l7 3v6c0 4.2-2.9 7.6-7 9-4.1-1.4-7-4.8-7-9V6l7-3z"/><path d="M9.4 12.2l1.9 1.9 3.4-3.6"/>'
+          : sectorClass === 'tech'
+            ? '<path d="M13 2L4.5 13.5H11l-1 8.5L19.5 10H13l0-8z"/>'
+            : '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8"/><circle cx="12" cy="12" r="3.2"/>';
+        tile.appendChild(mark);
+        var srcName = it.src || hostOf(it.u) || '';
+        if (srcName) tile.appendChild(el('span', 'nc-tile-src', srcName));
+        media.appendChild(tile);
       }
       body.appendChild(media);
 
       var text = el('div', 'nc-text');
       text.appendChild(el('h3', 'nc-title', it.t || ''));
+      /* A foreign headline keeps its own language, and the Arabic rendering the
+         collector stored in the row is printed directly under it: the original
+         stays the loud element, the Arabic sits one step smaller and muted,
+         two lines at most. No Arabic on the row means no line, and the card is
+         exactly what it was. */
+      var arT = String(it.ar || it.Ar || '').trim();
+      if (arT && arT !== String(it.t || '').trim()) {
+        var arLine = el('p', 'nc-title-ar', arT);
+        arLine.setAttribute('dir', 'rtl');
+        arLine.setAttribute('lang', 'ar');
+        text.appendChild(arLine);
+      }
       var summary = it.summary || it.Summary || it.sum || it.excerpt || '';
       if (summary) text.appendChild(el('p', 'nc-excerpt', summary));
 
