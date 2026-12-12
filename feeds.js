@@ -415,7 +415,69 @@ window.__isArabicTitle = function (v) {
   }
 
   /* ---------------- news page ---------------- */
-  var newsState = { items: [], filter: 'all' };
+  var newsState = { items: [], filter: 'all', regions: {} };
+
+  /* Two country filters over the same `country` field the flags read. Neither
+     button is a gate: with neither pressed everything shows, with one pressed
+     that region shows, with both pressed the two sets are shown together.
+     GLOBAL is the bloc he named (Russia, the US, China, the UK and the EU),
+     MENA the Arab world; a country in neither simply needs both buttons off. */
+  /* Country names for the flag block, English and Arabic. A code that is not
+     here still gets its flag and falls back to the code as the name. */
+  var COUNTRY_NAMES = {
+    EG: { en: 'Egypt', ar: 'مصر' }, SA: { en: 'Saudi Arabia', ar: 'السعودية' },
+    AE: { en: 'United Arab Emirates', ar: 'الإمارات' }, QA: { en: 'Qatar', ar: 'قطر' },
+    KW: { en: 'Kuwait', ar: 'الكويت' }, BH: { en: 'Bahrain', ar: 'البحرين' },
+    OM: { en: 'Oman', ar: 'عُمان' }, MA: { en: 'Morocco', ar: 'المغرب' },
+    DZ: { en: 'Algeria', ar: 'الجزائر' }, TN: { en: 'Tunisia', ar: 'تونس' },
+    LY: { en: 'Libya', ar: 'ليبيا' }, SD: { en: 'Sudan', ar: 'السودان' },
+    JO: { en: 'Jordan', ar: 'الأردن' }, LB: { en: 'Lebanon', ar: 'لبنان' },
+    IQ: { en: 'Iraq', ar: 'العراق' }, SY: { en: 'Syria', ar: 'سوريا' },
+    YE: { en: 'Yemen', ar: 'اليمن' }, PS: { en: 'Palestine', ar: 'فلسطين' },
+    RU: { en: 'Russia', ar: 'روسيا' }, CN: { en: 'China', ar: 'الصين' },
+    HK: { en: 'Hong Kong', ar: 'هونغ كونغ' }, TW: { en: 'Taiwan', ar: 'تايوان' },
+    US: { en: 'United States', ar: 'الولايات المتحدة' }, GB: { en: 'United Kingdom', ar: 'المملكة المتحدة' },
+    DE: { en: 'Germany', ar: 'ألمانيا' }, FR: { en: 'France', ar: 'فرنسا' },
+    IN: { en: 'India', ar: 'الهند' }, JP: { en: 'Japan', ar: 'اليابان' },
+    KR: { en: 'South Korea', ar: 'كوريا الجنوبية' }, SG: { en: 'Singapore', ar: 'سنغافورة' },
+    IL: { en: 'Israel', ar: 'إسرائيل' }, TR: { en: 'Turkey', ar: 'تركيا' },
+    IR: { en: 'Iran', ar: 'إيران' }, UA: { en: 'Ukraine', ar: 'أوكرانيا' },
+    CA: { en: 'Canada', ar: 'كندا' }, AU: { en: 'Australia', ar: 'أستراليا' },
+    NL: { en: 'Netherlands', ar: 'هولندا' }, SE: { en: 'Sweden', ar: 'السويد' },
+    CH: { en: 'Switzerland', ar: 'سويسرا' }, PL: { en: 'Poland', ar: 'بولندا' },
+    CZ: { en: 'Czechia', ar: 'التشيك' }, ES: { en: 'Spain', ar: 'إسبانيا' },
+    IT: { en: 'Italy', ar: 'إيطاليا' }, BR: { en: 'Brazil', ar: 'البرازيل' },
+    MX: { en: 'Mexico', ar: 'المكسيك' }, PK: { en: 'Pakistan', ar: 'باكستان' },
+    NG: { en: 'Nigeria', ar: 'نيجيريا' }, KE: { en: 'Kenya', ar: 'كينيا' },
+    ZA: { en: 'South Africa', ar: 'جنوب أفريقيا' }, MY: { en: 'Malaysia', ar: 'ماليزيا' },
+    ID: { en: 'Indonesia', ar: 'إندونيسيا' }, TH: { en: 'Thailand', ar: 'تايلاند' },
+    VN: { en: 'Vietnam', ar: 'فيتنام' }, PH: { en: 'Philippines', ar: 'الفلبين' },
+    NZ: { en: 'New Zealand', ar: 'نيوزيلندا' }, GR: { en: 'Greece', ar: 'اليونان' },
+    PT: { en: 'Portugal', ar: 'البرتغال' }, IE: { en: 'Ireland', ar: 'أيرلندا' },
+    AT: { en: 'Austria', ar: 'النمسا' }, BE: { en: 'Belgium', ar: 'بلجيكا' },
+    DK: { en: 'Denmark', ar: 'الدنمارك' }, NO: { en: 'Norway', ar: 'النرويج' },
+    FI: { en: 'Finland', ar: 'فنلندا' }, HU: { en: 'Hungary', ar: 'المجر' },
+    RO: { en: 'Romania', ar: 'رومانيا' }, BG: { en: 'Bulgaria', ar: 'بلغاريا' }
+  };
+
+  var REGION_COUNTRY = {
+    global: ['RU', 'US', 'CN', 'GB', 'DE', 'FR', 'IT', 'ES', 'NL', 'BE', 'LU', 'IE', 'PT', 'AT',
+             'SE', 'DK', 'FI', 'PL', 'CZ', 'SK', 'HU', 'RO', 'BG', 'GR', 'HR', 'SI', 'EE', 'LV',
+             'LT', 'MT', 'CY', 'CH', 'NO', 'IS', 'UA', 'TR', 'IN', 'JP', 'KR', 'SG', 'AU', 'CA',
+             'NZ', 'BR', 'MX', 'ZA', 'IL', 'TW', 'HK'],
+    mena: ['EG', 'SA', 'AE', 'QA', 'KW', 'BH', 'OM', 'JO', 'LB', 'IQ', 'SY', 'YE', 'PS',
+           'MA', 'DZ', 'TN', 'LY', 'SD', 'MR', 'SO', 'DJ', 'KM']
+  };
+
+  function regionAllows(cc) {
+    var on = Object.keys(newsState.regions).filter(function (k) { return newsState.regions[k]; });
+    if (!on.length) return true;                 /* nothing pressed: everything */
+    if (!cc) return false;                       /* pressed, but the item has no country */
+    for (var i = 0; i < on.length; i++) {
+      if ((REGION_COUNTRY[on[i]] || []).indexOf(cc) > -1) return true;
+    }
+    return false;
+  }
   var redrawGallery = function () {};
 
   function newsBadge(kind, label) {
@@ -426,6 +488,8 @@ window.__isArabicTitle = function (v) {
     var list = document.getElementById('news-list');
     if (!list) return;
     var items = newsState.items.filter(function (it) {
+      /* the region buttons first: they are filters over the whole list */
+      if (!regionAllows(String(it.country || '').toUpperCase())) return false;
       /* the ai / cyber / tech lists are already fetched scoped to that sector */
       if (newsState.filter === 'all' || newsState.filter === 'tech') return true;
       if (newsState.filter === 'pdf') return it.k === 'pdf';
@@ -537,6 +601,38 @@ window.__isArabicTitle = function (v) {
       var summary = it.summary || it.Summary || it.sum || it.excerpt || '';
       if (summary) text.appendChild(el('p', 'nc-excerpt', summary));
 
+      /* The country the story came from, when the API sends one: a flag block
+         in the empty space under the summary. A block, not a floating flag:
+         rounded corners and a thin edge, no shadow and no gloss, so it reads as
+         part of the card rather than a sticker or a button. No country means no
+         block; a code we ship no flag for shows the code inside the block. */
+      var cc = String(it.country || it.Country || '').trim().toUpperCase();
+      var flagBlock = null;
+      if (/^[A-Z]{2}$/.test(cc)) {
+        /* the country, written out beside its flag: he does not read flags, the
+           name is what tells him where the story came from. Arabic on an Arabic
+           card, English on an English one, taken from the card's own language
+           rather than the page's, so a card never mixes the two. */
+        var names = COUNTRY_NAMES[cc] || null;
+        var wanted = arTitle ? 'ar' : ((document.documentElement.getAttribute('lang') || 'en').toLowerCase().slice(0, 2));
+        var label = names ? (names[wanted] || names.en) : cc;
+        flagBlock = el('span', 'nc-flagblock nc-flagblock--named nc-flagblock--orange');
+        flagBlock.title = label;
+        var fi = document.createElement('img');
+        fi.src = 'images/flags/' + cc.toLowerCase() + '.png';
+        fi.alt = '';
+        fi.loading = 'lazy';
+        fi.decoding = 'async';
+        fi.onerror = function () {
+          fi.remove();
+          flagBlock.classList.add('nc-flagblock-code');
+        };
+        flagBlock.appendChild(fi);
+        var nm = el('span', 'nc-flagblock-name', label);
+        nm.setAttribute('dir', wanted === 'ar' ? 'rtl' : 'ltr');
+        flagBlock.appendChild(nm);
+      }
+
       var boxes = el('div', 'nc-boxes');
       var src = it.src || hostOf(it.u);
       if (src) boxes.appendChild(el('span', 'nc-box', src));
@@ -552,6 +648,11 @@ window.__isArabicTitle = function (v) {
         : langCode === 'en' ? t('English', 'إنجليزي')
         : langCode === 'de' ? t('German', 'ألماني') : '';
       if (langLabel) boxes.appendChild(el('span', 'nc-box', langLabel));
+      /* the flag block rides on the chip band, at the end of the row, in the
+         empty space between the chips and the card's edge. It is positioned
+         against the chip row rather than laid out in it, so it cannot move the
+         chips, the headline or the summary, and it cannot make the card taller. */
+      if (flagBlock) boxes.appendChild(flagBlock);
       if (boxes.children.length) text.appendChild(boxes);
       body.appendChild(text);
       card.appendChild(body);
@@ -610,6 +711,16 @@ window.__isArabicTitle = function (v) {
         })
         .catch(function () { newsState.filter = filter; renderNews(); });
     }
+
+    document.querySelectorAll('.news-region-btn').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var key = b.getAttribute('data-region');
+        newsState.regions[key] = !newsState.regions[key];
+        b.classList.toggle('active', !!newsState.regions[key]);
+        b.setAttribute('aria-pressed', newsState.regions[key] ? 'true' : 'false');
+        renderNews();
+      });
+    });
 
     document.querySelectorAll('.news-chip').forEach(function (chip) {
       chip.addEventListener('click', function () {

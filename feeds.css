@@ -257,6 +257,28 @@
   transition: var(--transition);
 }
 .news-chip:hover { border-color: var(--border-hover); color: var(--text-primary); }
+
+/* the two country filters: a quieter row than the sector chips, because they
+   narrow the list rather than switch it, and both can be on at once */
+.news-region { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 4px; }
+.news-region-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 36px; padding: 0 16px; border-radius: 999px;
+  border: 1px dashed var(--border); background: transparent;
+  color: var(--text-muted); font-family: var(--font-main);
+  font-size: 0.8rem; font-weight: 700; letter-spacing: 0.02em; cursor: pointer;
+  transition: var(--transition);
+}
+.news-region-btn:hover { border-color: var(--border-hover); color: var(--text-primary); }
+.news-region-btn.active {
+  border-style: solid; border-color: rgba(0, 212, 255, 0.6);
+  background: rgba(0, 212, 255, 0.10); color: var(--text-primary);
+}
+html[dir="rtl"] .news-region { direction: rtl; }
+@media (max-width: 480px) {
+  .news-region { gap: 6px; }
+  .news-region-btn { min-height: 34px; padding: 0 13px; font-size: 0.76rem; }
+}
 .news-chip.active {
   background: var(--gradient-primary);
   border-color: transparent;
@@ -1694,6 +1716,53 @@ body.light-mode .ticker-item .ti-sep { color: #9aa8b8; }
    and only used when the article has no image of its own */
 .nc-mark.nc-logo { width: auto; max-width: 62%; max-height: 62%; object-fit: contain; }
 .nc-box-pub { white-space: nowrap; }
+
+/* ---- the country flag ----
+   A block on the chip band, at the end of that row, in the empty space between
+   the chips and the card's edge: the flag at its own proportions beside the
+   country's name. Positioned against the chip row rather than laid out in it,
+   so it cannot push the chips, the headline or the summary, and cannot change
+   the card's height. Rounded corners, one hairline edge, no shadow, no gloss.
+   Two colour treatments for the name, one class each: --head uses the card's
+   own headline white, --accent the site's cyan. */
+.nc-boxes { position: relative; }
+.nc-flagblock {
+  position: absolute; top: 0; inset-inline-end: 0;
+  width: 232px; height: 104px; border-radius: 10px; overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.04);
+  display: flex; align-items: center; gap: 10px; padding: 7px 10px 7px 7px;
+  line-height: 1;
+}
+.nc-flagblock img {
+  display: block; height: 88px; width: auto; max-width: 132px;
+  object-fit: contain; border-radius: 4px; flex: 0 0 auto;
+}
+.nc-flagblock-name {
+  flex: 1 1 auto; min-width: 0;
+  font-size: 1rem; font-weight: 800; line-height: 1.25;
+  letter-spacing: 0.01em;
+  overflow-wrap: break-word; hyphens: auto;
+}
+.nc-flagblock--head .nc-flagblock-name { color: #ffffff; }
+.nc-flagblock--accent .nc-flagblock-name { color: #35d8f2; }
+/* Shipped default: the site's orange, the light end of the Top News button's
+   own gradient (#ff2d3f -> #ff7a3d), stepped to that lighter end because the
+   dark red end only reaches 4.8:1 on the card while #ff7a3d reaches 6.8:1. */
+.nc-flagblock--orange .nc-flagblock-name { color: #ff7a3d; }
+.nc-flagblock-code { justify-content: center; }
+.nc-flagblock-code .nc-flagblock-name { flex: 0 0 auto; letter-spacing: 0.1em; }
+/* On a phone the chip row takes the width, so the region beside it is gone and
+   the block drops under the chips at a smaller size. */
+@media (max-width: 768px) {
+  .nc-flagblock {
+    position: static; margin: 10px 0 0;
+    width: 168px; height: 72px; border-radius: 8px;
+    gap: 7px; padding: 5px 8px 5px 5px;
+  }
+  .nc-flagblock img { height: 60px; max-width: 92px; }
+  .nc-flagblock-name { font-size: 0.82rem; line-height: 1.2; }
+}
 
 /* ---- the image panel when a story carries no picture ----
    The collector stores no story image yet, so every card lands here. Instead
