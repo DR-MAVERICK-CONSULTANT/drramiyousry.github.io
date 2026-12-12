@@ -1,0 +1,136 @@
+/* ==========================================================================
+   Pip - the dock mascot.
+   The markup is built by mascot.js; this file flips the dock order so the
+   character has its own slot at the bottom, and styles the overlay.
+
+   Load it after style.css and feeds.css.
+   ========================================================================== */
+
+/* --- dock row -------------------------------------------------------------
+   The old sheet repositioned WhatsApp and Top News for the mascot layout
+   and hid the assistant button. dock.css already owns those positions,
+   with the news-bar offset, so nothing from that block is kept: this
+   file only draws the character and his bubble. */
+
+/* --- the character layer -------------------------------------------------
+   Sits below the dock buttons (999) and below the phone bar (1200), so he
+   walks behind them and can never cover one. Nothing here takes a click. */
+.mascot-stage {
+  position: fixed;
+  z-index: 998;
+  pointer-events: none;
+  contain: strict;
+}
+/* only the character takes a click: the stage itself is a full-width strip
+   he walks along and would otherwise swallow clicks on the page beneath it */
+.mascot-stage.is-live .mascot-hit { pointer-events: auto; cursor: pointer; }
+.mascot-hit { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
+.mascot-canvas { display: block; }
+
+/* --- the speech bubble --------------------------------------------------- */
+.mascot-bubble {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 998;
+  max-width: 240px;
+  padding: 11px 16px;
+  border-radius: 14px;
+  font-family: var(--font-main, 'Cairo', sans-serif);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: start;
+  background: #f7fcff;
+  color: #092331;
+  border: 1px solid rgba(0, 168, 212, 0.40);
+  box-shadow: 0 12px 34px rgba(2, 12, 24, 0.35);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  will-change: transform, opacity;
+  transition: opacity 0.3s ease, visibility 0.3s ease;
+  --tail-x: 50%;
+}
+.mascot-bubble.is-on { opacity: 1; visibility: visible; }
+
+/* the tail points down at the character, wherever he is under the panel */
+.mascot-bubble::after {
+  content: "";
+  position: absolute;
+  left: var(--tail-x);
+  bottom: -8px;
+  margin-left: -8px;
+  width: 16px;
+  height: 9px;
+  background: inherit;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+
+/* the panel takes the opposite tone of the page, as in the artwork */
+body:not(.light-mode) .mascot-bubble {
+  background: #f7fcff;
+  color: #092331;
+  border-color: rgba(0, 168, 212, 0.40);
+}
+body.light-mode .mascot-bubble {
+  background: #071f2d;
+  color: #ebf7ff;
+  border-color: rgba(0, 168, 212, 0.55);
+  box-shadow: 0 12px 34px rgba(12, 34, 54, 0.28);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mascot-bubble { transition: none; }
+}
+
+/* --- the strip the dock and the news bar occupy, on phones only -----------
+   The dock (63px) and the bar (--nb-h) are fixed at the bottom of a phone, so
+   the hero gives that strip up instead of hiding its last rows behind them:
+   the two buttons and the social row end above it, and Pip walks along it.
+   Desktop is untouched: this whole block is inside the phone query. */
+@media (max-width: 768px) {
+  .hero {
+    display: block;
+    min-height: 0;
+    padding-top: calc(var(--top-bar-height, 44px) + var(--nav-height, 64px) + 4px) !important;
+    padding-bottom: calc(63px + var(--nb-h, 0px) + 34px) !important;
+  }
+  .hero-content { gap: 5px; }
+  .hero-stats { gap: 4px; padding: 6px 12px; }
+  .hero-cta { gap: 4px; }
+}
+
+/* --- the hero name in light mode -----------------------------------------
+   The name is painted with a gradient clipped to the text; in light mode the
+   page paints it dark, but the clip still wins in places and the name comes
+   out pale on a near-white hero. Here it is plain, solid and dark instead. */
+body.light-mode .hero .hero-name {
+  background: none !important;
+  background-image: none !important;
+  -webkit-background-clip: border-box !important;
+  background-clip: border-box !important;
+  -webkit-text-fill-color: #0b1a24 !important;
+  color: #0b1a24 !important;
+  text-shadow: none !important;
+}
+body.light-mode .hero .hero-subtitle { color: #24405a !important; -webkit-text-fill-color: #24405a !important; }
+
+/* --- the open chat panel and the dock ------------------------------------
+   The panel must not sit over the two buttons he wants reachable: on desktop
+   it ends above the dock row, and the buttons are lifted above the panel so
+   they stay clickable while it is open. */
+@media (min-width: 769px) {
+  .ai-chat-modal, .ai-chat-modal.has-mark {
+    bottom: calc(26px + 56px + 18px + var(--nb-h, 0px)) !important;
+  }
+  .float-dock .whatsapp-float, .float-dock .news-fab { z-index: 1600 !important; }
+}
+
+/* --- the light-mode hero wash --------------------------------------------
+   In light mode the video layer carries a white radial wash (hero-bg::after)
+   that was painting over the name, the tagline and the subtitle instead of
+   under them. The content sits above it now. */
+body.light-mode .hero .hero-bg { z-index: 0 !important; }
+body.light-mode .hero .hero-grid-overlay { z-index: 0 !important; }
+body.light-mode .hero .hero-content { position: relative; z-index: 4 !important; }
