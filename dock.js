@@ -159,6 +159,16 @@
       if (home && home.parentNode === box) box.insertBefore(contact, home.nextSibling);
       else box.appendChild(contact);
     }
+    /* WhatsApp. The builder and both stylesheets were always here, but nothing
+       ever called it, so the green circle was missing from every page. It sits
+       under the assistant button on a desktop and beside Top News in the phone
+       row, which is what dock.css already lays out. */
+    if (!document.querySelector('.whatsapp-float')) {
+      var wa = buildWhats();
+      var ai = box.querySelector('#ai-chat-btn') || box.querySelector('.ai-chat-btn');
+      if (ai && ai.parentNode === box) box.insertBefore(wa, ai);
+      else box.appendChild(wa);
+    }
   }
 
   /* ---------------- the news bar ---------------- */

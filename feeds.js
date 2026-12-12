@@ -299,6 +299,7 @@ window.__isArabicTitle = function (v) {
          a scrolling layer drops glyph runs mid-word while it moves. No
          will-change here, so the track is not promoted into one huge layer. */
       function step(ts) {
+        if (!tr.querySelector('.ticker-item')) { window.requestAnimationFrame(step); return; }
         if (!last) last = ts;
         var dt = Math.min(64, ts - last);
         last = ts;
@@ -316,6 +317,83 @@ window.__isArabicTitle = function (v) {
     });
   }
 
+  /* ---------------- the band's region choice ----------------
+     The home band shows the same country field the flags read. Nothing is
+     chosen at first and every item shows; picking one narrows the three sector
+     rows to that bloc and the choice stays put while the sectors keep working.
+     A country in neither bloc needs the choice cleared, exactly as on the news
+     page, and an item with no country is left out while a bloc is chosen. */
+  var bandRegion = null;
+  var bandItems = {};
+  var bandTopUp = {};
+  function bandFilter(items) {
+    if (!bandRegion) return items || [];
+    var list = REGION_COUNTRY[bandRegion] || [];
+    return (items || []).filter(function (it) {
+      var cc = String(it.country || it.Country || '').trim().toUpperCase();
+      return !!cc && list.indexOf(cc) > -1;
+    });
+  }
+  /* one row, painted from whatever the chosen bloc leaves in it. A sector the
+     bloc has nothing in keeps its row with one plain line instead of vanishing. */
+  function paintBandRow(row, sec) {
+    var list = bandFilter(bandItems[sec] || []);
+    if (bandRegion && !list.length) {
+      var track = row.querySelector('.ticker-track');
+      if (track) {
+        track.innerHTML = '';
+        track.style.transform = 'none';
+        track.appendChild(el('span', 'ticker-empty',
+          bandRegion === 'mena'
+            ? t('No Middle East items in this sector yet', 'لا توجد أخبار شرق أوسطية في هذا القسم بعد')
+            : t('No global items in this sector yet', 'لا توجد أخبار عالمية في هذا القسم بعد')));
+      }
+      row.hidden = false;
+      return;
+    }
+    buildTicker(row, list);
+  }
+
+  function bandPaint() {
+    var group = document.getElementById('band-region');
+    if (group) {
+      group.classList.toggle('has-pick', !!bandRegion);
+      Array.prototype.forEach.call(group.querySelectorAll('.band-region-btn'), function (b) {
+        var on = b.getAttribute('data-region') === bandRegion;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    }
+    Array.prototype.forEach.call(document.querySelectorAll('.ticker-row'), function (row) {
+      var sec = row.getAttribute('data-sector');
+      if (!bandItems[sec]) return;
+      paintBandRow(row, sec);
+      /* the band asks for a dozen per sector; a chosen bloc can be thin in one
+         of them, so the first time that happens the sector is asked for more */
+      if (bandRegion && bandFilter(bandItems[sec]).length < 3 && !bandTopUp[sec]) {
+        bandTopUp[sec] = 1;
+        apiGet({ action: 'news', sector: sec, limit: 60 }).then(function (data) {
+          var more = (data && data.items) || [];
+          if (more.length > (bandItems[sec] || []).length) bandItems[sec] = more;
+          paintBandRow(row, sec);
+        }).catch(function () {});
+      }
+    });
+  }
+
+  function wireBandRegion() {
+    var group = document.getElementById('band-region');
+    if (!group || group.getAttribute('data-wired')) return;
+    group.setAttribute('data-wired', '1');
+    Array.prototype.forEach.call(group.querySelectorAll('.band-region-btn'), function (b) {
+      b.addEventListener('click', function () {
+        var key = b.getAttribute('data-region');
+        bandRegion = (bandRegion === key) ? null : key;   /* tap again to clear */
+        bandPaint();
+      });
+    });
+  }
+
   function loadSector(sector) {
     var row = document.querySelector('.ticker-row[data-sector="' + sector + '"]');
     if (!row) return Promise.resolve();
@@ -324,14 +402,16 @@ window.__isArabicTitle = function (v) {
     var cached = lsGet(key);
     if (cached) {
       var shown = (cached.data && cached.data.items) || [];
-      buildTicker(row, shown);
+      bandItems[sector] = shown;
+      buildTicker(row, bandFilter(shown));
       if ((Date.now() - cached.at) > CACHE_MS) {
         /* refresh quietly; redraw only if something new came in */
         apiGet(params).then(function (data) {
           lsSet(key, data);
           var fresh = (data && data.items) || [];
           if (fresh.length && sig(fresh) !== sig(shown)) {
-            buildTicker(row, fresh);
+            bandItems[sector] = fresh;
+            buildTicker(row, bandFilter(fresh));
             if (typeof window.__buildRails === 'function') window.__buildRails();
           }
         }).catch(function () {});
@@ -342,7 +422,8 @@ window.__isArabicTitle = function (v) {
       .then(function (data) {
         lsSet(key, data);
         var items = (data && data.items) || [];
-        buildTicker(row, items);
+        bandItems[sector] = items;
+        buildTicker(row, bandFilter(items));
         return items;
       })
       .catch(function () { row.hidden = true; return []; });
@@ -407,6 +488,7 @@ window.__isArabicTitle = function (v) {
     if (!document.getElementById('live-band')) return;
     var wxCached = lsGet('wx');
     if (wxCached) renderWeather(); else setTimeout(renderWeather, 600);
+    wireBandRegion();
     Promise.all([loadSector('ai'), loadSector('cyber'), loadSector('tech')]).then(function () {
       startTickerMarquee();
       if (typeof window.__buildRails === 'function') window.__buildRails();
@@ -429,7 +511,7 @@ var FLAG_CODES = {'ae':1,'at':1,'au':1,'be':1,'bg':1,'bh':1,'br':1,'ca':1,'ch':1
 /* FLAG-CODES:END */
 var COUNTRY_NAMES = {
     EG: { en: 'Egypt', ar: 'مصر' }, SA: { en: 'Saudi Arabia', ar: 'السعودية' },
-    AE: { en: 'United Arab Emirates', ar: 'الإمارات' }, QA: { en: 'Qatar', ar: 'قطر' },
+    AE: { en: 'United Arab Emirates', short: 'UAE', ar: 'الإمارات' }, QA: { en: 'Qatar', ar: 'قطر' },
     KW: { en: 'Kuwait', ar: 'الكويت' }, BH: { en: 'Bahrain', ar: 'البحرين' },
     OM: { en: 'Oman', ar: 'عُمان' }, MA: { en: 'Morocco', ar: 'المغرب' },
     DZ: { en: 'Algeria', ar: 'الجزائر' }, TN: { en: 'Tunisia', ar: 'تونس' },
@@ -439,14 +521,14 @@ var COUNTRY_NAMES = {
     YE: { en: 'Yemen', ar: 'اليمن' }, PS: { en: 'Palestine', ar: 'فلسطين' },
     RU: { en: 'Russia', ar: 'روسيا' }, CN: { en: 'China', ar: 'الصين' },
     HK: { en: 'Hong Kong', ar: 'هونغ كونغ' }, TW: { en: 'Taiwan', ar: 'تايوان' },
-    US: { en: 'United States', ar: 'الولايات المتحدة' }, GB: { en: 'United Kingdom', ar: 'المملكة المتحدة' },
+    US: { en: 'United States', short: 'US', ar: 'الولايات المتحدة' }, GB: { en: 'United Kingdom', short: 'UK', ar: 'المملكة المتحدة' },
     DE: { en: 'Germany', ar: 'ألمانيا' }, FR: { en: 'France', ar: 'فرنسا' },
     IN: { en: 'India', ar: 'الهند' }, JP: { en: 'Japan', ar: 'اليابان' },
     KR: { en: 'South Korea', ar: 'كوريا الجنوبية' }, SG: { en: 'Singapore', ar: 'سنغافورة' },
     IL: { en: 'Israel', ar: 'إسرائيل' }, TR: { en: 'Turkey', ar: 'تركيا' },
     IR: { en: 'Iran', ar: 'إيران' }, UA: { en: 'Ukraine', ar: 'أوكرانيا' },
     CA: { en: 'Canada', ar: 'كندا' }, AU: { en: 'Australia', ar: 'أستراليا' },
-    NL: { en: 'Netherlands', ar: 'هولندا' }, SE: { en: 'Sweden', ar: 'السويد' },
+    NL: { en: 'Netherlands', short: 'NL', ar: 'هولندا' }, SE: { en: 'Sweden', ar: 'السويد' },
     CH: { en: 'Switzerland', ar: 'سويسرا' }, PL: { en: 'Poland', ar: 'بولندا' },
     CZ: { en: 'Czechia', ar: 'التشيك' }, ES: { en: 'Spain', ar: 'إسبانيا' },
     IT: { en: 'Italy', ar: 'إيطاليا' }, BR: { en: 'Brazil', ar: 'البرازيل' },
@@ -618,9 +700,13 @@ var COUNTRY_NAMES = {
            rather than the page's, so a card never mixes the two. */
         var names = COUNTRY_NAMES[cc] || null;
         var wanted = arTitle ? 'ar' : ((document.documentElement.getAttribute('lang') || 'en').toLowerCase().slice(0, 2));
-        var label = names ? (names[wanted] || names.en) : cc;
+        var full = names ? (names[wanted] || names.en) : cc;
+        /* a name that cannot fit the block at its full length is written short
+           (UAE, US, UK) and the full name stays in the tooltip; nothing is ever
+           clipped and no name is ever broken mid-word */
+        var label = (wanted !== 'ar' && names && names.short) ? names.short : full;
         flagBlock = el('span', 'nc-flagblock nc-flagblock--named nc-flagblock--orange');
-        flagBlock.title = label;
+        flagBlock.title = full;
         /* the pixels come from a class in images/flags.css, embedded as a data
            URI, so the site ships no flags folder and fetches nothing for a flag.
            A country we hold no flag for keeps the code pill in the block. */
@@ -632,7 +718,14 @@ var COUNTRY_NAMES = {
         } else {
           flagBlock.classList.add('nc-flagblock-code');
         }
-        var nm = el('span', 'nc-flagblock-name', label);
+        /* the column beside the flag is fixed, so a long name steps down a size
+           rather than running into the edge of the block. Arabic glyphs run
+           wider than Latin ones, so its steps come sooner. */
+        var ln = label.length;
+        var step = (wanted === 'ar')
+          ? (ln >= 10 ? ' is-sm' : (ln >= 7 ? ' is-md' : ''))
+          : (ln >= 12 ? ' is-sm' : (ln >= 9 ? ' is-md' : ''));
+        var nm = el('span', 'nc-flagblock-name' + step, label);
         nm.setAttribute('dir', wanted === 'ar' ? 'rtl' : 'ltr');
         flagBlock.appendChild(nm);
       }
@@ -910,7 +1003,7 @@ var COUNTRY_NAMES = {
     lastLang = now;
     localizeStatic();
     if (document.getElementById('wx-chip')) renderWeather();
-    if (document.getElementById('live-band')) { loadSector('ai'); loadSector('cyber'); loadSector('tech'); }
+    if (document.getElementById('live-band')) { wireBandRegion(); loadSector('ai'); loadSector('cyber'); loadSector('tech'); }
     if (document.getElementById('news-list')) renderNews();
     if (document.getElementById('gallery-grid')) redrawGallery();
   });

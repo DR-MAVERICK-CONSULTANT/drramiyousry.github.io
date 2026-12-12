@@ -85,6 +85,51 @@
 .wx-chip .wx-city { color: var(--text-muted); font-size: 12px; }
 
 /* ---------- ticker rows ---------- */
+/* ---- the band's region pair: the primary choice above the sector rows ----
+   Two colours, one per bloc, each breathing in its own colour until a choice is
+   made. Choosing settles both: the chosen one holds its colour, the other goes
+   quiet, and the pulse stops for good. Under prefers-reduced-motion nothing
+   breathes at all; the pair still reads as two clear buttons. */
+.band-region { display: flex; align-items: center; gap: 10px; }
+.band-region-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 40px; padding: 0 22px; border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text-primary); font-family: var(--font-main); font-weight: 800;
+  font-size: 0.92rem; letter-spacing: 0.02em; cursor: pointer;
+  transition: background 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+}
+.band-region-btn.is-global { animation: bandBreatheGlobal 3.8s ease-in-out infinite; }
+.band-region-btn.is-mena { animation: bandBreatheMena 3.8s ease-in-out infinite; animation-delay: 1.9s; }
+.band-region-btn.is-global.active {
+  background: linear-gradient(135deg, #00d4ff, #4ea8ff); color: #04101d;
+  border-color: transparent; animation: none;
+}
+.band-region-btn.is-mena.active {
+  background: linear-gradient(135deg, #ffd166, #ffb020); color: #231a00;
+  border-color: transparent; animation: none;
+}
+.band-region.has-pick .band-region-btn:not(.active) { animation: none; opacity: 0.62; }
+.band-region.has-pick .band-region-btn:not(.active):hover { opacity: 1; }
+@keyframes bandBreatheGlobal {
+  0%, 100% { border-color: rgba(0, 212, 255, 0.28); box-shadow: 0 0 0 rgba(0, 212, 255, 0); }
+  50% { border-color: rgba(0, 212, 255, 0.85); box-shadow: 0 0 18px rgba(0, 212, 255, 0.35); }
+}
+@keyframes bandBreatheMena {
+  0%, 100% { border-color: rgba(255, 176, 32, 0.28); box-shadow: 0 0 0 rgba(255, 176, 32, 0); }
+  50% { border-color: rgba(255, 176, 32, 0.9); box-shadow: 0 0 18px rgba(255, 176, 32, 0.35); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .band-region-btn, .band-region-btn.is-global, .band-region-btn.is-mena { animation: none !important; }
+  .band-region-btn.is-global { border-color: rgba(0, 212, 255, 0.55); }
+  .band-region-btn.is-mena { border-color: rgba(255, 176, 32, 0.55); }
+}
+@media (max-width: 768px) {
+  .band-region { gap: 8px; }
+  .band-region-btn { flex: 1 1 0; min-height: 42px; padding: 0 14px; font-size: 0.86rem; }
+}
+
 .ticker-row {
   display: flex;
   align-items: stretch;
@@ -96,6 +141,11 @@
   min-height: 46px;
 }
 .ticker-row[hidden] { display: none; }
+/* a chosen bloc with nothing in a sector: one plain line, row stays put */
+.ticker-empty {
+  display: inline-flex; align-items: center; min-height: 46px; padding: 0 16px;
+  font-size: 0.9rem; color: var(--text-muted, #9fb3c8);
+}
 .ticker-label {
   display: inline-flex;
   align-items: center;
@@ -1740,10 +1790,14 @@ body.light-mode .ticker-item .ti-sep { color: #9aa8b8; }
 }
 .nc-flagblock-name {
   flex: 1 1 auto; min-width: 0;
-  font-size: 1rem; font-weight: 800; line-height: 1.25;
+  font-size: 1rem; font-weight: 800; line-height: 1.2;
   letter-spacing: 0.01em;
-  overflow-wrap: break-word; hyphens: auto;
+  /* two whole words on two lines is fine; a word is never split, so a name that
+     is still too long for the column steps down a size instead */
+  overflow-wrap: normal; word-break: normal; hyphens: manual;
 }
+.nc-flagblock-name.is-md { font-size: 0.9rem; }
+.nc-flagblock-name.is-sm { font-size: 0.8rem; }
 .nc-flagblock--head .nc-flagblock-name { color: #ffffff; }
 .nc-flagblock--accent .nc-flagblock-name { color: #35d8f2; }
 /* Shipped default: the site's orange, the light end of the Top News button's
@@ -1762,6 +1816,8 @@ body.light-mode .ticker-item .ti-sep { color: #9aa8b8; }
   }
   .nc-flagblock img { height: 60px; max-width: 92px; }
   .nc-flagblock-name { font-size: 0.82rem; line-height: 1.2; }
+  .nc-flagblock-name.is-md { font-size: 0.76rem; }
+  .nc-flagblock-name.is-sm { font-size: 0.7rem; }
 }
 
 /* ---- the image panel when a story carries no picture ----

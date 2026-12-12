@@ -129,7 +129,7 @@
   function strings() { return CFG.strings[lang()] || CFG.strings.en; }
 
   /* ---------------------------------------------------------------- state */
-  var stage, cv, ctx, bub, bubText;
+  var stage, cv, ctx, bub, bubText, hit;
   var img = null, ready = false, triedPng = false, glowSheet = null;
   var geo = null, route = null;
   var dpr = 1, H = 112, artW = 70, artH = 224;
@@ -382,6 +382,17 @@
     ctx.drawImage(img,
       f * CFG.sprite.cellW, 0, CFG.sprite.cellW, CFG.sprite.cellH,
       dx, dy, dw, dh);
+
+    if (hit) {
+      var hx = Math.round(dx), hy = Math.round(dy), hw = Math.round(dw), hh = Math.round(dh);
+      if (hx !== hit._x || hy !== hit._y || hw !== hit._w || hh !== hit._h) {
+        hit._x = hx; hit._y = hy; hit._w = hw; hit._h = hh;
+        hit.style.left = hx + 'px';
+        hit.style.top = hy + 'px';
+        hit.style.width = hw + 'px';
+        hit.style.height = hh + 'px';
+      }
+    }
   }
 
   /* ------------------------------------------------------------------ loop */
@@ -642,6 +653,12 @@
     cv = doc.createElement('canvas');
     cv.className = 'mascot-canvas';
     stage.appendChild(cv);
+    /* The stage is a full-width strip he walks along, so it must not take a
+       click meant for the page under it. This box follows the character and is
+       the only part of the stage that accepts a click. */
+    hit = doc.createElement('div');
+    hit.className = 'mascot-hit';
+    stage.appendChild(hit);
     doc.body.appendChild(stage);
 
     bub = doc.createElement('div');
@@ -654,10 +671,9 @@
 
     if (CFG.clickOpensChat) {
       stage.classList.add('is-live');
-      stage.removeAttribute('aria-hidden');
-      stage.setAttribute('role', 'button');
-      stage.setAttribute('tabindex', '0');
-      stage.setAttribute('aria-label', strings().welcome);
+      hit.setAttribute('role', 'button');
+      hit.setAttribute('tabindex', '0');
+      hit.setAttribute('aria-label', strings().welcome);
       var open = function () {
         /* the assistant button is gone: the panel is opened by the page's own
            opener, and the old button is only a fallback */
@@ -665,13 +681,13 @@
         var b = el('#ai-chat-btn');
         if (b) b.click();
       };
-      stage.addEventListener('click', function (e) {
+      hit.addEventListener('click', function (e) {
         /* the page closes the panel on any click outside it, and this click is
            outside it: keep it from reaching that handler */
         e.stopPropagation();
         open();
       });
-      stage.addEventListener('keydown', function (e) {
+      hit.addEventListener('keydown', function (e) {
         if (e.key === 'Enter' || e.key === ' ' || e.keyCode === 13 || e.keyCode === 32) {
           e.preventDefault();
           open();
