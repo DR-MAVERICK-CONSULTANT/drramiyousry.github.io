@@ -424,7 +424,10 @@ window.__isArabicTitle = function (v) {
      MENA the Arab world; a country in neither simply needs both buttons off. */
   /* Country names for the flag block, English and Arabic. A code that is not
      here still gets its flag and falls back to the code as the name. */
-  var COUNTRY_NAMES = {
+  /* FLAG-CODES:BEGIN - generated from images/flags.css, do not edit by hand */
+var FLAG_CODES = {'ae':1,'at':1,'au':1,'be':1,'bg':1,'bh':1,'br':1,'ca':1,'ch':1,'cn':1,'cz':1,'de':1,'dk':1,'dz':1,'eg':1,'es':1,'fi':1,'fr':1,'gb':1,'gr':1,'hk':1,'hu':1,'id':1,'ie':1,'il':1,'in':1,'iq':1,'ir':1,'it':1,'jo':1,'jp':1,'ke':1,'kr':1,'kw':1,'lb':1,'ly':1,'ma':1,'mx':1,'my':1,'ng':1,'nl':1,'no':1,'nz':1,'om':1,'ph':1,'pk':1,'pl':1,'ps':1,'pt':1,'qa':1,'ro':1,'ru':1,'sa':1,'sd':1,'se':1,'sg':1,'sy':1,'th':1,'tn':1,'tr':1,'tw':1,'ua':1,'us':1,'vn':1,'ye':1,'za':1};
+/* FLAG-CODES:END */
+var COUNTRY_NAMES = {
     EG: { en: 'Egypt', ar: 'مصر' }, SA: { en: 'Saudi Arabia', ar: 'السعودية' },
     AE: { en: 'United Arab Emirates', ar: 'الإمارات' }, QA: { en: 'Qatar', ar: 'قطر' },
     KW: { en: 'Kuwait', ar: 'الكويت' }, BH: { en: 'Bahrain', ar: 'البحرين' },
@@ -618,16 +621,17 @@ window.__isArabicTitle = function (v) {
         var label = names ? (names[wanted] || names.en) : cc;
         flagBlock = el('span', 'nc-flagblock nc-flagblock--named nc-flagblock--orange');
         flagBlock.title = label;
-        var fi = document.createElement('img');
-        fi.src = 'images/flags/' + cc.toLowerCase() + '.png';
-        fi.alt = '';
-        fi.loading = 'lazy';
-        fi.decoding = 'async';
-        fi.onerror = function () {
-          fi.remove();
+        /* the pixels come from a class in images/flags.css, embedded as a data
+           URI, so the site ships no flags folder and fetches nothing for a flag.
+           A country we hold no flag for keeps the code pill in the block. */
+        if (FLAG_CODES[cc.toLowerCase()]) {
+          var fi = el('span', 'nc-flagimg fl-' + cc.toLowerCase());
+          fi.setAttribute('role', 'img');
+          fi.setAttribute('aria-label', label);
+          flagBlock.appendChild(fi);
+        } else {
           flagBlock.classList.add('nc-flagblock-code');
-        };
-        flagBlock.appendChild(fi);
+        }
         var nm = el('span', 'nc-flagblock-name', label);
         nm.setAttribute('dir', wanted === 'ar' ? 'rtl' : 'ltr');
         flagBlock.appendChild(nm);
