@@ -21,6 +21,17 @@
   pointer-events: none;
   contain: strict;
 }
+/* on a phone his layer moves inside the bottom bar: above that bar's own
+   background, below its buttons, so he walks along it behind them */
+.mascot-stage.in-dock {
+  position: absolute;
+  z-index: -1;
+}
+/* the bar is near-white in light mode and so is he, so he gets a shadow to
+   keep his shape readable there */
+body.light-mode .mascot-stage.in-dock .mascot-canvas {
+  filter: drop-shadow(0 1px 3px rgba(2, 20, 40, 0.45));
+}
 /* only the character takes a click: the stage itself is a full-width strip
    he walks along and would otherwise swallow clicks on the page beneath it */
 .mascot-stage.is-live .mascot-hit { pointer-events: auto; cursor: pointer; }
@@ -67,6 +78,20 @@
   clip-path: polygon(0 0, 100% 0, 50% 100%);
 }
 
+/* on a phone the bubble sits beside him, so the tail points sideways at his
+   head instead of down at the ground */
+.mascot-bubble.is-side::after {
+  left: auto;
+  right: -8px;
+  bottom: auto;
+  top: var(--tail-y, 50%);
+  margin-left: 0;
+  width: 9px;
+  height: 16px;
+  margin-top: -8px;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
 /* the panel takes the opposite tone of the page, as in the artwork */
 body:not(.light-mode) .mascot-bubble {
   background: #f7fcff;
@@ -80,12 +105,8 @@ body.light-mode .mascot-bubble {
   box-shadow: 0 12px 34px rgba(12, 34, 54, 0.28);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .mascot-bubble { transition: none; }
-}
-
 /* --- the strip the dock and the news bar occupy, on phones only -----------
-   The dock (63px) and the bar (--nb-h) are fixed at the bottom of a phone, so
+   The dock (--dock-h) and the bar (--nb-h) are fixed at the bottom of a phone, so
    the hero gives that strip up instead of hiding its last rows behind them:
    the two buttons and the social row end above it, and Pip walks along it.
    Desktop is untouched: this whole block is inside the phone query. */
@@ -94,11 +115,32 @@ body.light-mode .mascot-bubble {
     display: block;
     min-height: 0;
     padding-top: calc(var(--top-bar-height, 44px) + var(--nav-height, 64px) + 4px) !important;
-    padding-bottom: calc(63px + var(--nb-h, 0px) + 34px) !important;
+    padding-bottom: calc(var(--dock-h, 63px) + var(--nb-h, 0px) + 12px) !important;
   }
   .hero-content { gap: 5px; }
-  .hero-stats { gap: 4px; padding: 6px 12px; }
+  .hero-stats { gap: 4px; padding: 6px 12px; margin-bottom: 4px; }
   .hero-cta { gap: 4px; }
+
+  /* the two calls to action on one row, which is what opens the band his
+     bubble lives in: the buttons keep their size, the gap between them and
+     the social row is where the bubble sits, and nothing is covered. */
+  .hero-cta {
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    gap: 8px !important;
+    width: 100% !important;
+    justify-content: center !important;
+  }
+  .hero-cta .btn-primary,
+  .hero-cta .btn-secondary {
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    padding-inline: 8px !important;
+    white-space: nowrap !important;
+    letter-spacing: 0.04em !important;
+    font-size: 0.72rem !important;
+  }
+  .hero-socials { margin-top: 62px !important; }
 }
 
 /* --- the hero name in light mode -----------------------------------------
@@ -134,3 +176,13 @@ body.light-mode .hero .hero-subtitle { color: #24405a !important; -webkit-text-f
 body.light-mode .hero .hero-bg { z-index: 0 !important; }
 body.light-mode .hero .hero-grid-overlay { z-index: 0 !important; }
 body.light-mode .hero .hero-content { position: relative; z-index: 4 !important; }
+
+/* =====================================================================
+   he steps behind any window that opens over him and comes back after it
+   closes
+   ===================================================================== */
+body.mascot-behind .mascot-stage,
+body.mascot-behind .mascot-bubble { z-index: 1; }
+/* inside the bar he stays under its buttons whatever is open, because the bar
+   itself already sits below every panel */
+body.mascot-behind .mascot-stage.in-dock { z-index: -1; }

@@ -23,8 +23,10 @@ window.SITE_ALBUMS = [
     id: 'portfolio-photos',
     title: 'Professional Journey Photos',
     titleAr: 'صور المسار المهني',
+    titleFr: 'Photos du parcours professionnel',
     desc: 'Conferences, lectures and training programmes.',
     descAr: 'مؤتمرات ومحاضرات وبرامج تدريبية.',
+    descFr: 'Conférences, cours et programmes de formation.',
     folder: '1-XeiYtOV07gzVsQddErY1we0h6-1MS_B',
     public: true,
     icon: '📸'

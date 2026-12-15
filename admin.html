@@ -70,7 +70,7 @@
   <link rel="stylesheet" href="mascot.css"/>
 </head>
 <body class="ltr-mode admin-body">
-  <a class="admin-close" href="index.html" aria-label="Close and go back to the site">✕</a>
+  <a class="admin-close" href="home.html" aria-label="Close and go back to the site">✕</a>
 
 <div id="lock-screen">
   <div class="lock-box">
@@ -91,7 +91,7 @@
     <div class="dash-actions">
       <button class="dash-btn" id="export-btn">⬇ Export CSV</button>
       <button class="dash-btn" id="refresh-btn">↻ Refresh</button>
-      <a class="dash-btn" href="index.html">← Back to site</a>
+      <a class="dash-btn" href="home.html">← Back to site</a>
     </div>
   </div>
   <div class="filters-bar" id="filters-bar">
@@ -369,9 +369,9 @@
             ${r.Interest ? `<span class="lead-tag">${escapeHtml(r.Interest)}</span>` : ''}
           </div>
           ${r.Message ? `<div class="lead-msg">${escapeHtml(r.Message)}</div>` : ''}
-          <div class="lead-tags" data-tags="${keyOf(r)}"></div>
+          <div class="lead-tags" data-tags="${escapeAttr(keyOf(r))}"></div>
           ${classifyHtml(r)}
-          ${isUnread ? `<button class="lead-mark" data-row="${r._row}">✓ Mark as read</button>` : ''}
+          ${isUnread ? `<button class="lead-mark" data-row="${escapeAttr(r._row)}">✓ Mark as read</button>` : ''}
         `;
         card._rowData = r;
         list.appendChild(card);

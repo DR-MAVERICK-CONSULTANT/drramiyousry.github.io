@@ -7,7 +7,7 @@
   var vids = [].slice.call(card.querySelectorAll('.about-video'));
   if (!vids.length) return;
 
-  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var reduce = false; /* the reels always rotate: no motion gate */
   var i = 0, timer = null;
 
   function show(n, play) {

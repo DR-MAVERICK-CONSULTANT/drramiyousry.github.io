@@ -34,6 +34,11 @@ var FOLLOW_ENDPOINT = 'https://script.google.com/macros/s/AKfycbz4Gleb3gN0nNrZPP
     fd.append('phone', String(fields.phone || ''));
     fd.append('consent', String(fields.consent || ''));
     fd.append('lang', fields.lang || lang());
+    /* the same sheet takes every request, so each row says which kind it is,
+       which page it came from, and the dialling code the visitor chose */
+    fd.append('type', 'follow');
+    fd.append('page', fields.page || (location.pathname + location.hash));
+    fd.append('phone_code', String(fields.phoneCode || ''));
     fd.append('source', fields.source || (location.pathname + location.hash));
     fd.append('website', String(fields.website || ''));
 

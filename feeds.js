@@ -38,6 +38,12 @@ window.__isArabicTitle = function (v) {
   function lang() { return (document.documentElement.getAttribute('lang') || 'en').slice(0, 2); }
   function isAr() { return lang() === 'ar'; }
   function t(en, ar) { return isAr() ? ar : en; }
+  /* the same choice with a French branch, for the strings a French visitor
+     would otherwise read in English */
+  function t3(en, ar, fr) {
+    var l = lang();
+    return l === 'ar' ? ar : (l === 'fr' ? fr : en);
+  }
 
   /* every language the site offers, not just en and ar: read data-<lang> and
      fall back to data-en so a missing translation never blanks an element */
@@ -91,7 +97,8 @@ window.__isArabicTitle = function (v) {
   }
 
   var cbSeq = 0;
-  function apiGet(params) {
+  function apiGet(params, attempt) {
+    attempt = attempt || 0;
     return new Promise(function (resolve, reject) {
       if (!API) { reject(new Error('no-api')); return; }
       var cb = '__drrCb' + (++cbSeq);
@@ -100,7 +107,7 @@ window.__isArabicTitle = function (v) {
       }).join('&');
       var s = document.createElement('script');
       var done = false;
-      var timer = setTimeout(function () { finish(); reject(new Error('timeout')); }, 10000);
+      var timer = setTimeout(function () { finish(); reject(new Error('timeout')); }, 25000);
 
       function finish() {
         if (done) return;
@@ -115,6 +122,11 @@ window.__isArabicTitle = function (v) {
       s.onerror = function () { finish(); reject(new Error('network')); };
       s.src = API + (API.indexOf('?') > -1 ? '&' : '?') + qs + '&callback=' + cb;
       document.head.appendChild(s);
+    }).catch(function (err) {
+      /* one quiet retry: a cold Apps Script instance can take longer than a
+         visitor will wait, and a second call usually lands on the warm one */
+      if (attempt < 1) return apiGet(params, attempt + 1);
+      throw err;
     });
   }
 
@@ -141,7 +153,7 @@ window.__isArabicTitle = function (v) {
     var d = new Date(iso);
     if (isNaN(d.getTime())) return '';
     var lc = (document.documentElement.getAttribute('lang') || 'en').toLowerCase().slice(0, 2);
-    var locale = lc === 'ar' ? 'ar-EG' : (lc === 'fr' ? 'fr-FR' : 'en-GB');
+    var locale = lc === 'ar' ? 'ar-EG-u-nu-latn' : (lc === 'fr' ? 'fr-FR' : 'en-GB');
     try {
       return new Intl.DateTimeFormat(locale, {
         timeZone: 'Africa/Cairo',
@@ -217,14 +229,14 @@ window.__isArabicTitle = function (v) {
 
     function makeItem(it) {
       var a = el('a', 'ticker-item');
-      a.href = it.u || '#';
+      a.href = safeUrl(it.u);
       a.target = '_blank';
       a.rel = 'noopener';
       a.addEventListener('click', function (ev) {
         if (typeof window.__openNewsCard === 'function') { ev.preventDefault(); window.__openNewsCard(it); }
       });
       if (it.k === 'pdf') a.appendChild(el('span', 'ti-pdf', 'PDF'));
-      a.appendChild(el('span', 'ti-title', dec(it.t)));
+      a.appendChild(el('span', 'ti-title', dec(cleanTitle(it.t))));
       var src = it.src || hostOf(it.u);
       if (src) {
         a.appendChild(el('span', 'ti-sep', '·'));
@@ -264,9 +276,8 @@ window.__isArabicTitle = function (v) {
      used to run here promoted a 13,000px composited layer, dropped glyph runs
      mid-word and overrode this transform, so the two implementations fought. */
   function startTickerMarquee() {
-    var calm = typeof window.matchMedia === 'function' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (calm) return; /* reduced motion: the strip stays still and readable */
+    /* the strip always runs: his call is that the site never goes still,
+       whatever the visitor's own motion setting says */
     Array.prototype.forEach.call(document.querySelectorAll('.ticker-row'), function (row) {
       var vp = row.querySelector('.ticker-viewport');
       var tr = row.querySelector('.ticker-track');
@@ -334,24 +345,37 @@ window.__isArabicTitle = function (v) {
       return !!cc && list.indexOf(cc) > -1;
     });
   }
-  /* one row, painted from whatever the chosen bloc leaves in it. A sector the
-     bloc has nothing in keeps its row with one plain line instead of vanishing. */
+  /* one row, painted as a one-day collection window: only what was actually
+     published inside the last 24 hours (each item's own timestamp, never the
+     fetch time). A day rather than a few hours because his collector publishes
+     only in the early morning, so a short window would empty the band by
+     mid-morning. A row with nothing in the window keeps its place and says so
+     in one plain line, so the band reads as a window rather than as a gap. */
+  var BAND_WINDOW_MS = 24 * 60 * 60 * 1000;
+  function bandFresh(items) {
+    var now = Date.now();
+    return (items || []).filter(function (it) {
+      var t = Date.parse(it && it.d ? it.d : '');
+      if (!isFinite(t)) return false;
+      var age = now - t;
+      return age >= 0 && age <= BAND_WINDOW_MS;
+    });
+  }
   function paintBandRow(row, sec) {
     var list = bandFilter(bandItems[sec] || []);
-    if (bandRegion && !list.length) {
+    var fresh = bandFresh(list);
+    if (!fresh.length) {
       var track = row.querySelector('.ticker-track');
       if (track) {
         track.innerHTML = '';
         track.style.transform = 'none';
         track.appendChild(el('span', 'ticker-empty',
-          bandRegion === 'mena'
-            ? t('No Middle East items in this sector yet', 'لا توجد أخبار شرق أوسطية في هذا القسم بعد')
-            : t('No global items in this sector yet', 'لا توجد أخبار عالمية في هذا القسم بعد')));
+          t3('No new items today', 'لا توجد أخبار جديدة اليوم', "Aucun article nouveau aujourd'hui")));
       }
       row.hidden = false;
       return;
     }
-    buildTicker(row, list);
+    buildTicker(row, fresh);
   }
 
   function bandPaint() {
@@ -370,13 +394,18 @@ window.__isArabicTitle = function (v) {
       paintBandRow(row, sec);
       /* the band asks for a dozen per sector; a chosen bloc can be thin in one
          of them, so the first time that happens the sector is asked for more */
-      if (bandRegion && bandFilter(bandItems[sec]).length < 3 && !bandTopUp[sec]) {
+      if (bandRegion && bandFresh(bandFilter(bandItems[sec])).length < 3 && !bandTopUp[sec]) {
         bandTopUp[sec] = 1;
+        /* the bloc is thin in this sector, so a real fetch follows: say so on the
+           chips rather than leaving the row looking frozen */
+        if (group) group.classList.add('is-busy');
         apiGet({ action: 'news', sector: sec, limit: 60 }).then(function (data) {
           var more = (data && data.items) || [];
           if (more.length > (bandItems[sec] || []).length) bandItems[sec] = more;
           paintBandRow(row, sec);
-        }).catch(function () {});
+        }).catch(function () {}).then(function () {
+          if (group) group.classList.remove('is-busy');
+        });
       }
     });
   }
@@ -403,7 +432,7 @@ window.__isArabicTitle = function (v) {
     if (cached) {
       var shown = (cached.data && cached.data.items) || [];
       bandItems[sector] = shown;
-      buildTicker(row, bandFilter(shown));
+      paintBandRow(row, sector);
       if ((Date.now() - cached.at) > CACHE_MS) {
         /* refresh quietly; redraw only if something new came in */
         apiGet(params).then(function (data) {
@@ -411,7 +440,7 @@ window.__isArabicTitle = function (v) {
           var fresh = (data && data.items) || [];
           if (fresh.length && sig(fresh) !== sig(shown)) {
             bandItems[sector] = fresh;
-            buildTicker(row, bandFilter(fresh));
+            paintBandRow(row, sector);
             if (typeof window.__buildRails === 'function') window.__buildRails();
           }
         }).catch(function () {});
@@ -423,7 +452,7 @@ window.__isArabicTitle = function (v) {
         lsSet(key, data);
         var items = (data && data.items) || [];
         bandItems[sector] = items;
-        buildTicker(row, bandFilter(items));
+        paintBandRow(row, sector);
         return items;
       })
       .catch(function () { row.hidden = true; return []; });
@@ -457,14 +486,14 @@ window.__isArabicTitle = function (v) {
     var box = document.getElementById('live-stats');
     if (!box || !stats) return;
     var parts = [];
-    if (stats.ai7 != null) parts.push([stats.ai7, t('AI items · 7 days', 'أخبار AI · ٧ أيام')]);
-    if (stats.cyber7 != null) parts.push([stats.cyber7, t('Cyber items · 7 days', 'أخبار الأمن · ٧ أيام')]);
+    if (stats.ai7 != null) parts.push([stats.ai7, t('AI items · 7 days', 'أخبار AI · 7 أيام')]);
+    if (stats.cyber7 != null) parts.push([stats.cyber7, t('Cyber items · 7 days', 'أخبار الأمن · 7 أيام')]);
     /* tech7 only exists once the Apps Script stats action returns it. Until then,
        or when the window holds nothing, the figure is left out rather than shown
        as 0 or blank. */
     var tech7 = Number(stats.tech7);
     if (stats.tech7 != null && isFinite(tech7) && tech7 > 0) {
-      parts.push([tech7, t('Tech items · 7 days', 'أخبار التقنية · ٧ أيام')]);
+      parts.push([tech7, t('Tech items · 7 days', 'أخبار التقنية · 7 أيام')]);
     }
     if (stats.sources != null) parts.push([stats.sources, t('Sources', 'مصدر')]);
     if (!parts.length) { box.hidden = true; return; }
@@ -497,7 +526,7 @@ window.__isArabicTitle = function (v) {
   }
 
   /* ---------------- news page ---------------- */
-  var newsState = { items: [], filter: 'all', regions: {} };
+  var newsState = { items: [], filter: 'all', regions: {}, loaded: false, failed: false };
 
   /* Two country filters over the same `country` field the flags read. Neither
      button is a gate: with neither pressed everything shows, with one pressed
@@ -565,9 +594,40 @@ var COUNTRY_NAMES = {
   }
   var redrawGallery = function () {};
 
-  function newsBadge(kind, label) {
-    return el('span', 'news-badge ' + kind, label);
+  /* Some feed rows arrive with the article's own URL pasted into the title.
+     The card already links to the story, so the raw link is stripped at render
+     time and the words are left alone. */
+  /* A feed row's link is used as an href, so it is filtered here: only http and
+     https get through, and anything else (javascript:, data:, a relative path
+     that could climb out) falls back to the item's own page. */
+  function safeUrl(u) {
+    var s = String(u == null ? '' : u).trim();
+    if (/^https?:\/\//i.test(s)) return s;
+    if (/^\/\//.test(s)) return 'https:' + s;
+    return '#';
   }
+  /* the drawer and the live news rail are written in later blocks, outside this
+     one: without this line they call a helper that is not in their scope and
+     the whole block dies on the first headline */
+  window.safeUrl = safeUrl;
+
+  /* An image that arrives as http is blocked outright on iOS, so the picture is
+     fetched over https instead. If that host has no https, the original URL is
+     tried once more before the card gives up and shows its sector tile. Links
+     are not touched here: they keep going through safeUrl. */
+  function imgUrl(u) {
+    if (!u) return '';
+    return /^http:\/\//i.test(u) ? u.replace(/^http:/i, 'https:') : u;
+  }
+
+  function cleanTitle(v) {
+    var s = String(v == null ? '' : v);
+    s = s.replace(/https?:\/\/\S+/gi, ' ');
+    s = s.replace(/\bwww\.\S+/gi, ' ');
+    s = s.replace(/\s+[-–—|]\s*$/, '');
+    return s.replace(/\s{2,}/g, ' ').trim();
+  }
+  window.cleanTitle = cleanTitle;
 
   function renderNews() {
     var list = document.getElementById('news-list');
@@ -582,11 +642,21 @@ var COUNTRY_NAMES = {
     });
     list.innerHTML = '';
 
+    /* nothing to say until the feed has actually answered: before the first
+       load "no items in this filter yet" was painted over an empty list, so the
+       page claimed there was no news before it had asked for any */
+    if (!items.length && !newsState.loaded) return;
+
     if (!items.length) {
       var st = el('div', 'news-state');
+      if (newsState.failed) {
+        st.textContent = t3('The news could not be loaded just now.', 'مش قادر أحمّل الأخبار دلوقتي.', 'Impossible de charger les actualités pour le moment.');
+        list.appendChild(st);
+        return;
+      }
       st.textContent = API
-        ? t('No items in this filter yet.', 'مفيش أخبار في التصنيف ده لحد الآن.')
-        : t('The feed is not connected yet.', 'التغذية لسه مش متوصلة.');
+        ? t3('No items in this filter yet.', 'لا توجد أخبار في هذا التصنيف حتى الآن.', 'Aucun article dans ce filtre pour le moment.')
+        : t3('The feed is not connected yet.', 'لم يُربط مصدر الأخبار بعد.', "Le flux d'actualités n'est pas encore connecté.");
       list.appendChild(st);
       return;
     }
@@ -598,9 +668,10 @@ var COUNTRY_NAMES = {
          Everything below comes from real feed fields; a field that is not in
          the feed yet is simply not rendered. */
       var card = el('a', 'nc');
-      var arTitle = isArabicTitle(it.t);
+      var cardTitle = cleanTitle(it.t);
+      var arTitle = isArabicTitle(cardTitle);
       card.setAttribute('dir', arTitle ? 'rtl' : 'ltr');
-      card.href = it.u || '#';
+      card.href = safeUrl(it.u);
       card.target = '_blank';
       card.rel = 'noopener';
 
@@ -636,8 +707,15 @@ var COUNTRY_NAMES = {
       img.loading = 'lazy';
       img.decoding = 'async';
       if (imgSrc) {
-        img.src = imgSrc;
-        img.onerror = function () { img.remove(); media.classList.add('is-empty'); };
+        img.src = imgUrl(imgSrc);
+        img.onerror = function () {
+          if (/^http:\/\//i.test(imgSrc) && img.getAttribute('src') !== imgSrc) {
+            img.onerror = function () { img.remove(); media.classList.add('is-empty'); };
+            img.src = imgSrc;
+            return;
+          }
+          img.remove(); media.classList.add('is-empty');
+        };
       } else {
         media.classList.add('is-empty');
       }
@@ -670,7 +748,7 @@ var COUNTRY_NAMES = {
       body.appendChild(media);
 
       var text = el('div', 'nc-text');
-      text.appendChild(el('h3', 'nc-title', it.t || ''));
+      text.appendChild(el('h3', 'nc-title', cardTitle || ''));
       /* A foreign headline keeps its own language, and the Arabic rendering the
          collector stored in the row is printed directly under it: the original
          stays the loud element, the Arabic sits one step smaller and muted,
@@ -771,7 +849,7 @@ var COUNTRY_NAMES = {
     var d = new Date(v);
     if (!d || isNaN(d.getTime())) return '';
     var lc = (document.documentElement.getAttribute('lang') || 'en').toLowerCase().slice(0, 2);
-    var locale = lc === 'ar' ? 'ar-EG' : (lc === 'fr' ? 'fr-FR' : 'en-GB');
+    var locale = lc === 'ar' ? 'ar-EG-u-nu-latn' : (lc === 'fr' ? 'fr-FR' : 'en-GB');
     var hasTime = /[T ]\d{1,2}:\d{2}/.test(String(v));
     var opts = { timeZone: 'Africa/Cairo', day: 'numeric', month: 'short' };
     if (hasTime) { opts.hour = '2-digit'; opts.minute = '2-digit'; }
@@ -781,6 +859,9 @@ var COUNTRY_NAMES = {
       return '';
     }
   }
+  /* the story card is written in a later block, outside this one: without this
+     line its date falls back to a raw Western-digit stamp */
+  window.fmtPub = fmtPub;
 
   function initNewsPage() {
     var list = document.getElementById('news-list');
@@ -798,23 +879,45 @@ var COUNTRY_NAMES = {
       });
     }
 
+    /* the list marks itself busy while a fetch is in flight, so a tap always
+       shows an answer: the region filter itself is client-side and paints on the
+       same frame, the sector chips and the first load are what fetch */
+    function setBusy(on) {
+      if (list) list.classList.toggle('is-loading', !!on);
+      var rg = document.getElementById('news-region');
+      if (rg) rg.setAttribute('aria-busy', on ? 'true' : 'false');
+    }
     function loadNews(filter) {
       var apiSector = (filter === 'ai' || filter === 'cyber' || filter === 'tech') ? filter : 'all';
+      setBusy(true);
       withCache('news_' + apiSector, { action: 'news', sector: apiSector, limit: 60 })
         .then(function (data) {
           newsState.items = (data && data.items) || [];
           newsState.filter = filter;
+          newsState.loaded = true;
+          newsState.failed = false;
           renderNews();
+          setBusy(false);
         })
-        .catch(function () { newsState.filter = filter; renderNews(); });
+        .catch(function () { newsState.filter = filter; newsState.loaded = true; newsState.failed = true; renderNews(); setBusy(false); });
     }
 
+    /* One bloc at a time, the same way the home band behaves: a tap selects that
+       bloc and the list switches to it, a second tap on the same one clears the
+       choice and the whole list comes back. The two used to be independent
+       toggles, so pressing the second one while the first was on painted the
+       union of both - which is the whole list, and reads as "nothing happened". */
     document.querySelectorAll('.news-region-btn').forEach(function (b) {
       b.addEventListener('click', function () {
         var key = b.getAttribute('data-region');
-        newsState.regions[key] = !newsState.regions[key];
-        b.classList.toggle('active', !!newsState.regions[key]);
-        b.setAttribute('aria-pressed', newsState.regions[key] ? 'true' : 'false');
+        var wasOn = !!newsState.regions[key];
+        newsState.regions = {};
+        if (!wasOn) newsState.regions[key] = true;
+        document.querySelectorAll('.news-region-btn').forEach(function (x) {
+          var on = !!newsState.regions[x.getAttribute('data-region')];
+          x.classList.toggle('active', on);
+          x.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
         renderNews();
       });
     });
@@ -837,7 +940,11 @@ var COUNTRY_NAMES = {
       var blk = document.getElementById('ns-src');
       var limg = s.latest.img;
       if (img && limg && !(window.__isPortrait && window.__isPortrait(limg))) {
-        img.src = limg; img.hidden = false;
+        img.onerror = function () {
+          if (/^http:\/\//i.test(limg) && img.getAttribute('src') !== limg) { img.src = limg; return; }
+          img.removeAttribute('src'); img.hidden = true;
+        };
+        img.src = imgUrl(limg); img.hidden = false;
         if (blk) blk.hidden = true;
       } else if (img) {
         img.removeAttribute('src'); img.hidden = true;
@@ -863,12 +970,23 @@ var COUNTRY_NAMES = {
       var dateEl = document.getElementById('ns-date');
       if (dateEl && s.latest.date) dateEl.textContent = fmtDate(s.latest.date);
       var pdf = document.getElementById('ns-pdf');
-      if (pdf && s.latest.pdf) { pdf.href = s.latest.pdf; pdf.hidden = false; }
+      if (pdf && s.latest.pdf) { pdf.href = safeUrl(s.latest.pdf); pdf.hidden = false; }
       box.hidden = false;
     }).catch(function () {});
   }
 
   /* ---------------- gallery ---------------- */
+  /* an album carries its own name in each language, so the card and the viewer
+     read in the page's language instead of always in English */
+  function albTitle(a) {
+    var l = lang();
+    return (l === 'ar' && a.titleAr) || (l === 'fr' && a.titleFr) || a.title || '';
+  }
+  function albDesc(a) {
+    var l = lang();
+    return (l === 'ar' && a.descAr) || (l === 'fr' && a.descFr) || a.desc || '';
+  }
+
   function albumCard(album) {
     var card = el('div', 'album-card');
     var cover = el('div', 'album-cover');
@@ -884,14 +1002,15 @@ var COUNTRY_NAMES = {
     card.appendChild(cover);
 
     var body = el('div', 'album-body');
-    body.appendChild(el('h3', null, album.title || ''));
-    if (album.desc) body.appendChild(el('p', null, album.desc));
+    body.appendChild(el('h3', null, albTitle(album)));
+    var ad = albDesc(album);
+    if (ad) body.appendChild(el('p', null, ad));
 
     var foot = el('div', 'album-foot');
     foot.appendChild(el('span', 'album-tag' + (album.public === false ? ' locked' : ''),
-      album.public === false ? t('Approval only', 'بموافقة') : t('Open', 'مفتوح')));
+      album.public === false ? t3('Approval only', 'بموافقة', 'Sur approbation') : t3('Open', 'مفتوح', 'Ouvert')));
 
-    var btn = el('button', 'album-open', t('View album →', 'افتح الألبوم ←'));
+    var btn = el('button', 'album-open', t3('View album →', 'افتح الألبوم ←', 'Ouvrir l’album →'));
     btn.type = 'button';
     btn.addEventListener('click', function () { openAlbum(album); });
     foot.appendChild(btn);
@@ -905,7 +1024,7 @@ var COUNTRY_NAMES = {
     if (!viewer) return;
     var title = document.getElementById('album-viewer-title');
     var frame = document.getElementById('album-viewer-frame');
-    if (title) title.textContent = album.title || '';
+    if (title) title.textContent = albTitle(album);
     if (frame) {
       frame.src = album.folder
         ? 'https://drive.google.com/embeddedfolderview?id=' + album.folder + '#grid'
@@ -933,7 +1052,7 @@ var COUNTRY_NAMES = {
       grid.innerHTML = '';
       if (!albums.length) {
         var st = el('div', 'news-state');
-        st.textContent = t('No albums published yet.', 'مفيش ألبومات منشورة لحد الآن.');
+        st.textContent = t3('No albums published yet.', 'لا توجد ألبومات منشورة حتى الآن.', 'Aucun album publié pour l’instant.');
         grid.appendChild(st);
         return;
       }
@@ -958,11 +1077,11 @@ var COUNTRY_NAMES = {
 
         if (!API) {
           msg.className = 'gate-msg err';
-          msg.textContent = t('This form is not connected yet.', 'النموذج لسه مش متوصل.');
+          msg.textContent = t3('This form is not connected yet.', 'لم يُربط هذا النموذج بعد.', 'Ce formulaire n’est pas encore relié.');
           return;
         }
         msg.className = 'gate-msg';
-        msg.textContent = t('Sending…', 'بيتبعت…');
+        msg.textContent = t3('Sending…', 'بيتبعت…', 'Envoi…');
         fetch(API, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -970,12 +1089,12 @@ var COUNTRY_NAMES = {
         }).then(function (r) { return r.json(); }).then(function (res) {
           if (res && res.ok) {
             msg.className = 'gate-msg ok';
-            msg.textContent = t('Request sent. You will get a reply once it is reviewed.', 'طلبك وصل. هتوصلك الموافقة بعد المراجعة.');
+            msg.textContent = t3('Request sent. You will get a reply once it is reviewed.', 'طلبك وصل. هتوصلك الموافقة بعد المراجعة.', 'Demande envoyée. Vous recevrez une réponse après examen.');
             form.reset();
           } else { throw new Error('bad'); }
         }).catch(function () {
           msg.className = 'gate-msg err';
-          msg.textContent = t('Could not send. Try again later.', 'مش اتظبط. جرّب تاني بعد شوية.');
+          msg.textContent = t3('Could not send. Try again later.', 'مش اتظبط. جرّب تاني بعد شوية.', 'Envoi impossible. Réessayez plus tard.');
         });
       });
     }
@@ -1101,13 +1220,19 @@ document.addEventListener('DOMContentLoaded', function () {
     if (sec) { sec.textContent = sector === 'cyber' ? 'CYBER' : 'AI'; }
     var urg = document.getElementById('news-card-urgent');
     if (urg) { urg.hidden = !(it.i >= 9 || it.k === 'pdf'); }
-    if (nTitle) nTitle.textContent = it.t || '';
+    if (nTitle) nTitle.textContent = window.cleanTitle(it.t) || '';
     if (nBadges) nBadges.innerHTML = '';
     var srcEl = document.getElementById('news-card-source');
     if (srcEl) {
       var parts = [];
       if (it.src) parts.push(it.src);
-      if (it.d) { try { parts.push(new Date(it.d).toLocaleDateString()); } catch (e) {} }
+      /* the story's own publication time when the feed carries one, and the
+         moment the row was collected only when it does not. One formatter for
+         the whole page, so the card and the chip agree and Arabic prints
+         Arabic-Indic digits here as it does everywhere else. */
+      var when = '';
+      try { when = (window.fmtPub && window.fmtPub(it.pub || it.d)) || ''; } catch (e) { when = ''; }
+      if (when) parts.push(when);
       srcEl.textContent = parts.join('  ·  ');
     }
     if (nNote) {
@@ -1135,41 +1260,48 @@ document.addEventListener('DOMContentLoaded', function () {
         var lb = document.createElement('span');
         lb.className = 'nc-src-label';
         lb.textContent = tr('source', 'المصدر');
-        /* the source's own logo; the name is only a fallback if the logo fails */
+        /* the source's name goes into the slot first, so the slot is never
+           empty and never holds a frame that failed to fill */
+        box.appendChild(nm); box.appendChild(lb);
+        /* the source's own logo replaces the name only once it has actually
+           loaded and is wide enough to read. The logo is preloaded outside
+           the document and the <img> is created only after that, so a dead
+           URL, a blocked request or a 16px favicon can never leave a
+           broken-image glyph in the card: the name simply stays. */
         var logoUrl = it.logo || '';
         if (!logoUrl) {
           try { if (it.u) logoUrl = new URL(it.u).origin + '/favicon.ico'; } catch (e) { logoUrl = ''; }
         }
         if (logoUrl) {
-          var lg = document.createElement('img');
-          lg.className = 'nc-src-logo';
-          lg.alt = host || tr('Original source', 'المصدر الأصلي');
-          lg.decoding = 'async';
-          nm.hidden = true;
-          lg.onload = function () {
-            if (lg.naturalWidth && lg.naturalWidth < 32) { lg.remove(); nm.hidden = false; }
-            else { nm.hidden = true; }
+          var probe = new Image();
+          probe.onload = function () {
+            if (!(probe.naturalWidth >= 32)) return;
+            var lg = document.createElement('img');
+            lg.className = 'nc-src-logo';
+            lg.alt = host || tr('Original source', 'المصدر الأصلي');
+            lg.decoding = 'async';
+            lg.src = imgUrl(logoUrl);
+            nm.hidden = true;
+            box.insertBefore(lg, nm);
           };
-          lg.onerror = function () { lg.remove(); nm.hidden = false; };
-          lg.src = logoUrl;
-          box.appendChild(lg);
+          probe.onerror = function () {};
+          probe.src = imgUrl(logoUrl);
         }
-        box.appendChild(nm); box.appendChild(lb);
         return box;
       }
       if (it.img && !(window.__isPortrait && window.__isPortrait(it.img))) {
         var im = document.createElement('img');
         im.className = 'nc-media-img';
-        im.alt = it.t || host || '';
+        im.alt = window.cleanTitle(it.t) || host || '';
         im.loading = 'lazy';
         im.onerror = function () { media.innerHTML = ''; media.appendChild(srcBlock()); };
-        im.src = it.img;
+        im.src = imgUrl(it.img);
         media.appendChild(im);
       } else {
         media.appendChild(srcBlock());
       }
     }
-    if (nOpen) nOpen.href = it.u || '#';
+    if (nOpen) nOpen.href = window.safeUrl(it.u);
     nModal.hidden = false;
     nModal.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
@@ -1234,11 +1366,11 @@ document.addEventListener('DOMContentLoaded', function () {
     list.textContent = '';
     items.slice(0, 14).forEach(function (it) {
       var a = mk('a', 'nd-item');
-      a.href = it.u || '#';
+      a.href = window.safeUrl(it.u);
       a.target = '_blank';
       a.rel = 'noopener';
       a.setAttribute('dir', it.language === 'ar' ? 'rtl' : 'ltr');
-      a.appendChild(mk('span', 'nd-title', decode(it.t)));
+      a.appendChild(mk('span', 'nd-title', decode(window.cleanTitle(it.t))));
       if (it.src) a.appendChild(mk('span', 'nd-src', decode(it.src)));
       a.addEventListener('click', function (ev) {
         if (typeof window.__openNewsCard === 'function') {
@@ -1276,8 +1408,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (data.ai.length) words.push('AI');
     if (data.cyber.length) words.push('CYBER');
     if (data.tech.length) words.push('TECH');
-    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduce || words.length < 2) {
+    if (words.length < 2) {
       alt.textContent = words.join(' \u00b7 ');
     } else {
       var wi = 0;
@@ -1410,10 +1541,6 @@ document.addEventListener('DOMContentLoaded', function () {
     fill.className = 'scroll-progress-fill';
     bar.appendChild(fill);
     document.body.appendChild(bar);
-
-    var reduce = false;
-    try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
-    if (reduce) fill.style.transition = 'none';
 
     function update() {
       var doc = document.documentElement;

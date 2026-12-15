@@ -3,7 +3,7 @@
 
    One panel, one id, opened from every place that means "reach him":
    the nav's Contact entry, the dock's contact button, the button the
-   bottom section keeps, and any link that lands on index.html#contact.
+   bottom section keeps, and any link that lands on home.html#contact.
 
    The message form is the page's own #contact-form, moved into the panel
    rather than copied, so there is one form, one set of ids and one submit
@@ -74,11 +74,22 @@
     lines.appendChild(directLine('cp-li', LINKEDIN, 'LinkedIn',
       msg('His profile on LinkedIn', 'ملفه على لينكدإن', 'Son profil LinkedIn'), 'li'));
 
-    card.appendChild(close);
-    card.appendChild(title);
-    card.appendChild(sub);
-    card.appendChild(slot);
-    card.appendChild(lines);
+    /* The card is three parts, so the panel can never grow past the screen:
+       a fixed head that keeps the close button reachable, a body that scrolls
+       inside whatever height is left, and the form's own submit button pinned
+       to the foot of that body. On a 900px-tall window the panel used to open
+       at y 463 and run to 1255, leaving "Send & Register" 180px below the
+       bottom edge with no way to reach it. */
+    var head = el('div', 'cp-head');
+    head.appendChild(close);
+    head.appendChild(title);
+    head.appendChild(sub);
+    var body = el('div', 'cp-body');
+    body.id = 'cp-body';
+    body.appendChild(slot);
+    body.appendChild(lines);
+    card.appendChild(head);
+    card.appendChild(body);
     pop.appendChild(card);
     document.body.appendChild(pop);
 
@@ -127,7 +138,27 @@
 
   var pop = null, lastFocus = null;
 
-  function show() {
+  /* the panel is only ever allowed to sit inside the window: its top is pushed
+     up until the whole card fits, and it is nudged left if it would run off the
+     inline end. On a phone it is a bottom sheet, so the CSS owns it there. */
+  function fitToViewport(pop) {
+    if (!pop || pop.hidden) return;
+    if (window.matchMedia('(max-width: 768px)').matches) return;
+    var vh = window.innerHeight, vw = window.innerWidth;
+    var r = pop.getBoundingClientRect();
+    if (!r.height) return;
+    var top = r.top;
+    if (top + r.height > vh - 8 || top < 8) {
+      top = Math.max(8, Math.min(top, vh - r.height - 12));
+      pop.style.setProperty('--fp-y', Math.round(top) + 'px');
+    }
+    var r2 = pop.getBoundingClientRect();
+    if (r2.right > vw - 8 || r2.left < 8) {
+      pop.style.setProperty('--fp-x', Math.round(Math.max(8, Math.min(r2.left, vw - r2.width - 12))) + 'px');
+    }
+  }
+
+  function show(triggerEl) {
     pop = pop || build();
     if (!pop) return;
     lastFocus = document.activeElement;
@@ -135,13 +166,28 @@
       pop.style.removeProperty('--fp-x');
       pop.style.removeProperty('--fp-y');
     } else {
-      var trigger = document.querySelector('[data-contact-open]');
+      /* the door opens beside the control that was actually used. Reading the
+         first [data-contact-open] in the document put the panel down at the
+         in-page button, which is off screen when the dock is what was clicked. */
+      var trigger = triggerEl || document.querySelector('[data-contact-open]');
       var r = trigger ? trigger.getBoundingClientRect() : null;
-      pop.style.setProperty('--fp-x', Math.round((r ? r.left : 24)) + 'px');
-      pop.style.setProperty('--fp-y', Math.round((r ? r.bottom + 10 : 96)) + 'px');
+      var x = r ? r.left : 24;
+      var y = r ? r.bottom + 10 : 96;
+      pop.style.setProperty('--fp-x', Math.round(Math.max(12, Math.min(x, window.innerWidth - 352))) + 'px');
+      pop.style.setProperty('--fp-y', Math.round(Math.max(12, Math.min(y, window.innerHeight - 120))) + 'px');
     }
     pop.hidden = false;
     pop.setAttribute('aria-hidden', 'false');
+    /* Pull it into the viewport after it has actually laid out. Measuring in the
+       same tick as `hidden = false` read a half-built card, so the clamp silently
+       did nothing and the panel opened with its submit button off screen. The
+       same clamp runs again whenever the card's height changes (a long error
+       line, a font arriving), so the panel can never end up half off screen. */
+    fitToViewport(pop);
+    if (window.ResizeObserver && card && !card.__roFit) {
+      card.__roFit = new ResizeObserver(function () { fitToViewport(pop); });
+      card.__roFit.observe(card);
+    }
     var first = pop.querySelector('input, textarea');
     if (first) first.focus();
   }
@@ -165,7 +211,7 @@
       /* from inside the assistant, close the chat first: one door at a time */
       var chat = t.closest && t.closest('#ai-chat-modal');
       if (chat) chat.style.display = 'none';
-      show();
+      show(t);
     });
     /* anything that lands on #contact opens the door instead of scrolling to
        an empty section */

@@ -13,8 +13,8 @@
    Rules this file is built to keep:
      - the character and its bubble never take a click or a hover away from
        the dock buttons: the whole overlay is pointer-events:none
-     - nothing moves at all under prefers-reduced-motion: one frozen pose,
-       no speech bubble, ever
+     - the mascot always moves: there is no motion gate, whatever the
+       visitor's own setting says
      - the first three bubbles are the same welcome; after that the lines
        rotate and never repeat back to back
    ========================================================================== */
@@ -55,11 +55,9 @@
     stop: 10,
     rest: 60,
 
-    /* How often he speaks: every 20 s for the first five minutes on the page,
-       then every 120 s. gapWarm and gapRest are milliseconds. */
-    gapWarm: 20000,
-    gapRest: 120000,
-    warmup: 300000,
+    /* His script: three welcome lines ten seconds apart, then a "can I help"
+       line every gapRest milliseconds until the visitor answers him. */
+    gapRest: 60000,
 
     /* The character is not a button. Set this true to let a tap on him open
        the assistant panel the old corner button used to open. */
@@ -71,6 +69,7 @@
     strings: {
       en: {
         welcome: "Welcome, you're in the right place",
+        again: "Can I help you with anything?",
         rotate: [
           "I'm your AI assistant, ask me anything",
           "Want me to show you what I do",
@@ -79,6 +78,7 @@
       },
       ar: {
         welcome: "أهلاً بيك في مكانك",
+        again: "أقدر أساعدك في حاجة؟",
         rotate: [
           "أنا مساعدك الذكي، اسألني أي حاجة",
           "تحب أعرّفك على اللي بقدّمه",
@@ -87,6 +87,7 @@
       },
       fr: {
         welcome: "Bienvenue, vous êtes au bon endroit",
+        again: "Je peux vous aider ?",
         rotate: [
           "Je suis votre assistant IA, posez-moi une question",
           "Voulez-vous voir ce que je fais ?",
@@ -105,6 +106,7 @@
 
   function el(sel) { return doc.querySelector(sel); }
   function box(e) {
+    if (!e || !e.getBoundingClientRect) return null;   /* not every page has every part */
     var r = e.getBoundingClientRect();
     return { left: r.left, top: r.top, right: r.right, bottom: r.bottom,
              width: r.width, height: r.height };
@@ -112,8 +114,8 @@
   function clamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
   function isLight() { return doc.body.classList.contains('light-mode'); }
 
-  var mqReduce = win.matchMedia ? win.matchMedia('(prefers-reduced-motion: reduce)') : null;
-  function reduced() { return !!(mqReduce && mqReduce.matches); }
+  var mqReduce = null; /* no motion gate: the mascot always moves */
+  function reduced() { return false; }
 
   /* the page's own language, read the way the page stores it */
   function lang() {
@@ -136,18 +138,31 @@
   var phase = 0, prev = null, cur = null, curT = 0, started = 0, landed = false, cycle = 0;
   var running = false, rafId = 0, lastTs = 0;
   var shot = { count: 0, lastAt: -1e9, idx: -1, visible: false, hideTimer: 0 };
+  var feetShift = 0, feetReady = false;
   var pending = false;
   var scrollTimer = 0, lastScrollY = 0, checkAt = 0, visitStart = 0;
+  var SCRIPT = [0, 10000, 20000];   /* the welcome sequence, ms from landing */
+  var seqStart = 0, due = 0, engaged = false;
 
   /* --------------------------------------------------------------- layout */
   function measure() {
-    var pillEl = el('#news-float') || el('#news-fab');
-    if (!pillEl) return null;
-
     var vw = doc.documentElement.clientWidth;
     var vh = win.innerHeight;
+    var pillEl = el('#news-float') || el('#news-fab');
+    if (!pillEl) {
+      /* The entry page has no dock: he comes in on his own, stops at the
+         bottom centre and stays there, so the only thing to measure is the
+         viewport. Any other page without a dock leaves him off. */
+      if (doc.body && doc.body.classList.contains('entry-page')) {
+        return { vw: vw, vh: vh, entry: true, small: vw <= 768 || vh <= 560,
+                 pill: { left: 0, right: 0, top: vh, bottom: vh, width: 0, height: 0 },
+                 wa: null, dockTop: vh, barTop: 0, row: null };
+      }
+      return null;
+    }
+
     var P = box(pillEl);
-    if (!P.width) return null;
+    if (!P || !P.width) return null;
 
     /* the dock row is measured from the dock itself: the WhatsApp button left
        the dock, and the robot must not vanish because of it */
@@ -164,7 +179,7 @@
     var dock = el('.float-dock');
     if (dock) {
       var d = box(dock);
-      if (d.height > 0 && d.height < vh * 0.5) dockTop = Math.min(dockTop, d.top);
+      if (d && d.height > 0 && d.height < vh * 0.5) dockTop = Math.min(dockTop, d.top);
     }
     /* the news bar is a full-width strip across the bottom edge. It is not part
        of the dock row, so the low walk has to stop at its top edge or he walks
@@ -173,67 +188,103 @@
     var nb = el('#news-bar');
     if (nb) {
       var nbx = box(nb);
-      if (nbx.height > 0 && nbx.height < vh * 0.4) barTop = nbx.top;
+      if (nbx && nbx.height > 0 && nbx.height < vh * 0.4) barTop = nbx.top;
     }
-    return { vw: vw, vh: vh, pill: P, wa: W, dockTop: dockTop, barTop: barTop,
+    /* the row of buttons along the bottom bar: on a phone that strip is the
+       lane he walks, so its box is measured from the buttons themselves */
+    var row = null;
+    var dockRowEl = el('.float-dock');
+    if (dockRowEl) {
+      var btns = dockRowEl.querySelectorAll('a, button');
+      for (var i = 0; i < btns.length; i++) {
+        /* the assistant button floats above the row, so it is not part of it */
+        if (btns[i].id === 'ai-chat-btn') continue;
+        var rb = box(btns[i]);
+        if (!rb || !rb.width || !rb.height) continue;
+        if (!row) row = { left: rb.left, right: rb.right, top: rb.top, bottom: rb.bottom };
+        else {
+          row.left = Math.min(row.left, rb.left);
+          row.right = Math.max(row.right, rb.right);
+          row.top = Math.min(row.top, rb.top);
+          row.bottom = Math.max(row.bottom, rb.bottom);
+        }
+      }
+    }
+    return { vw: vw, vh: vh, pill: P, wa: W, dockTop: dockTop, barTop: barTop, row: row,
              small: vw <= 768 || vh <= 560 };
   }
 
   /* route in viewport pixels; a and b are [x, feetY] */
   function buildRoute(g) {
-    var segs, i;
-    if (g.small) {
-      /* the dock is a bar across the bottom. He comes up from under the bottom
-         edge, walks low along the bar, then rises above the Top News button. */
-      var barTop = g.dockTop;
-      var yLowS = barTop - 2;
-      var yTopS = barTop - 93;
-      /* he rests over the right end of the Top News pill, and the low walk
-         keeps to the clear strip right of the two hero buttons, so he never
-         crosses a tap target on a phone */
-      var xRestS = g.pill.right - 30;
-      var xInS = g.vw - 22;
-      var xLoS = g.pill.left + 74;
-      segs = [
-        { mode: 'walk', dur: 1.4, a: [xInS, g.vh + 70], b: [xInS, yLowS], lift: 0 },
-        { mode: 'walk', dur: 1.6, a: [xInS, yLowS], b: [xLoS, yLowS], lift: 0 },
-        { mode: 'idle', dur: CFG.stop, a: [xLoS, yLowS], b: [xLoS, yLowS], lift: 0 },
-        { mode: 'walk', dur: 1.6, a: [xLoS, yLowS], b: [xInS, yLowS], lift: 0 },
-        { mode: 'idle', dur: CFG.stop, a: [xInS, yLowS], b: [xInS, yLowS], lift: 0 },
-        { mode: 'walk', dur: 2.2, a: [xInS, yLowS], b: [xRestS, yTopS], lift: 0 },
-        { mode: 'idle', dur: CFG.stop, a: [xRestS, yTopS], b: [xRestS, yTopS], lift: 0 },
-        { mode: 'idle', dur: CFG.rest, a: [xRestS, yTopS], b: [xRestS, yTopS], lift: 0 },
-        { mode: 'walk', dur: 1.4, a: [xRestS, yTopS], b: [g.vw + 40, yTopS], lift: 0 }
+    if (g.entry) {
+      /* in fast from the right edge, then he stops at the bottom centre and
+         stays: there is no dock to walk along on the entry page */
+      var eFeet = g.vh - (g.small ? 6 : 10);
+      var eMid = Math.round(g.vw / 2);
+      var eFrom = g.vw + 70;
+      var eDur = clamp((eFrom - eMid) / 800, 0.8, 1.5);
+      var entry = [
+        { mode: 'walk', dur: eDur, a: [eFrom, eFeet], b: [eMid, eFeet], lift: 0 },
+        { mode: 'idle', dur: 3600, a: [eMid, eFeet], b: [eMid, eFeet], lift: 0 }
       ];
-    } else {
-      /* one dock row at the bottom right. He rises into view from under the
-         bottom edge, walks low under the page, then climbs to rest above the
-         Top News button. The low walk carries most of the cycle. */
-      var rowTop = Math.min(g.pill.top, g.wa.top);
-      var yTop = rowTop - 16;
-      /* stand on the news bar's top edge, not inside it */
-      var yLow = g.barTop ? g.barTop - 4 : g.vh - 10;
-      var xRest = (g.pill.left + g.pill.right) / 2;
-      var xRise = Math.max(24, g.pill.left - 60);
-      /* three stages across the page, each ending in a stop, then a long rest
-         at the top, then the same three again */
-      var x1 = Math.round(40 + (xRise - 40) / 3);
-      var x2 = Math.round(40 + 2 * (xRise - 40) / 3);
-      segs = [
-        { mode: 'walk', dur: 2.0, a: [40, g.vh + 70], b: [40, yLow], lift: 0 },
-        { mode: 'walk', dur: 4.5, a: [40, yLow], b: [x1, yLow], lift: 0 },
-        { mode: 'idle', dur: CFG.stop, a: [x1, yLow], b: [x1, yLow], lift: 0 },
-        { mode: 'walk', dur: 4.6, a: [x1, yLow], b: [x2, yLow], lift: 0 },
-        { mode: 'idle', dur: CFG.stop, a: [x2, yLow], b: [x2, yLow], lift: 0 },
-        { mode: 'walk', dur: 4.3, a: [x2, yLow], b: [xRise, yLow], lift: 0 },
-        { mode: 'walk', dur: 2.7, a: [xRise, yLow], b: [xRest, yTop], lift: 0 },
-        { mode: 'idle', dur: CFG.stop, a: [xRest, yTop], b: [xRest, yTop], lift: 0 },
-        { mode: 'idle', dur: CFG.rest, a: [xRest, yTop], b: [xRest, yTop], lift: 0 },
-        { mode: 'walk', dur: 2.4, a: [xRest, yTop], b: [g.vw + 40, yTop], lift: 0 }
-      ];
+      var et = 0, ei;
+      for (ei = 0; ei < entry.length; ei++) {
+        entry[ei].t0 = et;
+        et += entry[ei].dur;
+        entry[ei].t1 = et;
+      }
+      cycle = et;
+      return entry;
     }
 
-    var t = 0;
+    /* He lives in the right-hand gutter with his feet on the dock's top edge.
+       On a phone that keeps him on the right at all times and off every card,
+       heading and line of text; on a wide screen the same rule puts him in the
+       empty strip beside the dock instead of walking across the page. */
+    var yFeet = g.dockTop;                          /* feet on the dock bar */
+    var xRest = g.vw - (g.small ? 34 : 66);         /* resting place: the right */
+    var xOut = Math.max(g.vw - (g.small ? 96 : 200), 60);
+
+    if (g.small && g.row && g.row.right - g.row.left > 80) {
+      /* On a phone he paces the bottom bar itself: the strip that carries the
+         WhatsApp, home, mail and Top News buttons. His layer lives inside that
+         bar, above its background and under its buttons, so he walks behind
+         them and shows between them: no button is covered and nothing on the
+         page is walked over. feetShift lines his drawn feet up with the row,
+         because the sprite carries transparent room around the drawing. */
+      var rowY = g.row.bottom - 6 + feetShift;
+      var rRest = g.row.right - 16;
+      var rOut = g.row.left + 12;
+      var pace = Math.max(2.6, Math.abs(rRest - rOut) / 78);
+      var bar = [
+        { mode: 'walk', dur: 1.4, a: [rRest, g.vh + 70], b: [rRest, rowY], lift: 0 },
+        { mode: 'idle', dur: 3.0, a: [rRest, rowY], b: [rRest, rowY], lift: 0 },
+        { mode: 'walk', dur: pace, a: [rRest, rowY], b: [rOut, rowY], lift: 0 },
+        { mode: 'idle', dur: 3.0, a: [rOut, rowY], b: [rOut, rowY], lift: 0 },
+        { mode: 'walk', dur: pace, a: [rOut, rowY], b: [rRest, rowY], lift: 0 },
+        { mode: 'idle', dur: CFG.rest, a: [rRest, rowY], b: [rRest, rowY], lift: 0 },
+        { mode: 'walk', dur: 1.4, a: [rRest, rowY], b: [g.vw + 40, rowY], lift: 0 }
+      ];
+      var bt = 0, bi;
+      for (bi = 0; bi < bar.length; bi++) {
+        bar[bi].t0 = bt;
+        bt += bar[bi].dur;
+        bar[bi].t1 = bt;
+      }
+      cycle = bt;
+      return bar;
+    }
+
+    var segs = [
+      { mode: 'walk', dur: 1.4, a: [xRest, g.vh + 70], b: [xRest, yFeet], lift: 0 },
+      { mode: 'idle', dur: CFG.stop, a: [xRest, yFeet], b: [xRest, yFeet], lift: 0 },
+      { mode: 'walk', dur: 1.8, a: [xRest, yFeet], b: [xOut, yFeet], lift: 0 },
+      { mode: 'idle', dur: CFG.stop, a: [xOut, yFeet], b: [xOut, yFeet], lift: 0 },
+      { mode: 'walk', dur: 1.8, a: [xOut, yFeet], b: [xRest, yFeet], lift: 0 },
+      { mode: 'idle', dur: CFG.rest, a: [xRest, yFeet], b: [xRest, yFeet], lift: 0 },
+      { mode: 'walk', dur: 1.4, a: [xRest, yFeet], b: [g.vw + 40, yFeet], lift: 0 }
+    ];
+    var t = 0, i;
     for (i = 0; i < segs.length; i++) {
       var s = segs[i];
       s.t0 = t;
@@ -306,8 +357,16 @@
     dpr = Math.min(2, win.devicePixelRatio || 1);
     geo.ox = Math.round(minX);
     geo.oy = Math.round(minY);
-    stage.style.left = geo.ox + 'px';
-    stage.style.top = geo.oy + 'px';
+    /* inside the dock the stage is positioned against that element, so its
+       coordinates are shifted by the dock's own corner */
+    var offX = 0, offY = 0;
+    if (stage.parentNode && stage.parentNode !== doc.body) {
+      var pr = stage.parentNode.getBoundingClientRect();
+      offX = -(pr.left + (stage.parentNode.clientLeft || 0));
+      offY = -(pr.top + (stage.parentNode.clientTop || 0));
+    }
+    stage.style.left = Math.round(geo.ox + offX) + 'px';
+    stage.style.top = Math.round(geo.oy + offY) + 'px';
     stage.style.width = w + 'px';
     stage.style.height = h + 'px';
     cv.style.width = w + 'px';
@@ -417,14 +476,25 @@
     cur = s;
     curT = t;
 
-    if (pending && (!geo.clearY || s.y >= geo.clearY)) speak();
-
-    if (!landed && (s.mode === 'land' || t > 1.2)) {
-      landed = true;
-      speak();
-    }
+    speak();
 
     draw(s);
+
+    /* once the sprite is on the canvas its real ink can be measured, which is
+       what lines his feet up with the bottom bar. One correction, one rebuild. */
+    if (!feetReady && geo && geo.small && geo.row && s.mode === 'idle') {
+      draw(s, true);                 /* a standing pose, so the measure is stable */
+      var im = inkMetrics(s);
+      if (im) {
+        feetReady = true;
+        feetShift = -im.bottom;
+        route = buildRoute(geo);
+        sizeStage();
+        s = sample((ts - started) / 1000);
+        draw(s);
+      }
+    }
+
     if (shot.visible) placeBubble(s);
 
     /* the dock can move under him: a late web font, an image, the phone's
@@ -440,43 +510,36 @@
   /* ---------------------------------------------------------------- bubble */
   function pick() {
     var set = strings();
-    if (shot.count < 3) return set.welcome;
-    if (set.rotate.length < 2) return set.rotate[0];
-    var i, guard = 0;
-    do {
-      i = Math.floor(Math.random() * set.rotate.length);
-      guard++;
-    } while (i === shot.idx && guard < 40);
-    shot.idx = i;
-    return set.rotate[i];
+    if (shot.count === 0) return set.welcome;
+    if (shot.count === 1 && set.rotate[0]) return set.rotate[0];
+    if (shot.count === 2 && set.rotate[1]) return set.rotate[1];
+    return set.again || set.rotate[2] || set.welcome;
   }
 
   function speak() {
-    if (reduced() || !running || !cur) return;
-    /* a line is only spoken at the top: the third stop and the long rest are
-       the only places he stands above the content. A due line waits for them. */
-    var topLine = geo.small ? (geo.dockTop - 60) : (geo.vh - 60);
-    if (!cur || cur.mode !== 'idle' || cur.y > topLine || cur.x > geo.vw + 10) {
-      pending = true; return;
-    }
-    pending = false;
+    if (reduced() || !running || !cur || engaged) return;
+    if (panelOpen()) return;              /* never over something that is open */
+    if (shot.visible) return;             /* one line at a time */
     var t = now();
-    var warm = (t - visitStart) < CFG.warmup;
-    if (t - shot.lastAt < (warm ? CFG.gapWarm : CFG.gapRest) || shot.visible) return;
-    shot.lastAt = t;
-    shot.count++;
-
+    if (!due) due = t;
+    if (t < due) return;
     var isAr = lang() === 'ar';
-    bubText.textContent = pick();
+    var line = pick();
+    shot.count++;
+    bubText.textContent = line;
     bub.setAttribute('dir', isAr ? 'rtl' : 'ltr');
-    bub.style.maxWidth = (geo.small ? 226 : 280) + 'px';
+    bub.style.maxWidth = (geo.small ? 300 : 280) + 'px';
     bub.style.fontSize = (geo.small ? 12 : 15) + 'px';
 
     shot.visible = true;
     placeBubble(cur);
     bub.classList.add('is-on');
     clearTimeout(shot.hideTimer);
-    shot.hideTimer = setTimeout(hideBubble, readTime(bubText.textContent));
+    shot.hideTimer = setTimeout(hideBubble, readTime(line));
+
+    /* three welcome lines ten seconds apart from the moment he lands, then one
+       every minute, until the visitor opens the chat or types */
+    due = (shot.count < SCRIPT.length) ? (seqStart + SCRIPT[shot.count]) : (t + CFG.gapRest);
   }
 
   /* a beat to register the line, then reading time at readWpm */
@@ -494,11 +557,84 @@
   /* the bubble sits just above his head, wherever that is */
   function bubbleAnchorY(s) { return s.y - H - 12; }
 
+  /* Where the drawn character actually is. The canvas is a wide strip with a
+     lot of transparent room around the sprite, so the ink is measured once
+     from the pixels: how wide he is, and where his head and feet sit relative
+     to the point he stands on. */
+  var inkM = null;
+  function inkMetrics(s) {
+    if (inkM) return inkM;
+    if (!cv || !ctx || !cv.width || !cv.height) return null;
+    try {
+      var w = cv.width, h = cv.height, d = ctx.getImageData(0, 0, w, h).data;
+      var x0 = w, x1 = -1, y0 = h, y1 = -1, x, y, row;
+      for (y = 0; y < h; y++) {
+        row = y * w * 4;
+        for (x = 0; x < w; x++) {
+          if (d[row + x * 4 + 3] > 24) {
+            if (x < x0) x0 = x;
+            if (x > x1) x1 = x;
+            if (y < y0) y0 = y;
+            if (y > y1) y1 = y;
+          }
+        }
+      }
+      if (x1 < 0) return null;
+      var r = cv.getBoundingClientRect(), sx = r.width / w, sy = r.height / h;
+      inkM = { w: (x1 - x0 + 1) * sx,
+               top: r.top + y0 * sy - s.y,
+               bottom: r.top + (y1 + 1) * sy - s.y };
+    } catch (e) { return null; }
+    return inkM;
+  }
+
+  /* On a phone the hero fills the whole screen, so the bubble gets a band of
+     its own: the space between the calls to action and the social row, to the
+     left of the character. Nothing sits under it and both buttons stay whole.
+     On a wide screen there is room above his head and none of this is needed. */
+  function bubbleSlot(s) {
+    if (!geo.small) return null;
+    var cta = box(el('.hero-cta'));
+    var soc = box(el('.hero-socials'));
+    var top = (cta && cta.height) ? cta.bottom + 8 : 0;
+    var bottom = (soc && soc.height && soc.top > top) ? soc.top - 8 : 0;
+    if (!bottom) {
+      var nb = box(el('#news-float') || el('#news-fab'));
+      bottom = (nb && nb.height) ? nb.top - 8 : 0;
+    }
+    if (!bottom || bottom - top < 30) return null;
+    var m = inkMetrics(s);
+    return { top: top, bottom: bottom,
+             right: m ? s.x - m.w / 2 - 10 : s.x - 44,
+             mid: m ? s.y + (m.top + m.bottom) / 2 : s.y - 90 };
+  }
+
   function placeBubble(s) {
     var bw = bub.offsetWidth, bh = bub.offsetHeight;
     if (!bw || !bh) return;
 
     var pad = 10;
+    var slot = bubbleSlot(s);
+    if (slot) {
+      /* a long line makes the box taller: shrink the type until it fits the
+         band rather than spilling onto the social row under it */
+      var fs = 12;
+      while (bh > slot.bottom - slot.top && fs > 9) {
+        fs -= 1;
+        bub.style.fontSize = fs + 'px';
+        bh = bub.offsetHeight;
+        bw = bub.offsetWidth;
+      }
+      var sleft = clamp(slot.right - bw, pad, Math.max(pad, geo.vw - bw - pad));
+      var stop = clamp(slot.bottom - bh, slot.top, Math.max(slot.top, slot.bottom - bh));
+      bub.classList.add('is-side');
+      bub.style.transform = 'translate3d(' + Math.round(sleft) + 'px,' + Math.round(stop) + 'px,0)';
+      bub.style.setProperty('--tail-y',
+        Math.round(clamp(slot.mid - stop, 12, Math.max(12, bh - 12))) + 'px');
+      return;
+    }
+    bub.classList.remove('is-side');
+
     var left = clamp(s.x - bw / 2, pad, Math.max(pad, geo.vw - bw - pad));
     var top = bubbleAnchorY(s) - bh;
 
@@ -508,6 +644,7 @@
       var hit = null;
       for (var j = 0; j < guards.length; j++) {
         var r = guards[j];
+        if (!r) continue;
         if (left < r.right + 6 && left + bw > r.left - 6 &&
             top < r.bottom + 6 && top + bh > r.top - 6) { hit = r; break; }
       }
@@ -516,8 +653,10 @@
     }
     if (top < pad) {
       top = pad;
-      left = clamp(Math.min(left, guards[0].left - bw - 14), pad,
-                   Math.max(pad, geo.vw - bw - pad));
+      if (guards[0]) {
+        left = clamp(Math.min(left, guards[0].left - bw - 14), pad,
+                     Math.max(pad, geo.vw - bw - pad));
+      }
     }
 
     bub.style.transform = 'translate3d(' + Math.round(left) + 'px,' + Math.round(top) + 'px,0)';
@@ -536,20 +675,75 @@
     }
   }
 
+
+  /* ------------------------------------------------------------- panels */
+  /* every window that can open over him: while one is up he steps behind it
+     and comes back to the same place when it closes */
+  function shown(e) {
+    if (!e) return false;
+    var cs = win.getComputedStyle(e);
+    if (cs.display === 'none' || cs.visibility === 'hidden') return false;
+    var r = e.getBoundingClientRect();
+    return r.width > 0 && r.height > 0;
+  }
+
+  function panelOpen() {
+    /* the assistant panel keeps its "active" class after it is closed and is
+       hidden by display, so every test here is "is it really on screen" */
+    var m = doc.getElementById('ai-chat-modal');
+    if (m && m.classList.contains('active') && shown(m)) return true;
+    var d = doc.getElementById('nd-drawer');
+    if (d && d.classList.contains('open') && shown(d)) return true;
+    var nl = doc.querySelector('.nav-links.open');
+    if (nl && shown(nl)) return true;
+    var nm = doc.getElementById('news-modal');
+    if (nm && !nm.hidden && shown(nm)) return true;
+    var fm = doc.getElementById('follow-modal');
+    if (fm && !fm.hidden && shown(fm)) return true;
+    var fp = doc.querySelector('.follow-pop');
+    if (fp && !fp.hidden && shown(fp)) return true;
+    return false;
+  }
+
+  /* once the visitor talks to him the minute-by-minute prompt is noise */
+  function engage() {
+    if (engaged) return;
+    engaged = true;
+    clearTimeout(shot.hideTimer);
+    hideBubble();
+  }
+
   /* ------------------------------------------------------------------ boot */
+  function placeStage() {
+    var dockEl = el('.float-dock');
+    var want = (geo && geo.small && dockEl) ? dockEl : doc.body;
+    if (stage.parentNode !== want) want.appendChild(stage);
+    if (want === doc.body) stage.classList.remove('in-dock');
+    else stage.classList.add('in-dock');
+  }
+
   function layoutAll() {
     geo = measure();
     if (!geo) return false;
     H = geo.small ? CFG.heightSmall : CFG.height;
     artW = CFG.sprite.cellW * H / artH;
     route = buildRoute(geo);
+    placeStage();
     sizeStage();
+    inkM = null;            /* the canvas was resized: measure the ink again */
     return true;
   }
 
   function verifyLayout() {
     var m = measure();
     if (!m) return;
+    if (m.entry || geo.entry) {
+      /* the entry page has no dock to follow: only the viewport can change */
+      if (m.vw === geo.vw && m.vh === geo.vh && m.small === geo.small) return;
+      if (!layoutAll()) return;
+      if (shot.visible && cur) placeBubble(cur);
+      return;
+    }
     if (Math.abs(m.dockTop - geo.dockTop) < 2 && Math.abs(m.pill.top - geo.pill.top) < 2 &&
         Math.abs(m.pill.left - geo.pill.left) < 2 && Math.abs(m.wa.top - geo.wa.top) < 2 &&
         m.vw === geo.vw && m.vh === geo.vh && m.small === geo.small) return;
@@ -641,10 +835,14 @@
     if (stage) return;                             /* already up */
     /* on the inner pages the dock is built by dock.js a moment after this file,
        so a missing dock is waited for rather than taken as "no dock here" */
-    if (!measure()) {
+    var first = measure();
+    if (!first) {
       if (tries++ < 40) { setTimeout(init, 250); return; }
       return;
     }
+    /* on the entry page there is no assistant panel to open, so he stays
+       out of the way of every click */
+    if (first.entry) CFG.clickOpensChat = false;
     visitStart = now();
 
     stage = doc.createElement('div');
@@ -681,7 +879,41 @@
         var b = el('#ai-chat-btn');
         if (b) b.click();
       };
+      /* what real control, if any, is under the pointer right now */
+      var CONTROL = 'a[href], button, input, select, textarea, label, summary, [role="button"]';
+      function controlUnder(x, y) {
+        try {
+          var stack = document.elementsFromPoint(x, y) || [];
+          for (var i = 0; i < stack.length; i++) {
+            var n = stack[i];
+            if (stage.contains(n)) continue;
+            var c = n.closest ? n.closest(CONTROL) : null;
+            if (c) return c;
+          }
+        } catch (err) {}
+        return null;
+      }
+      /* he walks across the page, so a click on him can be a click meant for
+         whatever he is standing in front of. The control underneath keeps it. */
+      hit.addEventListener('mousedown', function (e) {
+        var u = controlUnder(e.clientX, e.clientY);
+        hit._pass = u;
+        if (u) e.preventDefault();      /* do not pull focus onto the mascot */
+      });
       hit.addEventListener('click', function (e) {
+        var under = hit._pass || controlUnder(e.clientX, e.clientY);
+        hit._pass = null;
+        if (under) {
+          e.stopPropagation();
+          e.preventDefault();
+          if (/^(input|textarea|select)$/i.test(under.tagName)) {
+            if (under.focus) under.focus();
+            if (under.type === 'checkbox' || under.type === 'radio' || under.type === 'submit') under.click();
+          } else if (typeof under.click === 'function') {
+            under.click();
+          }
+          return;
+        }
         /* the page closes the panel on any click outside it, and this click is
            outside it: keep it from reaching that handler */
         e.stopPropagation();
@@ -730,6 +962,26 @@
        has run: a page that had no dock at first paint gets him here */
     win.addEventListener('load', function () { if (!stage) { tries = 0; init(); } });
     setTimeout(onResize, 400);
+
+    /* the bubble script starts when he lands */
+    seqStart = now();
+    due = seqStart;
+
+    /* he steps behind anything that opens over him, and comes back after */
+    doc.body.classList.toggle('mascot-behind', panelOpen());
+    setInterval(function () {
+      doc.body.classList.toggle('mascot-behind', panelOpen());
+    }, 400);
+
+    /* the visitor answering him stops the minute-by-minute prompt */
+    doc.addEventListener('input', function (e) {
+      if (e.target && e.target.id === 'chat-input') engage();
+    }, true);
+    doc.addEventListener('click', function (e) {
+      var t = e.target && e.target.closest
+        ? e.target.closest('.ai-chat-btn, #ai-chat-btn, .mascot-hit, #ai-chat-btn') : null;
+      if (t) engage();
+    }, true);
 
     applyMotionPref();
     lastScrollY = win.pageYOffset || 0;

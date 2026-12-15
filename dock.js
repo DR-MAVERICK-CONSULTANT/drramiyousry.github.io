@@ -31,7 +31,29 @@
     return n;
   }
   function lang() { return (document.documentElement.getAttribute('lang') || 'en').slice(0, 2); }
-  function label(en, ar) { return lang() === 'ar' ? ar : en; }
+  function label(en, ar, fr) {
+    var l = lang();
+    return l === 'ar' ? ar : (l === 'fr' ? (fr || en) : en);
+  }
+
+  /* a feed link becomes an href in the bottom bar too: only http and https get
+     through, anything else falls back to the news page */
+  /* a feed title sometimes arrives with the article's own link pasted on the
+     end; the strip already links to the story, so the bare URL is cut out */
+  function cleanTitle(v) {
+    var s = String(v == null ? '' : v);
+    s = s.replace(/https?:\/\/\S+/gi, ' ');
+    s = s.replace(/\bwww\.\S+/gi, ' ');
+    s = s.replace(/\s+[-\u2013\u2014|]\s*$/, '');
+    return s.replace(/\s{2,}/g, ' ').trim();
+  }
+
+  function safeUrl(u) {
+    var s = String(u == null ? '' : u).trim();
+    if (/^https?:\/\//i.test(s)) return s;
+    if (/^\/\//.test(s)) return 'https:' + s;
+    return 'news.html';
+  }
 
   /* ---------------- the dock ---------------- */
   function orionInto(btn) {
@@ -59,18 +81,18 @@
     btn.setAttribute('aria-expanded', 'false');
     btn.setAttribute('aria-controls', 'news-menu');
     btn.setAttribute('aria-haspopup', 'true');
-    btn.innerHTML = NEWS_ICON + '<span class="nf-label" data-en="Top News" data-ar="توب نيوز">' + label('Top News', 'توب نيوز') + '</span>';
+    btn.innerHTML = NEWS_ICON + '<span class="nf-label" data-en="Top News" data-ar="توب نيوز" data-fr="À la une">' + label('Top News', 'توب نيوز', 'À la une') + '</span>';
     var menu = el('div', 'news-menu');
     menu.id = 'news-menu';
     menu.setAttribute('role', 'menu');
     menu.setAttribute('aria-label', 'News sectors');
     menu.hidden = true;
     menu.innerHTML =
-      '<div class="news-menu-head"><span class="news-menu-title">' + label('Top News', 'توب نيوز') + '</span>' +
+      '<div class="news-menu-head"><span class="news-menu-title">' + label('Top News', 'توب نيوز', 'À la une') + '</span>' +
       '<button type="button" class="news-menu-close" id="news-menu-close" aria-label="Close news menu">\u2715</button></div>' +
-      '<a class="news-menu-item nm-cyber" role="menuitem" href="news.html?sector=cyber"><span class="nm-dot" aria-hidden="true"></span>' + label('Cybersecurity', 'الأمن السيبراني') + '</a>' +
-      '<a class="news-menu-item nm-ai" role="menuitem" href="news.html?sector=ai"><span class="nm-dot" aria-hidden="true"></span>AI</a>' +
-      '<a class="news-menu-item nm-tech" role="menuitem" href="news.html?sector=tech"><span class="nm-dot" aria-hidden="true"></span>' + label('Technology', 'التكنولوجيا') + '</a>';
+      '<a class="news-menu-item nm-cyber" role="menuitem" href="news.html?sector=cyber"><span class="nm-dot" aria-hidden="true"></span><span data-en="Cybersecurity" data-fr="Cybersécurité" data-ar="الأمن السيبراني">' + label('Cybersecurity', 'الأمن السيبراني') + '</span></a>' +
+      '<a class="news-menu-item nm-ai" role="menuitem" href="news.html?sector=ai"><span class="nm-dot" aria-hidden="true"></span><span data-en="AI" data-fr="IA" data-ar="الذكاء الاصطناعي">' + label('AI', 'الذكاء الاصطناعي') + '</span></a>' +
+      '<a class="news-menu-item nm-tech" role="menuitem" href="news.html?sector=tech"><span class="nm-dot" aria-hidden="true"></span><span data-en="Technology" data-fr="Technologie" data-ar="التكنولوجيا">' + label('Technology', 'التكنولوجيا') + '</span></a>';
     fab.appendChild(btn);
     fab.appendChild(menu);
     return fab;
@@ -82,30 +104,48 @@
     a.href = 'https://wa.me/14489958107';
     a.target = '_blank';
     a.rel = 'noopener';
-    a.innerHTML = '<div class="wa-pulse"></div><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg><span class="wa-tooltip" id="wa-tooltip">Chat Now</span>';
+    a.innerHTML = '<div class="wa-pulse"></div><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg><span class="wa-tooltip" id="wa-tooltip" data-en="Chat Now" data-ar="دردش الآن" data-fr="Discuter maintenant">Chat Now</span>';
     return a;
   }
 
   var CONTACT_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/><path d="m3 7 9 6 9-6"/></svg>';
 
+  function buildAssistant() {
+    /* the assistant circle. The button was styled in both stylesheets and read
+       by script.js and mascot.js, but no page ever carried the markup, so it
+       was missing from the dock on every page. Built here with the Orion face. */
+    var b = el('button', 'ai-chat-btn');
+    b.id = 'ai-chat-btn';
+    b.type = 'button';
+    b.setAttribute('aria-label', label('AI assistant', 'المساعد الذكي', 'Assistant IA'));
+    b.title = label('AI assistant', 'المساعد الذكي', 'Assistant IA');
+    b.appendChild(el('span', 'ai-icon'));
+    b.addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      if (typeof window.openAIChat === 'function') window.openAIChat();
+      else { var m = document.getElementById('ai-chat-modal'); if (m) { m.classList.add('active'); m.style.display = 'flex'; } }
+    });
+    return b;
+  }
+
   function buildContact() {
-    var isHome = /(^|\/)(index\.html)?$/.test(location.pathname);
+    var isHome = /(^|\/)(index\.html|home\.html)?$/.test(location.pathname);
     var a = el('a', 'contact-float', CONTACT_ICON);
     a.id = 'contact-float';
-    a.href = isHome ? '#contact' : 'index.html#contact';
+    a.href = isHome ? '#contact' : 'home.html#contact';
     a.setAttribute('data-contact-open', '');
-    a.setAttribute('aria-label', label('Contact', 'تواصل'));
-    a.title = label('Contact', 'تواصل');
+    a.setAttribute('aria-label', label('Contact', 'تواصل', 'Contact'));
+    a.title = label('Contact', 'تواصل', 'Contact');
     return a;
   }
 
   function buildHome() {
-    var isHome = /(^|\/)(index\.html)?$/.test(location.pathname);
+    var isHome = /(^|\/)(index\.html|home\.html)?$/.test(location.pathname);
     var a = el('a', 'home-float', HOME_ICON);
     a.id = 'home-float';
-    a.href = isHome ? '#top' : 'index.html';
-    a.setAttribute('aria-label', label('Back to home', 'العودة للصفحة الرئيسية'));
-    a.title = label('Home', 'الرئيسية');
+    a.href = isHome ? '#top' : 'home.html';
+    a.setAttribute('aria-label', label('Back to home', 'العودة للصفحة الرئيسية', 'Retour à l’accueil'));
+    a.title = label('Home', 'الرئيسية', 'Accueil');
     if (isHome) {
       a.addEventListener('click', function (ev) {
         ev.preventDefault();
@@ -135,7 +175,6 @@
 
   function dock() {
     var aiBtn = document.getElementById('ai-chat-btn');
-    orionInto(aiBtn);
 
     var box = document.querySelector('.float-dock');
     if (!box) {
@@ -163,6 +202,13 @@
        ever called it, so the green circle was missing from every page. It sits
        under the assistant button on a desktop and beside Top News in the phone
        row, which is what dock.css already lays out. */
+    /* the assistant circle, built when the page has none */
+    if (!document.querySelector('.ai-chat-btn')) {
+      var ai2 = buildAssistant();
+      box.insertBefore(ai2, box.firstChild);
+      aiBtn = ai2;
+    }
+    orionInto(aiBtn || document.querySelector('.ai-chat-btn'));
     if (!document.querySelector('.whatsapp-float')) {
       var wa = buildWhats();
       var ai = box.querySelector('#ai-chat-btn') || box.querySelector('.ai-chat-btn');
@@ -177,10 +223,10 @@
   var PER_SECTOR = 6;
   var data = {};
   var bar = null, strip = null, track = null, asked = false;
-  var reduce = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
   var raf = 0, last = 0, x = 0, paused = false, half = 0;
 
-  function calm() { return !!(reduce && reduce.matches); }
+  /* the bar always runs: no motion gate */
+  function calm() { return false; }
 
   function ensureBar() {
     if (bar) return true;
@@ -201,19 +247,18 @@
     strip.addEventListener('pointercancel', function () { paused = false; });
     strip.addEventListener('focusin', function () { paused = true; });
     strip.addEventListener('focusout', function () { paused = false; });
-    if (reduce && reduce.addEventListener) reduce.addEventListener('change', restart);
     window.addEventListener('resize', measure);
     return true;
   }
 
   function makeItem(it, sector) {
     var a = el('a', 'nb-item');
-    a.href = it.u || '#';
+    a.href = safeUrl(it.u);
     a.target = '_blank';
     a.rel = 'noopener';
     a.appendChild(el('span', 'nb-chip nb-' + sector, LABEL[sector] || sector));
     var t = el('span', 'nb-title');
-    t.textContent = it.t || '';
+    t.textContent = cleanTitle(it.t) || '';
     a.appendChild(t);
     if (it.src) {
       var s = el('span', 'nb-src');

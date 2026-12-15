@@ -11,8 +11,8 @@
    3. the dock lifted above that bar, and a quiet way back home
    4. the rings fire once about every 60 seconds, not continuously
    ===================================================================== */
-:root { --nb-h: 0px; }
-body.has-news-bar { --nb-h: 46px; }
+:root { --nb-h: env(safe-area-inset-bottom, 0px); --dock-h: 63px; }
+body.has-news-bar { --nb-h: calc(46px + env(safe-area-inset-bottom, 0px)); }
 
 /* ---------- 1. the dock buttons ---------- */
 /* the pill and the menu, on a page that does not load feeds.css */
@@ -163,11 +163,12 @@ body.light-mode .home-float:hover { color: #00708c; border-color: rgba(0,112,140
 
 /* ---------- the phone: one docked bar ---------- */
 @media (max-width: 768px), (max-height: 560px) {
-  body.has-news-bar { --nb-h: 40px; }
+  body.has-news-bar { --nb-h: calc(46px + env(safe-area-inset-bottom, 0px)); }
   .float-dock {
     display: flex; position: fixed; left: 0; right: 0; bottom: var(--nb-h); z-index: 1200;
     align-items: center; justify-content: flex-end; gap: 12px; padding: 8px 14px;
     background: rgba(4,13,26,0.97); border-top: 1px solid var(--border);
+    -webkit-backdrop-filter: blur(10px);
     backdrop-filter: blur(10px);
   }
   body.light-mode .float-dock { background: rgba(248,250,252,0.98); }
@@ -186,8 +187,8 @@ body.light-mode .home-float:hover { color: #00708c; border-color: rgba(0,112,140
   .news-menu-close { width: 44px; height: 44px; }
   body { padding-bottom: calc(72px + var(--nb-h)); }
   .ai-chat-modal, .ai-chat-modal.has-mark {
-    bottom: calc(74px + var(--nb-h) + env(safe-area-inset-bottom, 0px));
-    max-height: calc(100svh - 190px - var(--nb-h));
+    bottom: calc(var(--dock-h) + 9px + var(--nb-h) + env(safe-area-inset-bottom, 0px));
+    max-height: calc(100svh - var(--dock-h) - 40px - var(--nb-h));
   }
   /* phone sizes follow the in-page ticker's phone sizes, not a second scale */
   .nb-item { padding: 0 12px; font-size: 12.5px; gap: 8px; }
@@ -197,13 +198,6 @@ body.light-mode .home-float:hover { color: #00708c; border-color: rgba(0,112,140
 @media (min-width: 769px) {
   .float-dock { display: contents; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .wa-pulse, .ai-pulse { animation: none; opacity: 0; }
-  .ai-chat-btn.has-mark::after { animation: none; opacity: 0.45; transform: none; }
-  .nb-track { transform: none !important; }
-  .home-float, .news-float { transition: none; }
-}
-
 /* feeds.css pins the two circles at right:108 for the old mascot layout; the
    row is Top News beside WhatsApp with the assistant above it, so both go
    back to the right edge and the pill clears them by 12px */
@@ -229,4 +223,55 @@ body.light-mode .contact-float:hover { color: #00708c; border-color: rgba(0, 112
 @media (max-width: 768px) {
   .float-dock .contact-float { position: static; left: auto; bottom: auto;
     width: 40px; height: 40px; box-shadow: none; }
+}
+
+/* ---------- 9. phone: the assistant stands above Top News, in the same dock stack ----------
+   His call (Dec 12): on a phone the assistant belongs directly above the Top News button on
+   every page, in both languages, as a stable position - not one that drifts with scroll or
+   with the content height. The dock is fixed and the button is absolutely positioned inside
+   it, so the button is pinned to the dock: it cannot move with the page, and it does not
+   depend on how tall the page content is. inset-inline-end mirrors the pair for Arabic,
+   where the whole dock flips and the pill moves to the left edge.
+   The dock itself now holds the button, so nothing floats over the page. */
+@media (max-width: 768px), (max-height: 560px) {
+  /* The dock grows to hold the assistant instead of the assistant floating over
+     the page. He asked for it standing above Top News, not hovering over the
+     hero, and a circle that floats will always be covering something. Height is
+     the row (46) plus the button (46) plus one 8px gap and the dock's own 8px
+     padding top and bottom: 114px, nothing spare. */
+  body { --dock-h: 111px; }
+  .float-dock { overflow: visible; padding: 58px 14px 6px; }
+  .float-dock .ai-chat-btn {
+    position: absolute; right: auto; left: auto; top: 6px;
+    inset-inline-end: 14px; bottom: auto;
+    margin: 0; width: 44px; height: 44px;
+  }
+  /* the Top News menu opens in that same spot above the pill; while it is open the
+     assistant steps aside so the two never stack on top of each other */
+  .float-dock:has(.news-menu:not([hidden])) .ai-chat-btn { opacity: 0; pointer-events: none; }
+  /* the menu was pinned right:0 inside the pill; in Arabic that put it off-screen at
+     x=-119, so it follows the inline edge like the rest of the dock */
+  .news-menu { right: auto; left: auto; inset-inline-end: 0; }
+  /* the page reserves the whole dock plus a breath, so the last line of content
+     never ends up under it. `body.has-news-bar` is spelled out because that
+     class rule above is more specific than a bare `body` and was quietly
+     winning, which left the page padded for the ticker alone. */
+  body, body.has-news-bar { padding-bottom: calc(var(--dock-h) + var(--nb-h) + 8px); }
+}
+
+/* ---------- 5. the way back to the entry page (home only) ---------- */
+.entry-float {
+  position: fixed; left: 134px; bottom: calc(26px + var(--nb-h)); z-index: 999;
+  width: 44px; height: 44px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--bg-glass); border: 1px solid var(--border); color: var(--text-secondary);
+  font-size: 1.05rem; line-height: 1; text-decoration: none;
+  transition: var(--transition);
+}
+.entry-float:hover { color: var(--primary); border-color: var(--border-glow); transform: translateY(-1px); }
+.entry-float:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+body.light-mode .entry-float { background: rgba(255,255,255,.9); border-color: rgba(15,23,42,.14); color: #334155; }
+@media (max-width: 768px), (max-height: 560px) {
+  .float-dock .entry-float { position: static; left: auto; bottom: auto; width: 40px; height: 40px;
+    margin: 0; box-shadow: none; }
 }

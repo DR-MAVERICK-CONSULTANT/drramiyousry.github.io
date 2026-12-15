@@ -27,7 +27,10 @@
   --top-bar-height: 38px;
   --nav-height: 70px;
   --font-main: 'Cairo', 'Rajdhani', sans-serif;
-  --font-tech: 'Orbitron', monospace;
+  /* Orbitron is Latin-only: put an Arabic-capable face right behind it so an
+     Arabic run never drops to the monospace fallback, which is what pulled the
+     letters apart on the big headings and the small labels */
+  --font-tech: 'Orbitron', 'Cairo', 'Rajdhani', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
 }
 
@@ -61,6 +64,7 @@ img { max-width: 100%; display: block; }
   background: rgba(2,8,18,0.97);
   border-bottom: 1px solid rgba(0,212,255,0.2);
   z-index: 1100;
+  -webkit-backdrop-filter: blur(20px);
   backdrop-filter: blur(20px);
 }
 
@@ -177,6 +181,7 @@ img { max-width: 100%; display: block; }
 
 .navbar.scrolled {
   background: rgba(4,13,26,0.97);
+  -webkit-backdrop-filter: blur(20px);
   backdrop-filter: blur(20px);
   border-bottom: 1px solid var(--border);
   box-shadow: 0 4px 30px rgba(0,212,255,0.08);
@@ -449,6 +454,7 @@ img { max-width: 100%; display: block; }
   border: 1px solid var(--border);
   border-radius: 14px;
   padding: 18px 26px;
+  -webkit-backdrop-filter: blur(20px);
   backdrop-filter: blur(20px);
   flex-wrap: wrap;
   justify-content: center;
@@ -601,6 +607,7 @@ img { max-width: 100%; display: block; }
   padding: 7px 12px;
   display: flex; align-items: center; gap: 6px;
   font-size: 0.8rem; font-weight: 600;
+  -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
   z-index: 10; white-space: nowrap;
   box-shadow: 0 4px 20px rgba(0,0,0,0.3);
@@ -680,6 +687,12 @@ body.rtl-mode .tag-3 { right: auto; left: -14px; }
 .expertise-card:hover .card-explore { opacity: 1; transform: translateX(0); }
 body.rtl-mode .card-explore { transform: translateX(5px); }
 body.rtl-mode .expertise-card:hover .card-explore { transform: translateX(0); }
+/* a touch screen has no hover, so the reveal never came and the Explore line
+   stayed invisible on every phone and tablet. There it is simply always shown. */
+@media (hover: none), (pointer: coarse) {
+  .card-explore { opacity: 1; transform: none; }
+  body.rtl-mode .card-explore { transform: none; }
+}
 
 /* ===== PORTFOLIO PREVIEW ===== */
 .portfolio-preview-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; margin-bottom: 30px; }
@@ -709,6 +722,15 @@ body.rtl-mode .expertise-card:hover .card-explore { transform: translateX(0); }
   margin-bottom: 16px;
   position: relative;
   z-index: 1;
+}
+/* drawn, not typed: an emoji icon depends on the device's font, and two of
+   these came out as empty boxes on a machine whose font lacked them */
+.port-preview-icon svg {
+  display: block;
+  width: 1em;
+  height: 1em;
+  margin: 0 auto;
+  color: var(--primary);
 }
 
 .port-preview-glow {
@@ -802,6 +824,7 @@ body.rtl-mode .port-contact-link { margin-left: 0; margin-right: auto; }
   border: 1px solid var(--border);
   border-radius: 22px;
   padding: 32px;
+  -webkit-backdrop-filter: blur(20px);
   backdrop-filter: blur(20px);
 }
 
@@ -973,6 +996,7 @@ body.rtl-mode .ai-tooltip { right: auto; left: 66px; }
   opacity: 0;
   pointer-events: none;
   transition: var(--transition);
+  -webkit-backdrop-filter: blur(20px);
   backdrop-filter: blur(20px);
 }
 
@@ -1049,8 +1073,23 @@ body.rtl-mode .ai-chat-modal { right: auto; left: 26px; }
   50% { transform: translateY(-3px); opacity: 1; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .typing-dot { animation: none; opacity: 0.6; }
+/* the send control while an answer is in flight: a ring that keeps turning,
+   so the panel never looks frozen even on a slow answer */
+.chat-send.is-busy { position: relative; color: transparent !important; }
+.chat-send.is-busy svg { opacity: 0; }
+.chat-send.is-busy::after {
+  content: '';
+  position: absolute; left: 50%; top: 50%;
+  width: 15px; height: 15px; margin: -8px 0 0 -8px;
+  border-radius: 50%;
+  border: 2px solid rgba(4, 16, 31, 0.35);
+  border-top-color: #04101f;
+  animation: chat-spin 0.8s linear infinite;
+}
+@keyframes chat-spin { to { transform: rotate(360deg); } }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
 }
 
 .coming-soon { border-color: rgba(255,107,53,0.3) !important; background: rgba(255,107,53,0.05) !important; color: rgba(255,200,150,0.9) !important; }
@@ -1123,6 +1162,7 @@ body.rtl-mode .back-nav { left: auto; right: 24px; }
   font-family: var(--font-main);
   cursor: pointer;
   transition: var(--transition);
+  -webkit-backdrop-filter: blur(20px);
   backdrop-filter: blur(20px);
   text-decoration: none;
 }
@@ -1294,15 +1334,16 @@ body.ltr-mode .exp-points li::before { right: auto; left: 0; }
 .edu-mini-card p { font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 8px; }
 .edu-mini-meta { display: flex; flex-wrap: wrap; gap: 6px; }
 .edu-mini-meta span { font-size: 0.75rem; color: var(--text-muted); background: var(--bg-glass); padding: 2px 8px; border-radius: 6px; border: 1px solid var(--border); }
+/* the drawn glyph inside a meta chip is an icon, not a chip of its own: it must
+   not inherit the pill's background, border or padding */
+.edu-mini-meta span .ic { background: none; border: 0; padding: 0; border-radius: 0;
+  width: 0.95em; height: 0.95em; color: inherit; margin-inline-end: 3px; vertical-align: -0.12em; }
 
 .courses-cloud { display: flex; flex-wrap: wrap; gap: 8px; position: relative; z-index: 2; margin-bottom: 50px; }
 .course-chip { background: var(--bg-glass); border: 1px solid var(--border); color: var(--text-secondary); padding: 7px 14px; border-radius: 25px; font-size: 0.83rem; transition: var(--transition); }
 .course-chip.gold { border-color: rgba(255,215,0,0.4); color: var(--gold); background: rgba(255,215,0,0.06); }
 .course-chip:hover { border-color: var(--primary); color: var(--primary); transform: translateY(-2px); }
 
-.lecturers-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 10px; position: relative; z-index: 2; }
-.lecturer-chip { display: flex; align-items: flex-start; gap: 10px; padding: 13px 16px; background: var(--bg-glass); border: 1px solid var(--border); border-radius: 12px; font-size: 0.88rem; color: var(--text-secondary); transition: var(--transition); line-height: 1.5; }
-.lecturer-chip:hover { border-color: var(--primary); background: var(--bg-glass-hover); color: var(--text-primary); }
 
 /* ===== CONFERENCES SUBPAGE — Globe BG ===== */
 .conferences-bg {
@@ -1324,6 +1365,10 @@ body.ltr-mode .exp-points li::before { right: auto; left: 0; }
 .conf-year-big { font-family: var(--font-tech); font-size: 2rem; font-weight: 900; color: var(--primary); opacity: 0.25; position: absolute; top: 12px; right: 16px; }
 body.rtl-mode .conf-year-big { right: auto; left: 16px; }
 .conf-flag-big { font-size: 3rem; margin-bottom: 14px; position: relative; z-index: 1; }
+/* drawn flags, not emoji: an emoji flag is two regional-indicator letters and
+   any device font without them shows an empty box */
+.conf-flag-big .flag { display: block; width: 2.2rem; height: auto; margin: 0 auto;
+  border-radius: 3px; box-shadow: 0 2px 8px rgba(2, 12, 24, 0.35); }
 .conf-world-card h3 { font-size: 1.1rem; font-weight: 700; color: var(--text-primary); margin-bottom: 8px; position: relative; z-index: 1; }
 .conf-world-card p { font-size: 0.85rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: 14px; position: relative; z-index: 1; }
 .conf-badge-pill { display: inline-block; background: var(--bg-glass); border: 1px solid var(--border); color: var(--primary); font-size: 0.75rem; font-weight: 600; padding: 4px 14px; border-radius: 20px; position: relative; z-index: 1; }
@@ -1441,6 +1486,7 @@ body.rtl-mode .conf-year-big { right: auto; left: 16px; }
     position: fixed;
     top: 0; left: 0; right: 0; bottom: 0;
     background: rgba(4,13,26,0.98);
+    -webkit-backdrop-filter: blur(20px);
     backdrop-filter: blur(20px);
     flex-direction: column;
     justify-content: center;
@@ -1736,10 +1782,6 @@ body.light-mode .hero .btn-secondary { background: rgba(255,255,255,.6); border-
   .hero .hero-stats { width: 100%; max-width: 340px; padding: 12px 14px; }
   .hero .hero-bg video { object-position: 50% 50%; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .hero .hero-bg video { display: block; }
-}
-
 /* Arabic does not take letter-spacing: keep the hero tight in RTL */
 body.rtl-mode .hero .hero-name,
 body.rtl-mode .hero .hero-title,
@@ -1819,6 +1861,18 @@ body.light-mode .footer-built { color: #00708c !important; }
   .nav-actions { gap: 8px; }
   .lang-btn { padding: 6px 8px; font-size: 0.68rem; }
   .theme-select { max-width: 70px; font-size: 0.7rem; padding: 5px 0; }
+}
+/* 1121-1440 was the gap: the header needed 1344px of content inside a 1200px
+   container, so the theme switcher was pushed off the right edge - a purple
+   sliver at 1280, "Ligh" at 1440. The bar now takes the width it needs and the
+   controls step down one size, in every language. */
+@media (min-width: 1121px) {
+  .nav-container { max-width: 1340px; padding: 0 20px; gap: 12px; }
+  .nav-links { gap: 0; }
+  .nav-links a { font-size: 0.8rem; padding: 6px 9px; }
+  .nav-actions { gap: 9px; }
+  .lang-btn { padding: 6px 9px; font-size: 0.72rem; }
+  .theme-select { max-width: 112px; min-width: 104px; font-size: 0.74rem; }
 }
 @media (min-width: 901px) and (max-width: 1040px) {
   .logo-text { display: none; }
@@ -1989,7 +2043,6 @@ body.light-mode .inside-tile-books .inside-media { background: linear-gradient(1
   animation: askPulse 2.6s ease-in-out infinite;
 }
 @keyframes askPulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.55; transform: scale(0.82); } }
-@media (prefers-reduced-motion: reduce) { .hero .hero-ask-dot { animation: none; } }
 @media (max-width: 768px) {
   .hero .hero-ask { font-size: 0.8rem; padding: 6px 13px 6px 11px; margin-top: 12px; }
 }
@@ -2104,8 +2157,6 @@ body.light-mode .hero .hero-bg::after {
 .chat-mic.listening { color: var(--accent); border-color: var(--accent);
   box-shadow: 0 0 0 4px rgba(0,212,255,.14); animation: micPulse 1.4s ease-in-out infinite; }
 @keyframes micPulse { 0%,100% { box-shadow: 0 0 0 3px rgba(0,212,255,.10); } 50% { box-shadow: 0 0 0 7px rgba(0,212,255,.05); } }
-@media (prefers-reduced-motion: reduce) { .chat-mic.listening { animation: none; } }
-
 /* ---------------------------------------------------------------------------
    Follow card on the light theme. The card's own stylesheet gives it a dark
    field, which is right on the dark site and reads as a hole punched in the
@@ -2147,7 +2198,13 @@ body.light-mode .fp-success-close { color: var(--text-primary); border-color: rg
   padding: 13px 36px; border-radius: 999px; }
 .contact-form-source { max-width: 640px; margin: 26px auto 0; }
 
-.contact-card { width: min(382px, calc(100vw - 28px)); max-height: 88vh; overflow-y: auto; }
+.contact-card { width: min(382px, calc(100vw - 28px)); display: flex; flex-direction: column;
+  max-height: min(88vh, calc(100dvh - 24px)); overflow: hidden; }
+.cp-head { flex: 0 0 auto; }
+.cp-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch; padding-inline-end: 2px; }
+/* the one action a client takes stays reachable however short the screen is */
+.cp-form-slot .btn-submit { position: sticky; bottom: 0; z-index: 2; }
 .cp-form-slot { margin-top: 4px; }
 .cp-form-slot .contact-form { display: grid; gap: 9px; }
 .cp-form-slot .form-header { display: none; }
@@ -2167,6 +2224,24 @@ body.light-mode .fp-success-close { color: var(--text-primary); border-color: rg
   cursor: pointer; font-family: var(--font-main); font-weight: 700; font-size: .95rem;
   color: #04101f; background: var(--gradient-primary); box-shadow: 0 0 18px rgba(0, 212, 255, .3); }
 .cp-form-slot .form-success { margin-top: 8px; font-size: .8rem; color: #6ef0b0; }
+/* the confirmation sits inside the panel, in the visitor's language, and stays
+   until they dismiss it: no timer, no vanishing act */
+.form-success { display: none; align-items: flex-start; gap: 9px; }
+.form-success.is-shown { display: flex; }
+.form-success .fs-mark { flex: 0 0 auto; line-height: 1.35; }
+.form-success .fs-text { flex: 1 1 auto; line-height: 1.45; }
+.form-success .fs-close {
+  flex: 0 0 auto; width: 26px; height: 26px; border-radius: 50%; cursor: pointer;
+  border: 1px solid currentColor; background: transparent; color: inherit;
+  font-size: 15px; line-height: 1; opacity: .75;
+}
+.form-success .fs-close:hover, .form-success .fs-close:focus-visible { opacity: 1; }
+.form-success.is-ok { background: rgba(0,255,136,0.08); border: 1px solid rgba(0,255,136,0.3); color: var(--success); }
+.form-success.is-error { background: rgba(255,107,53,0.10); border: 1px solid rgba(255,107,53,0.42); color: #ff9966; }
+.form-success.is-sending { background: rgba(0,212,255,0.08); border: 1px solid rgba(0,212,255,0.3); color: var(--primary); }
+body.light-mode .form-success.is-ok { background: #e8fbf1; border-color: #9fe3bf; color: #0b6b45; }
+body.light-mode .form-success.is-error { background: #fff1e9; border-color: #f3b795; color: #9a3412; }
+body.light-mode .form-success.is-sending { background: #eaf7fb; border-color: #a9d8e6; color: #08556b; }
 body.light-mode .cp-form-slot input,
 body.light-mode .cp-form-slot select,
 body.light-mode .cp-form-slot textarea { background: #fff; color: var(--text-primary); }
@@ -2209,3 +2284,216 @@ body.light-mode .cp-form-slot textarea { background: #fff; color: var(--text-pri
   .contact-card .cp-line-mark { width: 26px; height: 26px; }
   .contact-card .cp-line-mark svg { width: 15px; height: 15px; }
 }
+
+/* =====================================================================
+   ARABIC SCRIPT (Dec 2026, from the visitor review)
+   Arabic joins its letters, so any tracking pulls the joins apart and reads as
+   gaps inside the word, and a word-break rule splits a word in half. Neither is
+   ever allowed in RTL at any width, whatever a component asked for.
+   ===================================================================== */
+html[dir="rtl"] body,
+html[dir="rtl"] h1, html[dir="rtl"] h2, html[dir="rtl"] h3, html[dir="rtl"] h4,
+html[dir="rtl"] h5, html[dir="rtl"] h6, html[dir="rtl"] p, html[dir="rtl"] li,
+html[dir="rtl"] a, html[dir="rtl"] span, html[dir="rtl"] strong, html[dir="rtl"] em,
+html[dir="rtl"] small, html[dir="rtl"] button, html[dir="rtl"] label, html[dir="rtl"] td,
+html[dir="rtl"] th, html[dir="rtl"] figcaption, html[dir="rtl"] .hero-name,
+html[dir="rtl"] .hero-title, html[dir="rtl"] .stat-label, html[dir="rtl"] .tag,
+html[dir="rtl"] .nc-title, html[dir="rtl"] .news-menu-item {
+  letter-spacing: normal !important;
+  word-break: normal !important;
+  overflow-wrap: break-word;
+  hyphens: none !important;
+}
+html[dir="rtl"] .hero .hero-name { max-width: none; }
+
+/* =====================================================================
+   THE STATUS BAR ON A PHONE (Dec 2026, from the visitor review)
+   At 390 the clock ran into the GMT+2 chip and the session counter was cut.
+   The two halves now share the width honestly: no fixed clock width, no
+   tracking inside the numbers, and a size that fits three languages.
+   ===================================================================== */
+.top-bar { gap: 10px; }
+.top-bar-left, .top-bar-right { flex: 0 1 auto; min-width: 0; }
+#top-clock, .top-clock, #session-timer, .top-session, #top-timezone, .top-timezone {
+  white-space: nowrap; font-variant-numeric: tabular-nums;
+}
+/* the time is one run of digits with its day period: laid out left to right even
+   on an Arabic page, so "02:06:38" and its marker cannot be reordered or clipped
+   at the edge of the bar */
+#top-clock, .top-clock { direction: ltr; unicode-bidi: isolate; flex: 0 0 auto;
+  inline-size: max-content; width: max-content; min-width: 0; }
+/* the session timer is a run of digits and colons: left to right even on an
+   Arabic page, monospaced digits so it does not jitter as the seconds change */
+#session-timer, .top-session { direction: ltr; unicode-bidi: isolate; flex: 0 0 auto;
+  inline-size: max-content; width: max-content; font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1; }
+@media (max-width: 430px) {
+  .top-bar { padding: 0 10px; gap: 6px; }
+  /* neither half may be squeezed below what it holds: that shrink is what cut
+     the clock at the edge of the bar */
+  .top-bar-left, .top-bar-right { gap: 5px; flex: 0 0 auto; min-width: auto; }
+  .top-clock { font-size: 0.72rem; letter-spacing: 0; }
+  /* on a phone the clock already reads the visitor's own time, so the offset
+     chip is noise next to it, and it was what squeezed the clock into the edge */
+  .top-timezone { display: none; }
+  .top-session { font-size: 0.74rem; letter-spacing: 0; min-width: 0; }
+  .top-time-label, .top-session-label { display: none; }
+}
+
+/* =====================================================================
+   THE "OPEN THE PDF" BUTTON IN LIGHT MODE (visitor review, Dec 2026)
+   feeds.css paints it near-white text on a glass background, which in light
+   mode was pale blue on pale blue and read as disabled. It becomes a real
+   button there: dark ink on a tinted panel, about 9:1 contrast.
+   ===================================================================== */
+html body.light-mode .news-summary .ns-links a {
+  color: #06364a !important;
+  background: #dff1f8 !important;
+  border-color: #7cc4dc !important;
+}
+html body.light-mode .news-summary .ns-links a:hover,
+html body.light-mode .news-summary .ns-links a:focus-visible {
+  color: #04283a !important;
+  background: #cbe8f4 !important;
+  border-color: #3a9cc0 !important;
+}
+
+/* =====================================================================
+   THE LAST BLOCK ON THE GALLERY CLEARS THE DOCK (visitor review, Dec 2026)
+   "Request access" sat at y 807 in a 900px window with the Top News pill at
+   772-828 over its right half, so only the left edge could be tapped. The
+   dock floats over the page at every width, so the block keeps clear of it.
+   ===================================================================== */
+.gate-box { margin-bottom: 150px; }
+/* the dock's cluster sits at the bottom-right from 769px up (Top News 1218-1346
+   and WhatsApp 1358-1414 in a 1440 window), so the form stops short of it
+   instead of running under the pill */
+@media (min-width: 769px) {
+  .gate-box { max-width: 900px; }
+}
+@media (max-width: 768px) { .gate-box { margin-bottom: 28px; } }
+
+/* =====================================================================
+   THE FOUR STATS ON A TABLET (visitor review, Dec 2026)
+   At 768 the flex row wrapped unevenly: the labels sat on two different
+   baselines, "CONF. INT'L" ran to the card's edge and the "as of Dec 2026"
+   note printed under the labels. It becomes a clean 2x2 with the note on its
+   own line at the foot of the card, in every language.
+   ===================================================================== */
+@media (min-width: 641px) and (max-width: 1024px) {
+  /* !important because the phone block above sets the stats padding that way */
+  .hero .hero-stats {
+    display: grid !important; grid-template-columns: 1fr 1fr;
+    gap: 16px 10px !important;
+    width: 100% !important; max-width: 430px !important;
+    padding: 16px 16px 62px !important; position: relative;
+  }
+  .hero .hero-stats .stat-divider { display: none; }
+  .hero .hero-stats .stat-item { padding: 0 4px; }
+  .hero .hero-stats .stat-label { margin-top: 6px; white-space: normal; line-height: 1.25; }
+  .hero .hero-stats .stat-note {
+    position: absolute; left: 0; right: 0; bottom: 16px;
+    justify-content: center; margin: 0; text-align: center;
+  }
+}
+
+/* the number and its "+" are one line, the label is the next line, whatever the
+   width: as a column flex the plus dropped under the number and every label
+   landed on a different baseline */
+.hero .hero-stats .stat-item {
+  flex-direction: row; flex-wrap: wrap; justify-content: center;
+  align-items: baseline; column-gap: 2px;
+}
+.hero .hero-stats .stat-item > .stat-num { line-height: 1.05; }
+.hero .hero-stats .stat-label { flex: 0 0 100%; }
+.hero .hero-stats .stat-note { flex: 0 0 100%; }
+
+/* =====================================================================
+   THE MASCOT ON A PHONE (his ask, Dec 2026)
+   The earlier pass hid him under 768px because he was walking across cards.
+   He wants him back, so the walk itself was fixed instead: on a phone he lives
+   in the right-hand gutter with his feet on the dock's top edge and never
+   crosses the page. See buildRoute in mascot.js.
+   ===================================================================== */
+
+/* WebKit and reduced motion: the decorative layer kept moving for a visitor who
+   asked the system for less motion. The hero canvas already draws one still
+   frame (hero-net.js) and the mascot freezes; these are the last animations
+   that ignored the setting, so they stop here too. */
+/* ---------- the assistant panel's own surface ----------
+   WebKit taught us a lesson the hard way: the panel's body was 85% opaque, its
+   header was a 10% tint and its bubbles were 7% cyan, so on any build where
+   backdrop-filter does not apply the page read straight through it — the
+   hero's name, the stats and the buttons were legible inside the panel. The
+   blur is now an enhancement on top of a colour that stands on its own. */
+:root {
+  --panel-solid: #060e1a;
+  --panel-solid-2: #040a14;
+  --bubble-bot: #0a1a2e;
+  --bubble-user: #0b1b30;
+}
+body.light-mode {
+  --panel-solid: #ffffff;
+  --panel-solid-2: #f4f7fb;
+  --bubble-bot: #eef4fa;
+  --bubble-user: #e8f0fb;
+}
+
+.ai-chat-modal {
+  background: linear-gradient(180deg, var(--panel-solid), var(--panel-solid-2));
+}
+.chat-messages { background: var(--panel-solid-2); }
+.chat-header {
+  background: linear-gradient(135deg, rgba(0,212,255,0.16), rgba(123,47,255,0.16)), var(--panel-solid);
+}
+body.light-mode .chat-header {
+  background: linear-gradient(135deg, rgba(0,140,200,0.10), rgba(110,40,220,0.10)), #ffffff;
+}
+.chat-msg.bot .msg-bubble {
+  background: linear-gradient(rgba(0,212,255,0.10), rgba(0,212,255,0.10)), var(--bubble-bot);
+}
+body.light-mode .chat-msg.bot .msg-bubble {
+  background: linear-gradient(rgba(0,140,200,0.06), rgba(0,140,200,0.06)), var(--bubble-bot);
+}
+/* the visitor's own message had no bubble at all: plain text over whatever was
+   behind the panel */
+.chat-msg.user { align-self: flex-end; max-width: 92%; }
+.chat-msg.user .msg-bubble {
+  background: linear-gradient(135deg, rgba(0,212,255,0.26), rgba(123,47,255,0.26)), var(--bubble-user);
+  border: 1px solid rgba(0,212,255,0.35);
+  border-radius: 14px 14px 4px 14px;
+  padding: 10px 14px;
+  font-size: 0.85rem;
+  color: var(--text-primary);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+body.light-mode .chat-msg.user .msg-bubble {
+  background: linear-gradient(135deg, rgba(0,150,220,0.16), rgba(110,40,220,0.16)), var(--bubble-user);
+  border-color: rgba(0,120,190,0.35);
+}
+.coming-soon {
+  background: linear-gradient(rgba(255,107,53,0.12), rgba(255,107,53,0.12)), #12161f !important;
+}
+body.light-mode .coming-soon {
+  background: linear-gradient(rgba(255,107,53,0.10), rgba(255,107,53,0.10)), #fdf3ec !important;
+}
+.chat-input-area { background: var(--panel-solid-2); }
+.chat-contact-hint { background: var(--panel-solid-2); }
+.chat-input-area input { background: rgba(255,255,255,0.06); }
+body.light-mode .chat-input-area input { background: #ffffff; }
+
+/* ===== NUMBERS STAY WESTERN =====
+   Years, counts and times read the same in every language: Western digits,
+   no Arabic-Indic substitution from the font's own localisation feature.
+   Arabic text keeps its own shaping; only the numerals are pinned. */
+html[dir="rtl"] .cert-yr,
+html[dir="rtl"] .edu-mini-meta,
+html[dir="rtl"] .course-chip,
+html[dir="rtl"] .live-stats,
+html[dir="rtl"] .stat-num,
+html[dir="rtl"] .hero-stats {
+  font-feature-settings: "locl" 0;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+html[dir="rtl"] body { font-variant-numeric: lining-nums; }

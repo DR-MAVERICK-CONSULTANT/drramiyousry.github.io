@@ -16,27 +16,31 @@
   <div class="top-bar"><div class="top-bar-inner">
     <div class="top-bar-left"><span class="top-bar-icon">🌍</span><span class="top-time-label" id="tb-your-time">Your Time</span><span class="top-clock" id="top-clock">--:--:--</span><span class="top-timezone" id="top-timezone"></span></div>
     <div class="top-bar-center"><span class="top-bar-icon pulse-green">●</span><span id="tb-available">Available for collaboration</span></div>
-    <div class="top-bar-right"><span class="top-bar-icon">⏱</span><span class="top-session-label" id="tb-session">Session</span><span class="top-session" id="session-timer">00:00</span></div>
+      <div class="top-bar-right">
+        <span class="top-bar-icon" aria-hidden="true">⏱</span>
+        <span class="top-session-label" id="tb-session">Session</span>
+        <span class="top-session" id="session-timer" aria-label="Session time">00:00:00</span>
+      </div>
   </div></div>
 
   <nav class="navbar scrolled" id="navbar">
     <div class="nav-container">
-      <a href="index.html" class="nav-logo"><span class="logo-icon">⬡</span><span class="logo-text">Dr. Ramy Yousry</span></a>
+      <a href="home.html" class="nav-logo"><span class="logo-icon">⬡</span><span class="logo-text">Dr. Ramy Yousry</span></a>
       <ul class="nav-links" id="nav-links">
-        <li><a href="index.html#about" id="nav-about">About</a></li>
+        <li><a href="home.html#about" id="nav-about">About</a></li>
         <li><a href="expertise.html" id="nav-expertise">Expertise</a></li>
         <li><a href="experience.html" id="nav-experience">Career</a></li>
         <li><a href="certifications.html" id="nav-certifications" class="active">Certifications</a></li>
         <li><a href="conferences.html" id="nav-conferences">Conferences</a></li>
         <li><a href="portfolio.html" id="nav-portfolio" class="nav-highlight">Portfolio</a></li>
-        <li><a href="news.html" id="nav-news" data-en="News" data-ar="أخبار">News</a></li>
+        <li><a href="news.html" id="nav-news" data-en="News" data-ar="أخبار" data-fr="Actualités">News</a></li>
         <li><a href="books.html" id="nav-books" data-en="Books" data-ar="المؤلفات" data-fr="Livres">Books</a></li>
         <li><a href="articles.html" id="nav-articles" data-en="Articles" data-ar="المقالات والمشاركات" data-fr="Articles">Articles</a></li>
-        <li><a href="index.html#contact" id="nav-contact">Contact</a></li>
+        <li><a href="home.html#contact" id="nav-contact" data-en="Contact" data-ar="تواصل" data-fr="Contact">Contact</a></li>
       </ul>
       <div class="nav-actions">
         <div class="lang-switcher"><button class="lang-btn" data-lang="en">EN</button><button class="lang-btn" data-lang="ar">AR</button><button class="lang-btn" data-lang="fr">FR</button></div>
-        <select id="theme-selector" class="theme-select" aria-label="Theme"><option value="auto">🌗 Auto</option><option value="dark">🌙 Dark</option><option value="light">☀️ Light</option></select>
+        <select id="theme-selector" class="theme-select" aria-label="Theme"><option value="auto" data-en="Auto" data-ar="تلقائي" data-fr="Auto">Auto</option><option value="dark" data-en="Dark" data-ar="داكن" data-fr="Sombre">Dark</option><option value="light" data-en="Light" data-ar="فاتح" data-fr="Clair">Light</option></select>
         <button class="nav-toggle" id="nav-toggle"><span></span><span></span><span></span></button>
       </div>
     </div>
@@ -44,14 +48,14 @@
 
   <div class="back-nav">
     <button class="back-btn"><span>← Go Back</span></button>
-    <a href="index.html" class="close-btn"><span>✕ Close</span></a>
+    <a href="home.html" class="close-btn"><span>✕ Close</span></a>
   </div>
 
   <div class="subpage-content">
     <div class="subpage-hero fade-in">
       <span class="subpage-tag" id="sp-tag">Credentials</span>
       <h1 class="subpage-title" id="sp-title">Certifications & Training</h1>
-      <p class="subpage-subtitle" id="sp-sub">Cambridge-certified and internationally recognized — a comprehensive portfolio of professional credentials, academic achievements, and specialized training.</p>
+      <p class="subpage-subtitle" id="sp-sub" data-en="Cambridge-certified and internationally recognized — a comprehensive portfolio of professional credentials, academic achievements, and specialized training." data-ar="معتمد من كامبريدج ومعترف به دوليًا: مجموعة متكاملة من الاعتمادات المهنية والإنجازات الأكاديمية والتدريب المتخصص." data-fr="Certifié par Cambridge et reconnu internationalement : un ensemble complet de certifications professionnelles, de réussites académiques et de formations spécialisées.">Cambridge-certified and internationally recognized — a comprehensive portfolio of professional credentials, academic achievements, and specialized training.</p>
     </div>
 
     <!-- Main Certifications -->
@@ -60,7 +64,7 @@
         <div class="cert-logo-big">🎖️</div>
         <div class="cert-info">
           <h3 id="c1-title">Certified International Trainer</h3>
-          <p id="c1-inst">Cambridge College of Training, UK 🇬🇧</p>
+          <p id="c1-inst" data-en="Cambridge College of Training, UK 🇬🇧" data-ar="كلية كامبريدج للتدريب، المملكة المتحدة 🇬🇧" data-fr="Cambridge College of Training, Royaume-Uni 🇬🇧">Cambridge College of Training, UK 🇬🇧</p>
           <span class="cert-yr">2026</span>
         </div>
     </div>
@@ -68,7 +72,7 @@
         <div class="cert-logo-big">🏆</div>
         <div class="cert-info">
           <h3 id="c2-title">Certified Trainer & Training Consultant</h3>
-          <p>RCTD — Regional Center for Training & Development</p>
+          <p data-en="RCTD — Regional Center for Training & Development" data-ar="RCTD" data-fr="RCTD">RCTD — Regional Center for Training & Development</p>
           <span class="cert-yr">2026</span>
         </div>
       </div>
@@ -76,7 +80,7 @@
         <div class="cert-logo-big">🤖</div>
         <div class="cert-info">
           <h3 id="c3-title">AI Ambassadors Program</h3>
-          <p id="c3-inst">National Telecom Institute NTI — Egypt</p>
+          <p id="c3-inst" data-en="National Telecom Institute NTI — Egypt" data-ar="المعهد القومي للاتصالات NTI — مصر" data-fr="Institut national des télécommunications (NTI) — Égypte">National Telecom Institute NTI — Egypt</p>
           <span class="cert-yr">2026</span>
         </div>
       </div>
@@ -84,7 +88,7 @@
         <div class="cert-logo-big">🚀</div>
         <div class="cert-info">
           <h3 id="c4-title">Advanced AI Ambassadors Program</h3>
-          <p id="c4-inst">Ministry of Communications & IT</p>
+          <p id="c4-inst" data-en="Ministry of Communications & IT" data-ar="وزارة الاتصالات وتكنولوجيا المعلومات" data-fr="Ministère des Communications et des Technologies de l'information">Ministry of Communications & IT</p>
           <span class="cert-yr">2026</span>
         </div>
       </div>
@@ -92,7 +96,7 @@
         <div class="cert-logo-big">💡</div>
         <div class="cert-info">
           <h3 id="c5-title">E4AI — AI for Everyone</h3>
-          <p id="c5-inst">IT Institute, Ministry of Communications</p>
+          <p id="c5-inst" data-en="IT Institute, Ministry of Communications" data-ar="معهد تكنولوجيا المعلومات — وزارة الاتصالات وتكنولوجيا المعلومات" data-fr="Institut de technologie de l'information — Ministère des Communications">IT Institute, Ministry of Communications</p>
           <span class="cert-yr">2026</span>
         </div>
       </div>
@@ -100,87 +104,105 @@
         <div class="cert-logo-big">📊</div>
         <div class="cert-info">
           <h3 id="c6-title">Mini MBA</h3>
-          <p id="c6-inst">IGLA Training Center</p>
+          <p id="c6-inst" data-en="IGLA Training Center" data-ar="IGLA" data-fr="IGLA">IGLA Training Center</p>
           <span class="cert-yr">2014</span>
         </div>
       </div>
       <div class="cert-detail-card fade-in" data-delay="600">
         <div class="cert-logo-big">👥</div>
         <div class="cert-info">
-          <h3>HR Specialization Certificate</h3>
-          <p>IGLA Training Center</p>
+          <h3 data-en="HR Specialization Certificate" data-ar="شهادة تخصص الموارد البشرية" data-fr="Certificat de spécialisation en ressources humaines">HR Specialization Certificate</h3>
+          <p data-en="IGLA Training Center" data-ar="IGLA" data-fr="IGLA">IGLA Training Center</p>
           <span class="cert-yr">2014</span>
         </div>
       </div>
       <div class="cert-detail-card fade-in" data-delay="700">
         <div class="cert-logo-big">🌐</div>
         <div class="cert-info">
-          <h3>English Language Certificate CEFR A1</h3>
-          <p>American University in Cairo — Continuing Education</p>
+          <h3 data-en="English Language Certificate CEFR A1" data-ar="شهادة اللغة الإنجليزية CEFR A1" data-fr="Certificat d'anglais CEFR A1">English Language Certificate CEFR A1</h3>
+          <p data-en="American University in Cairo — Continuing Education" data-ar="الجامعة الأمريكية بالقاهرة — التعليم المستمر" data-fr="Université américaine du Caire — Formation continue">American University in Cairo — Continuing Education</p>
           <span class="cert-yr">2012</span>
         </div>
       </div>
       <div class="cert-detail-card fade-in" data-delay="700">
         <div class="cert-logo-big">🎓</div>
         <div class="cert-info">
-          <h3 id="c-fellow-title">Faculty of Mass Communication Fellowship</h3>
-          <p id="c-fellow-inst">Cairo University</p>
+          <h3 id="c-fellow-title" data-en="Faculty of Mass Communication Fellowship" data-ar="زمالة كلية الإعلام" data-fr="Fellowship de la Faculté de communication">Faculty of Mass Communication Fellowship</h3>
+          <p id="c-fellow-inst" data-en="Cairo University" data-ar="جامعة القاهرة" data-fr="Université du Caire">Cairo University</p>
           <span class="cert-yr">2026</span>
         </div>
       </div>
     </div>
 
     <!-- Specialized Courses -->
-    <h3 class="edu-section-title fade-in" id="courses-title">Additional Specialized Courses</h3>
+    <h3 class="edu-section-title fade-in" id="courses-title" data-en="Additional Specialized Courses" data-ar="دورات متخصصة إضافية" data-fr="Cours spécialisés complémentaires">Additional Specialized Courses</h3>
     <div class="courses-cloud fade-in">
-      <span class="course-chip">Social Media Risk Management <em style="color:var(--text-muted);font-size:0.75rem;"> 2022</em></span>
-      <span class="course-chip gold">Computer Sciences Fundamentals — 🥇 1st Place <em style="color:var(--text-muted);font-size:0.75rem;"> 2022</em></span>
-      <span class="course-chip">Middle Leadership <em style="color:var(--text-muted);font-size:0.75rem;"> 2023</em></span>
-      <span class="course-chip">IT Department Heads Preparation <em style="color:var(--text-muted);font-size:0.75rem;"> 2023</em></span>
-      <span class="course-chip gold">Program Planning Fundamentals — 🏅 Excellent, 1st Place <em style="color:var(--text-muted);font-size:0.75rem;"> 2023</em></span>
-      <span class="course-chip gold">Database Systems Fundamentals — 🏅 Excellent <em style="color:var(--text-muted);font-size:0.75rem;"> 2024</em></span>
-      <span class="course-chip">AI in Systems Analysis & Design <em style="color:var(--text-muted);font-size:0.75rem;"> 2024</em></span>
-      <span class="course-chip gold">Combating Cybercrime — 🏅 Excellent, 1st Place <em style="color:var(--text-muted);font-size:0.75rem;"> 2024</em></span>
-    </div>
-
-    <!-- Certified Lecturer -->
-    <h3 class="edu-section-title fade-in" id="lecturer-title">Certified Lecturer at</h3>
-    <div class="lecturers-grid fade-in">
-      <div class="lecturer-chip">🏛️ Police Academy — Ministry of Interior</div>
-      <div class="lecturer-chip">🔬 Police Research Center — Foreign Affairs (Africa, Commonwealth & East Asia)</div>
-      <div class="lecturer-chip">👨‍💼 Leaders Institute — Security Leadership Training (General, Brigade, Colonel)</div>
-      <div class="lecturer-chip">🛡️ National Institute for Private Security Police</div>
-      <div class="lecturer-chip">🔧 General Administration Institute for Technical Assistance</div>
-      <div class="lecturer-chip">💻 General Administration Institute for IT</div>
-      <div class="lecturer-chip">⚡ Special Operations Institute — Central Security</div>
-      <div class="lecturer-chip">🎯 Security Institute for Human Development — Judges, Advisors & State Officials</div>
-      <div class="lecturer-chip">🔐 Security Forces Institute — Ministry of Interior</div>
-      <div class="lecturer-chip">🤖 Specialized Training Center for Security Technology Systems & AI Applications</div>
+      <span class="course-chip"><span data-en="Social Media Risk Management" data-ar="إدارة مخاطر وسائل التواصل الاجتماعي" data-fr="Gestion des risques des médias sociaux">Social Media Risk Management</span> <em style="color:var(--text-muted);font-size:0.75rem;"> 2022</em></span>
+      <span class="course-chip gold"><span data-en="Computer Sciences Fundamentals — 🥇 1st Place" data-ar="أساسيات علوم الحاسب — 🥇 المركز الأول" data-fr="Fondamentaux de l'informatique — 🥇 1re place">Computer Sciences Fundamentals — 🥇 1st Place</span> <em style="color:var(--text-muted);font-size:0.75rem;"> 2022</em></span>
+      <span class="course-chip"><span data-en="Middle Leadership" data-ar="القيادة الوسطى" data-fr="Leadership intermédiaire">Middle Leadership</span> <em style="color:var(--text-muted);font-size:0.75rem;"> 2023</em></span>
+      <span class="course-chip"><span data-en="IT Department Heads Preparation" data-ar="إعداد رؤساء أقسام تكنولوجيا المعلومات" data-fr="Préparation des chefs de service informatique">IT Department Heads Preparation</span> <em style="color:var(--text-muted);font-size:0.75rem;"> 2023</em></span>
+      <span class="course-chip gold"><span data-en="Program Planning Fundamentals — 🏅 Excellent, 1st Place" data-ar="أساسيات تخطيط البرامج — 🏅 امتياز، المركز الأول" data-fr="Fondamentaux de la planification des programmes — 🏅 Excellent, 1re place">Program Planning Fundamentals — 🏅 Excellent, 1st Place</span> <em style="color:var(--text-muted);font-size:0.75rem;"> 2023</em></span>
+      <span class="course-chip gold"><span data-en="Database Systems Fundamentals — 🏅 Excellent" data-ar="أساسيات نظم قواعد البيانات — 🏅 امتياز" data-fr="Fondamentaux des systèmes de bases de données — 🏅 Excellent">Database Systems Fundamentals — 🏅 Excellent</span> <em style="color:var(--text-muted);font-size:0.75rem;"> 2024</em></span>
+      <span class="course-chip"><span data-en="AI in Systems Analysis & Design" data-ar="الذكاء الاصطناعي في تحليل وتصميم النظم" data-fr="L'IA dans l'analyse et la conception des systèmes">AI in Systems Analysis & Design</span> <em style="color:var(--text-muted);font-size:0.75rem;"> 2024</em></span>
+      <span class="course-chip gold"><span data-en="Combating Cybercrime — 🏅 Excellent, 1st Place" data-ar="مكافحة الجرائم الإلكترونية — 🏅 امتياز، المركز الأول" data-fr="Lutte contre la cybercriminalité — 🏅 Excellent, 1re place">Combating Cybercrime — 🏅 Excellent, 1st Place</span> <em style="color:var(--text-muted);font-size:0.75rem;"> 2024</em></span>
     </div>
 
     <div class="section-cta fade-in" style="margin-top:50px;">
-      <a href="portfolio.html" class="btn-primary">📁 View Full Portfolio →</a>
-      <a href="conferences.html" class="btn-secondary" style="margin-left:14px;">🌍 Conferences →</a>
+      <a href="portfolio.html" class="btn-primary" data-en="📁 View Full Portfolio →" data-ar="📁 عرض ملف الأعمال الكامل ←" data-fr="📁 Voir le portfolio complet →">📁 View Full Portfolio →</a>
+      <a href="conferences.html" class="btn-secondary" style="margin-left:14px;" data-en="🌍 Conferences →" data-ar="🌍 المؤتمرات ←" data-fr="🌍 Conférences →">🌍 Conferences →</a>
     </div>
   </div>
 
-  <a href="https://wa.me/14489958107" target="_blank" class="whatsapp-float"><div class="wa-pulse"></div><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg><span class="wa-tooltip">Chat Now</span></a>
-  <div class="ai-chat-modal" id="ai-chat-modal"><div class="chat-header"><div class="chat-avatar"><img src="images/orion-92.png" alt="" width="34" height="34"/></div><div class="chat-info"><h4 id="ai-title">AI Assistant</h4><span class="chat-status" id="ai-status">Online</span></div><button class="chat-close" id="chat-close">✕</button></div><div class="chat-messages"><div class="chat-msg bot"><div class="msg-bubble" id="ai-welcome">Hello! 👋</div></div><div class="chat-msg bot"><div class="msg-bubble coming-soon" id="ai-coming">🚧 Coming soon!</div></div><div class="chat-msg bot" id="ai-suggest-msg"><div class="chat-suggest" id="ai-suggest"></div></div></div><div class="chat-input-area"><input type="text" id="chat-input" placeholder="Write..." disabled/><button class="chat-send" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button></div></div>
+  <a href="https://wa.me/14489958107" target="_blank" class="whatsapp-float"><div class="wa-pulse"></div><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg><span<span class="wa-tooltip" data-en="Chat Now" data-ar="دردش الآن" data-fr="Discuter maintenant">Chat Now</span></a>
+  <div class="ai-chat-modal" id="ai-chat-modal">
+    <div class="chat-header">
+      <div class="chat-avatar"><img src="images/orion-84.png" alt="" width="42" height="42" loading="lazy" decoding="async" onerror="this.style.display='none'"/></div>
+      <div class="chat-info">
+        <h4 id="ai-title">AI Assistant — Dr. Ramy</h4>
+        <span class="chat-status" id="ai-status">Online Now</span>
+      </div>
+      <button class="chat-close" id="chat-close" type="button" aria-label="Close the assistant"><span class="chat-close-x" aria-hidden="true">✕</span><span class="chat-close-txt" data-en="Close" data-ar="إغلاق" data-fr="Fermer">Close</span></button>
+    </div>
+    <div class="chat-messages" id="chat-messages">
+      <div class="chat-msg bot"><div class="msg-bubble" id="ai-welcome">Hello! I'm Dr. Ramy Yousry's AI Assistant. How can I help you today? 👋</div></div>
+      <div class="chat-msg bot"><div class="msg-bubble coming-soon" id="ai-coming">🚧 This feature is under development. Coming soon with advanced AI!</div></div>
+      <div class="chat-msg bot" id="ai-suggest-msg">
+        <div class="chat-suggest" id="ai-suggest"></div>
+      </div>
+    </div>
+    <p class="chat-contact-hint">
+      <span data-en="For anything that needs Dr. Yousry himself," data-ar="لأي أمر يحتاج د. رامي نفسه،" data-fr="Pour toute demande qui concerne le Dr Yousry lui-même,">For anything that needs Dr. Yousry himself,</span>
+      <button type="button" class="chat-contact-link" data-contact-open data-en="use Contact" data-ar="استخدم «تواصل»" data-fr="utilisez « Contact »">use Contact</button>
+    </p>
+    <div class="chat-input-area">
+      <input type="text" id="chat-input" placeholder="Write your message here..." disabled/>
+      <button class="chat-mic" id="chat-mic" type="button" aria-label="Speak your message" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="17" height="17" aria-hidden="true"><path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z"/><path d="M5 11a7 7 0 0 0 14 0"/><line x1="12" y1="18" x2="12" y2="21"/></svg>
+      </button>
+      <button class="chat-send" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      </button>
+    </div>
+  </div>
 
+  <script src="icons.js" defer></script>
   <script src="i18n.js"></script>
   <script src="script.js"></script>
   <script>
     function applyPageLang(lang, t) {
+  /* the tab names the person, in the visitor's own script */
+  const brand = lang === 'ar' ? 'د. رامي يسري' : 'Dr. Ramy Yousry';
+
       const map = {
         'sp-tag':'tag_credentials','sp-title':'h_certifications',
         'c1-title':'cert1_title','c1-inst':'cert1_inst','c2-title':'cert2_title',
         'c3-title':'cert3_title','c3-inst':'cert3_inst','c4-title':'cert4_title','c4-inst':'cert4_inst',
         'c5-title':'cert5_title','c5-inst':'cert5_inst','c6-title':'cert6_title','c6-inst':'cert6_inst',
-        'courses-title':'courses_title','lecturer-title':'certified_at',
+        'courses-title':'courses_title',
         'c-fellow-title':'c_fellow_title','c-fellow-inst':'c_fellow_inst',
       };
       Object.entries(map).forEach(([id,key])=>{ const el=document.getElementById(id); if(el&&t[key]) el.textContent=t[key]; });
-      document.title=`${t.nav_certifications} — Dr. Ramy Yousry`;
+      document.title=`${t.nav_certifications} — ${brand}`;
     }
     document.addEventListener('DOMContentLoaded', initSubPage);
   </script>

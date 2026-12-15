@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="images/flags.css"/>
   <link rel="stylesheet" href="dock.css"/>
   <link rel="stylesheet" href="mascot.css"/>
-</head><body class="ltr-mode feeds-page">
+</head><body class="ltr-mode feeds-page" data-title-en="News — Dr. Ramy Yousry" data-title-ar="الأخبار — د. رامي يسري" data-title-fr="Actualités — Dr. Ramy Yousry">
   <div id="particles-container"></div>
   <canvas class="neural-canvas" id="neural-canvas"></canvas>
 
@@ -31,9 +31,9 @@
       </div>
       <div class="top-bar-center"><span class="top-bar-icon pulse-green">●</span><span id="tb-available">Available for collaboration</span></div>
       <div class="top-bar-right">
-        <span class="top-bar-icon">⏱</span>
+        <span class="top-bar-icon" aria-hidden="true">⏱</span>
         <span class="top-session-label" id="tb-session">Session</span>
-        <span class="top-session" id="session-timer">00:00</span>
+        <span class="top-session" id="session-timer" aria-label="Session time">00:00:00</span>
       </div>
     </div>
   </div>
@@ -41,21 +41,21 @@
   <!-- NAVBAR -->
   <nav class="navbar scrolled" id="navbar">
     <div class="nav-container">
-      <a href="index.html" class="nav-logo">
+      <a href="home.html" class="nav-logo">
         <span class="logo-icon">⬡</span>
         <span class="logo-text">Dr. Ramy Yousry</span>
       </a>
       <ul class="nav-links" id="nav-links">
-        <li><a href="index.html#about" id="nav-about">About</a></li>
+        <li><a href="home.html#about" id="nav-about">About</a></li>
         <li><a href="expertise.html" id="nav-expertise">Expertise</a></li>
         <li><a href="experience.html" id="nav-experience">Career</a></li>
         <li><a href="certifications.html" id="nav-certifications">Certifications</a></li>
         <li><a href="conferences.html" id="nav-conferences">Conferences</a></li>
         <li><a href="portfolio.html" id="nav-portfolio" class="nav-highlight">Portfolio</a></li>
-        <li><a href="news.html" id="nav-news" data-en="News" data-ar="أخبار" class="active">News</a></li>
+        <li><a href="news.html" id="nav-news" data-fr="Actualités" data-en="News" data-ar="أخبار" class="active">News</a></li>
         <li><a href="books.html" id="nav-books" data-en="Books" data-ar="المؤلفات" data-fr="Livres">Books</a></li>
         <li><a href="articles.html" id="nav-articles" data-en="Articles" data-ar="المقالات والمشاركات" data-fr="Articles">Articles</a></li>
-        <li><a href="index.html#contact" id="nav-contact">Contact</a></li>
+        <li><a href="home.html#contact" id="nav-contact" data-en="Contact" data-ar="تواصل" data-fr="Contact">Contact</a></li>
       </ul>
       <div class="nav-actions">
         <div class="lang-switcher" id="lang-switcher">
@@ -63,7 +63,7 @@
           <button class="lang-btn" data-lang="ar">AR</button>
           <button class="lang-btn" data-lang="fr">FR</button>
         </div>
-        <select id="theme-selector" class="theme-select" aria-label="Theme"><option value="auto">🌗 Auto</option><option value="dark">🌙 Dark</option><option value="light">☀️ Light</option></select>
+        <select id="theme-selector" class="theme-select" aria-label="Theme"><option value="auto" data-en="Auto" data-ar="تلقائي" data-fr="Auto">Auto</option><option value="dark" data-en="Dark" data-ar="داكن" data-fr="Sombre">Dark</option><option value="light" data-en="Light" data-ar="فاتح" data-fr="Clair">Light</option></select>
         <button class="nav-toggle" id="nav-toggle"><span></span><span></span><span></span></button>
       </div>
     </div>
@@ -72,56 +72,86 @@
   <!-- BACK NAV -->
   <div class="back-nav">
     <button class="back-btn"><span>← Go Back</span></button>
-    <a href="index.html" class="close-btn"><span>✕ Close</span></a>
+    <a href="home.html" class="close-btn"><span>✕ Close</span></a>
   </div>
 
   <!-- CONTENT -->
   <div class="subpage-content news-wrap">
     <div class="subpage-hero fade-in">
-      <span class="subpage-tag" data-en="Live from the platform" data-ar="من المنصة مباشرة">Live from the platform</span>
+      <span class="subpage-tag" data-fr="En direct de la plateforme" data-en="Live from the platform" data-ar="من المنصة مباشرة">Live from the platform</span>
       <h1 class="subpage-title" data-en="Top News" data-ar="توب نيوز" data-fr="À la une">Top News</h1>
-      <p class="subpage-subtitle" data-en="The latest AI and cybersecurity items collected by Dr. Ramy Yousry's intelligence platform, updated through the day. Every item opens its original source." data-ar="آخر أخبار الذكاء الاصطناعي والأمن السيبراني من منصة د. رامي يسري، بتتحدث على مدار اليوم. كل خبر بيفتح مصدره الأصلي.">The latest AI and cybersecurity items collected by Dr. Ramy Yousry's intelligence platform, updated through the day. Every item opens its original source.</p>
+      <p class="subpage-subtitle" data-en="The latest AI and cybersecurity items collected by Dr. Ramy Yousry's intelligence platform, updated through the day. Every item opens its original source." data-ar="آخر أخبار الذكاء الاصطناعي والأمن السيبراني التي تجمعها منصة د. رامي يسري، وتُحدَّث على مدار اليوم. كل خبر يفتح مصدره الأصلي." data-fr="Les dernières actualités en intelligence artificielle et en cybersécurité, recueillies par la plateforme de veille du Dr Ramy Yousry et mises à jour tout au long de la journée. Chaque élément ouvre sa source d'origine.">The latest AI and cybersecurity items collected by Dr. Ramy Yousry's intelligence platform, updated through the day. Every item opens its original source.</p>
     </div>
 
     <div class="news-summary" id="news-summary" hidden>
       <img id="ns-img" alt="Latest visual brief" hidden/>
       <div class="ns-src-block" id="ns-src" hidden>
         <span class="ns-src-name">Ramy Intelligence</span>
-        <span class="ns-src-label" data-en="source" data-ar="المصدر">source</span>
+        <span class="ns-src-label" data-fr="source" data-en="source" data-ar="المصدر">source</span>
       </div>
       <div>
-        <h3 data-en="Latest visual brief" data-ar="آخر ملخص مرئي">Latest visual brief</h3>
-        <p><span data-en="A picture digest of the day's most important items." data-ar="ملخص مصوّر لأهم أخبار اليوم.">A picture digest of the day's most important items.</span> <span class="news-meta" id="ns-date"></span></p>
+        <h3 data-fr="Dernière synthèse visuelle" data-en="Latest visual brief" data-ar="آخر ملخص مرئي">Latest visual brief</h3>
+        <p><span data-fr="Un résumé en images des sujets les plus importants de la journée." data-en="A picture digest of the day's most important items." data-ar="ملخص مصوّر لأهم أخبار اليوم.">A picture digest of the day's most important items.</span> <span class="news-meta" id="ns-date"></span></p>
         <div class="ns-links">
-          <a id="ns-pdf" href="#" target="_blank" rel="noopener" hidden data-en="Open the PDF" data-ar="افتح الـPDF">Open the PDF</a>
+          <a id="ns-pdf" href="#" target="_blank" rel="noopener" hidden data-fr="Ouvrir le PDF" data-en="Open the PDF" data-ar="افتح الـPDF">Open the PDF</a>
         </div>
       </div>
     </div>
 
     <div class="news-filters" role="tablist">
-      <button class="news-chip active" data-filter="all" data-en="All" data-ar="الكل" type="button">All</button>
-      <button class="news-chip" data-filter="ai" data-en="AI" data-ar="ذكاء اصطناعي" type="button">AI</button>
-      <button class="news-chip" data-filter="cyber" data-en="Cybersecurity" data-ar="أمن سيبراني" type="button">Cybersecurity</button>
-      <button class="news-chip" data-filter="tech" data-en="Technology" data-ar="التقنية" type="button">Technology</button>
-      <button class="news-chip" data-filter="pdf" data-en="Reports" data-ar="تقارير" type="button">Reports</button>
+      <button class="news-chip active" data-filter="all" data-fr="Tout" data-en="All" data-ar="الكل" type="button">All</button>
+      <button class="news-chip" data-filter="ai" data-fr="IA" data-en="AI" data-ar="ذكاء اصطناعي" type="button">AI</button>
+      <button class="news-chip" data-filter="cyber" data-fr="Cybersécurité" data-en="Cybersecurity" data-ar="أمن سيبراني" type="button">Cybersecurity</button>
+      <button class="news-chip" data-filter="tech" data-fr="Technologie" data-en="Technology" data-ar="التقنية" type="button">Technology</button>
+      <button class="news-chip" data-filter="pdf" data-fr="Rapports" data-en="Reports" data-ar="تقارير" type="button">Reports</button>
     </div>
     <div class="news-region" id="news-region" role="group" aria-label="Region">
-      <button class="news-region-btn" data-region="global" aria-pressed="false" type="button"><span data-en="Global" data-ar="عالمي">Global</span></button>
-      <button class="news-region-btn" data-region="mena" aria-pressed="false" type="button"><span data-en="MENA" data-ar="الشرق الأوسط">MENA</span></button>
+      <button class="news-region-btn" data-region="global" aria-pressed="false" type="button"><span data-fr="Mondial" data-en="Global" data-ar="عالمي">Global</span></button>
+      <button class="news-region-btn" data-region="mena" aria-pressed="false" type="button"><span data-fr="Moyen-Orient" data-en="MENA" data-ar="الشرق الأوسط">MENA</span></button>
     </div>
 
     <div class="news-list" id="news-list">
       <div class="news-state">
-        <p data-en="The latest AI and cybersecurity items collected by Dr. Ramy Yousry's intelligence platform, updated through the day. The list loads in your browser." data-ar="آخر أخبار الذكاء الاصطناعي والأمن السيبراني من منصة د. رامي يسري، بتتحدّث على مدار اليوم. القائمة بتحمّل في المتصفح." data-fr="Les dernières actualités IA et cybersécurité collectées par la plateforme de renseignement du Dr Ramy Yousry, mises à jour tout au long de la journée. La liste se charge dans votre navigateur.">The latest AI and cybersecurity items collected by Dr. Ramy Yousry's intelligence platform, updated through the day. The list loads in your browser.</p>
-        <p><a href="index.html" data-en="Follow the updates on the homepage" data-ar="تابع التحديثات من الصفحة الرئيسية" data-fr="Suivez les mises à jour sur la page d'accueil">Follow the updates on the homepage</a></p>
+        <p data-en="The latest AI and cybersecurity items collected by Dr. Ramy Yousry's intelligence platform, updated through the day. The list loads in your browser." data-ar="آخر أخبار الذكاء الاصطناعي والأمن السيبراني من منصة د. رامي يسري، تُحدَّث على مدار اليوم، وتُحمَّل القائمة في المتصفح." data-fr="Les dernières actualités IA et cybersécurité collectées par la plateforme de renseignement du Dr Ramy Yousry, mises à jour tout au long de la journée. La liste se charge dans votre navigateur.">The latest AI and cybersecurity items collected by Dr. Ramy Yousry's intelligence platform, updated through the day. The list loads in your browser.</p>
+        <p><a href="home.html" data-en="Follow the updates on the homepage" data-ar="تابع التحديثات من الصفحة الرئيسية" data-fr="Suivez les mises à jour sur la page d'accueil">Follow the updates on the homepage</a></p>
       </div>
     </div>
   </div>
 
   <!-- AI assistant: the same button and panel the other pages carry, so the
        dock's third button has something to open here too -->
-  <div class="ai-chat-modal" id="ai-chat-modal"><div class="chat-header"><div class="chat-avatar"><img src="images/orion-92.png" alt="" width="34" height="34"/></div><div class="chat-info"><h4 id="ai-title">AI Assistant</h4><span class="chat-status" id="ai-status">Online</span></div><button class="chat-close" id="chat-close">✕</button></div><div class="chat-messages"><div class="chat-msg bot"><div class="msg-bubble" id="ai-welcome">Hello! 👋</div></div><div class="chat-msg bot"><div class="msg-bubble coming-soon" id="ai-coming">🚧 Coming soon!</div></div><div class="chat-msg bot" id="ai-suggest-msg"><div class="chat-suggest" id="ai-suggest"></div></div></div><div class="chat-input-area"><input type="text" id="chat-input" placeholder="Write..." disabled/><button class="chat-send" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button></div></div>
+  <div class="ai-chat-modal" id="ai-chat-modal">
+    <div class="chat-header">
+      <div class="chat-avatar"><img src="images/orion-84.png" alt="" width="42" height="42" loading="lazy" decoding="async" onerror="this.style.display='none'"/></div>
+      <div class="chat-info">
+        <h4 id="ai-title">AI Assistant — Dr. Ramy</h4>
+        <span class="chat-status" id="ai-status">Online Now</span>
+      </div>
+      <button class="chat-close" id="chat-close" type="button" aria-label="Close the assistant"><span class="chat-close-x" aria-hidden="true">✕</span><span class="chat-close-txt" data-en="Close" data-ar="إغلاق" data-fr="Fermer">Close</span></button>
+    </div>
+    <div class="chat-messages" id="chat-messages">
+      <div class="chat-msg bot"><div class="msg-bubble" id="ai-welcome">Hello! I'm Dr. Ramy Yousry's AI Assistant. How can I help you today? 👋</div></div>
+      <div class="chat-msg bot"><div class="msg-bubble coming-soon" id="ai-coming">🚧 This feature is under development. Coming soon with advanced AI!</div></div>
+      <div class="chat-msg bot" id="ai-suggest-msg">
+        <div class="chat-suggest" id="ai-suggest"></div>
+      </div>
+    </div>
+    <p class="chat-contact-hint">
+      <span data-en="For anything that needs Dr. Yousry himself," data-ar="لأي أمر يحتاج د. رامي نفسه،" data-fr="Pour toute demande qui concerne le Dr Yousry lui-même,">For anything that needs Dr. Yousry himself,</span>
+      <button type="button" class="chat-contact-link" data-contact-open data-en="use Contact" data-ar="استخدم «تواصل»" data-fr="utilisez « Contact »">use Contact</button>
+    </p>
+    <div class="chat-input-area">
+      <input type="text" id="chat-input" placeholder="Write your message here..." disabled/>
+      <button class="chat-mic" id="chat-mic" type="button" aria-label="Speak your message" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="17" height="17" aria-hidden="true"><path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z"/><path d="M5 11a7 7 0 0 0 14 0"/><line x1="12" y1="18" x2="12" y2="21"/></svg>
+      </button>
+      <button class="chat-send" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      </button>
+    </div>
+  </div>
 
+  <script src="icons.js" defer></script>
   <script src="i18n.js"></script>
   <script src="script.js"></script>
   <script src="site-data.js"></script>
@@ -129,9 +159,14 @@
   <script src="follow-submit.js"></script>
   <script src="follow-nav.js"></script>
   <script>
+    /* the tab carries the page's own name in the visitor's language */
+    function applyPageLang(lang) {
+      var t = document.body.getAttribute('data-title-' + (lang || 'en').toLowerCase().slice(0, 2));
+      if (t) document.title = t;
+    }
     document.addEventListener('DOMContentLoaded', function () {
       initSubPage();
-      document.title = (document.documentElement.lang === 'ar' ? 'الأخبار' : 'News') + ' — Dr. Ramy Yousry';
+      applyPageLang(document.documentElement.lang || 'en');
     });
   </script>
   <script src="dock.js" defer></script>

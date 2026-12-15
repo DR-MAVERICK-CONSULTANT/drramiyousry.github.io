@@ -7,9 +7,45 @@
 const SHEET_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbyrQEsq3d7pfe8WbzSBoeXjX4BJOP7HFdrX66fAXNBYangjjGwfDEf5pL3V4fNuyEdD/exec';
 
 let currentLang = localStorage.getItem('drr_lang') || 'en';
+/* the session timer starts at zero on every page load and counts this visit
+   only: nothing is stored, nothing is restored, and it reads HH:MM:SS */
 let sessionStart = Date.now();
 let sessionInterval = null;
 let clockInterval = null;
+
+/* ===== THE DATE BESIDE THE CLOCK =====
+   The strip has always said what time it is where the visitor is. It now says
+   which day it is there too: the weekday and the date, in the visitor's own
+   timezone and in the page's own language, with Western digits in all three,
+   the same rule the clock already follows. The span is made here rather than
+   written into ten pages, so every page that shows the clock gets the date
+   from this one file. */
+(function () {
+  if (document.getElementById('top-date-style')) return;
+  var st = document.createElement('style');
+  st.id = 'top-date-style';
+  st.textContent =
+    '.top-date{color:var(--text-secondary);font-size:.72rem;letter-spacing:.02em;' +
+    'white-space:nowrap;flex:0 0 auto;font-variant-numeric:tabular-nums}' +
+    '.top-date::before{content:"";display:inline-block;width:1px;height:11px;' +
+    'background:currentColor;opacity:.3;margin-inline-end:7px;vertical-align:-1px}' +
+    'body.light-mode .top-date{color:#475569}' +
+    '@media (max-width:430px){.top-date{font-size:.66rem}' +
+    '.top-date::before{margin-inline-end:4px}}';
+  document.head.appendChild(st);
+})();
+
+function ensureTopDate() {
+  var el = document.getElementById('top-date');
+  if (el) return el;
+  var clock = document.getElementById('top-clock');
+  if (!clock) return null;
+  el = document.createElement('span');
+  el.id = 'top-date';
+  el.className = 'top-date';
+  clock.parentNode.insertBefore(el, clock.nextSibling);
+  return el;
+}
 
 document.addEventListener('DOMContentLoaded', () => {
   initParticles();
@@ -29,31 +65,20 @@ document.addEventListener('DOMContentLoaded', () => {
 function initTopBar() {
   updateClock();
   clockInterval = setInterval(updateClock, 1000);
+  updateSessionTimer();
   sessionInterval = setInterval(updateSessionTimer, 1000);
   fetchCountry(); // استدعاء اسم البلد
 }
 
-async function fetchCountry() {
+/* The bar used to name the visitor's country from an IP lookup, next to a clock
+   that always reads the visitor's own time. The two disagreed: a visitor in
+   Cairo was told "United States" because the lookup answered with the network's
+   country, not his. The label is gone rather than wrong, and the page stops
+   calling a third party for it. */
+function fetchCountry() {
   var countryEl = document.getElementById('top-country');
-  try {
-    var cached = localStorage.getItem('drr_country');
-    if (cached && countryEl) countryEl.textContent = cached + ' | ';
-  } catch (e) {}
-  /* the lookup is cosmetic: run it after the page has finished loading */
-  var go = async function () {
-    try {
-      const res = await fetch('https://ipapi.co/json/');
-      const data = await res.json();
-      if (countryEl && data.country_name) {
-        countryEl.textContent = data.country_name + ' | ';
-        try { localStorage.setItem('drr_country', data.country_name); } catch (e) {}
-      }
-    } catch(e) {
-      console.log('Country fetch failed');
-    }
-  };
-  if (document.readyState === 'complete') setTimeout(go, 1500);
-  else window.addEventListener('load', function () { setTimeout(go, 1500); });
+  if (countryEl) countryEl.textContent = '';
+  try { localStorage.removeItem('drr_country'); } catch (e) {}
 }
 
 function updateClock() {
@@ -62,8 +87,44 @@ function updateClock() {
   const tzEl = document.getElementById('top-timezone');
   if (!clockEl) return;
 
-  const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  /* the visitor's own time, in the visitor's own timezone as the browser
+     reports it: never a fixed Cairo zone, never a stored offset. Twelve hours
+     with the day period the language itself uses ("م" in Arabic, "PM" in
+     English and French), and Western digits in all three languages. */
+  const l = (document.documentElement.getAttribute('lang') || 'en').toLowerCase().slice(0, 2);
+  const locale = l === 'ar' ? 'ar-EG-u-nu-latn' : (l === 'fr' ? 'fr-FR-u-nu-latn' : 'en-GB-u-nu-latn');
+  let timeStr;
+  try {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    timeStr = new Intl.DateTimeFormat(locale, {
+      hour: 'numeric', minute: '2-digit', second: '2-digit',
+      hour12: true, timeZone: tz
+    }).format(now);
+  } catch (e) {
+    /* an old browser without Intl: same shape, English day period */
+    const p2 = n => (n < 10 ? '0' : '') + n;
+    const h12 = now.getHours() % 12 || 12;
+    timeStr = h12 + ':' + p2(now.getMinutes()) + ':' + p2(now.getSeconds()) + (now.getHours() < 12 ? ' AM' : ' PM');
+  }
   clockEl.textContent = timeStr;
+
+  /* the weekday and the date, in the same timezone and the same language as
+     the clock above, Western digits in all three */
+  var dateEl = ensureTopDate();
+  if (dateEl) {
+    var dateStr = '';
+    try {
+      var dateTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      dateStr = new Intl.DateTimeFormat(locale, {
+        weekday: 'short', day: 'numeric', month: 'short', timeZone: dateTz
+      }).format(now);
+    } catch (e2) {
+      var wd = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][now.getDay()];
+      var mo = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][now.getMonth()];
+      dateStr = wd + ' ' + now.getDate() + ' ' + mo;
+    }
+    if (dateEl.textContent !== dateStr) dateEl.textContent = dateStr;
+  }
 
   if (tzEl) {
     try {
@@ -77,18 +138,21 @@ function updateClock() {
 }
 
 function updateSessionTimer() {
-  const elapsed = Math.floor((Date.now() - sessionStart) / 1000);
-  const mins = Math.floor(elapsed / 60).toString().padStart(2, '0');
-  const secs = (elapsed % 60).toString().padStart(2, '0');
+  const elapsed = Math.max(0, Math.floor((Date.now() - sessionStart) / 1000));
+  const h = String(Math.floor(elapsed / 3600)).padStart(2, '0');
+  const m = String(Math.floor((elapsed % 3600) / 60)).padStart(2, '0');
+  const s = String(elapsed % 60).padStart(2, '0');
   const el = document.getElementById('session-timer');
-  if (el) el.textContent = `${mins}:${secs}`;
+  if (el) el.textContent = h + ':' + m + ':' + s;
 }
 
 // ===== THEME SELECTOR (Light/Dark/Auto) =====
 function initTheme() {
   const themeSelector = document.getElementById('theme-selector');
   // تعديل الإعداد الافتراضي ليكون الوضع الليلي (dark) للزوار الجدد
-  const savedTheme = localStorage.getItem('drr_theme') || 'dark';
+  /* nothing stored means the visitor has not chosen yet: the page follows the
+     system. Once the toggle is used, that choice is stored and wins. */
+  const savedTheme = localStorage.getItem('drr_theme') || 'auto';
   
   if (themeSelector) themeSelector.value = savedTheme;
 
@@ -115,7 +179,7 @@ function initTheme() {
   }
 
   window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => {
-    if ((localStorage.getItem('drr_theme') || 'dark') === 'auto') {
+    if ((localStorage.getItem('drr_theme') || 'auto') === 'auto') {
       applyTheme('auto');
     }
   });
@@ -150,7 +214,11 @@ function initNavbar() {
       if (target) {
         e.preventDefault();
         target.scrollIntoView({ behavior: 'smooth' });
-        document.getElementById('nav-links')?.classList.remove('open');
+        const nl = document.getElementById('nav-links');
+        if (nl) {
+          nl.classList.remove('open');
+          if (typeof window.__closeMobileNav === 'function') window.__closeMobileNav();
+        }
       }
     });
   });
@@ -160,13 +228,39 @@ function initMobileNav() {
   const toggle = document.getElementById('nav-toggle');
   const links = document.getElementById('nav-links');
   if (!toggle || !links) return;
+  /* The open menu is a full-screen fixed panel. On the inner pages the navbar
+     carries backdrop-filter once the page is scrolled, and a filtered ancestor
+     becomes the containing block for a fixed child: the panel then sized itself
+     to the navbar's 68px strip and its links ran off the top of the screen. So
+     the open menu is moved to the body while it is open, and put back after. */
+  const home = links.parentNode;
+  let anchor = null;
+  function openMenu() {
+    if (home && links.parentNode !== document.body) {
+      anchor = links.nextSibling;
+      document.body.appendChild(links);
+    }
+  }
+  function closeMenu() {
+    if (home && links.parentNode === document.body) home.insertBefore(links, anchor || null);
+    anchor = null;
+  }
   toggle.addEventListener('click', () => {
     links.classList.toggle('open');
     const spans = toggle.querySelectorAll('span');
     const open = links.classList.contains('open');
+    if (open) openMenu(); else closeMenu();
     spans[0].style.transform = open ? 'rotate(45deg) translate(5px,6px)' : '';
     spans[1].style.opacity = open ? '0' : '';
     spans[2].style.transform = open ? 'rotate(-45deg) translate(5px,-6px)' : '';
+  });
+  window.__closeMobileNav = function () { links.classList.remove('open'); closeMenu(); };
+  /* a link that navigates or jumps closes the menu, so it goes home again */
+  links.addEventListener('click', (e) => {
+    if (e.target && e.target.closest && e.target.closest('a')) {
+      links.classList.remove('open');
+      closeMenu();
+    }
   });
 }
 
@@ -257,6 +351,10 @@ function applyLanguage(lang) {
   setPlaceholder('message', t.form_ph_msg);
   setPlaceholder('chat-input', t.chat_ph);
 
+  /* the assistant panel's own lines, and anything else the page wrote in three
+     languages inline */
+  localizeDataAttrs(lang);
+
   document.querySelectorAll('.card-explore').forEach(el => { el.textContent = t.explore || 'Explore →'; });
 
   const tags = document.querySelectorAll('.floating-tag span:last-child');
@@ -268,12 +366,22 @@ function applyLanguage(lang) {
   tags.forEach((tag, i) => { if (tagTexts[i]) tag.textContent = tagTexts[i]; });
 
   const waMsg = encodeURIComponent(t.wa_msg || '');
+  /* the generic WhatsApp buttons carry a prefilled message. The three numbers in
+     the contact block and the footer are a different thing: each one opens its
+     own chat, so this loop used to point all three at the US number and send an
+     Egyptian visitor to America. Anything marked with its own number is left
+     exactly as the page wrote it. */
   document.querySelectorAll('a[href*="wa.me"]').forEach(link => {
+    if (link.closest('.contact-chip')) return;
+    if (/^WhatsApp \+/.test(link.getAttribute('title') || '')) return;
     link.href = `https://wa.me/14489958107?text=${waMsg}`;
   });
 
   const titles = { en: 'Dr. Ramy Yousry | International Consultant — AI & Cybersecurity', ar: 'د. رامي يسري | مستشار دولي — الذكاء الاصطناعي والأمن السيبراني', fr: 'Dr. Ramy Yousry | Consultant International — IA & Cybersécurité' };
-  document.title = titles[lang] || titles.en;
+  /* a page can name itself: news.html sets data-title-fr so the tab reads French
+     there too instead of falling back to the home page's title */
+  const pageTitle = document.body.getAttribute('data-title-' + lang);
+  document.title = pageTitle || titles[lang] || titles.en;
 }
 
 function setPlaceholder(id, text) {
@@ -295,9 +403,8 @@ function initCounterAnimations() {
     const served = parseInt((c.textContent || '').replace(/[^0-9]/g, ''), 10);
     const target = served || parseInt(c.getAttribute('data-target'), 10) || 0;
     c.setAttribute('data-target', String(target));
-    c.textContent = target.toLocaleString();
+    c.textContent = target.toLocaleString('en-US');
   });
-  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
   const obs = new IntersectionObserver(entries => {
     if (entries[0].isIntersecting && !animated) {
@@ -317,8 +424,8 @@ function animateNumber(el, target, duration) {
   const timer = setInterval(() => {
     current += step;
     if (current >= target) { current = target; clearInterval(timer); }
-    el.textContent = Math.floor(current).toLocaleString();
-    if (current === target) el.textContent = target.toLocaleString();
+    el.textContent = Math.floor(current).toLocaleString('en-US');
+    if (current === target) el.textContent = target.toLocaleString('en-US');
   }, 16);
 }
 
@@ -361,13 +468,26 @@ function initForm() {
     const l = (document.documentElement.getAttribute('lang') || 'en').toLowerCase().slice(0, 2);
     const say = (en, ar, fr) => (l === 'ar' ? ar : (l === 'fr' ? fr : en));
 
+    /* the panel answers straight away, then keeps the answer on screen until the
+       visitor closes it: a success line that vanishes after eight seconds is
+       indistinguishable from nothing having happened */
+    setFormState('sending', say('Sending…', 'جارٍ الإرسال…', 'Envoi…'));
+
     const fd = new FormData(form);
     fd.append('action', 'contact');
+    /* the language the visitor is actually reading the page in, and the code
+       they picked beside the number, both recorded with the request */
+    fd.set('lang', l);
+    if (codeSel && codeSel.value) fd.set('phone_code', codeSel.value);
 
     try {
       const resp = await fetch(SHEET_WEBAPP_URL, { method: 'POST', body: fd });
       const j = await resp.json().catch(() => null);
-      const accepted = !!(j && j.result === 'success' && (j.mailed || j.stored));
+      /* The server answers a repeat of the same message from the same address
+         with success + duplicate:true, and it does not write a second row. That
+         is the server accepting the request, so it is not a failure and the
+         visitor must not be told it failed. */
+      const accepted = !!(j && j.result === 'success' && (j.mailed || j.stored || j.duplicate));
 
       /* THE STORED PATH PLUGS IN HERE, and only here.
          handleContact_ also writes a row to the Submissions sheet when the Apps
@@ -379,23 +499,21 @@ function initForm() {
 
       if (accepted) {
         form.reset();
-        if (successEl) { successEl.style.display = 'flex'; successEl.style.borderColor = ''; successEl.style.background = ''; successEl.style.color = ''; }
-        if (msgEl) msgEl.textContent = say(
+        setFormState('ok', say(
           "Your message is on its way to Dr. Yousry's inbox.",
           'رسالتك في طريقها إلى بريد د. رامي.',
-          'Votre message est parti dans la boîte du Dr Yousry.');
-        setTimeout(() => { if (successEl) successEl.style.display = 'none'; }, 8000);
+          'Votre message est parti dans la boîte du Dr Yousry.'));
       } else {
-        showFormMsg(say(
+        setFormState('error', say(
           'We could not send it just now. Try WhatsApp or LinkedIn instead.',
           'لم نتمكن من الإرسال الآن. جرّب واتساب أو لينكدإن.',
-          'Envoi impossible pour le moment. Essayez WhatsApp ou LinkedIn.'), true);
+          'Envoi impossible pour le moment. Essayez WhatsApp ou LinkedIn.'));
       }
     } catch {
-      showFormMsg(say(
+      setFormState('error', say(
         'We could not send it just now. Try WhatsApp or LinkedIn instead.',
         'لم نتمكن من الإرسال الآن. جرّب واتساب أو لينكدإن.',
-        'Envoi impossible pour le moment. Essayez WhatsApp ou LinkedIn.'), true);
+        'Envoi impossible pour le moment. Essayez WhatsApp ou LinkedIn.'));
     } finally {
       if (btn) btn.disabled = false;
       if (btnText) btnText.style.display = 'inline';
@@ -404,14 +522,25 @@ function initForm() {
   });
 }
 
-function showFormMsg(msg, isError = false) {
+/* One place paints the panel's own answer. It stays on screen until the visitor
+   closes it, in the language they are reading, and it is a live region so a
+   screen reader hears it too. */
+function setFormState(kind, message) {
   const el = document.getElementById('form-success');
-  const msgEl = document.getElementById('form-success-msg');
   if (!el) return;
-  el.style.display = 'flex';
-  if (isError) { el.style.borderColor = 'rgba(255,107,53,0.4)'; el.style.background = 'rgba(255,107,53,0.08)'; el.style.color = '#ff9966'; }
-  if (msgEl) msgEl.textContent = msg;
-  setTimeout(() => { el.style.display = 'none'; el.style.borderColor = ''; el.style.background = ''; el.style.color = ''; }, 7000);
+  const msgEl = document.getElementById('form-success-msg');
+  const mark = el.querySelector('.fs-mark');
+  el.classList.remove('is-ok', 'is-error', 'is-sending');
+  el.classList.add(kind === 'ok' ? 'is-ok' : kind === 'error' ? 'is-error' : 'is-sending');
+  el.classList.add('is-shown');
+  el.setAttribute('role', kind === 'error' ? 'alert' : 'status');
+  if (msgEl) msgEl.textContent = message;
+  if (mark) mark.textContent = kind === 'ok' ? '✅' : kind === 'error' ? '⚠️' : '⏳';
+  const close = document.getElementById('form-success-close');
+  if (close && !close.getAttribute('data-wired')) {
+    close.setAttribute('data-wired', '1');
+    close.addEventListener('click', function () { el.classList.remove('is-shown'); });
+  }
 }
 
 // ===== AI CHAT (Gemini through an Apps Script backend) =====
@@ -432,6 +561,34 @@ const CHAT_SUGGESTIONS = [
   { en: 'Qualifications and achievements', ar: 'المؤهلات والإنجازات',           fr: 'Qualifications et réalisations' }
 ];
 
+/* the chat's own words in the visitor's language: the page's translator works on
+   ids and data-en attributes, and these lines are written into a bubble at run
+   time, so they are chosen here */
+function chatSay(en, ar, fr) {
+  const l = chatLang();
+  return l === 'ar' ? ar : (l === 'fr' ? fr : en);
+}
+
+/* The panel is built before the page's translator has set <html lang>, so it
+   reads the language the visitor actually chose, not the attribute's default. */
+function chatLang() {
+  const l = (currentLang || document.documentElement.getAttribute('lang') || 'en').toLowerCase().slice(0, 2);
+  return (l === 'ar' || l === 'fr') ? l : 'en';
+}
+
+/* Every element that carries its own translations in data-en / data-ar /
+   data-fr is rewritten here, so a page only needs the markup and no per-page
+   script. An element with no value for the chosen language keeps what it has. */
+function localizeDataAttrs(lang) {
+  const l = (lang || 'en').toLowerCase().slice(0, 2);
+  document.querySelectorAll('[data-en]').forEach(el => {
+    const tag = el.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    const v = el.getAttribute('data-' + l);
+    if (v !== null) el.textContent = v;
+  });
+}
+
 function initAIChat() {
   const btn = document.getElementById('ai-chat-btn');
   const modal = document.getElementById('ai-chat-modal');
@@ -449,7 +606,7 @@ function initAIChat() {
   const suggestBox = document.getElementById('ai-suggest');
   const suggestWrap = document.getElementById('ai-suggest-msg');
   if (suggestBox) {
-    const code = (document.documentElement.getAttribute('lang') || 'en').toLowerCase().slice(0, 2);
+    const code = chatLang();
     CHAT_SUGGESTIONS.forEach(q => {
       const b = document.createElement('button');
       b.type = 'button';
@@ -481,15 +638,18 @@ function initAIChat() {
     if (!mic || !chatInput) return;
     var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR) return;                       /* no support: the button never appears */
-    var rec = null, listening = false, base = '';
+    var rec = null, listening = false, base = '', got = false, told = false;
+    var chain = [], attempt = 0, restPlaceholder = chatInput.placeholder;
 
     function strings() {
-      var l = (document.documentElement.getAttribute('lang') || 'en').toLowerCase().slice(0, 2);
+      var l = chatLang();
       var tab = (typeof translations !== 'undefined' && translations[l]) ? translations[l] : null;
       return {
         say: (tab && tab.chat_mic) || 'Speak your message',
         stop: (tab && tab.chat_mic_stop) || 'Stop listening',
         denied: (tab && tab.chat_mic_denied) || 'The microphone is blocked. Type your message instead.',
+        nospeech: (tab && tab.chat_mic_nospeech) || "I didn't catch anything. Try again.",
+        unavailable: (tab && tab.chat_mic_unavailable) || 'The microphone is not available here.',
         locale: l === 'ar' ? 'ar-EG' : (l === 'fr' ? 'fr-FR' : 'en-US')
       };
     }
@@ -501,34 +661,95 @@ function initAIChat() {
       mic.setAttribute('aria-pressed', on ? 'true' : 'false');
     }
 
-    mic.hidden = false;
-    mic.setAttribute('aria-label', strings().say);
+    /* the languages to try, in order: the page's own first, then the plain
+       language, then the browser's own choice. A phone that refuses ar-EG
+       still gets a working microphone instead of a message. */
+    function locales() {
+      var l = chatLang();
+      if (l === 'ar') return ['ar-EG', 'ar', ''];
+      if (l === 'fr') return ['fr-FR', 'fr', ''];
+      return ['en-US', 'en', ''];
+    }
 
-    mic.addEventListener('click', function (ev) {
-      ev.preventDefault();
-      if (listening) { try { rec.stop(); } catch (e) {} return; }
+    /* one short line in the page's language, said once per attempt, never a
+       code: he reads "المايك مش متاح", not "service-not-allowed" */
+    function tell(msg) {
+      if (told) return;
+      told = true;
+      chatInput.placeholder = msg;
+    }
+
+    function listen() {
       var st = strings();
+      var myAttempt = attempt;
       try { rec = new SR(); } catch (e) { mic.hidden = true; return; }
-      rec.lang = st.locale;
+      if (chain[attempt]) { try { rec.lang = chain[attempt]; } catch (e) {} }
       rec.interimResults = true;            /* words appear as they are spoken */
       rec.continuous = false;
       rec.maxAlternatives = 1;
-      base = chatInput.value && chatInput.value.trim() ? chatInput.value.replace(/\s*$/, ' ') : '';
       rec.onresult = function (e) {
+        got = true;
         var txt = '';
         for (var i = e.resultIndex; i < e.results.length; i++) txt += e.results[i][0].transcript;
         chatInput.value = (base + txt).replace(/\s+/g, ' ');
         chatInput.dispatchEvent(new Event('input', { bubbles: true }));
       };
       rec.onerror = function (e) {
-        paint(false);
-        /* a blocked or unavailable microphone is worth saying out loud, once */
-        if (e && (e.error === 'not-allowed' || e.error === 'service-not-allowed')) {
-          chatInput.placeholder = strings().denied;
+        var code = (e && e.error) || '';
+        /* this phone refused this language: move down the chain before saying
+           anything at all */
+        if (code === 'language-not-supported' && myAttempt === attempt && attempt < chain.length - 1) {
+          attempt++;
+          try { rec.abort(); } catch (err) {}
+          listen();
+          return;
         }
+        paint(false);
+        if (code === 'not-allowed' || code === 'service-not-allowed') tell(st.denied);
+        else if (code === 'no-speech') tell(st.nospeech);
+        else tell(st.unavailable);
       };
-      rec.onend = function () { paint(false); };
-      try { rec.start(); paint(true); } catch (e) { paint(false); }
+      rec.onend = function () {
+        paint(false);
+        if (myAttempt !== attempt) return;   /* a newer attempt is running */
+        if (!got) tell(st.nospeech);         /* started, ended, nothing came back */
+      };
+      try {
+        rec.start();
+        paint(true);
+      } catch (e) {
+        paint(false);
+        if (myAttempt === attempt && attempt < chain.length - 1) {
+          attempt++;
+          listen();
+          return;
+        }
+        tell(st.unavailable);
+      }
+    }
+
+    mic.hidden = false;
+    mic.setAttribute('aria-label', strings().say);
+
+    mic.addEventListener('click', function (ev) {
+      ev.preventDefault();
+      if (listening) { try { rec.stop(); } catch (e) {} return; }
+      chain = locales();
+      attempt = 0;
+      got = false;
+      told = false;
+      /* put the real placeholder back, and follow a language change: if what
+         is showing is one of our own messages, restore; otherwise remember
+         what the page set */
+      var st0 = strings();
+      if (chatInput.placeholder === st0.denied || chatInput.placeholder === st0.nospeech ||
+          chatInput.placeholder === st0.unavailable) {
+        chatInput.placeholder = restPlaceholder;
+      } else {
+        restPlaceholder = chatInput.placeholder;
+      }
+      base = chatInput.value && chatInput.value.trim() ? chatInput.value.replace(/\s*$/, ' ') : '';
+      listen();
     });
 
     /* switching language mid-listen would leave the recogniser on the old one */
@@ -565,7 +786,7 @@ function initAIChat() {
   (function heroNetwork() {
     var canvas = document.getElementById('hero-net');
     if (!canvas || !window.DRRNet) return;
-    var reduce = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+    var reduce = null; /* the hero network always runs: no motion gate */
     var mounted = null;
     var timer = 0;
 
@@ -589,7 +810,6 @@ function initAIChat() {
 
     mount();
     window.addEventListener('resize', remount);
-    if (reduce && reduce.addEventListener) reduce.addEventListener('change', mount);
     if (window.MutationObserver) {
       new MutationObserver(remount).observe(document.body, { attributes: true, attributeFilter: ['class'] });
     }
@@ -645,12 +865,15 @@ function initAIChat() {
     const loadingId = appendMessage('...', 'bot', true);
 
     if (!chatReady) {
-      updateMessage(loadingId, currentLang === 'ar'
-        ? 'المساعد الذكي قيد التجهيز حالياً. يمكنك التواصل مع د. رامي من خلال نموذج الاتصال أو واتساب.'
-        : 'The AI assistant is being set up. You can reach Dr. Yousry through the contact form or WhatsApp.');
+      updateMessage(loadingId, chatSay(
+        'The AI assistant is being set up. You can reach Dr. Yousry through the contact form or WhatsApp.',
+        'المساعد الذكي قيد التجهيز حاليًا. يمكنك التواصل مع د. رامي من خلال نموذج التواصل أو واتساب.',
+        'L\'assistant IA est en cours de préparation. Vous pouvez joindre le Dr Yousry par le formulaire de contact ou WhatsApp.'));
+      setChatBusy(false);
       return;
     }
 
+    setChatBusy(true);
     try {
       // The backend holds the Gemini key and the assistant's instructions.
       const response = await fetch(AI_CHAT_WEBAPP_URL, {
@@ -664,22 +887,53 @@ function initAIChat() {
 
       if (!data || data.result !== 'success' || !data.reply) {
         console.error('AI chat error:', data && data.error);
-        updateMessage(loadingId, 'عذراً، حدث خطأ في النظام. يرجى المحاولة لاحقاً.');
+        updateMessage(loadingId, chatSay(
+          'Something went wrong on our side. Please try again in a moment.',
+          'حدث خطأ من جانبنا. يرجى المحاولة بعد قليل.',
+          'Une erreur est survenue de notre côté. Merci de réessayer dans un instant.'));
         return;
       }
 
       updateMessage(loadingId, data.reply);
     } catch (error) {
       console.error('Fetch Error:', error);
-      updateMessage(loadingId, 'عذراً، هناك مشكلة في الاتصال بالإنترنت.');
+      updateMessage(loadingId, chatSay(
+        'There is a problem with the connection. Check your internet and try again.',
+        'هناك مشكلة في الاتصال بالإنترنت. تحقّق من الاتصال وحاول مرة أخرى.',
+        'Problème de connexion. Vérifiez votre réseau et réessayez.'));
+    } finally {
+      setChatBusy(false);
     }
+  }
+
+  /* one place that turns the send control's busy state on and off, so it can
+     never be left spinning after an answer, an error or a refused request */
+  function setChatBusy(on) {
+    const b = document.querySelector('.chat-send');
+    if (b) {
+      b.classList.toggle('is-busy', !!on);
+      b.disabled = !!on;
+      b.setAttribute('aria-busy', on ? 'true' : 'false');
+    }
+    const inp = document.getElementById('chat-input');
+    if (inp && !inp.dataset.locked) inp.disabled = !!on;
   }
 
   function appendMessage(text, sender, isLoading = false) {
     const msgDiv = document.createElement('div');
     msgDiv.className = `chat-msg ${sender}`;
     const id = 'msg-' + Date.now();
-    msgDiv.innerHTML = `<div class="msg-bubble ${isLoading ? 'loading' : ''}" id="${id}">${escapeHtml(text)}</div>`;
+    /* While an answer is in flight the bubble carries the three bouncing dots
+       that style.css has always defined, so the visitor sees it working rather
+       than a frozen panel. They stay until the answer or the error replaces
+       them, which is the same element either way. */
+    if (isLoading) {
+      msgDiv.innerHTML = '<div class="msg-bubble loading" id="' + id + '" role="status" aria-live="polite">'
+        + '<span class="typing-dots" aria-hidden="true"><span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span></span>'
+        + '<span class="sr-only">' + (currentLang === 'ar' ? 'جارٍ الكتابة' : 'Working') + '</span></div>';
+    } else {
+      msgDiv.innerHTML = `<div class="msg-bubble" id="${id}">${escapeHtml(text)}</div>`;
+    }
     
     const quickActions = suggestWrap;
     if (quickActions) {
@@ -746,12 +1000,12 @@ function updateGoBackBtn() {
       if (document.referrer && document.referrer.includes(location.hostname)) {
         history.back();
       } else {
-        location.href = 'index.html';
+        location.href = 'home.html';
       }
     });
   }
   if (closeBtn) {
-    closeBtn.addEventListener('click', e => { e.preventDefault(); location.href = 'index.html'; });
+    closeBtn.addEventListener('click', e => { e.preventDefault(); location.href = 'home.html'; });
   }
 }
 
@@ -787,7 +1041,17 @@ function applySubPageLanguage(lang) {
   setSubEl('wa-tooltip', t.wa_tooltip);
 
   const waMsg = encodeURIComponent(t.wa_msg || '');
-  document.querySelectorAll('a[href*="wa.me"]').forEach(l => { l.href = `https://wa.me/14489958107?text=${waMsg}`; });
+  /* each phone number keeps its own chat: the generic buttons get the
+     prefilled message, the three numbers in the contact block and the footer
+     are left exactly as the page wrote them */
+  document.querySelectorAll('a[href*="wa.me"]').forEach(l => {
+    if (l.closest('.contact-chip')) return;
+    if (/^WhatsApp \+/.test(l.getAttribute('title') || '')) return;
+    l.href = `https://wa.me/14489958107?text=${waMsg}`;
+  });
+
+  /* the panel's inline translations, on every page that carries the panel */
+  localizeDataAttrs(lang);
 
   if (typeof applyPageLang === 'function') applyPageLang(lang, t);
 }

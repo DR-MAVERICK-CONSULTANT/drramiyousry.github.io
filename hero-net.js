@@ -9,7 +9,7 @@
      DRRNet.mount(canvas, { theme: 'dark'|'light', density: 1 })
      DRRNet.step(seconds)        advance by hand (used for the preview render)
      DRRNet.pause() / DRRNet.play()
-   Respects prefers-reduced-motion by drawing one still frame.
+   Always animates: there is no motion gate.
    ===================================================================== */
 (function () {
   'use strict';
@@ -247,7 +247,7 @@
       state.draw();
     },
     reduced: function () {
-      return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+      return false; /* no motion gate: the network always runs */
     }
   };
 

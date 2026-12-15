@@ -25,9 +25,9 @@
       </div>
       <div class="top-bar-center"><span class="top-bar-icon pulse-green">●</span><span id="tb-available">Available for collaboration</span></div>
       <div class="top-bar-right">
-        <span class="top-bar-icon">⏱</span>
+        <span class="top-bar-icon" aria-hidden="true">⏱</span>
         <span class="top-session-label" id="tb-session">Session</span>
-        <span class="top-session" id="session-timer">00:00</span>
+        <span class="top-session" id="session-timer" aria-label="Session time">00:00:00</span>
       </div>
     </div>
   </div>
@@ -35,21 +35,21 @@
   <!-- NAVBAR -->
   <nav class="navbar scrolled" id="navbar">
     <div class="nav-container">
-      <a href="index.html" class="nav-logo">
+      <a href="home.html" class="nav-logo">
         <span class="logo-icon">⬡</span>
         <span class="logo-text">Dr. Ramy Yousry</span>
       </a>
       <ul class="nav-links" id="nav-links">
-        <li><a href="index.html#about" id="nav-about">About</a></li>
+        <li><a href="home.html#about" id="nav-about">About</a></li>
         <li><a href="expertise.html" id="nav-expertise" class="active">Expertise</a></li>
         <li><a href="experience.html" id="nav-experience">Career</a></li>
         <li><a href="certifications.html" id="nav-certifications">Certifications</a></li>
         <li><a href="conferences.html" id="nav-conferences">Conferences</a></li>
         <li><a href="portfolio.html" id="nav-portfolio" class="nav-highlight">Portfolio</a></li>
-        <li><a href="news.html" id="nav-news" data-en="News" data-ar="أخبار">News</a></li>
+        <li><a href="news.html" id="nav-news" data-en="News" data-ar="أخبار" data-fr="Actualités">News</a></li>
         <li><a href="books.html" id="nav-books" data-en="Books" data-ar="المؤلفات" data-fr="Livres">Books</a></li>
         <li><a href="articles.html" id="nav-articles" data-en="Articles" data-ar="المقالات والمشاركات" data-fr="Articles">Articles</a></li>
-        <li><a href="index.html#contact" id="nav-contact">Contact</a></li>
+        <li><a href="home.html#contact" id="nav-contact" data-en="Contact" data-ar="تواصل" data-fr="Contact">Contact</a></li>
       </ul>
       <div class="nav-actions">
         <div class="lang-switcher" id="lang-switcher">
@@ -57,7 +57,7 @@
           <button class="lang-btn" data-lang="ar">AR</button>
           <button class="lang-btn" data-lang="fr">FR</button>
         </div>
-        <select id="theme-selector" class="theme-select" aria-label="Theme"><option value="auto">🌗 Auto</option><option value="dark">🌙 Dark</option><option value="light">☀️ Light</option></select>
+        <select id="theme-selector" class="theme-select" aria-label="Theme"><option value="auto" data-en="Auto" data-ar="تلقائي" data-fr="Auto">Auto</option><option value="dark" data-en="Dark" data-ar="داكن" data-fr="Sombre">Dark</option><option value="light" data-en="Light" data-ar="فاتح" data-fr="Clair">Light</option></select>
         <button class="nav-toggle" id="nav-toggle"><span></span><span></span><span></span></button>
       </div>
     </div>
@@ -66,7 +66,7 @@
   <!-- BACK NAV -->
   <div class="back-nav">
     <button class="back-btn"><span>← Go Back</span></button>
-    <a href="index.html" class="close-btn"><span>✕ Close</span></a>
+    <a href="home.html" class="close-btn"><span>✕ Close</span></a>
   </div>
 
   <!-- CONTENT -->
@@ -74,9 +74,9 @@
     <div class="subpage-hero fade-in">
       <span class="subpage-tag" id="sp-tag">What I Offer</span>
       <h1 class="subpage-title" id="sp-title">Core Competencies</h1>
-      <p class="subpage-subtitle" id="sp-sub">Deep expertise across AI Governance, Cybersecurity, and Digital Transformation — building the future of secure digital ecosystems.</p>
-      <p class="subpage-subtitle about-offer" id="about-consulting">Available for corporate consulting in institutional and organisational development, human-resource development, and technology and management advisory.</p>
-      <p class="subpage-subtitle about-offer" id="about-fellowship">Holder of a fellowship from the Faculty of Mass Communication, Cairo University. Available for public relations and corporate communication advisory.</p>
+      <p class="subpage-subtitle" id="sp-sub" data-en="Deep expertise across AI Governance, Cybersecurity, and Digital Transformation — building the future of secure digital ecosystems." data-ar="خبرة عميقة في حوكمة الذكاء الاصطناعي والأمن السيبراني والتحول الرقمي، وبناء مستقبل بيئات رقمية آمنة." data-fr="Une expertise reconnue en gouvernance de l'IA, cybersécurité et transformation numérique, au service d'écosystèmes numériques sûrs.">Deep expertise across AI Governance, Cybersecurity, and Digital Transformation — building the future of secure digital ecosystems.</p>
+      <p class="subpage-subtitle about-offer" id="about-consulting" data-en="Available for corporate consulting in institutional and organisational development, human-resource development, and technology and management advisory." data-ar="متاح للاستشارات المؤسسية في التطوير المؤسسي والتنظيمي، وتطوير الموارد البشرية، والاستشارات التقنية والإدارية." data-fr="Disponible pour des missions de conseil en développement institutionnel et organisationnel, en développement des ressources humaines et en conseil technologique et managérial.">Available for corporate consulting in institutional and organisational development, human-resource development, and technology and management advisory.</p>
+      <p class="subpage-subtitle about-offer" id="about-fellowship" data-en="Holder of a fellowship from the Faculty of Mass Communication, Cairo University. Available for public relations and corporate communication advisory." data-ar="حاصل على زمالة من كلية الإعلام، جامعة القاهرة. متاح للاستشارات في العلاقات العامة والاتصال المؤسسي." data-fr="Titulaire d'un Fellowship de la Faculté de communication de l'Université du Caire. Disponible pour des missions de conseil en relations publiques et communication d'entreprise.">Holder of a fellowship from the Faculty of Mass Communication, Cairo University. Available for public relations and corporate communication advisory.</p>
     </div>
 
     <div class="expertise-detail-grid">
@@ -85,10 +85,10 @@
         <h3 class="ed-title" id="ed1-title">Digital Transformation & AI Governance</h3>
         <p class="ed-body" id="ed1-body">Designing digital transformation strategies and AI governance frameworks for institutions and governments. Specializing in ethical AI implementation and policy development that aligns technology with organizational goals.</p>
         <div class="ed-tags">
-          <span class="ed-tag">AI Policy</span>
-          <span class="ed-tag">Digital Strategy</span>
-          <span class="ed-tag">Governance</span>
-          <span class="ed-tag">Ethics</span>
+          <span class="ed-tag" data-en="AI Policy" data-ar="سياسات الذكاء الاصطناعي" data-fr="Politique IA">AI Policy</span>
+          <span class="ed-tag" data-en="Digital Strategy" data-ar="الاستراتيجية الرقمية" data-fr="Stratégie numérique">Digital Strategy</span>
+          <span class="ed-tag" data-en="Governance" data-ar="الحوكمة" data-fr="Gouvernance">Governance</span>
+          <span class="ed-tag" data-en="Ethics" data-ar="الأخلاقيات" data-fr="Éthique">Ethics</span>
         </div>
       </div>
       <div class="expertise-detail-card fade-in" data-delay="100">
@@ -96,10 +96,10 @@
         <h3 class="ed-title" id="ed2-title">Prompt Engineering & AI Agents</h3>
         <p class="ed-body" id="ed2-body">Designing and operating AI agents with advanced Prompt Engineering techniques. Creating sophisticated AI workflows and automation pipelines that amplify human capabilities and organizational performance.</p>
         <div class="ed-tags">
-          <span class="ed-tag">Prompt Engineering</span>
-          <span class="ed-tag">AI Agents</span>
-          <span class="ed-tag">LLMs</span>
-          <span class="ed-tag">Automation</span>
+          <span class="ed-tag" data-en="Prompt Engineering" data-ar="هندسة الأوامر" data-fr="Ingénierie des prompts">Prompt Engineering</span>
+          <span class="ed-tag" data-en="AI Agents" data-ar="وكلاء الذكاء الاصطناعي" data-fr="Agents IA">AI Agents</span>
+          <span class="ed-tag" data-en="LLMs" data-ar="نماذج اللغة الكبيرة (LLMs)" data-fr="LLM">LLMs</span>
+          <span class="ed-tag" data-en="Automation" data-ar="الأتمتة" data-fr="Automatisation">Automation</span>
         </div>
       </div>
       <div class="expertise-detail-card fade-in" data-delay="200">
@@ -107,10 +107,10 @@
         <h3 class="ed-title" id="ed3-title">Cybersecurity & Digital Threats</h3>
         <p class="ed-body" id="ed3-body">Analyzing cyber threats and designing cyber defenses for critical infrastructure. Comprehensive threat modeling, vulnerability assessment, and security architecture design for government and enterprise environments.</p>
         <div class="ed-tags">
-          <span class="ed-tag">Threat Analysis</span>
-          <span class="ed-tag">Defense Design</span>
-          <span class="ed-tag">Risk Assessment</span>
-          <span class="ed-tag">SOC</span>
+          <span class="ed-tag" data-en="Threat Analysis" data-ar="تحليل التهديدات" data-fr="Analyse des menaces">Threat Analysis</span>
+          <span class="ed-tag" data-en="Defense Design" data-ar="تصميم الدفاعات" data-fr="Conception défensive">Defense Design</span>
+          <span class="ed-tag" data-en="Risk Assessment" data-ar="تقييم المخاطر" data-fr="Évaluation des risques">Risk Assessment</span>
+          <span class="ed-tag" data-en="SOC" data-ar="مركز العمليات الأمنية (SOC)" data-fr="SOC">SOC</span>
         </div>
       </div>
       <div class="expertise-detail-card fade-in" data-delay="300">
@@ -118,10 +118,10 @@
         <h3 class="ed-title" id="ed4-title">Digital Forensics & Cybercrime Investigation</h3>
         <p class="ed-body" id="ed4-body">Investigating cybercrimes and collecting digital evidence to the highest legal standards. Expert witness capabilities, forensic analysis methodologies, and cybercrime investigation protocols for law enforcement agencies.</p>
         <div class="ed-tags">
-          <span class="ed-tag">Digital Evidence</span>
-          <span class="ed-tag">OSINT</span>
-          <span class="ed-tag">Incident Response</span>
-          <span class="ed-tag">Legal Standards</span>
+          <span class="ed-tag" data-en="Digital Evidence" data-ar="الأدلة الرقمية" data-fr="Preuves numériques">Digital Evidence</span>
+          <span class="ed-tag" data-en="OSINT" data-ar="OSINT" data-fr="OSINT">OSINT</span>
+          <span class="ed-tag" data-en="Incident Response" data-ar="الاستجابة للحوادث" data-fr="Réponse aux incidents">Incident Response</span>
+          <span class="ed-tag" data-en="Legal Standards" data-ar="المعايير القانونية" data-fr="Normes juridiques">Legal Standards</span>
         </div>
       </div>
       <div class="expertise-detail-card fade-in" data-delay="400">
@@ -129,10 +129,10 @@
         <h3 class="ed-title" id="ed5-title">Critical Infrastructure Protection</h3>
         <p class="ed-body" id="ed5-body">Designing and implementing critical infrastructure protection systems and national digital systems. Specialized in protecting essential services including energy, communications, and governmental digital infrastructure from advanced persistent threats.</p>
         <div class="ed-tags">
-          <span class="ed-tag">ICS/SCADA Security</span>
-          <span class="ed-tag">NIS Compliance</span>
-          <span class="ed-tag">Resilience</span>
-          <span class="ed-tag">National Security</span>
+          <span class="ed-tag" data-en="ICS/SCADA Security" data-ar="أمن ICS/SCADA" data-fr="Sécurité ICS/SCADA">ICS/SCADA Security</span>
+          <span class="ed-tag" data-en="NIS Compliance" data-ar="الامتثال لمعايير NIS" data-fr="Conformité NIS">NIS Compliance</span>
+          <span class="ed-tag" data-en="Resilience" data-ar="المرونة" data-fr="Résilience">Resilience</span>
+          <span class="ed-tag" data-en="National Security" data-ar="الأمن القومي" data-fr="Sécurité nationale">National Security</span>
         </div>
       </div>
       <div class="expertise-detail-card fade-in" data-delay="500">
@@ -140,17 +140,17 @@
         <h3 class="ed-title" id="ed6-title">Training & Curriculum Development</h3>
         <p class="ed-body" id="ed6-body">Designing and implementing specialized training programs and comprehensive technical curricula. Over 40 programs developed for 3,000+ professionals across Africa, the Commonwealth, and East Asia — from foundational to advanced levels.</p>
         <div class="ed-tags">
-          <span class="ed-tag">Curriculum Design</span>
-          <span class="ed-tag">Adult Learning</span>
-          <span class="ed-tag">Train-the-Trainer</span>
-          <span class="ed-tag">E-Learning</span>
+          <span class="ed-tag" data-en="Curriculum Design" data-ar="تصميم المناهج" data-fr="Ingénierie pédagogique">Curriculum Design</span>
+          <span class="ed-tag" data-en="Adult Learning" data-ar="تعليم الكبار" data-fr="Formation des adultes">Adult Learning</span>
+          <span class="ed-tag" data-en="Train-the-Trainer" data-ar="تدريب المدربين" data-fr="Formation de formateurs">Train-the-Trainer</span>
+          <span class="ed-tag" data-en="E-Learning" data-ar="التعلم الإلكتروني" data-fr="E-learning">E-Learning</span>
         </div>
       </div>
     </div>
 
     <div class="section-cta fade-in" style="margin-top:60px;">
-      <a href="index.html#contact" class="btn-primary">📩 Request Consultation</a>
-      <a href="portfolio.html" class="btn-secondary" style="margin-left:14px;">View Portfolio →</a>
+      <a href="home.html#contact" class="btn-primary" data-en="📩 Request Consultation" data-ar="📩 اطلب استشارة" data-fr="📩 Demander une consultation">📩 Request Consultation</a>
+      <a href="portfolio.html" class="btn-secondary" style="margin-left:14px;" data-en="View Portfolio →" data-ar="عرض الأعمال ←" data-fr="Voir le portfolio →">View Portfolio →</a>
     </div>
   </div>
 
@@ -158,14 +158,40 @@
   <a href="https://wa.me/14489958107" target="_blank" class="whatsapp-float" id="whatsapp-float">
     <div class="wa-pulse"></div>
     <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
-    <span class="wa-tooltip" id="wa-tooltip">Chat Now</span>
+    <span class="wa-tooltip" id="wa-tooltip" data-en="Chat Now" data-ar="دردش الآن" data-fr="Discuter maintenant">Chat Now</span>
   </a>
   <div class="ai-chat-modal" id="ai-chat-modal">
-    <div class="chat-header"><div class="chat-avatar"><img src="images/orion-92.png" alt="" width="34" height="34"/></div><div class="chat-info"><h4 id="ai-title">AI Assistant — Dr. Ramy</h4><span class="chat-status" id="ai-status">Online Now</span></div><button class="chat-close" id="chat-close">✕</button></div>
-    <div class="chat-messages"><div class="chat-msg bot"><div class="msg-bubble" id="ai-welcome">Hello! How can I help? 👋</div></div><div class="chat-msg bot"><div class="msg-bubble coming-soon" id="ai-coming">🚧 AI feature coming soon!</div></div><div class="chat-msg bot"><div class="quick-actions"><a href="index.html#contact" class="quick-btn" id="ai-register-btn">📝 Register</a><a href="https://wa.me/14489958107" target="_blank" class="quick-btn" id="ai-wa-btn">💬 WhatsApp</a></div></div></div>
-    <div class="chat-input-area"><input type="text" id="chat-input" placeholder="Write your message..." disabled/><button class="chat-send" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button></div>
+    <div class="chat-header">
+      <div class="chat-avatar"><img src="images/orion-84.png" alt="" width="42" height="42" loading="lazy" decoding="async" onerror="this.style.display='none'"/></div>
+      <div class="chat-info">
+        <h4 id="ai-title">AI Assistant — Dr. Ramy</h4>
+        <span class="chat-status" id="ai-status">Online Now</span>
+      </div>
+      <button class="chat-close" id="chat-close" type="button" aria-label="Close the assistant"><span class="chat-close-x" aria-hidden="true">✕</span><span class="chat-close-txt" data-en="Close" data-ar="إغلاق" data-fr="Fermer">Close</span></button>
+    </div>
+    <div class="chat-messages" id="chat-messages">
+      <div class="chat-msg bot"><div class="msg-bubble" id="ai-welcome">Hello! I'm Dr. Ramy Yousry's AI Assistant. How can I help you today? 👋</div></div>
+      <div class="chat-msg bot"><div class="msg-bubble coming-soon" id="ai-coming">🚧 This feature is under development. Coming soon with advanced AI!</div></div>
+      <div class="chat-msg bot" id="ai-suggest-msg">
+        <div class="chat-suggest" id="ai-suggest"></div>
+      </div>
+    </div>
+    <p class="chat-contact-hint">
+      <span data-en="For anything that needs Dr. Yousry himself," data-ar="لأي أمر يحتاج د. رامي نفسه،" data-fr="Pour toute demande qui concerne le Dr Yousry lui-même,">For anything that needs Dr. Yousry himself,</span>
+      <button type="button" class="chat-contact-link" data-contact-open data-en="use Contact" data-ar="استخدم «تواصل»" data-fr="utilisez « Contact »">use Contact</button>
+    </p>
+    <div class="chat-input-area">
+      <input type="text" id="chat-input" placeholder="Write your message here..." disabled/>
+      <button class="chat-mic" id="chat-mic" type="button" aria-label="Speak your message" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="17" height="17" aria-hidden="true"><path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z"/><path d="M5 11a7 7 0 0 0 14 0"/><line x1="12" y1="18" x2="12" y2="21"/></svg>
+      </button>
+      <button class="chat-send" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      </button>
+    </div>
   </div>
 
+  <script src="icons.js" defer></script>
   <script src="i18n.js"></script>
   <script src="script.js"></script>
   <script>
@@ -211,6 +237,9 @@
     drawNeural();
 
     function applyPageLang(lang, t) {
+  /* the tab names the person, in the visitor's own script */
+  const brand = lang === 'ar' ? 'د. رامي يسري' : 'Dr. Ramy Yousry';
+
       const map = {
         'sp-tag': 'tag_expertise', 'sp-title': 'h_expertise',
         'ed1-title': 'exp1_title', 'ed2-title': 'exp2_title', 'ed3-title': 'exp3_title',
@@ -222,7 +251,7 @@
         const el = document.getElementById(id);
         if (el && t[key]) el.textContent = t[key];
       });
-      document.title = `${t.nav_expertise} — Dr. Ramy Yousry`;
+      document.title = `${t.nav_expertise} — ${brand}`;
     }
 
     document.addEventListener('DOMContentLoaded', initSubPage);
