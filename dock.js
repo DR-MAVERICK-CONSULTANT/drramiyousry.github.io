@@ -36,6 +36,12 @@
     return l === 'ar' ? ar : (l === 'fr' ? (fr || en) : en);
   }
 
+  /* the personal page carries no news at all, so this file leaves its pill and
+     its bottom bar off that page: one flag on the body says so */
+  function noNews() {
+    return !!(document.body && document.body.hasAttribute('data-no-news'));
+  }
+
   /* a feed link becomes an href in the bottom bar too: only http and https get
      through, anything else falls back to the news page */
   /* a feed title sometimes arrives with the article's own link pasted on the
@@ -140,19 +146,34 @@
   }
 
   function buildHome() {
-    var isHome = /(^|\/)(index\.html|home\.html)?$/.test(location.pathname);
+    /* the house is the front door of the site on every page: his rule of
+       15 Dec, the arrow goes back one step and the house goes to the entry
+       page, so this is no longer a jump to home.html nor a scroll to the top */
     var a = el('a', 'home-float', HOME_ICON);
     a.id = 'home-float';
-    a.href = isHome ? '#top' : 'home.html';
-    a.setAttribute('aria-label', label('Back to home', 'العودة للصفحة الرئيسية', 'Retour à l’accueil'));
+    a.href = 'index.html';
+    a.setAttribute('aria-label', label('Home', 'الرئيسية', 'Accueil'));
     a.title = label('Home', 'الرئيسية', 'Accueil');
-    if (isHome) {
-      a.addEventListener('click', function (ev) {
-        ev.preventDefault();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      });
-    }
     return a;
+  }
+
+  /* the arrow on the personal page steps back through the site. Back only
+     means "within the site" when the visitor actually came from one of its
+     pages, so a same-origin referrer is the test; anything else (a new tab, a
+     link from elsewhere, a search result) falls back to the entry page, which
+     is where the arrow used to go. */
+  function wireBack() {
+    var back = document.getElementById('entry-float');
+    if (!back || back.getAttribute('data-wired')) return;
+    back.setAttribute('data-wired', '1');
+    back.addEventListener('click', function (ev) {
+      var ref = document.referrer || '';
+      var fromSite = ref.indexOf(location.origin + '/') === 0;
+      if (fromSite && window.history && window.history.length > 1) {
+        ev.preventDefault();
+        window.history.back();
+      }
+    });
   }
 
   function wireMenu(fab) {
@@ -184,7 +205,7 @@
       else document.body.appendChild(box);
       if (aiBtn) box.appendChild(aiBtn);
     }
-    if (!box.querySelector('.news-fab')) {
+    if (!box.querySelector('.news-fab') && !noNews()) {
       var fab = buildNewsFab();
       box.insertBefore(fab, box.firstChild);
       wireMenu(fab);
@@ -378,8 +399,11 @@
 
   function init() {
     dock();
-    ensureBar();
-    setTimeout(fetchOwn, 1500);
+    wireBack();
+    if (!noNews()) {
+      ensureBar();
+      setTimeout(fetchOwn, 1500);
+    }
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

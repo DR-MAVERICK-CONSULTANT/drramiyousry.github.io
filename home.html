@@ -73,7 +73,7 @@
   </style>
   <link rel="stylesheet" href="mascot.css"/>
 </head>
-<body class="ltr-mode">
+<body class="ltr-mode" data-no-news>
   <script>
     /* the very first paint follows the visitor's system instead of a hardcoded
        dark page: a stored choice still wins, and the toggle writes that choice */
@@ -115,17 +115,6 @@
   <nav class="navbar" id="navbar">
     <div class="nav-container">
       <a href="home.html" class="nav-logo" aria-label="Dr. Ramy Yousry — home"><span class="logo-icon">⬡</span><span class="logo-text">Dr. Ramy Yousry</span></a>
-      <!-- Follow control in the wordmark slot. Change FOLLOW_URL in one place to point it at
-           the newsletter, LinkedIn or WhatsApp; until he chooses, it stays inert. -->
-      <button class="nav-follow" id="nav-follow" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="follow-pop">
-        <span class="nav-follow-bell" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/>
-            <path d="M13.7 20a2 2 0 0 1-3.4 0"/>
-          </svg>
-        </span>
-        <span class="nav-follow-text" data-en="Follow" data-ar="متابعة" data-fr="Suivre">Follow</span>
-      </button>
       <ul class="nav-links" id="nav-links">
         <li><a href="#about" id="nav-about">About</a></li>
         <li><a href="expertise.html" id="nav-expertise">Expertise</a></li>
@@ -133,7 +122,7 @@
         <li><a href="certifications.html" id="nav-certifications">Certifications</a></li>
         <li><a href="conferences.html" id="nav-conferences">Conferences</a></li>
         <li><a href="portfolio.html" id="nav-portfolio" class="nav-highlight">Portfolio</a></li>
-        <li><a href="news.html" id="nav-news" data-en="News" data-ar="أخبار" data-fr="Actualités">News</a></li>
+        <li><a href="gallery.html" id="nav-gallery" data-en="Gallery" data-ar="المعرض" data-fr="Galerie">Gallery</a></li>
         <li><a href="books.html" id="nav-books" data-en="Books" data-ar="المؤلفات" data-fr="Livres">Books</a></li>
         <li><a href="articles.html" id="nav-articles" data-en="Articles" data-ar="المقالات والمشاركات" data-fr="Articles">Articles</a></li>
         <li><a href="#contact" id="nav-contact" data-en="Contact" data-ar="تواصل" data-fr="Contact">Contact</a></li>
@@ -253,68 +242,6 @@
           </span>
         </a>
       </div>
-    </div>
-  </section>
-
-  <!-- ===== NEWS ENTRY (choose a sector) ===== -->
-  <section class="news-entry" aria-labelledby="news-entry-title">
-    <div class="container">
-      <h2 class="news-entry-title" id="news-entry-title" data-en="News" data-ar="الأخبار" data-fr="Actualités">News</h2>
-      <p class="news-entry-sub" data-en="Pick a sector and read the latest items from the platform." data-ar="اختار القطاع واقرا أحدث الأخبار من المنصة." data-fr="Choisissez un secteur et lisez les derniers articles de la plateforme.">Pick a sector and read the latest items from the platform.</p>
-      <div class="news-entry-actions">
-        <a class="news-entry-btn cyber" href="news.html?sector=cyber" data-en="Cybersecurity" data-ar="الأمن السيبراني" data-fr="Cybersécurité">Cybersecurity</a>
-        <a class="news-entry-btn tech" href="news.html?sector=tech" data-en="Technology" data-ar="التقنية" data-fr="Technologie">Technology</a>
-        <a class="news-entry-btn ai" href="news.html?sector=ai" data-en="AI" data-ar="الذكاء الاصطناعي" data-fr="IA">AI</a>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===== LIVE INTELLIGENCE BAND ===== -->
-  <section class="live-band" id="live-band" aria-label="Live news feed">
-    <div class="live-band-inner">
-      <div class="live-head">
-        <div class="live-head-left">
-          <span class="live-dot" aria-hidden="true"></span>
-          <span class="live-title" data-en="Live intelligence" data-ar="النبض الحيّ" data-fr="Veille en direct">Live intelligence</span>
-        </div>
-        <div class="live-head-right">
-          <span class="wx-chip" id="wx-chip" hidden></span>
-          <div class="follow-cta">
-            <button class="follow-btn" id="follow-btn" type="button"><span class="fb-bell" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg></span><span data-en="Follow the news" data-ar="تابع الأخبار" data-fr="Suivre l'actualité">Follow the news</span></button>
-            <!-- what Follow gives, said in the page itself so nobody has to ask the
-                 assistant: what arrives, that it costs nothing, and how to stop.
-                 No delivery frequency and no WhatsApp promise: neither is settled. -->
-            <p class="follow-note" id="follow-note" data-en="Free. Dr. Ramy's summary of the AI and cyber news, by email. Stop any time." data-ar="مجاني. ملخص د. رامي لأخبار الذكاء الاصطناعي والأمن السيبراني على بريدك الإلكتروني. وتوقف وقت ما تحب." data-fr="Gratuit. Le résumé du Dr Ramy sur l'actualité IA et cybersécurité, par e-mail. Vous arrêtez quand vous voulez.">Free. Dr. Ramy's summary of the AI and cyber news, by email. Stop any time.</p>
-          </div>
-          <a class="live-more" href="news.html" data-en="All news →" data-ar="كل الأخبار ←" data-fr="Toutes les actualités →">All news →</a>
-          <a class="live-more" href="gallery.html" data-en="Gallery →" data-ar="المعرض ←" data-fr="Galerie →">Gallery →</a>
-        </div>
-      </div>
-
-      <!-- the primary choice: which part of the world the band follows.
-           Above the three sector rows, two colours, breathing until he picks
-           one; picking settles it and the sector rows keep working inside it. -->
-      <div class="band-region" id="band-region" role="group" aria-label="Region">
-        <button class="band-region-btn is-global" data-region="global" aria-pressed="false" type="button"><span data-en="Global" data-ar="عالمي" data-fr="Mondial">Global</span></button>
-        <button class="band-region-btn is-mena" data-region="mena" aria-pressed="false" type="button"><span data-en="MENA" data-ar="الشرق الأوسط" data-fr="MENA">MENA</span></button>
-      </div>
-
-      <div class="ticker-row" data-sector="ai" hidden>
-        <a class="ticker-label" href="news.html?sector=ai" aria-label="Open the AI news list"><span class="tl-icon" aria-hidden="true">🤖</span>AI</a>
-        <div class="ticker-viewport"><div class="ticker-track"></div></div>
-      </div>
-
-      <div class="ticker-row" data-sector="cyber" hidden>
-        <a class="ticker-label" href="news.html?sector=cyber" aria-label="Open the cybersecurity news list"><span class="tl-icon" aria-hidden="true">🛡️</span>CYBER</a>
-        <div class="ticker-viewport"><div class="ticker-track"></div></div>
-      </div>
-
-      <div class="ticker-row" data-sector="tech" hidden>
-        <a class="ticker-label" href="news.html?sector=tech" aria-label="Open the technology news list"><span class="tl-icon" aria-hidden="true">💻</span>TECH</a>
-        <div class="ticker-viewport"><div class="ticker-track"></div></div>
-      </div>
-
-      <div class="live-stats" id="live-stats" hidden></div>
     </div>
   </section>
 
@@ -548,7 +475,6 @@
             <li><a href="experience.html" id="fl-experience">Career</a></li>
             <li><a href="certifications.html" id="fl-certs">Certifications</a></li>
             <li><a href="portfolio.html" id="fl-portfolio">Portfolio</a></li>
-            <li><a href="news.html" data-en="News" data-ar="أخبار" data-fr="Actualités">News</a></li>
             <li><a href="gallery.html" data-en="Gallery" data-ar="المعرض" data-fr="Galerie">Gallery</a></li>
             <li><a href="#contact" id="fl-contact">Contact</a></li>
           </ul>
@@ -570,22 +496,7 @@
 
   <!-- ===== WHATSAPP FLOAT ===== -->
   <div class="float-dock">
-  <a class="entry-float" id="entry-float" href="index.html" aria-label="Back to the entry page" title="Entry page">&#8592;</a>
-  <!-- ===== NEWS: three-choice sector menu ===== -->
-  <div class="news-fab" id="news-fab">
-    <button type="button" class="news-float" id="news-float" aria-expanded="false" aria-controls="news-menu" aria-haspopup="true">
-      <svg class="nf-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 17.5l5.5-5.5 3.5 3.5L21 6"/><path d="M15.2 6H21v5.8"/></svg><span class="nf-label" data-en="Top News" data-ar="توب نيوز" data-fr="À la une">Top News</span>
-    </button>
-    <div class="news-menu" id="news-menu" role="menu" aria-label="News sectors" hidden>
-      <div class="news-menu-head">
-        <span class="news-menu-title" data-en="Top News" data-ar="توب نيوز" data-fr="À la une">Top News</span>
-        <button type="button" class="news-menu-close" id="news-menu-close" aria-label="Close news menu">✕</button>
-      </div>
-      <a class="news-menu-item nm-cyber" role="menuitem" href="news.html?sector=cyber"><span class="nm-dot" aria-hidden="true"></span><span data-en="Cybersecurity" data-ar="الأمن السيبراني" data-fr="Cybersécurité">Cybersecurity</span></a>
-      <a class="news-menu-item nm-ai" role="menuitem" href="news.html?sector=ai"><span class="nm-dot" aria-hidden="true"></span><span data-en="AI" data-ar="الذكاء الاصطناعي" data-fr="IA">AI</span></a>
-      <a class="news-menu-item nm-tech" role="menuitem" href="news.html?sector=tech"><span class="nm-dot" aria-hidden="true"></span><span data-en="Technology" data-ar="التكنولوجيا" data-fr="Technologie">Technology</span></a>
-    </div>
-  </div>
+  <a class="entry-float" id="entry-float" href="index.html" aria-label="Back" title="Back">&#8592;</a>
 
 
   </div><!-- /.float-dock -->
@@ -625,11 +536,8 @@
   <script src="hero-net.js" defer></script>
   <script src="script.js" defer></script>
   <script src="site-data.js" defer></script>
-  <script src="follow-submit.js" defer></script>
   <script src="about-reels.js" defer></script>
-  <script src="follow-nav.js" defer></script>
   <script src="contact-panel.js" defer></script>
-  <script src="feeds.js" defer></script>
   <script src="dock.js" defer></script>
   <script>
   /* the compact face in the top bar: same clip, held still under reduced motion */
@@ -716,53 +624,6 @@
   <img class="lightbox-img" id="lightbox-img" alt="Dr. Ramy Yousry"/>
 </div>
 
-
-<!-- ===== NEWS ITEM CARD (opens from the ticker) — design from his Drive template ===== -->
-<div class="news-modal" id="news-modal" hidden aria-hidden="true">
-  <div class="news-box" role="dialog" aria-modal="true" aria-labelledby="news-card-title">
-    <span class="nc-edge" aria-hidden="true"></span>
-    <button class="news-close" id="news-close" type="button" aria-label="Close">&times;</button>
-    <div class="nc-top">
-      <span class="nc-shield" aria-hidden="true">RV</span>
-      <span class="nc-urgent" id="news-card-urgent" hidden data-en="TOP STORY" data-ar="خبر مهم" data-fr="À LA UNE">TOP STORY</span>
-    </div>
-    <div class="nc-body">
-      <div class="nc-media" id="news-card-media"><span data-en="story image" data-ar="صورة الخبر" data-fr="image de l’article">story image</span></div>
-      <div class="nc-side">
-        <div class="nc-cyan nc-sector" id="news-card-sector">AI</div>
-        <h3 class="nc-cyan nc-head" id="news-card-title"></h3>
-        <div class="nc-cyan nc-src" id="news-card-source"></div>
-      </div>
-    </div>
-    <div class="nc-gold" id="news-card-note" hidden></div>
-    <div class="nc-red" id="news-card-imp"></div>
-    <div class="nc-foot">
-      <span class="nc-bars" aria-hidden="true">////</span>
-      <span class="nc-handle">@dr_ramy_yousry</span>
-      <span class="nc-name" data-ar="د. رامي يسري">Dr. Ramy Yousry</span>
-    </div>
-    <div class="news-card-actions">
-      <a class="news-open" id="news-card-open" href="#" target="_blank" rel="noopener" data-en="Open the original article" data-ar="افتح الخبر الأصلي" data-fr="Ouvrir l’article d’origine">Open the original article</a>
-      <button class="follow-btn" id="news-card-follow" type="button"><span class="fb-bell" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg></span><span data-en="Get the PDF brief" data-ar="خد ملخص الـ PDF" data-fr="Recevoir la note PDF">Get the PDF brief</span></button>
-    </div>
-  </div>
-</div>
-
-<!-- ===== FOLLOW THE NEWS ===== -->
-<div class="follow-modal" id="follow-modal" hidden aria-hidden="true">
-  <div class="follow-box" role="dialog" aria-modal="true" aria-labelledby="follow-title">
-    <button class="follow-close" id="follow-close" type="button" aria-label="Close">&times;</button>
-    <h3 id="follow-title" data-en="Follow the news" data-ar="تابع الأخبار" data-fr="Suivre l’actualité">Follow the news</h3>
-    <p class="follow-sub" data-en="Leave your email and we will send you the visual PDF brief from Dr. Ramy's platform." data-ar="سيب إيميلك ونبعتلك ملخص الـ PDF من منصة د. رامي." data-fr="Laissez votre e-mail et nous vous enverrons la synthèse PDF visuelle de la plateforme du Dr Ramy.">Leave your email and we will send you the visual PDF brief from Dr. Ramy's platform.</p>
-    <form id="follow-form">
-      <div class="fp-hp" aria-hidden="true"><label for="follow-website">Website</label><input id="follow-website" name="website" type="text" tabindex="-1" autocomplete="off"/></div>
-      <input type="text" id="follow-name" name="Name" placeholder="Your name" autocomplete="name"/>
-      <input type="email" id="follow-email" name="Email" placeholder="Your email" autocomplete="email" required/>
-      <button type="submit" class="follow-submit" data-en="Ask to follow" data-ar="اطلب المتابعة" data-fr="Demander à suivre">Ask to follow</button>
-    </form>
-    <div class="follow-msg" id="follow-msg" hidden></div>
-  </div>
-</div>
 
 <script>
 /* hero background: poster first, clip only after the page is interactive */

@@ -126,7 +126,10 @@
 
   function build() {
     var nav = document.querySelector('.nav-container');
-    if (nav && !document.getElementById('nav-follow')) {
+    /* the personal page carries no news, so it carries no follow-the-news
+       control either; the styles still go in so the navbar keeps its spacing */
+    var noNews = !!(document.body && document.body.hasAttribute('data-no-news'));
+    if (nav && !document.getElementById('nav-follow') && !noNews) {
       var b = document.createElement('button');
       b.className = 'nav-follow';
       b.id = 'nav-follow';
@@ -142,7 +145,7 @@
       if (lg && lg.nextSibling) nav.insertBefore(b, lg.nextSibling);
       else nav.insertBefore(b, nav.firstChild);
     }
-    if (!document.getElementById('follow-pop')) {
+    if (!document.getElementById('follow-pop') && !noNews) {
       var holder = document.createElement('div');
       holder.innerHTML = PANEL;
       document.body.appendChild(holder.firstChild);

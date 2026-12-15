@@ -144,7 +144,72 @@
   var SCRIPT = [0, 10000, 20000];   /* the welcome sequence, ms from landing */
   var seqStart = 0, due = 0, engaged = false;
 
+  /* Where he settles: beside the assistant's own face and above the Top News
+     label, on a phone and on a desktop alike. His feet stay clear of the pill
+     below him and his box stays clear of the assistant button beside him. */
+  function restPoint(vw) {
+    var ai = box(el('#ai-chat-btn'));
+    if (!ai || !ai.width) return null;
+    var pill = box(el('#news-float'));
+    var y = ai.bottom - 2;
+    if (pill && pill.width) y = Math.min(y, pill.top - 6);
+    return { x: ai.left - (vw <= 768 ? 22 : 50), y: y };
+  }
+
   /* --------------------------------------------------------------- layout */
+  /* On a wide screen the dock is display:contents and every button carries its
+     own place, so the row is worked out from the buttons themselves; on a
+     phone the bar is one box. Both helpers are only used when the page has no
+     news pill to measure. */
+  function dockRowUnion(dockEl) {
+    var spans = dockSpans(dockEl);
+    if (!spans.length) return null;
+    var row = { left: spans[0].left, right: spans[0].right, top: spans[0].top, bottom: spans[0].bottom };
+    for (var i = 1; i < spans.length; i++) {
+      row.left = Math.min(row.left, spans[i].left); row.right = Math.max(row.right, spans[i].right);
+      row.top = Math.min(row.top, spans[i].top); row.bottom = Math.max(row.bottom, spans[i].bottom);
+    }
+    return row;
+  }
+
+  /* each button's own box, so the layout can find the empty stretches */
+  function dockSpans(dockEl) {
+    var btns = dockEl.querySelectorAll('a, button');
+    var out = [], i, b;
+    for (i = 0; i < btns.length; i++) {
+      if (btns[i].id === 'ai-chat-btn') continue;
+      b = box(btns[i]);
+      if (!b || !b.width || !b.height) continue;
+      out.push({ left: b.left, right: b.right, top: b.top, bottom: b.bottom });
+    }
+    return out;
+  }
+
+  /* the bottom row of the dock as one box: the buttons sitting lowest on the
+     screen, from the top of the tallest of them to their shared bottom */
+  function dockPillBox(dockEl) {
+    var btns = dockEl.querySelectorAll('a, button');
+    var maxB = 0, minTop = 0, left = 0, right = 0, any = false, i, b;
+    for (i = 0; i < btns.length; i++) {
+      b = box(btns[i]);
+      if (!b || !b.width || !b.height) continue;
+      if (b.bottom > maxB) maxB = b.bottom;
+    }
+    for (i = 0; i < btns.length; i++) {
+      b = box(btns[i]);
+      if (!b || !b.width || !b.height) continue;
+      if (b.bottom < maxB - 4) continue;              /* the bottom row only */
+      if (!any) { minTop = b.top; left = b.left; right = b.right; any = true; }
+      else {
+        minTop = Math.min(minTop, b.top);
+        left = Math.min(left, b.left); right = Math.max(right, b.right);
+      }
+    }
+    if (!any) return null;
+    return { left: left, right: right, top: minTop, bottom: maxB,
+             width: right - left, height: maxB - minTop };
+  }
+
   function measure() {
     var vw = doc.documentElement.clientWidth;
     var vh = win.innerHeight;
@@ -158,7 +223,22 @@
                  pill: { left: 0, right: 0, top: vh, bottom: vh, width: 0, height: 0 },
                  wa: null, dockTop: vh, barTop: 0, row: null };
       }
-      return null;
+      /* The personal page keeps its dock but no longer carries the news pill,
+         and the pill used to be what told him where to stand: the dock's own
+         bottom row stands in for it, so he stands on that row's top edge
+         exactly as he did when the pill was there. */
+      var dockOnly = el('.float-dock');
+      if (!dockOnly) return null;
+      var dockPill = dockPillBox(dockOnly);
+      if (!dockPill) return null;
+      var waOnly = el('#whatsapp-float') || el('.whatsapp-float');
+      var waBox = waOnly ? box(waOnly) : null;
+      return { vw: vw, vh: vh, pill: dockPill,
+               wa: (waBox && waBox.width) ? waBox
+                 : { left: dockPill.left, right: dockPill.right, top: dockPill.top,
+                     bottom: dockPill.bottom, width: 1, height: dockPill.height },
+               dockTop: dockPill.top, barTop: 0, row: dockRowUnion(dockOnly),
+               spans: dockSpans(dockOnly), rest: restPoint(vw), small: vw <= 768 || vh <= 560 };
     }
 
     var P = box(pillEl);
@@ -192,7 +272,7 @@
     }
     /* the row of buttons along the bottom bar: on a phone that strip is the
        lane he walks, so its box is measured from the buttons themselves */
-    var row = null;
+    var row = null, spans = [];
     var dockRowEl = el('.float-dock');
     if (dockRowEl) {
       var btns = dockRowEl.querySelectorAll('a, button');
@@ -201,6 +281,7 @@
         if (btns[i].id === 'ai-chat-btn') continue;
         var rb = box(btns[i]);
         if (!rb || !rb.width || !rb.height) continue;
+        spans.push({ left: rb.left, right: rb.right });
         if (!row) row = { left: rb.left, right: rb.right, top: rb.top, bottom: rb.bottom };
         else {
           row.left = Math.min(row.left, rb.left);
@@ -211,7 +292,24 @@
       }
     }
     return { vw: vw, vh: vh, pill: P, wa: W, dockTop: dockTop, barTop: barTop, row: row,
-             small: vw <= 768 || vh <= 560 };
+             spans: spans, rest: restPoint(vw), small: vw <= 768 || vh <= 560 };
+  }
+
+  /* The widest empty stretch of the dock row. He stands there rather than on
+     the row's end, so no control ever sits under him and a tap meant for one
+     of them cannot land on him instead. */
+  function widestGap(spans, row) {
+    if (!row) return null;
+    var edges = (spans || []).slice().sort(function (a, b) { return a.left - b.left; });
+    var best = null, cursor = row.left, i, gap;
+    for (i = 0; i < edges.length; i++) {
+      gap = edges[i].left - cursor;
+      if (gap > 0 && (!best || gap > best.right - best.left)) best = { left: cursor, right: edges[i].left };
+      cursor = Math.max(cursor, edges[i].right);
+    }
+    gap = row.right - cursor;
+    if (gap > 0 && (!best || gap > best.right - best.left)) best = { left: cursor, right: row.right };
+    return best;
   }
 
   /* route in viewport pixels; a and b are [x, feetY] */
@@ -237,52 +335,23 @@
       return entry;
     }
 
-    /* He lives in the right-hand gutter with his feet on the dock's top edge.
-       On a phone that keeps him on the right at all times and off every card,
-       heading and line of text; on a wide screen the same rule puts him in the
-       empty strip beside the dock instead of walking across the page. */
-    var yFeet = g.dockTop;                          /* feet on the dock bar */
-    var xRest = g.vw - (g.small ? 34 : 66);         /* resting place: the right */
-    var xOut = Math.max(g.vw - (g.small ? 96 : 200), 60);
-
-    if (g.small && g.row && g.row.right - g.row.left > 80) {
-      /* On a phone he paces the bottom bar itself: the strip that carries the
-         WhatsApp, home, mail and Top News buttons. His layer lives inside that
-         bar, above its background and under its buttons, so he walks behind
-         them and shows between them: no button is covered and nothing on the
-         page is walked over. feetShift lines his drawn feet up with the row,
-         because the sprite carries transparent room around the drawing. */
-      var rowY = g.row.bottom - 6 + feetShift;
-      var rRest = g.row.right - 16;
-      var rOut = g.row.left + 12;
-      var pace = Math.max(2.6, Math.abs(rRest - rOut) / 78);
-      var bar = [
-        { mode: 'walk', dur: 1.4, a: [rRest, g.vh + 70], b: [rRest, rowY], lift: 0 },
-        { mode: 'idle', dur: 3.0, a: [rRest, rowY], b: [rRest, rowY], lift: 0 },
-        { mode: 'walk', dur: pace, a: [rRest, rowY], b: [rOut, rowY], lift: 0 },
-        { mode: 'idle', dur: 3.0, a: [rOut, rowY], b: [rOut, rowY], lift: 0 },
-        { mode: 'walk', dur: pace, a: [rOut, rowY], b: [rRest, rowY], lift: 0 },
-        { mode: 'idle', dur: CFG.rest, a: [rRest, rowY], b: [rRest, rowY], lift: 0 },
-        { mode: 'walk', dur: 1.4, a: [rRest, rowY], b: [g.vw + 40, rowY], lift: 0 }
-      ];
-      var bt = 0, bi;
-      for (bi = 0; bi < bar.length; bi++) {
-        bar[bi].t0 = bt;
-        bt += bar[bi].dur;
-        bar[bi].t1 = bt;
-      }
-      cycle = bt;
-      return bar;
-    }
+    /* Where he settles: beside the assistant's face and above the Top News
+       label, on a phone and on a desktop alike. He walks in at that height, in
+       front of the dock's icons rather than behind them, takes one short step
+       out and one back, and then stays there. */
+    var rest = g.rest || { x: g.vw - (g.small ? 34 : 66), y: g.dockTop };
+    var restX = Math.max(24, rest.x);
+    var restY = rest.y + feetShift;
+    var outX = Math.max(24, restX - (g.small ? 90 : 170));
+    var inFrom = g.vw + 60;
 
     var segs = [
-      { mode: 'walk', dur: 1.4, a: [xRest, g.vh + 70], b: [xRest, yFeet], lift: 0 },
-      { mode: 'idle', dur: CFG.stop, a: [xRest, yFeet], b: [xRest, yFeet], lift: 0 },
-      { mode: 'walk', dur: 1.8, a: [xRest, yFeet], b: [xOut, yFeet], lift: 0 },
-      { mode: 'idle', dur: CFG.stop, a: [xOut, yFeet], b: [xOut, yFeet], lift: 0 },
-      { mode: 'walk', dur: 1.8, a: [xOut, yFeet], b: [xRest, yFeet], lift: 0 },
-      { mode: 'idle', dur: CFG.rest, a: [xRest, yFeet], b: [xRest, yFeet], lift: 0 },
-      { mode: 'walk', dur: 1.4, a: [xRest, yFeet], b: [g.vw + 40, yFeet], lift: 0 }
+      { mode: 'walk', dur: 1.3, a: [inFrom, restY], b: [restX, restY], lift: 0 },
+      { mode: 'idle', dur: 2.6, a: [restX, restY], b: [restX, restY], lift: 0 },
+      { mode: 'walk', dur: 1.7, a: [restX, restY], b: [outX, restY], lift: 0 },
+      { mode: 'idle', dur: 1.8, a: [outX, restY], b: [outX, restY], lift: 0 },
+      { mode: 'walk', dur: 1.7, a: [outX, restY], b: [restX, restY], lift: 0 },
+      { mode: 'idle', dur: CFG.rest, a: [restX, restY], b: [restX, restY], lift: 0 }
     ];
     var t = 0, i;
     for (i = 0; i < segs.length; i++) {
@@ -518,6 +587,9 @@
 
   function speak() {
     if (reduced() || !running || !cur || engaged) return;
+    /* a page can ask him to keep quiet: on the RSS page his line would land on
+       the band, which is the page's own content */
+    if (doc.body && doc.body.hasAttribute('data-no-welcome')) return;
     if (panelOpen()) return;              /* never over something that is open */
     if (shot.visible) return;             /* one line at a time */
     var t = now();

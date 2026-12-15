@@ -410,6 +410,17 @@ window.__isArabicTitle = function (v) {
     });
   }
 
+  /* On the news page the band is the page's opening block, and its bloc row is
+     the page's only region control: the choice has to reach the list below as
+     well as the three rows, so one tap moves both views and the page never
+     carries two Global/MENA rows. */
+  function syncNewsRegion() {
+    if (!document.getElementById('news-list')) return;
+    newsState.regions = {};
+    if (bandRegion) newsState.regions[bandRegion] = true;
+    renderNews();
+  }
+
   function wireBandRegion() {
     var group = document.getElementById('band-region');
     if (!group || group.getAttribute('data-wired')) return;
@@ -419,6 +430,7 @@ window.__isArabicTitle = function (v) {
         var key = b.getAttribute('data-region');
         bandRegion = (bandRegion === key) ? null : key;   /* tap again to clear */
         bandPaint();
+        syncNewsRegion();
       });
     });
   }

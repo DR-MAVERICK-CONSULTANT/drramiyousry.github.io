@@ -16,7 +16,45 @@
   <link rel="stylesheet" href="images/flags.css"/>
   <link rel="stylesheet" href="dock.css"/>
   <link rel="stylesheet" href="mascot.css"/>
-</head><body class="ltr-mode feeds-page" data-title-en="News — Dr. Ramy Yousry" data-title-ar="الأخبار — د. رامي يسري" data-title-fr="Actualités — Dr. Ramy Yousry">
+  <style>
+    /* ===== PHONE: THE RSS PAGE OPENS WITH ITS OWN CONTROLS IN SIGHT =====
+       The band is this page's whole point, and on a phone the fixed dock takes
+       the bottom 111px and the news bar another 46. So on a narrow screen the
+       band's fine print goes, the head becomes one compact row and the hero
+       loses some air: the region row and the three sector rows then sit above
+       the dock when the page opens. The floating drawer tab goes too: it sat on
+       the sector labels, and this page already carries the same news. */
+    @media (max-width: 480px) {
+      .feeds-page .subpage-hero { padding-top: 2px; padding-bottom: 6px; }
+      .feeds-page .subpage-title { font-size: 1.45rem; margin: 2px 0 4px; }
+      .feeds-page .subpage-subtitle { font-size: .76rem; line-height: 1.45; margin-top: 2px; }
+      .live-band { padding: 8px 0 10px; }
+      .live-band-inner { gap: 7px; padding: 0 12px; }
+      .live-head { flex-wrap: nowrap; gap: 8px; align-items: center; }
+      .live-head-left { gap: 6px; }
+      .live-title { font-size: .62rem; letter-spacing: 1px; }
+      .live-head-right { gap: 8px; flex-wrap: nowrap; }
+      .live-band .follow-note, .live-band .wx-chip { display: none; }
+      .live-band .follow-btn { padding: 5px 9px; font-size: .68rem; }
+      .live-band .follow-btn .fb-bell { width: 12px; height: 12px; }
+      .live-band .live-more { font-size: .66rem; }
+      .band-region-btn { min-height: 34px; font-size: .78rem; }
+      .ticker-row { min-height: 38px; }
+      /* one headline per sector row, cut with an ellipsis inside the panel:
+         on a phone the scrolling strip put a second card outside the panel's
+         right edge and cut headlines mid-word, which reads as a broken box */
+      .ticker-row, .ticker-viewport { overflow: hidden; }
+      .ticker-track { display: block; width: 100%; transform: none !important; }
+      .ticker-track > .ticker-item:not(:first-child) { display: none; }
+      .ticker-item { display: flex; max-width: 100%; min-width: 0; overflow: hidden; padding: 0 12px; }
+      .ticker-item .ti-title { flex: 1 1 auto; min-width: 0; overflow: hidden;
+        text-overflow: ellipsis; white-space: nowrap; }
+      .ticker-item .ti-sep, .ticker-item .ti-src { display: none; }
+      .live-stats { display: none; }   /* the counts are a desktop nicety: on a phone they cost the list its first row */
+      #nd-tab { display: none; }
+    }
+  </style>
+</head><body class="ltr-mode feeds-page" data-no-welcome data-title-en="News — Dr. Ramy Yousry" data-title-ar="الأخبار — د. رامي يسري" data-title-fr="Actualités — Dr. Ramy Yousry">
   <div id="particles-container"></div>
   <canvas class="neural-canvas" id="neural-canvas"></canvas>
 
@@ -83,6 +121,54 @@
       <p class="subpage-subtitle" data-en="The latest AI and cybersecurity items collected by Dr. Ramy Yousry's intelligence platform, updated through the day. Every item opens its original source." data-ar="آخر أخبار الذكاء الاصطناعي والأمن السيبراني التي تجمعها منصة د. رامي يسري، وتُحدَّث على مدار اليوم. كل خبر يفتح مصدره الأصلي." data-fr="Les dernières actualités en intelligence artificielle et en cybersécurité, recueillies par la plateforme de veille du Dr Ramy Yousry et mises à jour tout au long de la journée. Chaque élément ouvre sa source d'origine.">The latest AI and cybersecurity items collected by Dr. Ramy Yousry's intelligence platform, updated through the day. Every item opens its original source.</p>
     </div>
 
+  <!-- ===== LIVE INTELLIGENCE BAND ===== -->
+  <section class="live-band" id="live-band" aria-label="Live news feed">
+    <div class="live-band-inner">
+      <div class="live-head">
+        <div class="live-head-left">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span class="live-title" data-en="Live intelligence" data-ar="النبض الحيّ" data-fr="Veille en direct">Live intelligence</span>
+        </div>
+        <div class="live-head-right">
+          <span class="wx-chip" id="wx-chip" hidden></span>
+          <div class="follow-cta">
+            <button class="follow-btn" id="follow-btn" type="button"><span class="fb-bell" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg></span><span data-en="Follow the news" data-ar="تابع الأخبار" data-fr="Suivre l'actualité">Follow the news</span></button>
+            <!-- what Follow gives, said in the page itself so nobody has to ask the
+                 assistant: what arrives, that it costs nothing, and how to stop.
+                 No delivery frequency and no WhatsApp promise: neither is settled. -->
+            <p class="follow-note" id="follow-note" data-en="Free. Dr. Ramy's summary of the AI and cyber news, by email. Stop any time." data-ar="مجاني. ملخص د. رامي لأخبار الذكاء الاصطناعي والأمن السيبراني على بريدك الإلكتروني. وتوقف وقت ما تحب." data-fr="Gratuit. Le résumé du Dr Ramy sur l'actualité IA et cybersécurité, par e-mail. Vous arrêtez quand vous voulez.">Free. Dr. Ramy's summary of the AI and cyber news, by email. Stop any time.</p>
+          </div>
+          <a class="live-more" href="gallery.html" data-en="Gallery →" data-ar="المعرض ←" data-fr="Galerie →">Gallery →</a>
+        </div>
+      </div>
+
+      <!-- the primary choice: which part of the world the band follows.
+           Above the three sector rows, two colours, breathing until he picks
+           one; picking settles it and the sector rows keep working inside it. -->
+      <div class="band-region" id="band-region" role="group" aria-label="Region">
+        <button class="band-region-btn is-global" data-region="global" aria-pressed="false" type="button"><span data-en="Global" data-ar="عالمي" data-fr="Mondial">Global</span></button>
+        <button class="band-region-btn is-mena" data-region="mena" aria-pressed="false" type="button"><span data-en="MENA" data-ar="الشرق الأوسط" data-fr="MENA">MENA</span></button>
+      </div>
+
+      <div class="ticker-row" data-sector="ai" hidden>
+        <a class="ticker-label" href="news.html?sector=ai" aria-label="Open the AI news list"><span class="tl-icon" aria-hidden="true">🤖</span>AI</a>
+        <div class="ticker-viewport"><div class="ticker-track"></div></div>
+      </div>
+
+      <div class="ticker-row" data-sector="cyber" hidden>
+        <a class="ticker-label" href="news.html?sector=cyber" aria-label="Open the cybersecurity news list"><span class="tl-icon" aria-hidden="true">🛡️</span>CYBER</a>
+        <div class="ticker-viewport"><div class="ticker-track"></div></div>
+      </div>
+
+      <div class="ticker-row" data-sector="tech" hidden>
+        <a class="ticker-label" href="news.html?sector=tech" aria-label="Open the technology news list"><span class="tl-icon" aria-hidden="true">💻</span>TECH</a>
+        <div class="ticker-viewport"><div class="ticker-track"></div></div>
+      </div>
+
+      <div class="live-stats" id="live-stats" hidden></div>
+    </div>
+  </section>
+
     <div class="news-summary" id="news-summary" hidden>
       <img id="ns-img" alt="Latest visual brief" hidden/>
       <div class="ns-src-block" id="ns-src" hidden>
@@ -104,10 +190,6 @@
       <button class="news-chip" data-filter="cyber" data-fr="Cybersécurité" data-en="Cybersecurity" data-ar="أمن سيبراني" type="button">Cybersecurity</button>
       <button class="news-chip" data-filter="tech" data-fr="Technologie" data-en="Technology" data-ar="التقنية" type="button">Technology</button>
       <button class="news-chip" data-filter="pdf" data-fr="Rapports" data-en="Reports" data-ar="تقارير" type="button">Reports</button>
-    </div>
-    <div class="news-region" id="news-region" role="group" aria-label="Region">
-      <button class="news-region-btn" data-region="global" aria-pressed="false" type="button"><span data-fr="Mondial" data-en="Global" data-ar="عالمي">Global</span></button>
-      <button class="news-region-btn" data-region="mena" aria-pressed="false" type="button"><span data-fr="Moyen-Orient" data-en="MENA" data-ar="الشرق الأوسط">MENA</span></button>
     </div>
 
     <div class="news-list" id="news-list">
