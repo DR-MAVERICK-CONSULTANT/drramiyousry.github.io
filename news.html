@@ -40,16 +40,12 @@
       .live-band .live-more { font-size: .66rem; }
       .band-region-btn { min-height: 34px; font-size: .78rem; }
       .ticker-row { min-height: 38px; }
-      /* one headline per sector row, cut with an ellipsis inside the panel:
-         on a phone the scrolling strip put a second card outside the panel's
-         right edge and cut headlines mid-word, which reads as a broken box */
+      /* the strip keeps running on a phone, inside the row: the row is the
+         clip, the track travels under it, and nothing of it reaches outside
+         the panel or widens the page */
       .ticker-row, .ticker-viewport { overflow: hidden; }
-      .ticker-track { display: block; width: 100%; transform: none !important; }
-      .ticker-track > .ticker-item:not(:first-child) { display: none; }
-      .ticker-item { display: flex; max-width: 100%; min-width: 0; overflow: hidden; padding: 0 12px; }
-      .ticker-item .ti-title { flex: 1 1 auto; min-width: 0; overflow: hidden;
-        text-overflow: ellipsis; white-space: nowrap; }
-      .ticker-item .ti-sep, .ticker-item .ti-src { display: none; }
+      .ticker-item { padding: 0 14px; }
+      .ticker-item .ti-src { font-size: 10.5px; }
       .live-stats { display: none; }   /* the counts are a desktop nicety: on a phone they cost the list its first row */
       #nd-tab { display: none; }
     }
@@ -253,5 +249,8 @@
   </script>
   <script src="dock.js" defer></script>
   <script src="mascot.js" defer></script>
+  <script src="tour.js" defer></script>
+  <script src="pwa.js" defer></script>
+  <p style="text-align:center;padding:18px 0 26px;font-size:.78rem"><a href="privacy.html" style="color:#7f93ab;text-decoration:none">Privacy</a></p>
 </body>
 </html>

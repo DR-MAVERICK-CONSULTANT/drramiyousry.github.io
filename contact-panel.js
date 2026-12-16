@@ -184,9 +184,12 @@
        same clamp runs again whenever the card's height changes (a long error
        line, a font arriving), so the panel can never end up half off screen. */
     fitToViewport(pop);
-    if (window.ResizeObserver && card && !card.__roFit) {
-      card.__roFit = new ResizeObserver(function () { fitToViewport(pop); });
-      card.__roFit.observe(card);
+    /* the card lives inside build(), so ask the panel for it instead of
+       reaching for a variable that is not in this scope */
+    var cardEl = pop.querySelector('.contact-card');
+    if (window.ResizeObserver && cardEl && !cardEl.__roFit) {
+      cardEl.__roFit = new ResizeObserver(function () { fitToViewport(pop); });
+      cardEl.__roFit.observe(cardEl);
     }
     var first = pop.querySelector('input, textarea');
     if (first) first.focus();

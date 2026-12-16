@@ -17,7 +17,7 @@
    walks behind them and can never cover one. Nothing here takes a click. */
 .mascot-stage {
   position: fixed;
-  z-index: 998;
+  z-index: 1300;
   pointer-events: none;
   contain: strict;
 }
@@ -25,7 +25,7 @@
    background, below its buttons, so he walks along it behind them */
 .mascot-stage.in-dock {
   position: absolute;
-  z-index: -1;
+  z-index: 1700;   /* in front of the bar's own buttons (1600), never behind them */
 }
 /* the bar is near-white in light mode and so is he, so he gets a shadow to
    keep his shape readable there */
@@ -43,7 +43,7 @@ body.light-mode .mascot-stage.in-dock .mascot-canvas {
   position: fixed;
   left: 0;
   top: 0;
-  z-index: 998;
+  z-index: 1301;
   max-width: 240px;
   padding: 11px 16px;
   border-radius: 14px;

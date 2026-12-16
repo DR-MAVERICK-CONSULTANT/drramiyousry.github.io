@@ -395,6 +395,13 @@ function initCounterAnimations() {
   const statsEl = document.querySelector('.hero-stats');
   if (!statsEl) return;
 
+  /* Every run is registered here, so a hidden tab, a closed page or a frozen
+     frame writes the exact number instead of leaving a half-counted one. */
+  const pending = [];
+  function flush() { pending.slice().forEach(fn => fn()); }
+  document.addEventListener('visibilitychange', function () { if (document.hidden) flush(); });
+  window.addEventListener('pagehide', flush);
+
   /* The real numbers live in the HTML so crawlers, link previews and
      no-JS visitors read them. The animation is an enhancement on top:
      read the target from the served text, keep it as the resting value,
@@ -411,22 +418,39 @@ function initCounterAnimations() {
       animated = true;
       counters.forEach(c => {
         const target = parseInt(c.getAttribute('data-target')) || 0;
-        animateNumber(c, target, 1800);
+        pending.push(animateNumber(c, target, 550));
       });
+      obs.disconnect();
     }
   }, { threshold: 0.5 });
   obs.observe(statsEl);
 }
 
+/* Counts up to the exact value in one short run, in half a second, so nobody
+   ever photographs a wrong number. It is timed off the clock rather than off a
+   step, so a slow frame cannot stretch it, and every way it can be cut short
+   (hidden tab, page closed, frozen frame, the safety timer) ends on the exact
+   target rather than on a rounded one. Returns its own finish function. */
 function animateNumber(el, target, duration) {
-  const step = target / (duration / 16);
-  let current = 0;
-  const timer = setInterval(() => {
-    current += step;
-    if (current >= target) { current = target; clearInterval(timer); }
-    el.textContent = Math.floor(current).toLocaleString('en-US');
-    if (current === target) el.textContent = target.toLocaleString('en-US');
-  }, 16);
+  let raf = 0, done = false, guard = 0;
+  const end = Date.now() + duration;
+  function finish() {
+    if (done) return;
+    done = true;
+    if (raf) cancelAnimationFrame(raf);
+    if (guard) clearTimeout(guard);
+    el.textContent = target.toLocaleString('en-US');
+  }
+  function frame() {
+    if (done) return;
+    const left = end - Date.now();
+    if (left <= 0) { finish(); return; }
+    el.textContent = Math.floor(target * (1 - left / duration)).toLocaleString('en-US');
+    raf = requestAnimationFrame(frame);
+  }
+  raf = requestAnimationFrame(frame);
+  guard = setTimeout(finish, duration + 200);
+  return finish;
 }
 
 function initScrollAnimations() {
@@ -475,6 +499,9 @@ function initForm() {
 
     const fd = new FormData(form);
     fd.append('action', 'contact');
+    /* the row must say which kind of message it is: the form carries a hidden
+       type=consult, so nothing here can overwrite it with a follow */
+    if (!fd.get('type')) fd.append('type', 'consult');
     /* the language the visitor is actually reading the page in, and the code
        they picked beside the number, both recorded with the request */
     fd.set('lang', l);

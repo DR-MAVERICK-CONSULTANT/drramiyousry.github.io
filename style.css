@@ -24,7 +24,10 @@
   --text-muted: rgba(232,244,253,0.45);
   --gradient-primary: linear-gradient(135deg, #00d4ff, #7b2fff);
   --gradient-card: linear-gradient(135deg, rgba(0,212,255,0.08), rgba(123,47,255,0.08));
-  --top-bar-height: 38px;
+  /* the strip sits under the notch on a phone: every screen that shows it
+     starts below the inset, and anything placed under the strip follows. */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --top-bar-height: calc(38px + var(--safe-top));
   --nav-height: 70px;
   --font-main: 'Cairo', 'Rajdhani', sans-serif;
   /* Orbitron is Latin-only: put an Arabic-capable face right behind it so an
@@ -61,6 +64,7 @@ img { max-width: 100%; display: block; }
   position: fixed;
   top: 0; left: 0; right: 0;
   height: var(--top-bar-height);
+  padding-top: var(--safe-top);
   background: rgba(2,8,18,0.97);
   border-bottom: 1px solid rgba(0,212,255,0.2);
   z-index: 1100;
@@ -443,6 +447,8 @@ img { max-width: 100%; display: block; }
   font-size: clamp(0.95rem, 2vw, 1.2rem);
   color: var(--text-secondary);
   font-weight: 500;
+  /* the two parts of the descriptor sit on their own lines */
+  white-space: pre-line;
 }
 
 .hero-subtitle { color: var(--text-muted); font-size: 0.9rem; }
@@ -2328,7 +2334,7 @@ html[dir="rtl"] .hero .hero-name { max-width: none; }
   inline-size: max-content; width: max-content; font-variant-numeric: tabular-nums;
   font-feature-settings: 'tnum' 1; }
 @media (max-width: 430px) {
-  .top-bar { padding: 0 10px; gap: 6px; }
+  .top-bar { padding: var(--safe-top) 10px 0; gap: 6px; }
   /* neither half may be squeezed below what it holds: that shrink is what cut
      the clock at the edge of the bar */
   .top-bar-left, .top-bar-right { gap: 5px; flex: 0 0 auto; min-width: auto; }
@@ -2497,3 +2503,12 @@ html[dir="rtl"] .hero-stats {
   font-variant-numeric: lining-nums tabular-nums;
 }
 html[dir="rtl"] body { font-variant-numeric: lining-nums; }
+
+/* Android draws the page under the phone's status bar and reports a zero top
+   inset, so the env value alone leaves the strip's own clock row sitting on
+   the phone's clock. A floor on touch devices is what actually clears it:
+   48px covers the tallest status bars in use, and the env value still wins
+   wherever the device reports a bigger one (a notched iPhone). */
+@media (pointer: coarse) {
+  :root { --safe-top: max(env(safe-area-inset-top, 0px), 48px); }
+}

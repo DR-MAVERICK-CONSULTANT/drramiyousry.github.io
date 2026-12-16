@@ -289,6 +289,22 @@
     return a;
   }
 
+  /* the strip shows pictures first too: the rows without one go to the end */
+  function hasImg(it) {
+    if (!it) return false;
+    var names = ['img', 'imageUrl', 'image', 'Image', 'Image URL', 'image_url', 'thumb', 'photo', 'media'];
+    for (var i = 0; i < names.length; i++) {
+      var v = it[names[i]];
+      if (typeof v === 'string' && /^(https?:)?\/\//i.test(v.trim())) return true;
+    }
+    return false;
+  }
+  function imageFirst(items) {
+    var a = [], b = [];
+    for (var i = 0; i < items.length; i++) (hasImg(items[i]) ? a : b).push(items[i]);
+    return a.concat(b);
+  }
+
   function render() {
     if (!ensureBar()) return;
     var ar = lang() === 'ar';
@@ -298,7 +314,7 @@
       var pick = items.filter(function (it) {
         return (window.__isArabicTitle ? window.__isArabicTitle(it.t) : false) === ar;
       });
-      lists[sec] = (pick.length >= 2 ? pick : items).slice(0, PER_SECTOR);
+      lists[sec] = imageFirst(pick.length >= 2 ? pick : items).slice(0, PER_SECTOR);
       if (lists[sec].length) any = true;
     });
     if (!any) {
@@ -397,9 +413,53 @@
     });
   }
 
+  /* A tap inside the dock row has to work even when something invisible sits
+     over the button: on his phone the three controls to the right of WhatsApp
+     were dead while the link at the far left still worked. This runs in the
+     capture phase, so it sees the tap before whatever is on top of it, and it
+     only steps in when the point is inside a dock button the tap did not
+     reach. A tap that does land on a button is left alone. */
+  function wireDockRow() {
+    var box = document.querySelector('.float-dock');
+    if (!box || box.getAttribute('data-row-wired')) return;
+    box.setAttribute('data-row-wired', '1');
+    var IDS = ['#whatsapp-float', '#home-float', '#contact-float', '#entry-float'];
+    var downX = 0, downY = 0, downAt = 0;
+    document.addEventListener('pointerdown', function (ev) {
+      downX = ev.clientX; downY = ev.clientY; downAt = Date.now();
+    }, true);
+    /* a phone does not send a click at all when the touch lands on something
+       lying over the button, so the tap is caught on pointerup instead */
+    document.addEventListener('pointerup', function (ev) { route(ev); }, true);
+    document.addEventListener('click', function (ev) { route(ev); }, true);
+    function route(ev) {
+      var t = ev.target;
+      if (t && t.closest && t.closest('.float-dock a, .float-dock button')) return;
+      if (!ev.clientX && !ev.clientY) return;
+      if (ev.type === 'pointerup') {
+        if (Math.abs(ev.clientX - downX) > 12 || Math.abs(ev.clientY - downY) > 12) return;
+        if (Date.now() - downAt > 900) return;
+      }
+      for (var i = 0; i < IDS.length; i++) {
+        var node = document.querySelector(IDS[i]);
+        if (!node) continue;
+        var r = node.getBoundingClientRect();
+        if (r.width < 2 || r.height < 2) continue;
+        if (ev.clientX >= r.left - 2 && ev.clientX <= r.right + 2 &&
+            ev.clientY >= r.top - 2 && ev.clientY <= r.bottom + 2) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          node.click();
+          return;
+        }
+      }
+    }
+  }
+
   function init() {
     dock();
     wireBack();
+    wireDockRow();
     if (!noNews()) {
       ensureBar();
       setTimeout(fetchOwn, 1500);

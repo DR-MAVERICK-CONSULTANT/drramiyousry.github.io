@@ -660,76 +660,72 @@
     return inkM;
   }
 
-  /* On a phone the hero fills the whole screen, so the bubble gets a band of
-     its own: the space between the calls to action and the social row, to the
-     left of the character. Nothing sits under it and both buttons stay whole.
-     On a wide screen there is room above his head and none of this is needed. */
-  function bubbleSlot(s) {
-    if (!geo.small) return null;
-    var cta = box(el('.hero-cta'));
-    var soc = box(el('.hero-socials'));
-    var top = (cta && cta.height) ? cta.bottom + 8 : 0;
-    var bottom = (soc && soc.height && soc.top > top) ? soc.top - 8 : 0;
-    if (!bottom) {
-      var nb = box(el('#news-float') || el('#news-fab'));
-      bottom = (nb && nb.height) ? nb.top - 8 : 0;
+  /* The controls the line must never sit on: the dock, the floats, the calls
+     to action and the social row. Page text is not in here on purpose - the
+     line has no pointer events, so it never blocks a tap, and holding it to
+     empty space would push it up into the middle of the page. */
+  var GUARDS = '#news-float, #news-fab, #whatsapp-float, .dock-item, .dock a, .dock button,' +
+               ' .ai-chat-btn, .chat-send, .entry-float, .home-float, .contact-float,' +
+               ' .hero-cta a, .hero-socials a, .social-link';
+  var guardCache = { at: 0, list: [] };
+  function shown(e) {
+    for (var n = e; n && n.nodeType === 1; n = n.parentNode) {
+      var cs = win.getComputedStyle(n);
+      if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) < 0.05) return false;
     }
-    if (!bottom || bottom - top < 30) return null;
-    var m = inkMetrics(s);
-    return { top: top, bottom: bottom,
-             right: m ? s.x - m.w / 2 - 10 : s.x - 44,
-             mid: m ? s.y + (m.top + m.bottom) / 2 : s.y - 90 };
+    return true;
+  }
+  function guardsNow() {
+    var t = Date.now();
+    if (t - guardCache.at < 400) return guardCache.list;
+    var list = [], nodes = doc.querySelectorAll(GUARDS);
+    for (var i = 0; i < nodes.length; i++) {
+      var e = nodes[i];
+      var r = box(e);
+      if (!r || r.width < 6 || r.height < 6) continue;
+      if (r.bottom < 0 || r.top > geo.vh) continue;
+      if (r.right < 0 || r.left > geo.vw) continue;
+      if (!shown(e)) continue;
+      list.push(r);
+    }
+    guardCache = { at: t, list: list };
+    return list;
   }
 
+  /* His line sits directly above his head on every screen size. On a phone
+     that keeps it down at the bottom with him instead of floating over the
+     middle of the page; if it would land on a dock button it steps aside
+     rather than climbing up over the page. */
   function placeBubble(s) {
     var bw = bub.offsetWidth, bh = bub.offsetHeight;
     if (!bw || !bh) return;
 
     var pad = 10;
-    var slot = bubbleSlot(s);
-    if (slot) {
-      /* a long line makes the box taller: shrink the type until it fits the
-         band rather than spilling onto the social row under it */
-      var fs = 12;
-      while (bh > slot.bottom - slot.top && fs > 9) {
-        fs -= 1;
-        bub.style.fontSize = fs + 'px';
-        bh = bub.offsetHeight;
-        bw = bub.offsetWidth;
-      }
-      var sleft = clamp(slot.right - bw, pad, Math.max(pad, geo.vw - bw - pad));
-      var stop = clamp(slot.bottom - bh, slot.top, Math.max(slot.top, slot.bottom - bh));
-      bub.classList.add('is-side');
-      bub.style.transform = 'translate3d(' + Math.round(sleft) + 'px,' + Math.round(stop) + 'px,0)';
-      bub.style.setProperty('--tail-y',
-        Math.round(clamp(slot.mid - stop, 12, Math.max(12, bh - 12))) + 'px');
-      return;
-    }
     bub.classList.remove('is-side');
 
     var left = clamp(s.x - bw / 2, pad, Math.max(pad, geo.vw - bw - pad));
     var top = bubbleAnchorY(s) - bh;
 
-    /* never sit on a dock button: lift clear, then step aside */
-    var guards = [box(el('#news-float') || el('#news-fab')), box(el('#whatsapp-float'))];
-    for (var i = 0; i < 4; i++) {
-      var hit = null;
+    /* never sit on a control: lift just clear of the topmost thing the line
+       would cover, and no further. On a phone the dock, the social row and
+       the calls to action are all down at the bottom with him, so this is
+       what keeps the line over empty space instead of over a button. */
+    var guards = guardsNow();
+    for (var i = 0; i < 6; i++) {
+      var minTop = Infinity;
       for (var j = 0; j < guards.length; j++) {
         var r = guards[j];
-        if (!r) continue;
         if (left < r.right + 6 && left + bw > r.left - 6 &&
-            top < r.bottom + 6 && top + bh > r.top - 6) { hit = r; break; }
+            top < r.bottom + 6 && top + bh > r.top - 6 && r.top < minTop) minTop = r.top;
       }
-      if (!hit) break;
-      top = hit.top - bh - 12;
+      if (minTop === Infinity) break;
+      top = minTop - bh - 8;
     }
-    if (top < pad) {
-      top = pad;
-      if (guards[0]) {
-        left = clamp(Math.min(left, guards[0].left - bw - 14), pad,
-                     Math.max(pad, geo.vw - bw - pad));
-      }
-    }
+    /* it stays at the bottom with him: if clearing everything would drag it up
+       the page, it stays put instead */
+    var lowest = bubbleAnchorY(s) - bh - 90;
+    if (top < lowest) top = lowest;
+    if (top < pad) top = pad;
 
     bub.style.transform = 'translate3d(' + Math.round(left) + 'px,' + Math.round(top) + 'px,0)';
     bub.style.setProperty('--tail-x', Math.round(clamp(s.x - left, 22, Math.max(22, bw - 22))) + 'px');
@@ -912,9 +908,11 @@
       if (tries++ < 40) { setTimeout(init, 250); return; }
       return;
     }
-    /* on the entry page there is no assistant panel to open, so he stays
-       out of the way of every click */
-    if (first.entry) CFG.clickOpensChat = false;
+    /* he only takes a click when there is something for it to open: a page
+       without an assistant panel leaves every click to the page under him */
+    if (!doc.getElementById('ai-chat-modal') && typeof win.openAIChat !== 'function') {
+      CFG.clickOpensChat = false;
+    }
     visitStart = now();
 
     stage = doc.createElement('div');

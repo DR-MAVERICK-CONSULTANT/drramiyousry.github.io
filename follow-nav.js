@@ -126,10 +126,10 @@
 
   function build() {
     var nav = document.querySelector('.nav-container');
-    /* the personal page carries no news, so it carries no follow-the-news
-       control either; the styles still go in so the navbar keeps its spacing */
-    var noNews = !!(document.body && document.body.hasAttribute('data-no-news'));
-    if (nav && !document.getElementById('nav-follow') && !noNews) {
+    /* the follow control follows the visitor, not the news bar: it is built on
+       every page, including the personal page, which carries data-no-news and
+       keeps only its news bar off (dock.js reads the same attribute). */
+    if (nav && !document.getElementById('nav-follow')) {
       var b = document.createElement('button');
       b.className = 'nav-follow';
       b.id = 'nav-follow';
@@ -145,7 +145,7 @@
       if (lg && lg.nextSibling) nav.insertBefore(b, lg.nextSibling);
       else nav.insertBefore(b, nav.firstChild);
     }
-    if (!document.getElementById('follow-pop') && !noNews) {
+    if (!document.getElementById('follow-pop')) {
       var holder = document.createElement('div');
       holder.innerHTML = PANEL;
       document.body.appendChild(holder.firstChild);
@@ -286,6 +286,16 @@
     /* a real success: the form gives way to a block that names the sector, says
        it can be changed by following again with the same email, closes itself
        in a few seconds and offers its own Close button */
+    /* the visitor has seen it worked: the panel closes itself a moment later
+       instead of sitting there open, which is what he reported on the phone */
+    var closeTimer = 0;
+    function scheduleClose() {
+      clearTimeout(closeTimer);
+      closeTimer = setTimeout(function () {
+        try { if (typeof close === 'function') close(); } catch (e) {}
+      }, 1800);
+    }
+
     function showSuccess(updated) {
       var name = sectorName(chosen);
       setStatus('', '');
@@ -301,6 +311,7 @@
       if (successLine) {
         successLine.textContent = msg('You chose: ' + name, 'القسم الذي اخترته: ' + name, 'Secteur choisi : ' + name);
       }
+      scheduleClose();
       if (successHint) {
         /* the digest goes to the email; the number is kept, not promised as a
            second delivery channel */
@@ -360,6 +371,15 @@
           'We could not send it just now. Check your connection and press the button again. Your details are still here.',
           'مش عارفين نبعت طلبك دلوقتي. اتأكد من النت وجرب تاني بالزرار اللي تحت، بياناتك لسه زي ما هي.',
           'Envoi impossible pour le moment. Vérifiez votre connexion et appuyez à nouveau : vos informations sont toujours là.'
+        );
+      },
+      /* the service answered and refused: do not blame the visitor's
+         connection for something the service said */
+      get rejected() {
+        return msg(
+          'We could not save your details just now. Try again in a moment.',
+          'مش قادرين نحفظ بياناتك دلوقتي. جرب تاني بعد لحظة.',
+          'Nous n\'avons pas pu enregistrer vos informations. Réessayez dans un instant.'
         );
       },
       get busy() {
@@ -469,7 +489,7 @@
         form.removeAttribute('aria-busy');
         setStatus('error', code === 'no_interests' ? MSG.noInterest
           : (code === 'invalid_email' || code === 'missing_email' ? MSG.bad
-          : (code === 'invalid_phone' || code === 'missing_phone' ? MSG.badPhone
+          : (code === 'invalid_phone' || code === 'missing_phone' ? (channel() === 'whatsapp' ? MSG.badPhone : MSG.rejected)
           : (code === 'busy' ? MSG.busy
           : (code === 'not_configured' || code === 'sheet_error' ? MSG.unavailable : MSG.fail)))));
         submit.disabled = false;

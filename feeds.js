@@ -627,6 +627,34 @@ var COUNTRY_NAMES = {
      fetched over https instead. If that host has no https, the original URL is
      tried once more before the card gives up and shows its sector tile. Links
      are not touched here: they keep going through safeUrl. */
+  /* The collector has shipped the picture under more than one name over the
+     months ("img" today, "imageUrl" in the Apps Script v6 plan, "image" and
+     "Image URL" in older payloads). One helper decides what the picture is, so
+     a rename upstream can never blank every card again. */
+  function pickImage(it) {
+    if (!it) return '';
+    var names = ['img', 'imageUrl', 'image', 'Image', 'Image URL', 'image_url', 'thumb', 'photo', 'media'];
+    for (var i = 0; i < names.length; i++) {
+      var v = it[names[i]];
+      if (typeof v === 'string' && /^(https?:)?\/\//i.test(v.trim())) return v.trim();
+    }
+    return '';
+  }
+  window.pickImage = pickImage;
+
+  /* A visitor should always meet pictures first: the rows that carry a real
+     image come before the ones that fall back to the sector tile, and the
+     date order is kept inside each group. Filtering, not sorting, so it is
+     stable by construction. */
+  function imageFirst(items) {
+    var withImg = [], without = [];
+    for (var i = 0; i < items.length; i++) {
+      (pickImage(items[i]) ? withImg : without).push(items[i]);
+    }
+    return withImg.concat(without);
+  }
+  window.imageFirst = imageFirst;
+
   function imgUrl(u) {
     if (!u) return '';
     return /^http:\/\//i.test(u) ? u.replace(/^http:/i, 'https:') : u;
@@ -652,6 +680,7 @@ var COUNTRY_NAMES = {
       if (newsState.filter === 'pdf') return it.k === 'pdf';
       return (it.s || 'ai') === newsState.filter;
     });
+    items = imageFirst(items);
     list.innerHTML = '';
 
     /* nothing to say until the feed has actually answered: before the first
@@ -714,7 +743,7 @@ var COUNTRY_NAMES = {
 
       var media = el('div', 'nc-media');
       var img = document.createElement('img');
-      var imgSrc = it.imageUrl || it.ImageUrl || it.image || it.img || it.thumb || '';
+      var imgSrc = pickImage(it);
       img.alt = '';
       img.loading = 'lazy';
       img.decoding = 'async';
@@ -753,6 +782,10 @@ var COUNTRY_NAMES = {
             ? '<path d="M13 2L4.5 13.5H11l-1 8.5L19.5 10H13l0-8z"/>'
             : '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8"/><circle cx="12" cy="12" r="3.2"/>';
         tile.appendChild(mark);
+        /* the sector says what kind of story this is, in the site's own tech
+           face, and the outlet sits small underneath it: a deliberate tile
+           rather than a missing picture with a name in it */
+        tile.appendChild(el('span', 'nc-tile-sector', sectorLabel));
         var srcName = it.src || hostOf(it.u) || '';
         if (srcName) tile.appendChild(el('span', 'nc-tile-src', srcName));
         media.appendChild(tile);
@@ -950,7 +983,7 @@ var COUNTRY_NAMES = {
       if (!box || !s.latest) return;
       var img = document.getElementById('ns-img');
       var blk = document.getElementById('ns-src');
-      var limg = s.latest.img;
+      var limg = pickImage(s.latest);
       if (img && limg && !(window.__isPortrait && window.__isPortrait(limg))) {
         img.onerror = function () {
           if (/^http:\/\//i.test(limg) && img.getAttribute('src') !== limg) { img.src = limg; return; }
@@ -1301,13 +1334,14 @@ document.addEventListener('DOMContentLoaded', function () {
         }
         return box;
       }
-      if (it.img && !(window.__isPortrait && window.__isPortrait(it.img))) {
+      var modalImg = pickImage(it);
+      if (modalImg && !(window.__isPortrait && window.__isPortrait(modalImg))) {
         var im = document.createElement('img');
         im.className = 'nc-media-img';
         im.alt = window.cleanTitle(it.t) || host || '';
         im.loading = 'lazy';
         im.onerror = function () { media.innerHTML = ''; media.appendChild(srcBlock()); };
-        im.src = imgUrl(it.img);
+        im.src = imgUrl(modalImg);
         media.appendChild(im);
       } else {
         media.appendChild(srcBlock());

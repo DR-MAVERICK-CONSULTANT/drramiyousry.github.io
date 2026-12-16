@@ -147,6 +147,19 @@
     flex: 0 0 auto; width: 9px; height: 9px; border-radius: 50%; background: #ff2d3f;
     box-shadow: 0 0 10px rgba(255,45,63,.95), 0 0 20px rgba(255,45,63,.6);
   }
+  /* the Social Listening row carries the same word in its own colour: green,
+     on the same blink rhythm as the red one on the news row */
+  .entry-row.sl .entry-live {
+    border-color: rgba(0,255,136,.45); color: #00ff88;
+    text-shadow: 0 0 14px rgba(0,255,136,.95);
+  }
+  .entry-row.sl .entry-live-dot {
+    background: #00ff88;
+    box-shadow: 0 0 10px rgba(0,255,136,.95), 0 0 20px rgba(0,255,136,.6);
+  }
+  .entry.is-picking .entry-row.sl.is-picked .entry-live {
+    background: rgba(3,30,24,.72); border-color: rgba(0,255,136,.85);
+  }
   .entry-dot {
     margin-inline-start: auto; flex: 0 0 auto; width: 12px; height: 12px; border-radius: 50%;
     background: #00ff88;
@@ -427,7 +440,7 @@
           <span class="entry-row-k"><span data-en="Social Listening" data-ar="الاستماع الاجتماعي" data-fr="Écoute sociale">Social Listening</span><span class="entry-row-tag" data-en="coming" data-ar="قريباً" data-fr="bientôt">coming</span></span>
           <span class="entry-row-s" data-en="Not ready yet" data-ar="لسه مش جاهز" data-fr="Pas encore disponible">Not ready yet</span>
         </span>
-        <span class="entry-dot" aria-hidden="true"></span>
+        <span class="entry-live sl-live" aria-hidden="true"><span class="entry-live-dot"></span>LIVE</span>
         <span class="entry-chev" aria-hidden="true">&#8250;</span>
       </a>
     </div>
@@ -440,6 +453,33 @@
       <span class="entry-enter" data-en="Enter the site" data-ar="ادخل الموقع" data-fr="Entrer sur le site">Enter the site</span>
     </a>
   </main>
+
+  <div class="ai-chat-modal" id="ai-chat-modal">
+    <div class="chat-header">
+      <div class="chat-avatar"><img src="images/orion-84.png" alt="" width="42" height="42" loading="lazy" decoding="async" onerror="this.style.display='none'"/></div>
+      <div class="chat-info">
+        <h4 id="ai-title">AI Assistant — Dr. Ramy</h4>
+        <span class="chat-status" id="ai-status">Online Now</span>
+      </div>
+      <button class="chat-close" id="chat-close" type="button" aria-label="Close the assistant"><span class="chat-close-x" aria-hidden="true">✕</span><span class="chat-close-txt" data-en="Close" data-ar="إغلاق" data-fr="Fermer">Close</span></button>
+    </div>
+    <div class="chat-messages" id="chat-messages">
+      <div class="chat-msg bot"><div class="msg-bubble" id="ai-welcome">Hello! I'm Dr. Ramy Yousry's AI Assistant. How can I help you today? 👋</div></div>
+      <div class="chat-msg bot"><div class="msg-bubble coming-soon" id="ai-coming">🚧 This feature is under development. Coming soon with advanced AI!</div></div>
+      <div class="chat-msg bot" id="ai-suggest-msg">
+        <div class="chat-suggest" id="ai-suggest"></div>
+      </div>
+    </div>
+    <div class="chat-input-area">
+      <input type="text" id="chat-input" placeholder="Write your message here..." disabled/>
+      <button class="chat-mic" id="chat-mic" type="button" aria-label="Speak your message" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="17" height="17" aria-hidden="true"><path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z"/><path d="M5 11a7 7 0 0 0 14 0"/><line x1="12" y1="18" x2="12" y2="21"/></svg>
+      </button>
+      <button class="chat-send" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      </button>
+    </div>
+  </div>
 
   <script src="i18n.js"></script>
   <script src="script.js"></script>
@@ -485,5 +525,7 @@
   })();
   </script>
 
+  <script src="tour.js" defer></script>
+  <script src="pwa.js" defer></script>
 </body>
 </html>

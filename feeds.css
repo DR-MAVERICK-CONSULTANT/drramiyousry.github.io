@@ -532,7 +532,16 @@ html[dir="rtl"] .news-region { direction: rtl; }
 .gate-msg.err { color: #ff6b6b; }
 
 /* ---------- responsive ---------- */
+/* the 64px fade is right on a wide band and wrong on a phone: at 390 the
+   ticker window is only 264px, so 128px of it was fade and the strip read
+   blank. Measured: readable core 136px of 264 (52%), text 8.7:1 dark /
+   13.4:1 light inside it, but 1.9:1 in the outer 20px. Narrowing the fade
+   to 30px gives back 204px of readable window and keeps the soft cut. */
 @media (max-width: 720px) {
+  .ticker-viewport {
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 30px, #000 calc(100% - 30px), transparent);
+            mask-image: linear-gradient(90deg, transparent, #000 30px, #000 calc(100% - 30px), transparent);
+  }
   .live-band { padding: 14px 0 20px; }
   .ticker-item { font-size: 12.5px; padding: 0 14px; max-width: none; }
   .ticker-label { padding: 0 10px; font-size: 10px; letter-spacing: 1px; }
@@ -1862,18 +1871,26 @@ body.light-mode .ticker-item .ti-sep { color: #9aa8b8; }
     radial-gradient(90% 90% at 26% 82%, rgba(0, 224, 138, 0.22), rgba(6, 16, 28, 0) 68%),
     linear-gradient(150deg, #061a16 0%, #04100f 100%);
 }
-.nc-tile-mark { width: 54px; height: 54px; display: block; opacity: 0.92; }
+.nc-tile-mark { width: 72px; height: 72px; display: block; opacity: 0.95; }
+.nc-tile-sector {
+  font-family: var(--font-tech); font-size: 0.66rem; letter-spacing: 0.22em;
+  text-transform: uppercase; color: #7f9ab2; margin-top: -4px;
+}
+.nc-tile-ai .nc-tile-sector { color: #6fd9f0; }
+.nc-tile-cyber .nc-tile-sector { color: #b49bff; }
+.nc-tile-tech .nc-tile-sector { color: #6fe0b4; }
 .nc-tile-ai .nc-tile-mark { color: #2fd4ef; filter: drop-shadow(0 0 12px rgba(47, 212, 239, 0.45)); }
 .nc-tile-cyber .nc-tile-mark { color: #9d7bff; filter: drop-shadow(0 0 12px rgba(123, 47, 255, 0.45)); }
 .nc-tile-tech .nc-tile-mark { color: #34e3a0; filter: drop-shadow(0 0 12px rgba(0, 224, 138, 0.42)); }
 .nc-tile-src {
   max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  font-size: 0.82rem; font-weight: 800; letter-spacing: 0.04em; color: #dcebf7;
+  font-size: 0.7rem; font-weight: 600; letter-spacing: 0.02em; color: #8fa7bb;
 }
 @media (max-width: 768px) {
-  .nc-tile { gap: 8px; padding: 12px; }
-  .nc-tile-mark { width: 44px; height: 44px; }
-  .nc-tile-src { font-size: 0.78rem; }
+  .nc-tile { gap: 7px; padding: 12px; }
+  .nc-tile-mark { width: 56px; height: 56px; }
+  .nc-tile-sector { font-size: 0.6rem; letter-spacing: 0.18em; }
+  .nc-tile-src { font-size: 0.66rem; }
 }
 
 /* =====================================================================
