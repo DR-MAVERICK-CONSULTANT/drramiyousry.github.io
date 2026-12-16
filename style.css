@@ -21,7 +21,8 @@
   --border-glow: rgba(0,212,255,0.6);
   --text-primary: #e8f4fd;
   --text-secondary: rgba(232,244,253,0.7);
-  --text-muted: rgba(232,244,253,0.45);
+  --text-muted-strong: rgba(232,244,253,0.58);
+  --text-muted: rgba(232,244,253,0.60);
   --gradient-primary: linear-gradient(135deg, #00d4ff, #7b2fff);
   --gradient-card: linear-gradient(135deg, rgba(0,212,255,0.08), rgba(123,47,255,0.08));
   /* the strip sits under the notch on a phone: every screen that shows it
@@ -286,6 +287,11 @@ img { max-width: 100%; display: block; }
   transition: var(--transition);
   letter-spacing: 0.5px;
 }
+
+/* the unselected language buttons sat at 4.15:1; lift them without touching
+   the selected one, which is black on the gradient pill */
+.lang-btn:not(.active) { color: rgba(232, 244, 253, 0.62); }
+body.light-mode .lang-btn:not(.active) { color: #4b5563; }
 
 .lang-btn:hover { color: var(--primary); }
 
@@ -1573,13 +1579,23 @@ body.light-mode {
   --bg-glass: rgba(255, 255, 255, 0.85);
   --text-primary: #111827;
   --text-secondary: #374151;
-  --text-muted: #6b7280;
+  --text-muted: #4f5966;
+  /* the cyan accent is a light-on-dark colour: on white it measured 1.7:1,
+     which is why tags, dates and links vanished in day mode. These two are
+     the same hues, darkened until the text clears 4.5:1 on the light bg. */
+  --primary: #0a6f8b;
+  --accent: #b8431a;
   --border: #e5e7eb;
   --border-hover: #d1d5db;
   background-color: var(--bg-main);
   color: var(--text-primary);
 }
 body.light-mode .hero { background: radial-gradient(ellipse at top, #e5e7eb 0%, #f0f2f5 60%); }
+/* the gold stat label was 1.4:1 on white */
+body.light-mode .stat-item .stat-label,
+body.light-mode .stat-item span { color: #4a5560; }
+body.light-mode .stat-label,
+body.light-mode .hero .stat-label { color: #46525e; }
 body.light-mode .section:nth-child(even) { background: rgba(0,0,0,0.02); }
 body.light-mode .navbar.scrolled { background: rgba(255, 255, 255, 0.95); box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05); }
 body.light-mode .top-bar { background: rgba(248,249,250,0.97); }
@@ -1779,7 +1795,10 @@ body.light-mode .hero .hero-subtitle { color: #6a8296; }
 body.light-mode .hero .hero-stats { background: rgba(255,255,255,.72); border-color: rgba(0,134,173,.2); }
 body.light-mode .hero .stat-num { color: #0b1a24; text-shadow: none; }
 body.light-mode .hero .stat-item > span:not(.stat-num):not(.stat-label) { color: #0086ad; }
-body.light-mode .hero .stat-label { color: #5c7386; }
+body.light-mode .hero .stat-label { color: #46525e; } /* was #5c7386: 4.49:1 on the light hero */
+/* the gold accent is a light-on-dark colour: 1.4:1 on white */
+body.light-mode .hero-stats .stat-item span,
+body.light-mode .hero-stats .stat-num + span { color: #7a5c00; }
 body.light-mode .hero .btn-secondary { background: rgba(255,255,255,.6); border-color: rgba(11,26,36,.2); color: #0b1a24; }
 
 @media (max-width: 767px) {
@@ -2512,3 +2531,49 @@ html[dir="rtl"] body { font-variant-numeric: lining-nums; }
 @media (pointer: coarse) {
   :root { --safe-top: max(env(safe-area-inset-top, 0px), 48px); }
 }
+
+/* ================================================================
+   LIGHT MODE — last word
+   Appended so it wins over every earlier rule: the hero stat labels
+   and their nested spans were the last text under 4.5:1 in day mode.
+   ================================================================ */
+body.light-mode .hero-stats .stat-label,
+body.light-mode .hero-stats .stat-label span,
+body.light-mode .hero-stats .stat-label * {
+  color: #46525e !important;
+}
+body.light-mode .floating-tag,
+body.light-mode .floating-tag span { color: #7a5c00 !important; }
+body.light-mode .nav-highlight,
+body.light-mode .nav-highlight span { color: #7a5c00 !important; }
+
+/* ================================================================
+   LIGHT MODE — icon-only controls
+   Text contrast was measured separately; these are the marks and the
+   control edges, which need 3:1 as UI components and were failing.
+   ================================================================ */
+body.light-mode #news-fab svg,
+body.light-mode #news-fab svg * { color: #1f2937 !important; fill: #1f2937; stroke: #1f2937; }
+body.light-mode .social-link { color: #1f2937; }
+body.light-mode .social-link svg { color: #1f2937; fill: currentColor; }
+body.light-mode .social-link.li-social { color: #0a66c2; }
+body.light-mode .social-link.li-social svg { color: #0a66c2; }
+/* control edges: 1.1–2.2:1 before, 3:1+ now */
+body.light-mode .chat-close,
+body.light-mode .chat-send,
+body.light-mode .chat-suggest-btn,
+body.light-mode .back-btn,
+body.light-mode .close-btn,
+body.light-mode .news-chip,
+body.light-mode .inside-tile,
+body.light-mode .port-card-action,
+body.light-mode .entry-theme,
+body.light-mode .ns-pdf,
+body.light-mode .hero-ask,
+body.light-mode .footer-li a,
+body.light-mode #home-float,
+body.light-mode #contact-float { border-color: #7c8698 !important; }
+body.light-mode .nav-highlight { border-color: #8a6d00 !important; }
+body.light-mode .social-link,
+body.light-mode .footer-li,
+body.light-mode #ns-pdf { border-color: #7c8698 !important; }

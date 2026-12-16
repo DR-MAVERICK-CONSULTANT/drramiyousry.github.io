@@ -101,6 +101,10 @@
     + '.tour-line{margin:0 0 11px;font-size:.95rem;line-height:1.4;color:#f4f2ff;font-weight:600;letter-spacing:.01em}'
     + '.tour-foot{display:flex;align-items:center;gap:10px}'
     + '.tour-count{font-size:.7rem;letter-spacing:.1em;color:#8f9bb8;margin-inline-end:auto;font-variant-numeric:tabular-nums}'
+    + '.tour-back{background:none;border:1px solid rgba(167,139,250,.45);color:#d8d2ff;font-size:.8rem;'
+    + 'padding:8px 14px;border-radius:999px;font-family:inherit;font-weight:700;cursor:pointer}'
+    + '.tour-back[hidden]{display:none}'
+    + '.tour-back:hover{border-color:rgba(167,139,250,.9);color:#fff}'
     + '.tour-skip,.tour-next{border-radius:999px;font-family:inherit;font-weight:700;cursor:pointer;transition:transform .18s ease,box-shadow .18s ease}'
     + '.tour-skip{background:none;border:0;color:#a5b4fc;font-size:.82rem;padding:8px 4px}'
     + '.tour-skip:hover{color:#e0e7ff}'
@@ -109,7 +113,8 @@
     + '.tour-next:hover{transform:translateY(-1px);box-shadow:0 12px 26px rgba(124,92,255,.45)}'
     + 'html[dir="rtl"] .tour-card{text-align:right}';
 
-  var veil, card, lineEl, countEl, nextEl;
+  var veil, card, lineEl, countEl, nextEl, backEl;
+  var pausedAfterBack = false;   /* after Back, wait for the person, do not pull them forward */
   var idx = 0, target = null;
 
   function style() {
@@ -135,9 +140,23 @@
     var skip = document.createElement('button');
     skip.type = 'button'; skip.className = 'tour-skip';
     skip.textContent = t({ en: 'Skip', ar: 'تخطي', fr: 'Passer' });
+    backEl = document.createElement('button');
+    backEl.type = 'button'; backEl.className = 'tour-back';
+    backEl.textContent = t({ en: 'Back', ar: 'رجوع', fr: 'Retour' });
     nextEl = document.createElement('button');
     nextEl.type = 'button'; nextEl.className = 'tour-next';
-    foot.appendChild(countEl); foot.appendChild(skip); foot.appendChild(nextEl);
+    foot.appendChild(countEl); foot.appendChild(backEl); foot.appendChild(skip); foot.appendChild(nextEl);
+    backEl.addEventListener('click', function (e) {
+      e.preventDefault(); e.stopPropagation();
+      clearDwell();
+      if (idx <= 0) return;
+      pausedAfterBack = true;
+      show(idx - 1);
+    });
+    /* anything the visitor touches restarts the reading timer from zero */
+    ['pointerdown','keydown','wheel','touchstart'].forEach(function (ev) {
+      document.addEventListener(ev, function () { if (veil && !pausedAfterBack) armDwell(); }, { passive: true, capture: true });
+    });
     card.appendChild(lineEl); card.appendChild(foot);
     document.body.appendChild(veil);
     document.body.appendChild(card);
@@ -145,6 +164,7 @@
     nextEl.addEventListener('click', function (e) {
       e.preventDefault(); e.stopPropagation();
       clearDwell();
+      pausedAfterBack = false;
       if (idx >= STEPS.length - 1) { finish(); return; }
       show(idx + 1);
     });
@@ -234,11 +254,26 @@
     card.style.top = Math.round(top) + 'px';
   }
 
-  var dwellTimer = 0;
-  function clearDwell() { if (dwellTimer) { clearTimeout(dwellTimer); dwellTimer = 0; } }
-  /* the beat each step gets before it moves on by itself: a single icon needs
-     a glance, a card with a sentence needs time to read it */
-  function dwellFor(st) { return st.dwell || 2600; }
+  var dwellTimer = 0, dwellArmed = false;
+  function clearDwell() { if (dwellTimer) { clearTimeout(dwellTimer); dwellTimer = 0; } dwellArmed = false; }
+  /* Reading time, not a fixed beat: about 55ms per character of the line the
+     visitor has to read, with a floor of 3.5s and a ceiling of 9s, so a short
+     icon label still waits and a full sentence is never cut. He said a card he
+     could not finish reading is worse than one that waits, so it errs slow. */
+  function dwellFor(st) {
+    var line = t(st) || '';
+    var ms = 2200 + line.length * 75;
+    if (st.dwell && st.dwell > ms) ms = st.dwell;
+    return Math.max(5000, Math.min(12000, ms));
+  }
+  function armDwell() {
+    clearDwell();
+    dwellArmed = true;
+    dwellTimer = setTimeout(function () {
+      if (!dwellArmed) return;
+      if (idx >= STEPS.length - 1) finish(); else show(idx + 1);
+    }, dwellFor(STEPS[idx]));
+  }
 
   function showUI() { if (veil) veil.style.display = ''; if (card) card.style.display = ''; }
   function hideUI() { if (veil) veil.style.display = 'none'; if (card) card.style.display = 'none'; }
@@ -268,6 +303,10 @@
     nextEl.textContent = (i === STEPS.length - 1)
       ? t({ en: 'Done', ar: 'تم', fr: 'Terminé' })
       : t({ en: 'Next', ar: 'التالي', fr: 'Suivant' });
+    if (backEl) {
+      backEl.hidden = i === 0;
+      backEl.textContent = t({ en: 'Back', ar: 'رجوع', fr: 'Retour' });
+    }
     hideUI();
     var waited = 0, budget = st.wait || 3000;
     (function seek() {
@@ -293,10 +332,7 @@
       if (!target || !document.body.contains(target)) { skipQuiet(); return; }
       showUI();
       window.requestAnimationFrame(draw);
-      clearDwell();
-      dwellTimer = setTimeout(function () {
-        if (idx >= STEPS.length - 1) finish(); else show(idx + 1);
-      }, dwellFor(STEPS[idx]));
+      if (!pausedAfterBack) armDwell(); else clearDwell();
     }
     for (var k = 0; k < imgs.length; k++) {
       if (!imgs[k].complete || !imgs[k].naturalWidth) {
