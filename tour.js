@@ -114,7 +114,6 @@
     + 'html[dir="rtl"] .tour-card{text-align:right}';
 
   var veil, card, lineEl, countEl, nextEl, backEl;
-  var pausedAfterBack = false;   /* after Back, wait for the person, do not pull them forward */
   var idx = 0, target = null;
 
   function style() {
@@ -133,8 +132,9 @@
     card = document.createElement('div');
     card.className = 'tour-card';
     card.setAttribute('role', 'dialog');
-    card.setAttribute('aria-live', 'polite');
+    card.tabIndex = -1;            /* focusable without a tab stop, no focus ring */
     lineEl = document.createElement('p'); lineEl.className = 'tour-line';
+    lineEl.setAttribute('aria-live', 'polite');
     var foot = document.createElement('div'); foot.className = 'tour-foot';
     countEl = document.createElement('span'); countEl.className = 'tour-count';
     var skip = document.createElement('button');
@@ -148,29 +148,26 @@
     foot.appendChild(countEl); foot.appendChild(backEl); foot.appendChild(skip); foot.appendChild(nextEl);
     backEl.addEventListener('click', function (e) {
       e.preventDefault(); e.stopPropagation();
-      clearDwell();
       if (idx <= 0) return;
-      pausedAfterBack = true;
       show(idx - 1);
-    });
-    /* anything the visitor touches restarts the reading timer from zero */
-    ['pointerdown','keydown','wheel','touchstart'].forEach(function (ev) {
-      document.addEventListener(ev, function () { if (veil && !pausedAfterBack) armDwell(); }, { passive: true, capture: true });
     });
     card.appendChild(lineEl); card.appendChild(foot);
     document.body.appendChild(veil);
     document.body.appendChild(card);
-    skip.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); clearDwell(); finish(); });
+    skip.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); finish(); });
     nextEl.addEventListener('click', function (e) {
       e.preventDefault(); e.stopPropagation();
-      clearDwell();
-      pausedAfterBack = false;
       if (idx >= STEPS.length - 1) { finish(); return; }
       show(idx + 1);
     });
     document.addEventListener('keydown', function (e) {
       if (!veil) return;
+      /* the tour never eats a keystroke meant for a field on the page */
+      var n = e.target;
+      var typing = n && (n.tagName === 'INPUT' || n.tagName === 'TEXTAREA' || n.tagName === 'SELECT' || n.isContentEditable);
+      if (typing) return;
       if (e.key === 'Escape') finish();
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); if (idx > 0) show(idx - 1); }
       else if (e.key === 'Enter' || e.key === 'ArrowRight') { e.preventDefault(); if (idx >= STEPS.length - 1) finish(); else show(idx + 1); }
     }, true);
     window.DRRTour = {
@@ -202,7 +199,6 @@
     if (veil && veil.parentNode) veil.parentNode.removeChild(veil);
     if (card && card.parentNode) card.parentNode.removeChild(card);
     veil = card = null;
-    clearDwell();
     replayPill();
   }
 
@@ -226,6 +222,8 @@
 
   function draw() {
     if (!target || !veil) return;
+    /* the thing being explained can leave the page under the tour's feet */
+    if (!document.body.contains(target)) { orphanStep(); return; }
     var r = target.getBoundingClientRect();
     var pad = 7;
     veil.style.left = Math.round(r.left - pad) + 'px';
@@ -254,35 +252,23 @@
     card.style.top = Math.round(top) + 'px';
   }
 
-  var dwellTimer = 0, dwellArmed = false;
-  function clearDwell() { if (dwellTimer) { clearTimeout(dwellTimer); dwellTimer = 0; } dwellArmed = false; }
-  /* Reading time, not a fixed beat: about 55ms per character of the line the
-     visitor has to read, with a floor of 3.5s and a ceiling of 9s, so a short
-     icon label still waits and a full sentence is never cut. He said a card he
-     could not finish reading is worse than one that waits, so it errs slow. */
-  function dwellFor(st) {
-    var line = t(st) || '';
-    var ms = 2200 + line.length * 75;
-    if (st.dwell && st.dwell > ms) ms = st.dwell;
-    return Math.max(5000, Math.min(12000, ms));
-  }
-  function armDwell() {
-    clearDwell();
-    dwellArmed = true;
-    dwellTimer = setTimeout(function () {
-      if (!dwellArmed) return;
-      if (idx >= STEPS.length - 1) finish(); else show(idx + 1);
-    }, dwellFor(STEPS[idx]));
-  }
+  /* Nothing here moves on its own. There is no timer: the card stays on screen
+     until the visitor presses Next, however long he takes to read it. */
 
   function showUI() { if (veil) veil.style.display = ''; if (card) card.style.display = ''; }
   function hideUI() { if (veil) veil.style.display = 'none'; if (card) card.style.display = 'none'; }
 
-  /* a step whose element never turns up is dropped, not thrown: the tour
-     moves on and never leaves a veil hanging over a page it cannot explain */
-  function skipQuiet() {
-    if (idx >= STEPS.length - 1) { finish(); return; }
-    show(idx + 1);
+  /* A step whose element never turns up used to push the tour forward by
+     itself. It no longer moves: the veil goes away, the card stays where the
+     visitor can read it and press Next or Back. */
+  function orphanStep() {
+    target = null;
+    if (!card) return;
+    showUI();
+    if (veil) veil.style.display = 'none';   /* after showUI, or it comes back */
+    var cw = card.offsetWidth, vh = window.innerHeight;
+    card.style.left = Math.round(Math.max(12, (window.innerWidth - cw) / 2)) + 'px';
+    card.style.top = Math.round(Math.max(12, vh - bottomReserve() - card.offsetHeight)) + 'px';
   }
 
   function show(i) {
@@ -316,7 +302,7 @@
       if (ready && st.ready) { try { ready = !!st.ready(); } catch (e) { ready = false; } }
       if (ready) { drawStep(el); return; }
       waited += 120;
-      if (waited > budget) { skipQuiet(); return; }
+      if (waited > budget) { orphanStep(); return; }
       setTimeout(seek, 120);
     })();
   }
@@ -329,10 +315,10 @@
     function begin() {
       if (began) return;
       began = true;
-      if (!target || !document.body.contains(target)) { skipQuiet(); return; }
+      if (!target || !document.body.contains(target)) { orphanStep(); return; }
       showUI();
       window.requestAnimationFrame(draw);
-      if (!pausedAfterBack) armDwell(); else clearDwell();
+      try { card.focus({ preventScroll: true }); } catch (e) { card.focus(); }
     }
     for (var k = 0; k < imgs.length; k++) {
       if (!imgs[k].complete || !imgs[k].naturalWidth) {
