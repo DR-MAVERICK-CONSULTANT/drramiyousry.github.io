@@ -8,7 +8,7 @@
    Nothing here touches the Apps Script endpoints: those stay network-only and
    the page falls back to the last snapshot it stored itself.
    ===================================================================== */
-var VERSION = 'drr-v11';
+var VERSION = 'drr-v12';
 var SHELL = VERSION + '-shell';
 
 var PRECACHE = [

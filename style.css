@@ -3438,3 +3438,9 @@ html.theme-light .theme-seg { background: rgba(15, 28, 46, .04); border-color: r
   .theme-select { max-width: 66px; min-width: 0; font-size: 0.68rem; padding-inline: 4px; }
   .navbar .nav-container { gap: 4px; }
 }
+
+/* the reaction row on the room page's news cards: the same component as the
+   news page, sitting at the end of that card's own foot (Dec 2026) */
+.cm-item-foot .ncc-rx { margin-inline-start: auto; }
+.cm-item-foot .ncc-rx-b { min-height: 34px; padding: 0 8px; }
+.cm-item-foot .ncc-rx-b svg { width: 15px; height: 15px; }

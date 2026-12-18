@@ -65,8 +65,12 @@
     return svg;
   }
 
+  /* The news page's card and the room page's card are the same card in two
+     coats: `.ncc` with `.ncc-hit` / `.ncc-foot`, and `.cm-item` with a title
+     link and a `.cm-item-foot`. The row is built here for both, from this one
+     component, so the room never gets a copy that drifts (his note, Dec 2026). */
   function keyOf(card) {
-    var hit = card.querySelector('.ncc-hit');
+    var hit = card.querySelector('.ncc-hit') || card.querySelector('.cm-item-title[href]');
     var u = hit ? hit.getAttribute('href') : '';
     if (!u || u === '#') {
       var a = card.querySelector('a[href]');
@@ -157,8 +161,12 @@
       row.appendChild(b);
       parts[type] = { btn: b, n: n, count: 0 };
     });
-    var foot = card.querySelector('.ncc-foot');
-    if (foot) {
+    var foot = card.querySelector('.ncc-foot') || card.querySelector('.cm-item-foot');
+    if (foot && card.classList.contains('cm-item')) {
+      /* the room card: the discuss button keeps its place and the row sits at
+         the end of the same line */
+      foot.appendChild(row);
+    } else if (foot) {
       /* the three sit beside «ناقش», and the two of them travel together: on
          a narrow card the pair moves to its own line, never the button alone */
       var dis = foot.querySelector('.ncc-discuss');
@@ -175,7 +183,7 @@
   }
 
   function scan() {
-    var cards = document.querySelectorAll('.ncc');
+    var cards = document.querySelectorAll('.ncc, #cm-news .cm-item');
     var made = [];
     Array.prototype.forEach.call(cards, function (c) {
       var r = build(c);
@@ -211,7 +219,7 @@
   new MutationObserver(retranslate).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
 
   function start() {
-    var list = document.getElementById('news-list') || document.body;
+    var list = document.getElementById('news-list') || document.getElementById('cm-news') || document.body;
     scan();
     new MutationObserver(scan).observe(list, { childList: true, subtree: true });
   }
