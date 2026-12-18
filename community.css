@@ -1459,3 +1459,22 @@ body.ds-page .ds-users-wrap { border-color: rgba(255, 255, 255, .16) !important;
   .ds-req-go { margin-top: 8px; }
   .ds-req-open { width: 100%; padding: 9px 12px; }
 }
+
+/* ===== no empty-state graphic may fill the screen (Dec 2026) ============
+   An inline SVG with no width/height inherits the container and rendered as a
+   huge white shape on the notifications page. Every icon inside a list, a note,
+   a state line or a panel is capped now; nothing in the site needs a bigger
+   icon than this in those places. */
+.cm-list svg, .cm-list img,
+.cm-note svg, .cm-note img,
+.cm-state svg, .cm-state img,
+.ntf-empty svg, .ntf-empty img,
+.ntf-list svg, .ntf-list img,
+.cm-panel > svg, .cm-panel > img {
+  width: auto; height: auto;
+  max-width: 96px; max-height: 96px;
+}
+/* the row marks stay small even if a stylesheet forgets them */
+.cm-notif svg, .cm-notif img, .ntf-item svg, .ntf-item img {
+  max-width: 34px; max-height: 34px;
+}

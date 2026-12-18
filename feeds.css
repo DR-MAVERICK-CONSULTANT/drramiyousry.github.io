@@ -2065,3 +2065,28 @@ body.light-mode .news-gallery-link { color: #00708c; border-color: rgba(0, 112, 
   .nav-follow { padding: 5px 9px 5px 7px; font-size: 0.7rem; }
   .nav-follow-bell { width: 13px; height: 13px; }
 }
+
+/* ===== the Follow beside the news block (Dec 2026) =====================
+   He asked for the one next to LIVE INTELLIGENCE back, without touching the
+   strip pill. It is built for this block: the band's own height, the band's
+   colours, and it opens the same Follow panel. */
+.band-follow {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 6px 12px; border-radius: 999px; cursor: pointer;
+  font: 700 0.76rem/1.2 var(--font-main, system-ui); letter-spacing: 0;
+  color: #d8ecff; background: rgba(0, 212, 255, 0.10);
+  border: 1px solid rgba(0, 212, 255, 0.35); white-space: nowrap;
+  transition: background .18s ease, border-color .18s ease, color .18s ease;
+}
+.band-follow:hover, .band-follow:focus-visible {
+  background: rgba(0, 212, 255, 0.2); border-color: rgba(0, 212, 255, 0.75); color: #fff;
+}
+.band-follow-bell { display: inline-flex; width: 14px; height: 14px; color: #00d4ff; }
+.band-follow-bell svg { width: 100%; height: 100%; display: block; }
+.band-follow-text { white-space: nowrap; }
+html.theme-light .band-follow { color: #06364a; background: rgba(0, 120, 170, 0.08); border-color: rgba(0, 120, 170, 0.3); }
+html.theme-light .band-follow-bell { color: #0a7fa8; }
+@media (max-width: 480px) {
+  .band-follow { padding: 5px 10px; font-size: 0.72rem; gap: 6px; }
+  .band-follow-text { font-size: 0.72rem; }
+}

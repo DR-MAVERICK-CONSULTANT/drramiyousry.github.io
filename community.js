@@ -677,12 +677,26 @@
 
   /* one notification row: who wrote, on which conversation, when, and the
      first line of what they said */
+  /* A row must never print an id or a URL fragment where a title belongs. The
+     backend sometimes falls back to the story's slug (his screenshot, Dec 2026:
+     «قبل 30 دقيقة · x92xo9ik»), so anything that looks like an id, a slug or an
+     address becomes the neutral label instead. */
+  CM.readable = function (v, fallbackKey) {
+    var s = String(v == null ? '' : v).trim();
+    var label = CM.t(fallbackKey || 'hub_activity');
+    if (!s) return label;
+    var looksUrl = /^(https?:\/\/|www\.)/i.test(s);
+    var looksSlug = !/\s/.test(s) && /^[A-Za-z0-9_-]{5,}$/.test(s) && !/^[A-Z][a-z]/.test(s);
+    var looksDomain = /^[A-Za-z0-9-]+\.[A-Za-z]{2,}(\/|$)/.test(s);
+    return (looksUrl || looksSlug || looksDomain) ? label : s;
+  };
+
   CM.notifItem = function (n, onOpen) {
     var row = CM.el('a', 'cm-notif' + (n.unread ? ' is-new' : ''));
     row.href = 'inbox.html#thread=' + encodeURIComponent(n.thread_id || '');
     row.appendChild(CM.el('span', 'cm-notif-dot'));
     var main = CM.el('span', 'cm-notif-main');
-    main.appendChild(CM.el('span', 'cm-notif-what', n.thread_subject || CM.t('hub_activity')));
+    main.appendChild(CM.el('span', 'cm-notif-what', CM.readable(n.thread_subject)));
     var sub = String(n.who || '');
     if (n.preview) sub += (sub ? ' · ' : '') + String(n.preview);
     main.appendChild(CM.el('span', 'cm-notif-sub', sub));

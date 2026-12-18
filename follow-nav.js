@@ -463,6 +463,17 @@
        panel, so the only way onto the list is the form that shows channel,
        time and consent */
     window.openFollowPanel = function () { if (pop.hidden) open(); };
+    /* the Follow beside the news block opens the same panel; the strip pill is
+       untouched (his note, Dec 2026) */
+    var bandBtn = document.getElementById('band-follow');
+    if (bandBtn && bandBtn.getAttribute('data-wired') !== '1') {
+      bandBtn.setAttribute('data-wired', '1');
+      bandBtn.addEventListener('click', function (ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        if (window.openFollowPanel) window.openFollowPanel();
+      });
+    }
     window.addEventListener('resize', function () { if (!pop.hidden) place(); });
     window.addEventListener('scroll', function () { if (!pop.hidden) place(); }, { passive: true });
 

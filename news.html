@@ -139,6 +139,13 @@
              navbar, once, and the gallery link closes the list (his note, Dec
              2026: «Gallery →» and «Follow the news» had no business here) -->
         <div class="live-head-right">
+          <!-- Follow belongs to this block, next to the live label (his note,
+               Dec 2026: the strip pill stays as it is, and the one beside the
+               news comes back). It opens the same panel, styled for the band. -->
+          <button class="band-follow" id="band-follow" type="button" aria-haspopup="dialog" aria-controls="follow-pop">
+            <span class="band-follow-bell" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 9a6 6 0 1 0-12 0c0 5-2 6-2 6h16s-2-1-2-6"/><path d="M10.3 20a2 2 0 0 0 3.4 0"/></svg></span>
+            <span class="band-follow-text" data-en="Follow the news" data-ar="تابع الأخبار" data-fr="Suivre l'actualité">تابع الأخبار</span>
+          </button>
           <span class="wx-chip" id="wx-chip" hidden></span>
         </div>
       </div>

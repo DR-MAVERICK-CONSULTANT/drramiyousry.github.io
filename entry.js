@@ -107,9 +107,22 @@
       method: 'POST', credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
       body: '{}'
-    }).then(function (r) { return r.ok ? r.json().catch(function () { return {}; }) : null; })
-      .then(function (d) {
-        if (!d) throw new Error('failed');
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (d) {
+        return { status: r.status, ok: r.ok, d: d || {} };
+      });
+    })
+      .then(function (res) {
+        /* POST /api/auth/logout, body {}, session cookie, no csrf.
+           A 400/401 «session_invalid» means there is no session left to end —
+           the browser already has nothing to sign out of, so the right answer
+           is to clear this device and say we are signed out, not to show an
+           error. He hit exactly that on v13 (Dec 2026): the menu said
+           «Could not sign out just now» while the same session also lost its
+           owner row, both because the API saw no valid session. */
+        var err = String((res.d && res.d.error) || '');
+        var gone = res.status === 400 || res.status === 401 || err === 'session_invalid';
+        if (!res.ok && !gone) throw new Error('failed');
         clearLocal();
         location.href = 'index.html';
       })
@@ -248,13 +261,37 @@
     }
   }
 
+  /* The dashboard is owner-only, so it answers 200 for the owner and 403/401
+     for everyone else: that is a second, independent way to know. It only ever
+     adds the row, never removes it, so a failing inbox call cannot hide the
+     dashboard from the owner. */
+  function ownerProbe() {
+    fetch('/api/owner/summary', { credentials: 'include' })
+      .then(function (r) {
+        if (r.status !== 200) return null;
+        return r.json().catch(function () { return null; });
+      })
+      .then(function (d) {
+        if (!d || d.ok === false) return;
+        if (!state.owner) {
+          state.owner = true;
+          state.signedIn = true;
+          paintLabel();
+        }
+      })
+      .catch(function () {});
+  }
+
   function who() {
     fetch('/api/inbox', { credentials: 'include' })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (d) {
-        if (!d) return;
+        if (!d) { return ownerProbe(); }
         state.signedIn = d.ok !== false;
         state.owner = d.is_owner === true;
+        /* the inbox route is the first answer, not the only one: an owner whose
+           inbox call fails must still find the dashboard in this menu */
+        if (!state.owner) ownerProbe();
         /* the chosen public name first: it is what the site shows everywhere
            (his note, Dec 2026), then the older fields */
         state.name = (d.user && (d.user.public_name || d.user.name || d.user.display_name || d.user.suggested_name)) || d.name || '';

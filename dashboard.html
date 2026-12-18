@@ -64,7 +64,8 @@
         <a href="#sec-requests">الاستشارات والطلبات</a>
         <a href="#sec-contact">التواصل</a>
         <a href="#sec-users">المستخدمون</a>
-        <a href="#sec-content">المحتوى</a>
+        <a href="#sec-publish">نشر في الغرف</a>
+        <a href="#sec-messages">المحتوى</a>
         <a href="#sec-activity">النشاط</a>
       </nav>
 
@@ -81,9 +82,9 @@
           <a class="ds-stat" href="#sec-contact" data-k="contact_requests"><span class="ds-stat-num">—</span><span class="ds-stat-sub">—</span><span class="ds-stat-label">طلبات تواصل</span></a>
           <a class="ds-stat" href="#sec-contact" data-k="distinct_contact_requesters"><span class="ds-stat-num">—</span><span class="ds-stat-sub">—</span><span class="ds-stat-label">أشخاص كلّموك</span></a>
           <a class="ds-stat" href="#sec-users" data-k="verified_users"><span class="ds-stat-num">—</span><span class="ds-stat-sub">—</span><span class="ds-stat-label">مستخدمون مؤكدون</span></a>
-          <a class="ds-stat" href="#sec-content" data-k="room_posts"><span class="ds-stat-num">—</span><span class="ds-stat-sub">—</span><span class="ds-stat-label">بوستات الغرف</span></a>
-          <a class="ds-stat" href="#sec-content" data-k="unread_inbox_messages"><span class="ds-stat-num">—</span><span class="ds-stat-sub">—</span><span class="ds-stat-label">رسايل غير مقروءة</span></a>
-          <a class="ds-stat" href="#sec-content" data-k="unread_notifications"><span class="ds-stat-num">—</span><span class="ds-stat-sub">—</span><span class="ds-stat-label">إشعارات غير مقروءة</span></a>
+          <a class="ds-stat" href="#sec-publish" data-k="room_posts"><span class="ds-stat-num">—</span><span class="ds-stat-sub">—</span><span class="ds-stat-label">بوستات الغرف</span></a>
+          <a class="ds-stat" href="#sec-messages" data-k="unread_inbox_messages"><span class="ds-stat-num">—</span><span class="ds-stat-sub">—</span><span class="ds-stat-label">رسايل غير مقروءة</span></a>
+          <a class="ds-stat" href="#sec-messages" data-k="unread_notifications"><span class="ds-stat-num">—</span><span class="ds-stat-sub">—</span><span class="ds-stat-label">إشعارات غير مقروءة</span></a>
         </div>
       </section>
 
@@ -169,12 +170,14 @@
 
       <!-- everything he already had, kept inside the dashboard so he never has
            to leave it for a number or a thread -->
-      <section class="cm-panel" id="sec-content">
+      <!-- نشر في الغرف: his daily action, so it is its own section and its own
+           nav entry, not something folded under «المحتوى» (his note, Dec 2026) -->
+      <section class="cm-panel" id="sec-publish">
         <div class="cm-panel-head">
-          <h2 class="cm-h2">المحتوى</h2>
+          <h2 class="cm-h2">نشر في الغرف</h2>
           <span class="fc-count" id="ds-news-count"></span>
         </div>
-        <p class="cm-note">الأخبار بسويتش الكوميونيتي، والرسايل، واللي في الكوميونيتي دلوقتي.</p>
+        <p class="cm-note">اختار الخبر، اختار الغرفة (ذكاء اصطناعي / أمن سيبراني / تكنولوجي)، واضغط «انشر في الغرفة». السويتش بيحط الخبر في الكوميونيتي أو بيشيله.</p>
         <div class="ds-metric" id="ds-metric"></div>
         <div class="fc-list" id="ds-news"></div>
       </section>

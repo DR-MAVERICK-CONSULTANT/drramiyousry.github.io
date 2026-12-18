@@ -25,6 +25,24 @@
   var openThread = null;
   var busy = false;
 
+  /* every write goes through these: a page whose markup is missing one id
+     must lose that one line, not the whole dashboard (his red bar, Dec 2026) */
+  function txt(id, value) {
+    var e = $(id);
+    if (e) e.textContent = value;
+    return e;
+  }
+
+  var lastFail = '';
+  function guard(name, fn) {
+    try { return fn(); }
+    catch (e) {
+      lastFail = name + ': ' + (e && e.message ? e.message : 'error');
+      if (window.console && console.warn) console.warn('[dashboard] ' + lastFail);
+      return null;
+    }
+  }
+
   function setState(text, kind) {
     if (!stateEl) return;
     if (!text) { stateEl.hidden = true; stateEl.textContent = ''; return; }
@@ -145,8 +163,7 @@
         tile.classList.add('is-na');
       }
     });
-    var src = $('ds-sum-src');
-    if (src) src.textContent = ok ? 'من السيرفر' : 'مش متاح دلوقتي';
+    txt('ds-sum-src', ok ? 'من السيرفر' : 'مش متاح دلوقتي');
     var msg = $('ds-sum-msg');
     if (msg) {
       if (ok) { msg.hidden = true; msg.textContent = ''; }
@@ -1052,8 +1069,7 @@
         USERS.loaded = true;
         usersMsg('');
         paintUsers();
-        var st = $('ds-stat-users');
-        if (st) st.textContent = String(USERS.total);
+        txt('ds-stat-users', String(USERS.total));
       })
       .catch(function (e) {
         var m = 'قائمة المستخدمين ماوصلتش.';
@@ -1163,12 +1179,14 @@
   }
 
   function paintAll() {
-    paintSummary();
-    paintNews();
-    paintNewsCount();
-    paintMessages();
-    paintThread();
-    paintCommunity();
+    /* one broken section must not blank the others: each painter reports its
+       own failure and the rest keep working */
+    guard('quick view', paintSummary);
+    guard('news', paintNews);
+    guard('news count', paintNewsCount);
+    guard('messages', paintMessages);
+    guard('thread', paintThread);
+    guard('community', paintCommunity);
   }
 
   function load() {
@@ -1186,11 +1204,11 @@
       }
       isOwner = true;
       bodyEl.hidden = false;
-      startActivity();
-      startUsers();
-      startNav();
-      loadSummary();
-      startRequests();
+      guard('activity', startActivity);
+      guard('users', startUsers);
+      guard('nav', startNav);
+      guard('summary', loadSummary);
+      guard('requests', startRequests);
       data.threads = d.threads || (d.inbox && d.inbox.threads) || [];
       return Promise.all([
         api('/api/notifications').then(function (r) { return r.ok ? r.data : null; }).catch(function () { return null; }),
@@ -1210,10 +1228,18 @@
         data.feed = out[3];
         setState('');
         paintAll();
-        paintFollowers();
+        guard('followers', paintFollowers);
       });
     }).catch(function (e) {
-      setState('تعذّر تحميل البيانات (' + (e && e.message ? e.message : 'خطأ') + ').', 'error');
+      /* say what actually failed: a status, a code, or the stage name — never a
+         bare TypeError from a missing element */
+      var why = '';
+      if (e && e.status) why = 'كود ' + e.status;
+      else if (e && e.message && /^http_/.test(e.message)) why = 'كود ' + e.message.slice(5);
+      else if (e && e.message) why = e.message;
+      else why = 'خطأ غير معروف';
+      if (lastFail) why += ' · ' + lastFail;
+      setState('تعذّر تحميل جزء من بيانات اللوحة (' + why + '). باقي الأقسام شغالة، وأي رقم ناقص مكتوب جنبه «غير متاح».', 'error');
     });
   }
 

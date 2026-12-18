@@ -229,6 +229,18 @@
     var l = lang();
     return l === 'ar' ? a.ar : (l === 'fr' ? a.fr : a.en);
   }
+  /* a title, never an id: the bell falls back to the story slug when the
+     backend has no headline, and a slug is not something to show a person */
+  function readableTitle(v) {
+    var s = String(v == null ? '' : v).trim();
+    if (!s) return '';
+    var looksUrl = /^(https?:\/\/|www\.)/i.test(s);
+    var looksSlug = !/\s/.test(s) && /^[A-Za-z0-9_-]{5,}$/.test(s) && !/^[A-Z][a-z]/.test(s);
+    var looksDomain = /^[A-Za-z0-9-]+\.[A-Za-z]{2,}(\/|$)/.test(s);
+    if (looksUrl || looksSlug || looksDomain) return t({ en: 'a story', ar: 'خبر', fr: 'une actualité' });
+    return s;
+  }
+
   function reactionMark(kind, rx) {
     if (kind !== 'react') return '';
     if (rx === 'love' || rx === 'heart' || rx === '❤') return '❤';
@@ -254,7 +266,7 @@
     var line = el('span', 'ntf-line');
 
     var actor = String(it.actor_name || '').trim();
-    var target = String(it.title || '').trim();
+    var target = readableTitle(it.title);
     if (actor) {
       line.appendChild(el('b', 'ntf-actor', actor));
       var act = el('span', 'ntf-act', ' ' + actText(it.kind) + ' ');
@@ -384,7 +396,10 @@
   dot.hidden = true;
   btn.appendChild(dot);
   wrap.appendChild(btn);
-  wrap.hidden = true;                 /* shown once we know there is a session */
+  /* the bell is on the page for everyone now, signed in or not (his note,
+     Dec 2026): a visitor who is not signed in still sees it, and tapping it
+     tells them what it is for instead of doing nothing */
+  wrap.hidden = false;
 
   var panel = el('div', 'ntf-panel');
   panel.hidden = true;
@@ -417,6 +432,13 @@
   head.appendChild(muteBtn);
   var list = el('div', 'ntf-list');
   var empty = el('div', 'ntf-empty');
+  var guestBox = el('div', 'ntf-guest');
+  guestBox.hidden = true;
+  var guestLine = el('p', 'ntf-guest-line');
+  var guestBtn = el('a', 'ntf-guest-btn');
+  guestBtn.href = 'login.html';
+  guestBox.appendChild(guestLine);
+  guestBox.appendChild(guestBtn);
   var foot = el('div', 'ntf-foot');
   var all = el('a', 'ntf-all');
   all.href = 'notifications.html';
@@ -425,6 +447,7 @@
   panel.appendChild(head);
   panel.appendChild(list);
   panel.appendChild(empty);
+  panel.appendChild(guestBox);
   panel.appendChild(foot);
 
   var unseen = 0;
@@ -480,6 +503,7 @@
     empty.textContent = t(S.empty);
     if (markAll) markAll.textContent = t({ en: 'Mark all as read', ar: 'تحديد الكل كمقروء', fr: 'Tout marquer comme lu' });
     if (all) all.textContent = t({ en: 'All notifications', ar: 'كل الإشعارات', fr: 'Toutes les notifications' });
+    if (isGuest) paintGuest();
     try { if (typeof paintMute === 'function') paintMute(); } catch (e) {}
   }
 
@@ -516,7 +540,7 @@
     panel.hidden = false;
     place();
     btn.setAttribute('aria-expanded', 'true');
-    seen();
+    if (!isGuest) seen();
   }
   window.addEventListener('resize', function () { if (!panel.hidden) place(); });
   function close() {
@@ -558,7 +582,11 @@
     fetch('/api/notify', { credentials: 'include' })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (d) {
-        if (!d) { paintList(null); paintAccount(null, signedIn); return; }
+        if (!d) {
+          if (!signedIn) paintGuest(); else paintList(null);
+          paintAccount(null, signedIn);
+          return;
+        }
         var total = Math.max(0, Number(d.total) || 0);
         if (lastTotal !== null && total > lastTotal) { chime(); pulse(); }
         lastTotal = total;
@@ -579,6 +607,34 @@
   }
 
   function show() { wrap.hidden = false; }
+
+  var isGuest = false;
+  /* a visitor who is not signed in: one plain line and the way in, never an
+     empty panel and never a spinner */
+  function paintGuest() {
+    isGuest = true;
+    wrap.hidden = false;
+    guestLine.textContent = t({
+      en: 'Sign in to see your notifications: replies, comments and messages, all in one place.',
+      ar: 'سجّل دخولك تشوف إشعاراتك: الردود والتعليقات والرسايل في مكان واحد.',
+      fr: 'Connectez-vous pour voir vos notifications : réponses, commentaires et messages.'
+    });
+    guestBtn.textContent = t({ en: 'Sign in', ar: 'دخول', fr: 'Se connecter' });
+    guestBox.hidden = false;
+    list.hidden = true;
+    empty.hidden = true;
+    if (foot) foot.hidden = true;
+    if (markAll) markAll.hidden = true;
+    unseen = 0;
+    paintDot();
+  }
+
+  function clearGuest() {
+    isGuest = false;
+    guestBox.hidden = true;
+    if (foot) foot.hidden = false;
+    if (markAll) markAll.hidden = false;
+  }
 
   function mount() {
     /* THE BELL LIVES IN THE STRIP, AT ITS START (Dec 2026, from his phone)
@@ -620,13 +676,13 @@
       })
       .then(function (d) {
         if (d && d.ok !== false) {
+          clearGuest();
           show();
           load(true);
           return;
         }
-        /* signed out: no bell, nothing to carry */
-        wrap.hidden = true;
-        panel.hidden = true;
+        /* signed out: the bell stays, the panel explains it */
+        paintGuest();
         var sec = document.getElementById('hub-notify');
         if (sec) sec.hidden = true;
       })

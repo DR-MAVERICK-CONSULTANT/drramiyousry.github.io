@@ -8,7 +8,7 @@
    Nothing here touches the Apps Script endpoints: those stay network-only and
    the page falls back to the last snapshot it stored itself.
    ===================================================================== */
-var VERSION = 'drr-v14';
+var VERSION = 'drr-v18';
 var SHELL = VERSION + '-shell';
 
 var PRECACHE = [
@@ -23,6 +23,7 @@ var PRECACHE = [
   './entry.js', './notify.js', './suggest.js', './theme.js', './likes.js', './room.js',
   './community.html', './discuss.html', './room.html',
   './books-data.js', './hero-net.js', './about-reels.js', './tour.js', './pwa.js', './sw.js',
+  './topnews.html', './topnews.js', './assistant.js', './community.css',
   './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png'
 ];
@@ -41,12 +42,31 @@ self.addEventListener('install', function (e) {
 self.addEventListener('activate', function (e) {
   e.waitUntil(
     caches.keys().then(function (keys) {
+      /* every cache that is not this version goes, whatever it was called:
+         that is what removes the old worker's copy of /api/inbox from a
+         device that already has one */
       return Promise.all(keys.map(function (k) {
-        if (k.indexOf(VERSION) !== 0) return caches.delete(k);
+        if (k.indexOf(VERSION) === 0) return null;
+        return caches.delete(k);
       }));
     }).then(function () { return self.clients.claim(); })
   );
 });
+
+/* PRIVATE ROUTES ARE NEVER CACHED (privacy fix, Dec 2026)
+   The API answers with the visitor's own state — /api/inbox, /api/notify,
+   /api/owner/*, /api/room, /api/likes — and the old worker treated those
+   same-origin GETs as ordinary assets and served them cache-first. On a shared
+   device that can show the previous account's data, and anywhere it shows a
+   state the server has already moved past. Every path under /api or /op now
+   leaves this worker untouched: the request goes to the network exactly as the
+   browser would send it, and nothing is written to a cache. */
+function isPrivate(url) {
+  if (url.origin !== self.location.origin) return false;
+  var p = url.pathname;
+  return p === '/api' || p.indexOf('/api/') === 0 ||
+         p === '/op' || p.indexOf('/op/') === 0;
+}
 
 function isPage(url) {
   return url.origin === self.location.origin &&
@@ -57,6 +77,9 @@ self.addEventListener('fetch', function (e) {
   var req = e.request;
   if (req.method !== 'GET') return;
   var url = new URL(req.url);
+
+  /* network-only, always: no cache read, no cache write, no respondWith */
+  if (isPrivate(url)) return;
 
   /* the Apps Script endpoints are never cached here: the page keeps its own
      last snapshot and says how old it is */
