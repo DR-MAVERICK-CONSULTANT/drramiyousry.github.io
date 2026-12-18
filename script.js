@@ -1095,23 +1095,57 @@ function initSubPage() {
   updateGoBackBtn();
 }
 
-function updateGoBackBtn() {
-  const backBtn = document.querySelector('.back-btn');
-  const closeBtn = document.querySelector('.close-btn');
-  if (backBtn) {
-    backBtn.addEventListener('click', e => {
-      e.preventDefault();
-      if (document.referrer && document.referrer.includes(location.hostname)) {
-        history.back();
-      } else {
-        location.href = 'home.html';
-      }
-    });
-  }
-  if (closeBtn) {
-    closeBtn.addEventListener('click', e => { e.preventDefault(); location.href = 'home.html'; });
-  }
+/* ---------- back and close: one rule for every page ----------
+   Back and the close X both return to the page the visitor actually came
+   from, using the browser's own history. When there is no earlier page on
+   this site (a direct link, a new tab), they go home. Nothing is special-
+   cased per page, so stepping back always walks the visitor's own trail and
+   ends at home instead of bouncing between two pages. */
+function drrCameFrom() {
+  try {
+    const ref = document.referrer || '';
+    if (!ref) return '';
+    const u = new URL(ref);
+    if (u.origin !== location.origin) return '';
+    const here = location.pathname.replace(/\/+$/, '') + location.search;
+    const there = u.pathname.replace(/\/+$/, '') + u.search;
+    if (there === here) return '';        /* a reload is not a step back */
+    return u.href;
+  } catch (e) { return ''; }
 }
+
+function drrGoBack(e) {
+  if (e) { e.preventDefault(); e.stopPropagation(); }
+  /* history first: it is the step the visitor actually took, whether the
+     referrer survived the hop or not (some pages send none at all) */
+  if (history.length > 1) { history.back(); return; }
+  const prev = drrCameFrom();
+  if (prev) { location.href = prev; return; }
+  /* nothing before this page on the site: home, unless we are already there */
+  const here = (location.pathname.split('/').pop() || '').toLowerCase();
+  if (here === '' || here === 'home.html' || here === 'index.html') {
+    window.scrollTo(0, 0);
+    return;
+  }
+  location.href = 'home.html';
+}
+
+function updateGoBackBtn() {
+  ['.back-btn', '.close-btn'].forEach(sel => {
+    document.querySelectorAll(sel).forEach(b => {
+      if (b.getAttribute('data-drr-back') === '1') return;
+      b.setAttribute('data-drr-back', '1');
+      b.addEventListener('click', drrGoBack);
+    });
+  });
+}
+
+/* the control can be on a page whose own script never calls initSubPage, so
+   the rule is attached once here as well; the attribute above keeps it from
+   being attached twice */
+document.addEventListener('DOMContentLoaded', function () {
+  if (typeof updateGoBackBtn === 'function') updateGoBackBtn();
+});
 
 function applySubPageLanguage(lang) {
   if (typeof translations === 'undefined') return;

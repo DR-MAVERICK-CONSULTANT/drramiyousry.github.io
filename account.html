@@ -92,6 +92,19 @@
       <p class="cm-note" id="hub-notify-empty" data-en="Nothing new yet." data-ar="مفيش جديد لسه." data-fr="Rien de neuf pour l'instant." hidden>مفيش جديد لسه.</p>
     </section>
 
+    <!-- what this visitor reacted to or commented on: their own trail through
+         the news. Drawn before the route answers, so the section is never a
+         hole in the page; the route fills it in. -->
+    <section class="cm-panel" id="hub-mine">
+      <div class="cm-panel-head">
+        <h2 class="cm-h2" data-en="My activity" data-ar="تفاعلاتي" data-fr="Mon activité">تفاعلاتي</h2>
+        <span class="cm-badge" id="hub-mine-count" hidden></span>
+      </div>
+      <div class="cm-list" id="hub-mine-list"><div class="cm-skel"></div></div>
+      <p class="cm-note" id="hub-mine-empty" data-en="Nothing yet. React to a story or comment on one and it shows here." data-ar="لسه مفيش حاجة. تفاعل مع خبر أو علّق عليه، وهيظهر هنا." data-fr="Rien encore. Réagissez à un article ou commentez-le, il apparaîtra ici." hidden>لسه مفيش حاجة.</p>
+      <p class="cm-note" id="hub-mine-error" data-en="Your activity could not be loaded right now." data-ar="مش قادرين نحضّر نشاطك دلوقتي." data-fr="Votre activité n'a pas pu être chargée." hidden></p>
+    </section>
+
     <!-- his own activity comes first; the private form waits behind this -->
     <div class="cm-row cm-msg-row">
       <button class="cm-btn cm-btn-ghost cm-msg-open" id="hub-msg-open" type="button"

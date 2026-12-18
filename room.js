@@ -70,7 +70,17 @@
     });
   }
 
-  /* ---------- the community page: live numbers on the three rows ---------- */
+  /* ---------- the community page: the three rooms as cards ---------- */
+  /* The lamp carries the room's recorded visitor count and the count of what
+     was said in it, both read from /api/rooms (`visits` and `messages`). The
+     numbers are drawn only once the route has answered: until then both stay
+     hidden, so a card never shows a zero and then jumps to a real figure. */
+  function countOf(v) {
+    if (v === null || v === undefined || v === '') return null;
+    var n = Number(v);
+    return isFinite(n) ? n : null;
+  }
+
   function rows() {
     var cards = document.querySelectorAll('.cm-room');
     if (!cards.length) return;
@@ -80,19 +90,28 @@
       var bySlug = {};
       d.rooms.forEach(function (r) { bySlug[String(r.slug || r.sector || '').toLowerCase()] = r; });
       Array.prototype.forEach.call(cards, function (card) {
-        var href = card.getAttribute('href') || '';
-        var m = /[?&](sector|slug)=([^&]+)/.exec(href);
-        if (!m) return;
-        var row = bySlug[decodeURIComponent(m[2]).toLowerCase()];
+        var key = String(card.getAttribute('data-slug') || '').toLowerCase();
+        if (!key) {
+          var m = /[?&](sector|slug)=([^&]+)/.exec(card.getAttribute('href') || '');
+          if (!m) return;
+          key = decodeURIComponent(m[2]).toLowerCase();
+        }
+        var row = bySlug[key];
         if (!row) return;
-        var line = card.querySelector('.cm-room-line');
-        if (!line || line.querySelector('.cm-room-stats')) return;
-        var bits = [];
-        if (typeof row.members === 'number') bits.push(num(row.members) + ' ' + t(S.members));
-        if (typeof row.messages === 'number') bits.push(num(row.messages) + ' ' + t(S.messages));
-        if (!bits.length) return;
-        var stat = el('span', 'cm-room-stats', ' · ' + bits.join(' · '));
-        line.appendChild(stat);
+        var visits = countOf(row.visits);
+        var msgs = countOf(row.messages);
+        var lamp = card.querySelector('.cm-lamp-num');
+        if (lamp && visits !== null) {
+          var n = lamp.querySelector('.cm-lamp-n');
+          if (n) n.textContent = num(visits);
+          lamp.hidden = false;
+        }
+        var cm = card.querySelector('.cm-room-comments');
+        if (cm && msgs !== null) {
+          var cn = cm.querySelector('.cm-comments-n');
+          if (cn) cn.textContent = num(msgs);
+          cm.hidden = false;
+        }
       });
     }).catch(function () {});
   }

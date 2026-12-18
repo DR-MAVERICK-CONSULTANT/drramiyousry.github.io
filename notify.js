@@ -14,7 +14,11 @@
      GET  /api/notify       -> {ok, is_owner, total,
                                 items:{comments,replies,followers,messages},
                                 latest:[{kind,title,at,url}]}
-     kinds today: comment, reply, answer, message (and follower for the owner)
+     kinds today: comment, reply, room, answer, suggestion, message, react
+     (and follower for the owner). A person is told about a comment on a story
+     they commented on or reacted to, and about someone reacting to a story
+     they reacted to (react): the route decides, the bell only draws what it
+     is given.
      POST /api/notify/seen  -> {ok}      (opening the list marks it read)
 
    The same list fills the notifications section on account.html, when that
@@ -27,13 +31,19 @@
      a suggestion and a message; the owner's followers too. An unknown kind is
      simply not drawn, and no counter is ever printed for something the route
      cannot send */
-  var KINDS = ['comment', 'reply', 'room', 'answer', 'suggestion', 'message', 'follower'];
+  var KINDS = ['comment', 'reply', 'room', 'answer', 'suggestion', 'message', 'react', 'follower'];
 
   var S = {
     label: { en: 'Notifications', ar: 'الإشعارات', fr: 'Notifications' },
     title: { en: 'Notifications', ar: 'الإشعارات', fr: 'Notifications' },
     empty: { en: 'Nothing new', ar: 'مفيش جديد', fr: 'Rien de neuf' },
     now: { en: 'now', ar: 'دلوقتي', fr: "à l'instant" },
+    mineComments: { en: 'comment', ar: 'تعليق', fr: 'commentaire' },
+    rx: {
+      heart: { en: 'Your like', ar: 'إعجابك', fr: "Votre j'aime" },
+      happy: { en: 'Your happy face', ar: 'مبسوط', fr: 'Content' },
+      sad: { en: 'Your sad face', ar: 'زعلان', fr: 'Triste' }
+    },
     mins: { en: 'm ago', ar: 'د', fr: ' min' },
     hours: { en: 'h ago', ar: 'س', fr: ' h' },
     days: { en: 'd ago', ar: 'ي', fr: ' j' },
@@ -44,7 +54,8 @@
       suggestion: { en: 'A new suggestion', ar: 'اقتراح جديد', fr: 'Une nouvelle suggestion' },
       answer: { en: 'An answer from Dr. Yousry', ar: 'رد من د. رامي على رسالتك', fr: 'Une réponse du Dr Yousry' },
       follower: { en: 'A new follower', ar: 'متابع جديد', fr: 'Un nouvel abonné' },
-      message: { en: 'A new message', ar: 'رسالة جديدة', fr: 'Un nouveau message' }
+      message: { en: 'A new message', ar: 'رسالة جديدة', fr: 'Un nouveau message' },
+      react: { en: 'A reaction on a story you reacted to', ar: 'تفاعل على خبر إنت تفاعلت معاه', fr: 'Une réaction sur un article que vous avez suivi' }
     }
   };
 
@@ -78,7 +89,8 @@
     suggestion: '<path d="M12 3.5a6 6 0 0 1 3.6 10.8c-.7.5-1.1 1.2-1.1 2v.7h-5v-.7c0-.8-.4-1.5-1.1-2A6 6 0 0 1 12 3.5z"/><path d="M10 20h4"/>',
     answer: '<path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.2 9.2 0 0 1-3.3-.6L4 20.5l1.3-3.6A8.3 8.3 0 0 1 3 11.5 8.4 8.4 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5z"/><path d="M9.2 12.1l2 2 3.6-3.8"/>',
     follower: '<circle cx="12" cy="8" r="3.6"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/>',
-    message: '<rect x="3" y="5.5" width="18" height="13" rx="2.6"/><path d="M3.6 7l8.4 6 8.4-6"/>'
+    message: '<rect x="3" y="5.5" width="18" height="13" rx="2.6"/><path d="M3.6 7l8.4 6 8.4-6"/>',
+    react: '<path d="M12 20.2S4.6 15.6 4.6 10.6A4.3 4.3 0 0 1 12 7.4a4.3 4.3 0 0 1 7.4 3.2c0 5-7.4 9.6-7.4 9.6z"/>'
   };
 
   /* only a path the site itself would use: never a javascript: link */
@@ -104,6 +116,94 @@
     try {
       return new Date(n).toLocaleDateString(lang() === 'ar' ? 'ar-EG' : lang(), { day: 'numeric', month: 'short' });
     } catch (e) { return ''; }
+  }
+
+  function num(n) {
+    try { return Number(n || 0).toLocaleString(lang() === 'ar' ? 'ar-EG' : lang()); }
+    catch (e) { return String(n || 0); }
+  }
+
+  /* ---------- «تفاعلاتي»: the visitor's own trail through the news ----------
+     GET /api/my/stories -> {ok, items:[{story_url,title,kinds,mine,comments,
+     last_at,discuss_url}]}. Signed out the route answers with an empty list.
+     The section is in the page from the first paint; the route only fills it. */
+  var lastMine = null;
+
+  /* a title that is really a URL is never printed raw: the host and the path
+     say enough, and a long link would break the row */
+  function shortenUrl(u) {
+    var str = String(u || '').trim();
+    if (!str) return '';
+    try {
+      var p = new URL(str, location.href);
+      var out = p.hostname.replace(/^www\./, '') +
+        (p.pathname && p.pathname !== '/' ? p.pathname.replace(/\/+$/, '') : '');
+      return out.length > 64 ? out.slice(0, 61) + '…' : out;
+    } catch (e) {
+      return str.length > 64 ? str.slice(0, 61) + '…' : str;
+    }
+  }
+
+  function storyTitle(it) {
+    var t = String((it && it.title) || '').trim();
+    if (t && !/^https?:\/\//i.test(t)) return t;
+    return shortenUrl((it && it.story_url) || t) || t;
+  }
+
+  function myRow(it) {
+    var a = el('a', 'my-row');
+    var href = safeUrl(it.discuss_url || it.story_url);
+    a.href = href || '#';
+    if (!href) a.addEventListener('click', function (e) { e.preventDefault(); });
+    var ico = el('span', 'my-ico');
+    ico.appendChild(svg(ICONS[it.mine] || ICONS.comment));
+    a.appendChild(ico);
+    var txt = el('span', 'my-txt');
+    var b = el('b');
+    b.textContent = storyTitle(it);
+    var small = el('small');
+    var bits = [];
+    if (it.mine && S.rx[it.mine]) bits.push(t(S.rx[it.mine]));
+    var n = Number(it.comments) || 0;
+    if (n > 0) bits.push(num(n) + ' ' + t(S.mineComments));
+    var at = when(it.last_at);
+    if (at) bits.push(at);
+    small.textContent = bits.join(' · ');
+    a.setAttribute('data-at', String(it.last_at || ''));
+    a.setAttribute('data-mine', String(it.mine || ''));
+    a.setAttribute('data-comments', String(n));
+    txt.appendChild(b);
+    txt.appendChild(small);
+    a.appendChild(txt);
+    return a;
+  }
+
+  function paintMine(d) {
+    var box = document.getElementById('hub-mine-list');
+    if (!box) return;
+    lastMine = d;
+    var items = (d && d.items) || [];
+    box.textContent = '';
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      if (it && (it.story_url || it.title)) box.appendChild(myRow(it));
+    }
+    var rows = box.children.length;
+    box.hidden = rows === 0;
+    var empty = document.getElementById('hub-mine-empty');
+    if (empty) empty.hidden = !(d && rows === 0);
+    var err = document.getElementById('hub-mine-error');
+    if (err) err.hidden = !!d;
+    var cnt = document.getElementById('hub-mine-count');
+    if (cnt) { cnt.textContent = rows ? String(rows) : ''; cnt.hidden = !rows; }
+  }
+
+  function loadMine() {
+    if (!document.getElementById('hub-mine-list')) return;
+    fetch('/api/my/stories', { credentials: 'include' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) { paintMine(d && d.ok !== false ? d : null); })
+      .catch(function () { paintMine(null); });
   }
 
   /* one item, used by the bell and by the section on the account page */
@@ -280,6 +380,7 @@
     paintChrome();
     paintDot();
     who();
+    loadMine();
   }
 
   /* the session decides whether the bell is shown at all; the site already
@@ -312,6 +413,7 @@
 
   function retranslate() {
     paintChrome();
+    if (lastMine !== null) paintMine(lastMine);
     [list, document.getElementById('hub-notify-list')].forEach(function (box) {
       if (!box) return;
       Array.prototype.forEach.call(box.querySelectorAll('.ntf-item'), function (a) {

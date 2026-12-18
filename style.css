@@ -77,6 +77,9 @@ img { max-width: 100%; display: block; }
   max-width: 1200px;
   margin: 0 auto;
   padding: 0 24px;
+  /* the bell's corner: kept clear so the clock, the entry control and the
+     session never slide under it */
+  padding-right: 62px;
   height: 100%;
   display: flex;
   align-items: center;
@@ -3137,7 +3140,12 @@ html.theme-light .ncc-like.is-on { border-color: rgba(200, 30, 50, 0.55); backgr
    ===================================================================== */
 
 /* ---------- I. the bell in the top bar ---------- */
-.ntf { display: inline-flex; align-items: center; position: relative; }
+/* The bell is a standing mark, not a control that comes and goes: it is pinned
+   to the top-right corner of the bar itself, in both writing directions, so it
+   stays where the eye lands first (the start side in Arabic) on every page and
+   at every scroll position. The bar reserves that corner so nothing sits under
+   it. The red dot only goes out when the list is opened. */
+.ntf { display: inline-flex; align-items: center; position: fixed; top: calc(var(--safe-top, 0px) + 6px); right: 10px; z-index: 1120; }
 .ntf[hidden] { display: none !important; }
 .ntf-btn {
   position: relative; display: inline-flex; align-items: center; justify-content: center;
@@ -3207,6 +3215,11 @@ html.theme-light .ncc-like.is-on { border-color: rgba(200, 30, 50, 0.55); backgr
 html.theme-light .ntf-btn { border-color: rgba(15, 28, 46, 0.16); background: rgba(15, 28, 46, 0.04); color: #33465c; }
 html.theme-light .ntf-btn:hover { border-color: rgba(0, 140, 190, 0.55); color: #0b6f92; }
 html.theme-light .ntf-btn[aria-expanded="true"] { border-color: rgba(0, 140, 190, 0.6); background: rgba(0, 140, 190, 0.10); color: #0b6f92; }
+/* on a phone the bar is tight: the bell keeps its corner, the rest of the bar
+   gives up the width it can spare instead of sliding under the bell */
+@media (max-width: 720px) {
+  .top-bar-inner { padding-right: 46px; padding-left: 10px; }
+}
 html.theme-light .ntf-dot { box-shadow: 0 0 0 2px #fff, 0 0 8px 2px rgba(255, 45, 63, 0.7); }
 html.theme-light .ntf-panel {
   background: #fff; border-color: rgba(15, 28, 46, 0.14); color: #16283c;
@@ -3227,7 +3240,10 @@ html.theme-light .ntf-empty { color: #5b6f85; }
 }
 
 /* ---------- J. the three reactions on a story card ---------- */
-.ncc-rx { display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto; }
+/* the card's whole surface is a link (`.ncc-hit`, z-index 1). The reactions
+   and the count have to sit above that layer, exactly like «ناقش», or the tap
+   lands on the link and opens the story instead of reacting. */
+.ncc-rx { display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto; position: relative; z-index: 2; }
 .ncc-rx-b {
   display: inline-flex; align-items: center; gap: 4px; min-height: 30px; padding: 0 8px;
   border-radius: 9px; cursor: pointer; font-family: inherit; font-size: 0.7rem; font-weight: 800;
@@ -3284,7 +3300,7 @@ html.theme-light .entry-in-btn[data-state="out"] { color: #fff; border-color: tr
 html.theme-light .ntf-list-in .ntf-item:hover { background: rgba(0, 140, 190, 0.06); }
 
 /* the reactions and «ناقش» stay together at every width */
-.ncc-rx-wrap { display: inline-flex; align-items: center; gap: 8px; margin-inline-start: auto; flex: 0 0 auto; }
+.ncc-rx-wrap { display: inline-flex; align-items: center; gap: 8px; margin-inline-start: auto; flex: 0 0 auto; position: relative; z-index: 2; }
 .ncc-rx-wrap .ncc-discuss { margin-inline-start: 0; }
 .ncc-foot { column-gap: 8px; }
 
