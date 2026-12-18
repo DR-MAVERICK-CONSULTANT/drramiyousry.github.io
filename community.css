@@ -34,24 +34,139 @@
 .cm-title { font-size: 1.5rem; line-height: 1.25; margin: 2px 0 0; color: var(--text-primary); }
 .cm-sub { font-size: .86rem; line-height: 1.65; color: var(--text-secondary); margin: 0; }
 
-/* rooms */
-.cm-rooms { display: flex; flex-direction: column; gap: 10px; }
+/* rooms — three cards, one lamp each (Dec 2026)
+   The card keeps everything the row had: the name, the one line, the way in.
+   What is new: a designed image at the top, and a lamp above it that lights
+   and dims with the room's recorded visitor count written in it and the
+   comment count beside it. The numbers are drawn only after /api/rooms
+   answers, never as a zero that then jumps. */
+/* one accent per room, from the picture's own light: AI violet, Cyber green,
+   Technology cyan with an orange afterglow. Dark theme first, then the darker
+   versions the light theme needs to stay visible on white. */
+.cm-room[data-slug="ai"]    { --cm-sector:#8b5cf6; --cm-edge:rgba(139,92,246,.62); --cm-glow:rgba(139,92,246,.22); }
+.cm-room[data-slug="cyber"] { --cm-sector:#22c55e; --cm-edge:rgba(34,197,94,.62);  --cm-glow:rgba(34,197,94,.20); }
+.cm-room[data-slug="tech"]  { --cm-sector:#06b6d4; --cm-edge:rgba(6,182,212,.62);  --cm-glow:rgba(249,115,22,.18); }
+body.light-mode .cm-room[data-slug="ai"],    html.theme-light .cm-room[data-slug="ai"]    { --cm-sector:#6d28d9; --cm-edge:rgba(109,40,217,.55); --cm-glow:rgba(109,40,217,.14); }
+body.light-mode .cm-room[data-slug="cyber"], html.theme-light .cm-room[data-slug="cyber"] { --cm-sector:#15803d; --cm-edge:rgba(21,128,61,.55);  --cm-glow:rgba(21,128,61,.13); }
+body.light-mode .cm-room[data-slug="tech"],  html.theme-light .cm-room[data-slug="tech"]  { --cm-sector:#0e7490; --cm-edge:rgba(14,116,144,.55); --cm-glow:rgba(14,116,144,.12); }
+
+.cm-rooms { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
+/* the cards carry an image, so the band may leave the reading column on a wide
+   screen; the rest of the page keeps its width. Revert by deleting this block. */
+@media (min-width: 900px) {
+  .cm-rooms {
+    width: min(960px, calc(100vw - 40px));
+    margin-inline: calc((100% - min(960px, calc(100vw - 40px))) / 2);
+  }
+}
+@media (min-width: 620px) and (max-width: 899px) { .cm-rooms { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 619px) { .cm-rooms { grid-template-columns: 1fr; } }
+
 .cm-room {
   position: relative;
-  display: grid; grid-template-columns: 10px 1fr; grid-template-areas: "dot name" "dot line" "dot go";
-  gap: 2px 10px;
-  padding: 14px 14px 14px 14px;
-  border: 1px solid var(--border);
-  border-radius: 14px;
+  display: flex; flex-direction: column;
+  /* each room wears its own colour: a visible edge in that room's accent and a
+     soft glow of the same light, so near or far the three cards read as three
+     separate rooms and never as one block (Dec 2026) */
+  border: 1.5px solid var(--cm-edge, var(--border));
+  border-radius: 16px;
   background: var(--panel-solid-2, rgba(255,255,255,.03));
+  box-shadow: 0 0 0 3px var(--cm-glow, transparent), 0 14px 34px var(--cm-glow, rgba(0,0,0,.28));
   text-decoration: none;
-  min-height: 92px;
+  overflow: hidden;
+  transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease;
 }
-.cm-room:active { transform: scale(.995); }
-.cm-room-dot { grid-area: dot; width: 10px; height: 10px; border-radius: 50%; background: var(--cm-sector, var(--primary)); margin-top: 6px; }
-.cm-room-name { grid-area: name; font-size: 1rem; font-weight: 700; color: var(--text-primary); }
-.cm-room-line { grid-area: line; font-size: .8rem; color: var(--text-secondary); }
-.cm-room-go { grid-area: go; font-size: .74rem; color: var(--cm-sector, var(--primary)); font-weight: 600; margin-top: 4px; }
+.cm-room:hover { transform: translateY(-3px); border-color: var(--cm-sector, rgba(0,212,255,.45)); box-shadow: 0 0 0 1px var(--cm-edge, transparent), 0 16px 38px var(--cm-glow, rgba(0,0,0,.35)); }
+.cm-room:active { transform: translateY(-1px) scale(.995); }
+
+/* the lamp: a warm bulb over the room, breathing slowly, with the recorded
+   visitor count inside it and the comment count beside it */
+.cm-room-lamp { display: flex; align-items: center; gap: 10px; padding: 11px 12px 10px; min-height: 44px; }
+.cm-lamp {
+  position: relative; display: inline-flex; align-items: center; gap: 7px;
+  min-height: 26px;
+  padding: 5px 11px 5px 9px; border-radius: 999px;
+  border: 1px solid rgba(255,215,0,.30);
+  background: linear-gradient(180deg, rgba(255,215,0,.12), rgba(255,215,0,.03));
+}
+.cm-lamp-glow {
+  position: absolute; inset: -7px; border-radius: 999px; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(255,215,0,.20), rgba(255,215,0,0) 72%);
+  animation: cm-lamp-halo 5.6s ease-in-out infinite;
+}
+.cm-lamp-dot {
+  width: 10px; height: 10px; border-radius: 50%; flex: 0 0 auto;
+  background: radial-gradient(circle at 35% 30%, #fff4c9, #ffd76a 55%, #edb100);
+  box-shadow: 0 0 12px 3px rgba(255,215,0,.8);
+  animation: cm-lamp-breathe 5.6s ease-in-out infinite;
+}
+.cm-lamp-num {
+  display: inline-flex; align-items: baseline; gap: 4px;
+  font-size: 1rem; font-weight: 800; color: var(--text-primary);
+  font-variant-numeric: tabular-nums; letter-spacing: .01em;
+}
+.cm-lamp-num[hidden] { display: none !important; }
+.cm-room-comments {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 26px;
+  padding: 4px 10px; border-radius: 999px;
+  border: 1px solid rgba(0,212,255,.18); background: rgba(0,212,255,.06);
+  font-size: .86rem; font-weight: 700; color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.cm-room-comments[hidden] { display: none !important; }
+.cm-ico { width: 15px; height: 15px; display: block; color: var(--primary); }
+@keyframes cm-lamp-breathe {
+  0%, 100% { opacity: 1; box-shadow: 0 0 13px 3px rgba(255,215,0,.85); }
+  50% { opacity: .5; box-shadow: 0 0 5px 1px rgba(255,215,0,.35); }
+}
+@keyframes cm-lamp-halo { 0%, 100% { opacity: .85; } 50% { opacity: .25; } }
+@media (prefers-reduced-motion: reduce) { .cm-lamp-dot, .cm-lamp-glow { animation: none; } }
+
+.cm-room-art { display: block; position: relative; background: #060e1a; }
+/* the sector badge sits on the picture corner in HTML: the word is never
+   painted into the image itself */
+.cm-room-art::before {
+  content: attr(data-badge);
+  position: absolute; top: 10px; inset-inline-start: 10px; z-index: 2;
+  font-size: .6rem; font-weight: 800; letter-spacing: 1.4px; line-height: 1;
+  padding: 5px 9px 4px; border-radius: 999px;
+  color: #fff;
+  background: rgba(6,14,26,.62);
+  border: 1px solid var(--cm-edge, rgba(255,255,255,.35));
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+}
+.cm-room-art img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
+.cm-room-art::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(6,14,26,0) 55%, rgba(6,14,26,.55) 100%);
+}
+
+.cm-room-body { display: flex; flex-direction: column; gap: 3px; padding: 11px 13px 0; }
+.cm-room-name { font-size: 1rem; font-weight: 700; color: var(--text-primary); }
+.cm-room-line { font-size: .8rem; color: var(--text-secondary); }
+.cm-room-go { margin-top: auto; padding: 9px 13px 13px; font-size: .76rem; color: var(--cm-sector, var(--primary)); font-weight: 700; }
+
+/* a word that only a screen reader hears, so a bare number is still readable */
+.cm-sr {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+
+body.light-mode .cm-lamp, html.theme-light .cm-lamp {
+  border-color: rgba(176,132,26,.34);
+  background: linear-gradient(180deg, rgba(255,209,102,.30), rgba(255,209,102,.10));
+}
+body.light-mode .cm-lamp-num, html.theme-light .cm-lamp-num { color: #3a2a05; }
+body.light-mode .cm-room, html.theme-light .cm-room { box-shadow: 0 0 0 3px var(--cm-glow, transparent), 0 8px 20px rgba(15,23,42,.10); }
+body.light-mode .cm-room:hover, html.theme-light .cm-room:hover { box-shadow: 0 0 0 4px var(--cm-glow, transparent), 0 12px 26px rgba(15,23,42,.14); }
+body.light-mode .cm-room-comments, html.theme-light .cm-room-comments { color: #3c4d61; }
+body.light-mode .cm-ico, html.theme-light .cm-ico { color: #0b6f92; }
+body.light-mode .cm-room-comments, html.theme-light .cm-room-comments {
+  border-color: rgba(11,111,146,.20); background: rgba(11,111,146,.07);
+}
+body.light-mode .cm-room-art::after, html.theme-light .cm-room-art::after {
+  background: linear-gradient(180deg, rgba(6,14,26,0) 62%, rgba(6,14,26,.35) 100%);
+}
 
 /* panels and lists */
 .cm-panel {
@@ -261,6 +376,60 @@ html[dir="rtl"] .cm-room-go { /* text comes from data-ar, already with the right
 /* a conversation with something unread in it */
 .cm-item.is-new { border-color: rgba(255,45,63,.45); background: rgba(255,45,63,.05); }
 
+
+/* «تفاعلاتي» — the visitor's own trail through the news, on the account page.
+   One row per story: what they did there and a way into its discussion. */
+.my-row {
+  display: flex; gap: 10px; align-items: flex-start;
+  padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px;
+  background: var(--panel-solid-2, rgba(255,255,255,.03));
+  text-decoration: none; min-width: 0;
+}
+.my-row:hover { border-color: rgba(0,212,255,.45); background: rgba(0,212,255,.05); }
+.my-ico {
+  width: 26px; height: 26px; flex: 0 0 auto; border-radius: 9px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: rgba(0,212,255,.12); color: var(--primary);
+}
+.my-ico svg { width: 14px; height: 14px; display: block; }
+.my-txt { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.my-txt b {
+  font-size: .84rem; font-weight: 700; color: var(--text-primary); line-height: 1.35;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.my-txt small { font-size: .72rem; color: var(--text-muted); }
+.my-row[data-mine="heart"] .my-ico { background: rgba(255,45,63,.14); color: #ff5a6a; }
+.my-row[data-mine="happy"] .my-ico { background: rgba(0,224,184,.13); color: #4ee0b8; }
+.my-row[data-mine="sad"] .my-ico { background: rgba(90,160,255,.13); color: #7fb6ff; }
+body.light-mode .my-row, html.theme-light .my-row { background: rgba(10,30,45,.03); }
+
+/* «سجل نشاطي» — what this browser saw him do, on his own page only */
+.cm-act-clear { font-size: .74rem; padding: 5px 10px; min-height: 0; }
+.cm-act-clear[hidden] { display: none !important; }
+.act-row {
+  display: flex; gap: 10px; align-items: flex-start;
+  padding: 9px 11px; border: 1px solid var(--border); border-radius: 11px;
+  background: var(--panel-solid-2, rgba(255,255,255,.02));
+  text-decoration: none; min-width: 0;
+}
+.act-row:hover { border-color: rgba(0,212,255,.35); }
+.act-ico {
+  width: 24px; height: 24px; flex: 0 0 auto; border-radius: 8px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: rgba(255,255,255,.05); color: var(--text-secondary);
+}
+.act-ico svg { width: 13px; height: 13px; display: block; }
+.act-txt { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.act-txt b {
+  font-size: .8rem; font-weight: 600; color: var(--text-primary); line-height: 1.35;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.act-txt small { font-size: .68rem; color: var(--text-muted); }
+.act-row[data-kind="pdf"] .act-ico { background: rgba(255,45,63,.13); color: #ff8f9a; }
+.act-row[data-kind="video"] .act-ico { background: rgba(167,139,250,.15); color: #c9b8ff; }
+.act-row[data-kind="download"] .act-ico { background: rgba(0,224,184,.13); color: #7fe6c8; }
+body.light-mode .act-row, html.theme-light .act-row { background: rgba(10,30,45,.03); }
+body.light-mode .act-ico, html.theme-light .act-ico { background: rgba(15,28,46,.05); color: #4a5d72; }
 
 /* =====================================================================
    The news card template on the community page (Dec 2026)
@@ -847,6 +1016,74 @@ body.light-mode .ticker-item .ti-sep { color: #9aa8b8; }
 .ds-stat-num { font-family: var(--font-tech); font-size: 1.6rem; font-weight: 800; color: #ffd166; line-height: 1.1; }
 .ds-stat-sub { font-size: .72rem; color: #8fa6ba; }
 .ds-stat-label { font-size: .78rem; color: #eaf6ff; font-weight: 700; margin-top: 4px; }
+/* ===== «النشاط» on the owner dashboard (Dec 2026) =====
+   Six small totals with a today / 7-day switch, the signed-in sessions seen in
+   the last quarter hour, and two lists newest first. Same dark palette the
+   dashboard already wears in both themes: it is a dark page by design. */
+.ds-act-tabs { display: inline-flex; gap: 4px; padding: 3px; border-radius: 999px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.10); }
+.ds-act-tab {
+  appearance: none; border: 0; cursor: pointer;
+  padding: 6px 13px; border-radius: 999px;
+  font-family: var(--font-main); font-size: .78rem; font-weight: 700;
+  color: #9fb3c8; background: transparent;
+  transition: background .18s ease, color .18s ease;
+}
+.ds-act-tab:hover { color: #eaf6ff; }
+.ds-act-tab.is-on { color: #06101c; background: #ffd166; }
+
+.ds-act-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 10px 0 4px; }
+@media (min-width: 620px) { .ds-act-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1000px) { .ds-act-tiles { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+.ds-act-tile {
+  display: flex; flex-direction: column; gap: 2px;
+  padding: 10px 11px; border-radius: 12px;
+  background: rgba(255,255,255,.04);
+  border: 1px solid rgba(255,255,255,.09);
+}
+.ds-act-num { font-family: var(--font-tech); font-size: 1.35rem; font-weight: 800; color: #ffd166; line-height: 1.1; }
+.ds-act-label { font-size: .72rem; color: #9fb3c8; }
+
+.ds-act-sessions {
+  display: flex; align-items: baseline; gap: 7px; flex-wrap: wrap;
+  margin: 12px 0 0; padding: 9px 12px; border-radius: 12px;
+  background: rgba(34,197,94,.07); border: 1px solid rgba(34,197,94,.22);
+}
+.ds-act-sessions-n { font-family: var(--font-tech); font-size: 1.2rem; font-weight: 800; color: #4ade80; }
+.ds-act-sessions-l { font-size: .76rem; color: #a7c0d4; }
+
+.ds-act-line { margin: 10px 0 0; font-size: .78rem; color: #f6c66b; }
+.ds-act-line[hidden] { display: none !important; }
+
+.ds-act-cols { display: grid; grid-template-columns: 1fr; gap: 14px; margin-top: 14px; }
+@media (min-width: 900px) { .ds-act-cols { grid-template-columns: 1fr 1fr; gap: 18px; } }
+.ds-act-h3 { margin: 0 0 7px; font-size: .86rem; font-weight: 800; color: #eaf6ff; }
+.ds-act-list { display: flex; flex-direction: column; gap: 6px; }
+.ds-act-row {
+  display: flex; align-items: center; gap: 9px;
+  padding: 8px 10px; border-radius: 10px;
+  background: rgba(255,255,255,.035);
+  border: 1px solid rgba(255,255,255,.07);
+  font-size: .82rem;
+}
+.ds-act-row--int { align-items: center; }
+.ds-act-badge {
+  flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
+  width: 26px; height: 26px; border-radius: 8px;
+  background: rgba(56,189,248,.12); color: #38bdf8;
+}
+.ds-act-badge--reaction { background: rgba(244,114,182,.12); color: #f472b6; }
+.ds-act-badge--room_post { background: rgba(34,197,94,.12); color: #4ade80; }
+.ds-act-badge--suggestion { background: rgba(251,191,36,.12); color: #fbbf24; }
+.ds-act-ico { width: 15px; height: 15px; }
+.ds-act-mid { display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1 1 auto; }
+.ds-act-who { color: #eaf6ff; font-weight: 700; }
+.ds-act-what { color: #8fa6ba; font-size: .76rem; text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; unicode-bidi: plaintext; }
+a.ds-act-what:hover { color: #ffd166; }
+.ds-act-when { margin-inline-start: auto; flex: 0 0 auto; color: #7f95a8; font-size: .72rem; }
+.ds-act-empty { margin: 2px 0; font-size: .78rem; color: #8fa6ba; }
+body.light-mode .ds-act-tile, html.theme-light .ds-act-tile { background: rgba(255,255,255,.05); }
+body.light-mode .ds-act-row, html.theme-light .ds-act-row { background: rgba(255,255,255,.04); }
+
 .ds-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
 .ds-msgs { display: flex; flex-direction: column; gap: 8px; }
 .ds-thread {

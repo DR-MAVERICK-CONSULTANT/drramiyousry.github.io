@@ -58,6 +58,30 @@
     </section>
 
     <div id="ds-body" hidden>
+      <section class="cm-panel" id="ds-act">
+        <div class="cm-panel-head">
+          <h2 class="cm-h2">النشاط</h2>
+          <div class="ds-act-tabs" id="ds-act-tabs">
+            <button type="button" class="ds-act-tab is-on" data-range="today" aria-pressed="true">اليوم</button>
+            <button type="button" class="ds-act-tab" data-range="last_7_days" aria-pressed="false">آخر ٧ أيام</button>
+          </div>
+        </div>
+        <p class="cm-note">أرقام من الموقع نفسه، وتتحدّث كل دقيقة طول ما الصفحة مفتوحة. مفيش إيميلات هنا.</p>
+        <div class="ds-act-tiles" id="ds-act-tiles"></div>
+        <p class="ds-act-sessions"><span class="ds-act-sessions-n" id="ds-act-sessions">—</span> <span class="ds-act-sessions-l">جلسة مسجّلة الدخول شُوهدت في آخر ١٥ دقيقة</span></p>
+        <p class="ds-act-line" id="ds-act-line" hidden></p>
+        <div class="ds-act-cols">
+          <div class="ds-act-col">
+            <h3 class="ds-act-h3">آخر اللي سجّلوا</h3>
+            <div class="ds-act-list" id="ds-act-signups"></div>
+          </div>
+          <div class="ds-act-col">
+            <h3 class="ds-act-h3">آخر التفاعلات</h3>
+            <div class="ds-act-list" id="ds-act-interactions"></div>
+          </div>
+        </div>
+      </section>
+
       <section class="cm-panel">
         <h2 class="cm-h2">نظرة سريعة</h2>
         <div class="ds-stats">
