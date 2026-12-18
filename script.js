@@ -201,15 +201,16 @@ function initTheme() {
   if (themeSelector) themeSelector.value = savedTheme;
 
   function applyTheme(theme) {
-    if (theme === 'light') {
-      document.body.classList.add('light-mode');
-    } else if (theme === 'dark') {
-      document.body.classList.remove('light-mode');
-    } else { 
-      const prefersLight = window.matchMedia('(prefers-color-scheme: light)').matches;
-      if (prefersLight) document.body.classList.add('light-mode');
-      else document.body.classList.remove('light-mode');
-    }
+    /* the <head> script has already painted the right theme; this keeps the
+       body class (which the older rules read) in step with it, so both agree
+       and no page can be half light and half dark */
+    var light;
+    if (theme === 'light') light = true;
+    else if (theme === 'dark') light = false;
+    else light = window.matchMedia('(prefers-color-scheme: light)').matches;
+    document.body.classList.toggle('light-mode', light);
+    document.documentElement.classList.toggle('theme-light', light);
+    document.documentElement.setAttribute('data-theme', light ? 'light' : 'dark');
   }
 
   applyTheme(savedTheme);

@@ -844,8 +844,11 @@ var COUNTRY_NAMES = {
       if (whenText) foot.appendChild(el('span', 'ncc-date', whenText));
       var dis = el('button', 'ncc-discuss', t('Discuss', 'ناقش'));
       dis.type = 'button';
+      /* «ناقش» opens this story's own discussion, with the choice of writing
+         with an email or without one. It never goes to the contact form. */
       dis.addEventListener('click', function () {
-        location.href = 'home.html?subject=' + encodeURIComponent(String(it.t || '').trim()) + '#contact';
+        location.href = 'discuss.html?t=' + encodeURIComponent(String(it.t || '').trim()) +
+          '&u=' + encodeURIComponent(String(it.u || ''));
       });
       foot.appendChild(dis);
       body.appendChild(foot);

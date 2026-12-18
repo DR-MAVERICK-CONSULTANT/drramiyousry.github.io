@@ -50,6 +50,19 @@
       #nd-tab { display: none; }
     }
   </style>
+  <script>
+    /* the theme is decided before anything is painted: no flash of the wrong
+       colours, on any page, whichever page the visitor came from */
+    (function () {
+      try {
+        var t = localStorage.getItem('drr_theme') || 'auto';
+        var light = t === 'light' || (t === 'auto' && window.matchMedia &&
+          window.matchMedia('(prefers-color-scheme: light)').matches);
+        document.documentElement.classList.toggle('theme-light', !!light);
+        document.documentElement.setAttribute('data-theme', light ? 'light' : 'dark');
+      } catch (e) {}
+    })();
+  </script>
 </head><body class="ltr-mode feeds-page" data-no-welcome data-title-en="News — Dr. Ramy Yousry" data-title-ar="الأخبار — د. رامي يسري" data-title-fr="Actualités — Dr. Ramy Yousry">
   <div id="particles-container"></div>
   <canvas class="neural-canvas" id="neural-canvas"></canvas>
@@ -200,39 +213,11 @@
 
   <!-- AI assistant: the same button and panel the other pages carry, so the
        dock's third button has something to open here too -->
-  <div class="ai-chat-modal" id="ai-chat-modal">
-    <div class="chat-header">
-      <div class="chat-avatar"><img src="images/orion-84.png" alt="" width="42" height="42" loading="lazy" decoding="async" onerror="this.style.display='none'"/></div>
-      <div class="chat-info">
-        <h4 id="ai-title">AI Assistant — Dr. Ramy</h4>
-        <span class="chat-status" id="ai-status">Online Now</span>
-      </div>
-      <button class="chat-close" id="chat-close" type="button" aria-label="Close the assistant"><span class="chat-close-x" aria-hidden="true">✕</span><span class="chat-close-txt" data-en="Close" data-ar="إغلاق" data-fr="Fermer">Close</span></button>
-    </div>
-    <div class="chat-messages" id="chat-messages">
-      <div class="chat-msg bot"><div class="msg-bubble" id="ai-welcome">Hello! I'm Dr. Ramy Yousry's AI Assistant. How can I help you today? 👋</div></div>
-      <div class="chat-msg bot"><div class="msg-bubble coming-soon" id="ai-coming">🚧 This feature is under development. Coming soon with advanced AI!</div></div>
-      <div class="chat-msg bot" id="ai-suggest-msg">
-        <div class="chat-suggest" id="ai-suggest"></div>
-      </div>
-    </div>
-    <p class="chat-contact-hint">
-      <span data-en="For anything that needs Dr. Yousry himself," data-ar="لأي أمر يحتاج د. رامي نفسه،" data-fr="Pour toute demande qui concerne le Dr Yousry lui-même,">For anything that needs Dr. Yousry himself,</span>
-      <button type="button" class="chat-contact-link" data-contact-open data-en="use Contact" data-ar="استخدم «تواصل»" data-fr="utilisez « Contact »">use Contact</button>
-    </p>
-    <div class="chat-input-area">
-      <input type="text" id="chat-input" placeholder="Write your message here..." disabled/>
-      <button class="chat-mic" id="chat-mic" type="button" aria-label="Speak your message" hidden>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="17" height="17" aria-hidden="true"><path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z"/><path d="M5 11a7 7 0 0 0 14 0"/><line x1="12" y1="18" x2="12" y2="21"/></svg>
-      </button>
-      <button class="chat-send" disabled>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-      </button>
-    </div>
-  </div>
+
 
   <script src="icons.js" defer></script>
   <script src="i18n.js"></script>
+  <script src="entry.js" defer></script>
   <script src="script.js"></script>
   <script src="site-data.js"></script>
   <script src="feeds.js"></script>
@@ -251,6 +236,8 @@
     });
   </script>
   <script src="dock.js" defer></script>
+  <script src="assistant.js"></script>
+  <script src="likes.js"></script>
   <script src="mascot.js" defer></script>
   <script src="tour.js" defer></script>
   <script src="pwa.js" defer></script>

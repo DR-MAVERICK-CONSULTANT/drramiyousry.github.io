@@ -66,6 +66,11 @@
      and Social Listening at the bottom, the way the photo card's top and
      bottom edges run, with clear air between them */
   .entry-left { display: flex; flex-direction: column; justify-content: space-between; gap: 18px; min-height: 0; }
+  /* three doors: the column keeps its air, and on a short screen the rows give
+     up a little padding before anything overflows */
+  @media (max-height: 760px) and (min-width: 861px) {
+    .entry-row { padding-block: 18px; }
+  }
 
   /* the light that crosses each door, and the glow under the pointer */
   .entry-photo::after {
@@ -97,6 +102,20 @@
   .entry-row.sl {
     background: linear-gradient(120deg, rgba(0,212,255,.16), rgba(4,13,26,.92));
     border-color: rgba(0,212,255,.45); color: #e8f4fd;
+  }
+  /* the community door: the gold and red of the news card, so the fourth door
+     reads as the same family as the card it opens */
+  .entry-row.cm {
+    background: linear-gradient(120deg, rgba(255,209,102,.14), rgba(4,13,26,.92));
+    border-color: rgba(255,209,102,.42); color: #fff4e0;
+  }
+  .entry-row.cm:hover { border-color: rgba(255,209,102,.72); }
+  .entry-row.cm .entry-row-ico { color: #ffd166; }
+  .entry-row.cm .entry-row-k { color: #fff4e0; }
+  .entry-row.cm:active, .entry.is-picking .entry-row.cm.is-picked {
+    background: linear-gradient(120deg, #ff7a3d, #b02a12);
+    border-color: rgba(255,217,168,.95);
+    box-shadow: 0 18px 44px rgba(0,0,0,.5), 0 0 38px rgba(255,122,61,.5);
   }
   .entry-row::before {
     content: ''; position: absolute; inset-inline-start: 0; top: 0; bottom: 0; width: 6px;
@@ -217,6 +236,12 @@
     --beam-1: rgba(123,47,255,.10); --beam-2: rgba(123,47,255,.42);
     --beam-3: rgba(150,70,255,.68); --beam-4: rgba(180,107,255,.95);
     --beam-5: #d9b8ff;
+  }
+  .entry-row.cm {
+    --lap: 8.6s;
+    --beam-1: rgba(255,209,102,.10); --beam-2: rgba(255,209,102,.40);
+    --beam-3: rgba(255,122,61,.68); --beam-4: rgba(255,45,63,.95);
+    --beam-5: #ffd9a8;
   }
   .entry-row.sl {
     --lap: 9.0s;
@@ -387,6 +412,17 @@
     .entry-left { justify-content: flex-start; gap: 12px; }
   }
   </style>
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('drr_theme') || 'auto';
+        var light = t === 'light' || (t === 'auto' && window.matchMedia &&
+          window.matchMedia('(prefers-color-scheme: light)').matches);
+        document.documentElement.classList.toggle('theme-light', !!light);
+        document.documentElement.setAttribute('data-theme', light ? 'light' : 'dark');
+      } catch (e) {}
+    })();
+  </script>
 </head>
 <body class="entry-page">
 
@@ -443,6 +479,21 @@
         <span class="entry-live sl-live" aria-hidden="true"><span class="entry-live-dot"></span>LIVE</span>
         <span class="entry-chev" aria-hidden="true">&#8250;</span>
       </a>
+      <a class="entry-row cm" href="community.html">
+        <span class="beam-light" aria-hidden="true"></span><span class="beam-glow" aria-hidden="true"></span>
+        <span class="entry-row-ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.2 9.2 0 0 1-3.3-.6L4 20.5l1.3-3.6A8.3 8.3 0 0 1 3 11.5 8.4 8.4 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5z"/>
+            <path d="M8.5 10.6h7M8.5 14h4.6"/>
+          </svg>
+        </span>
+        <span class="entry-row-copy">
+          <span class="entry-row-k" data-en="Community" data-ar="الكوميونيتي" data-fr="Communauté">Community</span>
+          <span class="entry-row-s" data-en="Rooms &middot; top news of the week &middot; discussion" data-ar="غرف &middot; أهم أخبار الأسبوع &middot; نقاش" data-fr="Salles &middot; à la une de la semaine &middot; discussion">Rooms &middot; top news of the week &middot; discussion</span>
+        </span>
+        <span class="entry-live" aria-hidden="true"><span class="entry-live-dot"></span>LIVE</span>
+        <span class="entry-chev" aria-hidden="true">&#8250;</span>
+      </a>
     </div>
 
     <!-- right: his photo, which opens the site -->
@@ -482,7 +533,10 @@
   </div>
 
   <script src="i18n.js"></script>
+  <script src="entry.js" defer></script>
   <script src="script.js"></script>
+  <script src="assistant.js"></script>
+  <script src="likes.js"></script>
   <script src="mascot.js"></script>
   <script>
   /* the day and night button: the same stored choice and the same class the

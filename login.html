@@ -12,6 +12,19 @@
   <link rel="stylesheet" href="mascot.css"/>
   <link rel="stylesheet" href="images/flags.css"/>
   <link rel="stylesheet" href="community.css"/>
+  <script>
+    /* the theme is decided before anything is painted: no flash of the wrong
+       colours, on any page, whichever page the visitor came from */
+    (function () {
+      try {
+        var t = localStorage.getItem('drr_theme') || 'auto';
+        var light = t === 'light' || (t === 'auto' && window.matchMedia &&
+          window.matchMedia('(prefers-color-scheme: light)').matches);
+        document.documentElement.classList.toggle('theme-light', !!light);
+        document.documentElement.setAttribute('data-theme', light ? 'light' : 'dark');
+      } catch (e) {}
+    })();
+  </script>
 </head>
 <body class="ltr-mode cm-page" data-title-en="Sign in — Dr. Ramy Yousry" data-title-ar="الدخول — د. رامي يسري" data-title-fr="Connexion — Dr. Ramy Yousry">
   <div id="particles-container"></div>
@@ -86,10 +99,13 @@
 
   <p style="text-align:center;padding:18px 0 26px;font-size:.78rem"><a href="privacy.html" style="color:var(--text-muted);text-decoration:none" data-en="Privacy" data-ar="الخصوصية" data-fr="Confidentialité">Privacy</a></p>
   <script src="i18n.js"></script>
+  <script src="entry.js" defer></script>
   <script src="script.js"></script>
   <script src="site-data.js"></script>
   <script src="community.js" defer></script>
   <script src="dock.js" defer></script>
+  <script src="assistant.js"></script>
+  <script src="likes.js"></script>
   <script src="mascot.js" defer></script>
   <script>
     document.addEventListener('DOMContentLoaded', function () {

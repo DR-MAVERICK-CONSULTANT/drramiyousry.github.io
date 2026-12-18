@@ -556,6 +556,14 @@
     return card;
   };
 
+  /* one place decides where «ناقش» goes: that story's discussion page, with
+     the choice of writing with an email or without one */
+  CM.discuss = function (it) {
+    var title = String((it && it.t) || '').trim();
+    var url = String((it && it.u) || '');
+    location.href = 'discuss.html?t=' + encodeURIComponent(title) + '&u=' + encodeURIComponent(url);
+  };
+
   CM.newsCard = function (it, onDiscuss) {
     var card = CM.el('div', 'cm-item');
     var top = CM.el('div', 'cm-item-top');
@@ -834,9 +842,7 @@
         return;
       }
       ranked.slice(0, 3).forEach(function (r) {
-        var card = CM.compactCard(r.it, function (it) {
-          location.href = 'home.html?subject=' + encodeURIComponent(String(it.t || '').trim()) + '#contact';
-        });
+        var card = CM.compactCard(r.it, CM.discuss);
         var top = card.querySelector('.ncc-top');
         if (top) top.appendChild(CM.el('span', 'cm-hub-count', r.n === 1 ? CM.t('hub_discussion_one') : CM.t('hub_discussions', { n: r.n })));
         topBox.appendChild(card);
@@ -850,7 +856,7 @@
       if (!items.length) { newsBox.appendChild(CM.el('p', 'cm-note', CM.t('no_news'))); return; }
       items.forEach(function (it) {
         newsBox.appendChild(CM.compactCard(it, function (item) {
-          location.href = 'home.html?subject=' + encodeURIComponent(String(item.t || '').trim()) + '#contact';
+          CM.discuss(item);
         }));
       });
     }
@@ -1008,9 +1014,7 @@
       week.innerHTML = '';
       if (!fresh.length) { week.appendChild(CM.el('p', 'cm-note', CM.t('no_week'))); return; }
       fresh.forEach(function (it) {
-        week.appendChild(CM.templateCard(it, function (item) {
-          location.href = 'home.html?subject=' + encodeURIComponent(String((item && item.t) || '').trim()) + '#contact';
-        }));
+        week.appendChild(CM.templateCard(it, CM.discuss));
       });
     }).catch(function () { week.innerHTML = ''; week.appendChild(CM.el('p', 'cm-note', CM.t('no_week'))); });
   };
@@ -1036,7 +1040,8 @@
        email. The item's headline travels as the subject so he knows the context. */
     function discuss(item, btn) {
       var title = String((item && item.t) || '').trim();
-      location.href = 'home.html?subject=' + encodeURIComponent(title) + '#contact';
+      location.href = 'discuss.html?t=' + encodeURIComponent(title) +
+        '&u=' + encodeURIComponent(String((item && item.u) || ''));
       if (btn) btn.disabled = false;
     }
 

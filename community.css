@@ -956,3 +956,53 @@ body.ds-page .nav-toggle span { background: #eaf6ff; }
   .ds-page .fc-promote { font-size: .68rem; padding: 0 9px; min-height: 30px; white-space: nowrap; }
   .ds-page .fc-switch { flex: 0 0 auto; }
 }
+
+
+/* =====================================================================
+   The discussion composer (Dec 2026): one checkmark decides how you write
+   ===================================================================== */
+.dsc-check {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 12px 14px; margin-bottom: 12px; border-radius: 12px; cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.03);
+}
+.dsc-check input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.dsc-box {
+  flex: 0 0 auto; width: 22px; height: 22px; margin-top: 1px;
+  border-radius: 6px; border: 1.5px solid rgba(255, 255, 255, 0.35);
+  display: inline-flex; align-items: center; justify-content: center;
+  color: transparent; transition: background .18s ease, border-color .18s ease, color .18s ease;
+}
+.dsc-box svg { width: 15px; height: 15px; }
+.dsc-check input:checked + .dsc-box {
+  background: linear-gradient(135deg, #22c55e, #16a34a);
+  border-color: rgba(34, 197, 94, 0.9); color: #fff;
+}
+.dsc-check input:focus-visible + .dsc-box { outline: 2px solid #00d4ff; outline-offset: 2px; }
+.dsc-check-copy { display: flex; flex-direction: column; gap: 2px; }
+.dsc-check-copy b { font-size: .9rem; color: #eaf6ff; }
+.dsc-check-copy small { font-size: .74rem; color: #8fa6ba; line-height: 1.5; }
+.dsc-name, .dsc-body { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+.dsc-name label, .dsc-body label { font-size: .78rem; color: #9fb3c8; }
+.dsc-name input, .dsc-body textarea {
+  width: 100%; padding: 10px 12px; border-radius: 12px; font-family: inherit; font-size: .9rem;
+  border: 1px solid rgba(255, 255, 255, 0.14); background: rgba(255, 255, 255, 0.04); color: #eaf6ff;
+}
+.dsc-signin { margin-bottom: 12px; }
+html.theme-light .dsc-check { background: #fff; border-color: rgba(15, 28, 46, 0.14); }
+html.theme-light .dsc-check-copy b { color: #16232f; }
+html.theme-light .dsc-check-copy small { color: #4a5d72; }
+html.theme-light .dsc-box { border-color: rgba(15, 28, 46, 0.35); }
+html.theme-light .dsc-name input, html.theme-light .dsc-body textarea {
+  background: #fff; color: #16232f; border-color: rgba(15, 28, 46, 0.18);
+}
+
+/* the story's comments under the composer */
+.dsc-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+.dsc-comment { padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,.10); background: rgba(255,255,255,.03); }
+.dsc-comment-head { display: flex; justify-content: space-between; gap: 10px; font-size: .72rem; color: #8fa6ba; margin-bottom: 4px; }
+.dsc-comment-head b { color: #ffd166; font-size: .8rem; }
+.dsc-comment p { margin: 0; font-size: .86rem; line-height: 1.7; color: #eaf6ff; }
+html.theme-light .dsc-comment { background: #fff; border-color: rgba(15,28,46,.12); }
+html.theme-light .dsc-comment p { color: #16232f; }

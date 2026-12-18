@@ -509,9 +509,6 @@
   }
 
   function load() {
-    /* the owner's page is always the site's dark design, whatever the visitor
-       setting says: it is a work page, not a reading page */
-    document.body.classList.remove('light-mode');
     setState('بنجيب بيانات المالك…');
     api('/api/inbox').then(function (res) {
       if (!res.ok) {
