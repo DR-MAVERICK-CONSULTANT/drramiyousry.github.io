@@ -892,6 +892,7 @@
           email: mail,
           subject: String(subjEl && subjEl.value || '').trim(),
           body: body,
+          kind: 'contact',
           hp: ''
         }).then(function () {
           CM.state(state, CM.t('hub_sent'), 'ok');

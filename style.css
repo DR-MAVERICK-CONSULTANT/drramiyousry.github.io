@@ -940,7 +940,13 @@ body.ltr-mode .input-wrapper textarea {
   transition: var(--transition);
   color: #fff;
 }
-.whatsapp-float svg { width: 26px; height: 26px; }
+/* the icon keeps its size whatever the page or the dock does around it: a
+   fixed box, the mark inside it, nothing to stretch (Dec 2026, from his phone) */
+.whatsapp-float {
+  width: 56px; height: 56px; max-width: 56px; max-height: 56px;
+  min-width: 56px; min-height: 56px; overflow: hidden;
+}
+.whatsapp-float svg { width: 26px; height: 26px; max-width: 26px; max-height: 26px; flex: 0 0 auto; }
 .wa-pulse { position: absolute; inset: -5px; border-radius: 50%; border: 2px solid rgba(37,211,102,0.4); animation: wa-pulse 2s ease-out infinite; }
 @keyframes wa-pulse { 0% { transform: scale(1); opacity: 1; } 100% { transform: scale(1.5); opacity: 0; } }
 .whatsapp-float:hover { transform: scale(1.1) rotate(8deg); box-shadow: 0 8px 40px rgba(37,211,102,0.7); }
@@ -3486,3 +3492,156 @@ html.theme-light .ncc-cm:hover { border-color: rgba(0, 112, 140, .5); color: #00
 /* the Follow pill keeps its two words on one line: on a wide page it was
    wrapping inside the pill and reading as two stacked words */
 .nav-follow-text { white-space: nowrap; }
+
+/* =====================================================================
+   THE BELL, READABLE AT A GLANCE (owner note, Dec 2026)
+   He only found a notification by accident: the bell was a 26px ring on a
+   phone and the unread mark was a small dot that only glowed. It is now a
+   real control, and the unread mark is a red light that blinks on and off
+   until the list is opened. It still fits the 360 strip: 34px on a phone,
+   and the language pills keep their room.
+   ===================================================================== */
+.ntf-btn {
+  width: 38px; height: 38px;
+  border-width: 1.5px; border-color: rgba(255, 255, 255, 0.30);
+  background: rgba(255, 255, 255, 0.09); color: #eaf6ff;
+}
+.ntf-btn svg { width: 21px; height: 21px; stroke-width: 2.1; }
+.ntf-btn:hover { border-color: rgba(0, 212, 255, 0.8); background: rgba(0, 212, 255, 0.16); color: #fff; }
+.ntf-dot {
+  width: 13px; height: 13px; top: -3px; inset-inline-end: -3px;
+  box-shadow: 0 0 0 2px rgba(6, 16, 28, 0.94), 0 0 12px 3px rgba(255, 45, 63, 0.85);
+  animation: ntf-blink 1.15s steps(1, end) infinite;
+}
+html.theme-light .ntf-dot { box-shadow: 0 0 0 2px #ffffff, 0 0 12px 3px rgba(255, 45, 63, 0.8); }
+/* on and off, not a slow breath: the light is off for nearly half of every
+   cycle, which is what makes it catch the eye across the page */
+@keyframes ntf-blink {
+  0%, 54% { opacity: 1; box-shadow: 0 0 0 2px rgba(6, 16, 28, 0.94), 0 0 13px 4px rgba(255, 45, 63, 0.95); }
+  55%, 100% { opacity: 0.08; box-shadow: none; }
+}
+@media (max-width: 480px) {
+  .ntf-btn { width: 34px; height: 34px; }
+  .ntf-btn svg { width: 19px; height: 19px; }
+  .ntf-dot { width: 12px; height: 12px; top: -2px; inset-inline-end: -2px; }
+}
+/* a visitor who asked for less motion gets a steady bright light instead of a
+   blink: still unmissable, never flashing */
+@media (prefers-reduced-motion: reduce) {
+  .ntf-dot { animation: none; opacity: 1; box-shadow: 0 0 0 2px rgba(6, 28, 16, 0.94), 0 0 14px 4px rgba(255, 45, 63, 0.95); }
+}
+
+/* =====================================================================
+   THE NOTIFICATION PANEL — a real dropdown (owner note, Dec 2026)
+   Wide, anchored under the bell, over the page instead of inside a narrow
+   column, with a row that says who did what to what. On a phone it becomes a
+   full-width sheet.
+   ===================================================================== */
+.ntf-panel {
+  width: min(560px, calc(100vw - 24px)) !important;
+  max-height: min(74vh, 620px);
+  overflow: auto;
+  padding: 0 !important;
+  border-radius: 16px;
+  background: #0a1626;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+html.theme-light .ntf-panel { background: #ffffff; border-color: rgba(15, 23, 42, 0.12); box-shadow: 0 24px 60px rgba(15, 23, 42, 0.18); }
+.ntf-head {
+  position: sticky; top: 0; z-index: 2;
+  display: flex; align-items: center; gap: 10px;
+  padding: 14px 16px; border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  background: inherit; backdrop-filter: blur(8px);
+}
+html.theme-light .ntf-head { border-bottom-color: rgba(15, 23, 42, 0.1); }
+.ntf-head b { font: 800 1rem/1.3 var(--font, system-ui); color: #eaf6ff; }
+html.theme-light .ntf-head b { color: #0f172a; }
+.ntf-total { font: 700 0.72rem/1.6 var(--font, system-ui); padding: 1px 8px; border-radius: 999px;
+  color: #08131f; background: #ff2d3f; color: #fff; }
+.ntf-markall { margin-inline-start: auto; font: 700 0.74rem/1 var(--font, system-ui); cursor: pointer;
+  padding: 8px 11px; border-radius: 9px; color: #9fe8ff;
+  background: rgba(0, 212, 255, 0.1); border: 1px solid rgba(0, 212, 255, 0.3); }
+.ntf-markall:hover { background: rgba(0, 212, 255, 0.18); }
+.ntf-list { display: flex; flex-direction: column; }
+.ntf-item {
+  display: flex; gap: 12px; align-items: flex-start;
+  padding: 13px 16px; min-height: 62px;
+  text-decoration: none; border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  position: relative;
+}
+html.theme-light .ntf-item { border-bottom-color: rgba(15, 23, 42, 0.07); }
+.ntf-item:hover { background: rgba(255, 255, 255, 0.045); }
+html.theme-light .ntf-item:hover { background: rgba(15, 23, 42, 0.035); }
+.ntf-item.is-unread { background: rgba(0, 212, 255, 0.07); }
+html.theme-light .ntf-item.is-unread { background: rgba(0, 120, 170, 0.06); }
+.ntf-item.is-unread::before {
+  content: ''; position: absolute; inset-inline-start: 0; top: 8px; bottom: 8px;
+  width: 3px; border-radius: 3px; background: #00d4ff;
+}
+.ntf-ico { flex: 0 0 auto; display: flex; align-items: center; justify-content: center;
+  width: 34px; height: 34px; border-radius: 999px;
+  background: rgba(0, 212, 255, 0.12); color: #6fd3e8; border: 1px solid rgba(0, 212, 255, 0.22); }
+.ntf-ico svg { width: 17px; height: 17px; }
+.ntf-txt { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1 1 auto; }
+.ntf-line { font: 400 0.86rem/1.55 var(--font, system-ui); color: #dbe7f3; }
+html.theme-light .ntf-line { color: #1f2a3a; }
+.ntf-actor, .ntf-target { font-weight: 800; color: #eaf6ff; }
+html.theme-light .ntf-actor, html.theme-light .ntf-target { color: #0f172a; }
+.ntf-target { font-weight: 700; }
+.ntf-act { color: #9fb3c8; }
+.ntf-sub { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ntf-svc { font: 600 0.74rem/1.5 var(--font, system-ui); color: #6fd3e8;
+  padding: 1px 8px; border-radius: 6px; background: rgba(0, 212, 255, 0.1); }
+.ntf-when { font: 500 0.72rem/1.5 var(--font, system-ui); color: #8fa3b8; }
+.ntf-unread-dot { flex: 0 0 auto; width: 9px; height: 9px; border-radius: 50%; background: #ff2d3f;
+  align-self: center; box-shadow: 0 0 8px 2px rgba(255, 45, 63, 0.55); }
+.ntf-foot { padding: 11px 16px; border-top: 1px solid rgba(255, 255, 255, 0.1); text-align: center; }
+html.theme-light .ntf-foot { border-top-color: rgba(15, 23, 42, 0.1); }
+.ntf-all { font: 700 0.8rem/1.4 var(--font, system-ui); color: #00d4ff; text-decoration: none; }
+.ntf-all:hover { text-decoration: underline; }
+@media (max-width: 560px) {
+  .ntf-panel {
+    left: 0 !important; right: 0 !important; width: 100% !important;
+    top: auto !important; border-radius: 0 0 18px 18px;
+    max-height: 72vh;
+  }
+  .ntf-item { padding: 12px 14px; min-height: 64px; }
+  .ntf-line { font-size: 0.84rem; }
+}
+
+/* the bell's accent and its two motions: the unread light blinks, and a new
+   notification rings the bell itself for a moment (Dec 2026) */
+.ntf-btn { color: #ffe9a8; border-color: rgba(212, 168, 67, 0.55); background: rgba(212, 168, 67, 0.12); }
+.ntf-btn svg { stroke: currentColor; }
+.ntf-btn:hover { color: #fff3cf; border-color: rgba(212, 168, 67, 0.9); background: rgba(212, 168, 67, 0.2); }
+.ntf-btn.is-ringing { animation: ntf-ring 0.9s ease-in-out 2; border-color: #ff2d3f; color: #fff; }
+@keyframes ntf-ring {
+  0%, 100% { transform: rotate(0) scale(1); }
+  15% { transform: rotate(-12deg) scale(1.12); }
+  30% { transform: rotate(10deg) scale(1.12); }
+  45% { transform: rotate(-7deg) scale(1.08); }
+  60% { transform: rotate(5deg) scale(1.04); }
+  80% { transform: rotate(0) scale(1.02); }
+}
+html.theme-light .ntf-btn { color: #7a5a10; border-color: rgba(122, 90, 16, 0.4); background: rgba(212, 168, 67, 0.16); }
+@media (prefers-reduced-motion: reduce) { .ntf-btn.is-ringing { animation: none; } }
+.ntf-mute { flex: 0 0 auto; width: 32px; height: 32px; padding: 0; border-radius: 9px; cursor: pointer;
+  font-size: 0.9rem; line-height: 1; color: #cfe3f5;
+  background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.14); }
+.ntf-mute:hover { background: rgba(255, 255, 255, 0.12); }
+html.theme-light .ntf-mute { color: #334155; background: rgba(15, 23, 42, 0.05); border-color: rgba(15, 23, 42, 0.12); }
+
+/* =====================================================================
+   THE ASSISTANT AND WHATSAPP NEVER SHARE A TAP (owner report, Dec 2026)
+   The two circles sit 62px apart with a 56px diameter, so there were only six
+   pixels between them, and each button's ring is drawn 5px outside its circle:
+   the WhatsApp ring could reach into the assistant's circle and take the tap,
+   which opens WhatsApp from the assistant button. The rings are decoration and
+   take no events now, and the two circles keep a real gap.
+   ===================================================================== */
+.wa-pulse, .wa-tooltip, .ai-pulse { pointer-events: none !important; }
+.float-dock .whatsapp-float { position: relative !important; }
+@media (min-width: 769px) {
+  .ai-chat-btn { bottom: calc(26px + var(--nb-h, 0px) + 70px) !important; }
+}

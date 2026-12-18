@@ -89,6 +89,12 @@ function ensureTopDate() {
   return el;
 }
 
+/* assistant.js owns the assistant's markup on the pages that do not carry it,
+   and it is loaded after this file. Without this the panel was created after
+   initAIChat() had already returned («no modal»), so it sat with the «under
+   development» line and a disabled box on the dashboard (Dec 2026). */
+document.addEventListener('drr:assistant-ready', () => { initAIChat(); });
+
 document.addEventListener('DOMContentLoaded', () => {
   initParticles();
   initNavbar();
@@ -561,10 +567,16 @@ function initForm() {
     const fromNews = (function () {
       try { return String(new URLSearchParams(location.search).get('subject') || '').trim(); } catch (e) { return ''; }
     })();
+    /* the dashboard tells a consultation request apart from a plain private
+       message by these two fields, so the service the visitor picked travels
+       explicitly instead of hiding inside the subject (Dec 2026) */
+    const pickedService = (interestSel && interestSel.value) ? String(interestText || '').trim() : '';
     const contactPayload = {
       name: String(fd.get('name') || '').trim(),
       email: String(fd.get('email') || '').trim(),
-      subject: fromNews || (interestSel && interestSel.value ? interestText : ''),
+      subject: fromNews || pickedService,
+      service: pickedService,
+      kind: 'consultation',
       body: phoneValue ? messageValue + '\n\nPhone: ' + phoneValue : messageValue,
       hp: String(fd.get('website') || '')
     };
@@ -940,6 +952,7 @@ function initAIChat() {
 
   const comingSoonMsg = document.getElementById('ai-coming');
   if (comingSoonMsg) comingSoonMsg.parentElement.style.display = chatReady ? 'none' : '';
+
 
   async function sendMessage(prefilled) {
     /* called with a string when a suggested question is tapped, and with a

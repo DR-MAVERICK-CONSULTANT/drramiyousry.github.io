@@ -109,7 +109,15 @@
   })();
   }
 
-  function start() { ensure(); wire(); }
+  /* The window is built here, after script.js has already run, so script.js
+     never saw its input: the panel sat with the «under development» line and a
+     disabled box while the assistant itself worked. Creating the panel tells
+     script.js to wire it now. */
+  function announce() {
+    try { document.dispatchEvent(new CustomEvent('drr:assistant-ready')); } catch (e) {}
+  }
+
+  function start() { ensure(); wire(); announce(); }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();

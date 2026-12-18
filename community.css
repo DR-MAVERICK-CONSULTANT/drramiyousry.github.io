@@ -1252,3 +1252,210 @@ html body.light-mode .ds-danger { color: #b3121f !important; }
 .dsc-old { display: flex; align-items: flex-start; gap: 8px; margin: 10px 0 0; font-size: .8rem; line-height: 1.55; color: var(--text-secondary); cursor: pointer; }
 .dsc-old[hidden] { display: none !important; }
 .dsc-old input { width: 17px; height: 17px; margin: 1px 0 0; flex: 0 0 auto; }
+
+/* =====================================================================
+   DASHBOARD: the tiles are doors, the users table is a table (Dec 2026)
+   ===================================================================== */
+a.ds-stat { text-decoration: none; color: inherit; cursor: pointer; transition: border-color .2s ease, background .2s ease, transform .12s ease; }
+a.ds-stat:hover, a.ds-stat:focus-visible { border-color: rgba(0, 212, 255, .6); background: rgba(0, 212, 255, .10); }
+a.ds-stat:active { transform: scale(.985); }
+a.ds-stat::after { content: '›'; position: absolute; inset-inline-end: 10px; top: 8px; color: rgba(255, 255, 255, .35); font-size: 1rem; }
+.ds-stat { position: relative; }
+
+.ds-users-total { font-family: var(--font-tech); font-size: 1.05rem; font-weight: 800; color: #7fe6c8; }
+.ds-users-tools { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 4px 0 10px; }
+.ds-users-q {
+  flex: 1 1 220px; min-height: 40px; padding: 8px 12px; border-radius: 12px;
+  border: 1px solid rgba(0, 212, 255, .3); background: rgba(4, 13, 26, .6);
+  color: var(--text-primary); font-family: var(--font-main); font-size: .88rem;
+}
+.ds-users-q:focus { outline: none; border-color: rgba(0, 212, 255, .75); box-shadow: 0 0 0 3px rgba(0, 212, 255, .12); }
+.ds-users-count { font-size: .78rem; color: var(--text-muted); }
+.ds-users-wrap { overflow-x: auto; border: 1px solid rgba(255, 255, 255, .1); border-radius: 12px; }
+.ds-users-table { width: 100%; border-collapse: collapse; min-width: 0; table-layout: auto; }
+.ds-users-table th, .ds-users-table td { padding: 10px 12px; text-align: start; font-size: .8rem; white-space: nowrap; }
+.ds-users-table th { background: rgba(255, 255, 255, .05); color: var(--text-secondary); font-weight: 700; font-size: .74rem; letter-spacing: .02em; }
+.ds-users-table td { border-top: 1px solid rgba(255, 255, 255, .07); color: var(--text-primary); }
+.ds-users-table td.ds-u-mail { direction: ltr; unicode-bidi: isolate; font-family: var(--font-tech); font-size: .76rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 210px; }
+.ds-users-table td.ds-u-name { font-weight: 700; }
+.ds-users-table td.ds-u-num { font-variant-numeric: tabular-nums; }
+.ds-users-skel { color: var(--text-muted); }
+.ds-users-more { margin-top: 10px; }
+.ds-users-msg[data-kind="error"] { color: #ff8b96; }
+@media (max-width: 600px) {
+  .ds-users-table th, .ds-users-table td { padding: 8px 9px; font-size: .74rem; }
+  .ds-users-table { min-width: 0; }
+}
+
+/* --- the selected story row, its room picker and the publish button --- */
+.fc-row.is-on {
+  border-color: rgba(34, 197, 94, .55) !important;
+  background: rgba(34, 197, 94, .10) !important;
+  box-shadow: inset 3px 0 0 rgba(34, 197, 94, .9);
+}
+html[dir="rtl"] .fc-row.is-on { box-shadow: inset -3px 0 0 rgba(34, 197, 94, .9); }
+.fc-mark {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 3px 9px; border-radius: 999px; font-size: .68rem; font-weight: 800;
+  color: #04101f; background: #34d399; white-space: nowrap;
+}
+.fc-mark[hidden] { display: none !important; }
+.fc-room {
+  min-height: 34px; padding: 4px 8px; border-radius: 10px;
+  border: 1px solid rgba(0, 212, 255, .35); background: rgba(4, 13, 26, .75);
+  color: var(--text-primary); font-family: var(--font-main); font-size: .78rem;
+}
+.fc-room[hidden] { display: none !important; }
+.fc-publish {
+  min-height: 34px; padding: 6px 12px; border-radius: 10px; cursor: pointer;
+  border: 1px solid rgba(34, 197, 94, .6); background: rgba(34, 197, 94, .14);
+  color: #86efac; font-family: var(--font-main); font-weight: 700; font-size: .78rem;
+  transition: background .2s ease, border-color .2s ease;
+}
+.fc-publish:hover, .fc-publish:focus-visible { background: rgba(34, 197, 94, .24); border-color: rgba(34, 197, 94, .9); }
+.fc-publish[hidden] { display: none !important; }
+.fc-publish:disabled { opacity: .6; cursor: default; }
+/* the switch knob moves the right way in Arabic */
+html[dir="rtl"] .fc-switch input:checked + .fc-track .fc-knob { transform: translateX(-20px); }
+
+/* the overview tiles keep the dashboard's own dark surface in both themes, and
+   they are doors now: the whole card is the target */
+body.ds-page .ds-stats .ds-stat,
+body.ds-page .ds-stats a.ds-stat {
+  background: linear-gradient(160deg, #0a1626 0%, #071120 70%);
+  border-color: rgba(255, 209, 102, 0.24);
+  color: #eaf6ff;
+}
+body.ds-page .ds-stats a.ds-stat:hover,
+body.ds-page .ds-stats a.ds-stat:focus-visible {
+  border-color: rgba(0, 212, 255, .7);
+  background: linear-gradient(160deg, #0e2136 0%, #0a1728 70%);
+}
+
+/* =====================================================================
+   THE DASHBOARD'S OWN COLOURS, IN BOTH THEMES (Dec 2026)
+   The owner dashboard keeps a dark surface whatever the visitor's theme is, so
+   its text cannot borrow the page's theme variables: on a light-themed visit
+   the table came out dark-on-dark. Everything below is stated for the
+   dashboard's surface, not for the theme.
+   ===================================================================== */
+body.ds-page .ds-stat-num { color: #ffd166 !important; }
+body.ds-page .ds-stat-sub { color: #a9c1d6 !important; }
+body.ds-page .ds-stat-label { color: #f2f8ff !important; }
+body.ds-page .ds-users-table th { color: #cfe0f0 !important; background: rgba(255, 255, 255, .07) !important; }
+body.ds-page .ds-users-table td { color: #eaf3fb !important; border-top-color: rgba(255, 255, 255, .12) !important; }
+body.ds-page .ds-users-table td.ds-u-mail { color: #8fe3ff !important; }
+body.ds-page .ds-users-table td.ds-u-name { color: #ffffff !important; }
+body.ds-page .ds-users-table td.ds-u-num { color: #ffd166 !important; }
+body.ds-page .ds-users-skel { color: #b9cde0 !important; }
+body.ds-page .ds-users-count { color: #b9cde0 !important; }
+body.ds-page .ds-users-total { color: #7fe6c8 !important; }
+body.ds-page .ds-users-wrap { border-color: rgba(255, 255, 255, .16) !important; }
+
+/* --- published story card inside a room message (Dec 2026) ---------------- */
+.rm-msg-badge{display:inline-block;margin-inline-start:6px;padding:1px 7px;border-radius:999px;
+  font:600 .62rem/1.6 var(--font,system-ui);letter-spacing:.01em;
+  background:rgba(212,168,67,.16);color:#d4a843;border:1px solid rgba(212,168,67,.35)}
+.theme-light .rm-msg-badge{background:rgba(150,110,20,.12);color:#8a6413;border-color:rgba(150,110,20,.3)}
+.rm-story{display:flex;gap:10px;margin-top:8px;padding:9px;border-radius:12px;text-decoration:none;
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);
+  transition:background .15s ease,border-color .15s ease,transform .12s ease}
+.theme-light .rm-story{background:rgba(15,23,42,.035);border-color:rgba(15,23,42,.1)}
+.rm-story:hover{background:rgba(255,255,255,.08);border-color:rgba(212,168,67,.45)}
+.theme-light .rm-story:hover{background:rgba(15,23,42,.06);border-color:rgba(150,110,20,.4)}
+.rm-story:active{transform:scale(.995)}
+.rm-story-img{flex:0 0 84px;width:84px;height:84px;border-radius:9px;object-fit:cover;display:block;background:rgba(255,255,255,.06)}
+.rm-story-txt{display:flex;flex-direction:column;gap:3px;min-width:0}
+.rm-story-title{font:700 .88rem/1.45 var(--font,system-ui);color:var(--text,#f3f4f6);
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.theme-light .rm-story-title{color:#0f172a}
+.rm-story-sum{font:400 .78rem/1.5 var(--font,system-ui);color:var(--muted,#9ca3af);
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.theme-light .rm-story-sum{color:#475569}
+.rm-story-src{font:600 .7rem/1.4 var(--font,system-ui);color:#d4a843;margin-top:1px}
+.theme-light .rm-story-src{color:#8a6413}
+@media (max-width:420px){
+  .rm-story-img{flex-basis:64px;width:64px;height:64px}
+  .rm-story-title{font-size:.84rem}
+  .rm-story-sum{font-size:.75rem;-webkit-line-clamp:2}
+}
+
+/* the message list is a flex column with a max-height: without this, the rows
+   shrink to fit instead of scrolling, and a tall story card gets sliced at the
+   bottom of the list (Dec 2026) */
+.rm-list > * { flex: 0 0 auto; }
+
+/* --- owner dashboard: in-page nav, quick tiles, requests list (Dec 2026) --- */
+.ds-wrap { max-width: 1120px; }
+.ds-nav { position: sticky; top: 74px; z-index: 20; display: flex; gap: 6px; flex-wrap: nowrap;
+  overflow-x: auto; padding: 8px; margin: 0 0 14px; border-radius: 14px;
+  background: rgba(8,18,32,.86); border: 1px solid rgba(255,255,255,.1); backdrop-filter: blur(10px);
+  scrollbar-width: none; }
+.ds-nav::-webkit-scrollbar { display: none; }
+.ds-nav a { flex: 0 0 auto; padding: 7px 12px; border-radius: 999px; font: 600 .8rem/1.2 var(--font,system-ui);
+  color: #cbd5e1; text-decoration: none; border: 1px solid transparent; white-space: nowrap; }
+.ds-nav a:hover { color: #fff; background: rgba(255,255,255,.07); }
+.ds-nav a.is-on { color: #08131f; background: #d4a843; border-color: #d4a843; }
+#ds-body .cm-panel { scroll-margin-top: 92px; }
+.ds-src { font: 600 .72rem/1.4 var(--font,system-ui); color: #9fb3c8; }
+.ds-na-line { color: #f0b46a; }
+.ds-na { color: #f0b46a; font-weight: 700; }
+.ds-stat.is-na .ds-stat-num { font-size: .95rem; color: #f0b46a; }
+.ds-stat.is-flat { cursor: default; }
+.ds-stats-3 { grid-template-columns: repeat(3, minmax(0,1fr)); }
+.ds-req-total { font: 700 .82rem/1.4 var(--font,system-ui); color: #d4a843; }
+/* the page column is a flex column, so a wide table inside a panel can push
+   the whole page sideways unless every child is allowed to shrink (Dec 2026) */
+.ds-wrap, .ds-wrap #ds-body, .ds-wrap .cm-panel, .ds-wrap .ds-nav { min-width: 0; }
+.ds-req-wrap { overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch;
+  border-radius: 12px; border: 1px solid rgba(255,255,255,.1); }
+.ds-req-table { width: 100%; border-collapse: collapse; font-size: .82rem; }
+.ds-req-table th { text-align: right; font: 700 .74rem/1.4 var(--font,system-ui); color: #9fb3c8;
+  padding: 10px 12px; background: rgba(255,255,255,.04); white-space: nowrap; }
+.ds-req-table td { padding: 10px 12px; color: #e8eef6; border-top: 1px solid rgba(255,255,255,.07); vertical-align: middle; }
+.ds-req-table tbody tr:hover td { background: rgba(255,255,255,.035); }
+.ds-req-name { font-weight: 700; white-space: nowrap; }
+.ds-req-mail a { color: #6fd3e8; text-decoration: none; display: inline-block; max-width: 220px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
+.ds-req-mail a:hover { text-decoration: underline; }
+.ds-req-date { color: #b9c6d6; white-space: nowrap; }
+.ds-req-chip { display: inline-block; padding: 2px 9px; border-radius: 999px; font: 700 .7rem/1.6 var(--font,system-ui); white-space: nowrap; }
+.ds-req-chip.is-new { background: rgba(212,168,67,.16); color: #f0c368; border: 1px solid rgba(212,168,67,.4); }
+.ds-req-chip.is-replied { background: rgba(52,199,123,.14); color: #5fe0a0; border: 1px solid rgba(52,199,123,.35); }
+.ds-req-open { font: 700 .76rem/1 var(--font,system-ui); padding: 7px 12px; border-radius: 9px; cursor: pointer;
+  color: #08131f; background: #d4a843; border: 1px solid #d4a843; }
+.ds-req-open:hover { background: #e6bb56; }
+.ds-req-empty { text-align: center; color: #9fb3c8; padding: 18px 12px; }
+@media (max-width: 720px) {
+  .ds-nav { top: 62px; }
+  .ds-stats-3 { grid-template-columns: 1fr; }
+  .ds-req-table th:nth-child(4), .ds-req-table td:nth-child(4) { display: none; }
+  .ds-req-mail a { max-width: 130px; }
+  .ds-req-table th, .ds-req-table td { padding: 9px 8px; font-size: .78rem; }
+}
+.ds-req-mail2 { display: none; }
+@media (max-width: 720px) {
+  .ds-req-table td.ds-req-mail, .ds-req-table th:nth-child(2) { display: none; }
+  .ds-req-name { white-space: normal; }
+  .ds-req-mail2 { display: block; margin-top: 2px; font: 400 .7rem/1.4 var(--font,system-ui);
+    color: #6fd3e8; max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+
+/* a phone gets a row per request instead of a table it has to drag sideways */
+@media (max-width: 720px) {
+  .ds-req-wrap { border: 0; overflow: visible; }
+  .ds-req-table { display: block; }
+  .ds-req-table thead { display: none; }
+  .ds-req-table tbody { display: block; }
+  .ds-req-table tr { display: block; padding: 10px 12px; margin: 0 0 8px;
+    border: 1px solid rgba(255,255,255,.1); border-radius: 12px; background: rgba(255,255,255,.03); }
+  .ds-req-table td { display: block; border: 0; padding: 2px 0; }
+  .ds-req-table td.ds-req-mail, .ds-req-table td.ds-req-kind { display: none; }
+  .ds-req-name { font-size: .86rem; }
+  .ds-req-mail2 { max-width: 100%; }
+  .ds-req-srv::before { content: 'الخدمة: '; color: #9fb3c8; font-weight: 600; }
+  .ds-req-date::before { content: 'التاريخ: '; color: #9fb3c8; font-weight: 600; }
+  .ds-req-st { margin-top: 6px; }
+  .ds-req-go { margin-top: 8px; }
+  .ds-req-open { width: 100%; padding: 9px 12px; }
+}

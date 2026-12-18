@@ -1998,3 +1998,70 @@ body.light-mode .news-gallery-link { color: #00708c; border-color: rgba(0, 112, 
 .fp-yes:hover, .fp-yes:focus-visible { box-shadow: 0 0 24px rgba(0, 212, 255, .5); }
 .fp-alt { border: 1px solid rgba(0, 212, 255, .4); background: rgba(0, 212, 255, .06); color: var(--text-primary); }
 .fp-alt:hover, .fp-alt:focus-visible { border-color: rgba(0, 212, 255, .8); background: rgba(0, 212, 255, .13); }
+
+/* ===== توب نيوز الأسبوع — the weekly Top News page (Dec 2026) ============ */
+.tn-wrap { max-width: 880px; }
+.tn-basis { font: 600 .78rem/1.6 var(--font,system-ui); color: var(--text-muted,#9fb3c8);
+  margin: 0 0 14px; padding: 10px 12px; border-radius: 10px;
+  background: rgba(0,212,255,.06); border: 1px solid rgba(0,212,255,.18); }
+.tn-list { display: flex; flex-direction: column; gap: 12px; }
+.tn-card { display: grid; grid-template-columns: 34px minmax(0,1fr) 116px; gap: 12px; align-items: start;
+  padding: 14px; border-radius: 14px; text-decoration: none;
+  background: linear-gradient(160deg,#0a1626 0%,#071120 70%); border: 1px solid rgba(255,255,255,.1);
+  transition: border-color .16s ease, transform .12s ease, background .16s ease; }
+.theme-light .tn-card { background: #fff; border-color: rgba(15,23,42,.12); }
+.tn-card:hover { border-color: rgba(0,212,255,.45); transform: translateY(-1px); }
+.tn-card:active { transform: scale(.997); }
+.tn-rank { display: flex; align-items: center; justify-content: center; width: 30px; height: 30px;
+  border-radius: 9px; font: 800 .9rem/1 var(--font-tech,system-ui); color: #08131f; background: #d4a843; }
+.tn-ai .tn-rank { background: #00d4ff; }
+.tn-cyber .tn-rank { background: #ff2d3f; color: #fff; }
+.tn-tech .tn-rank { background: #34c77b; }
+.tn-body { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.tn-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.tn-sector { font: 700 .68rem/1.6 var(--font-tech,system-ui); padding: 2px 9px; border-radius: 999px;
+  color: #00d4ff; background: rgba(0,212,255,.12); border: 1px solid rgba(0,212,255,.3); }
+.tn-cyber .tn-sector { color: #ff6b78; background: rgba(255,45,63,.12); border-color: rgba(255,45,63,.3); }
+.tn-tech .tn-sector { color: #5fe0a0; background: rgba(52,199,123,.12); border-color: rgba(52,199,123,.3); }
+.tn-imp { font: 700 .7rem/1.6 var(--font,system-ui); color: #d4a843; }
+.tn-spread { font: 700 .7rem/1.6 var(--font,system-ui); color: #9fb3c8; }
+.tn-title { margin: 0; font: 700 1rem/1.5 var(--font,system-ui); color: #eaf6ff;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.theme-light .tn-title { color: #0f172a; }
+.tn-sum { margin: 0; font: 400 .84rem/1.6 var(--font,system-ui); color: #9fb3c8;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.theme-light .tn-sum { color: #475569; }
+.tn-meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 2px; }
+/* the original publish date, always visible, never the day it was fetched */
+.tn-date { font: 700 .74rem/1.5 var(--font-system-ui,system-ui); color: #eaf6ff;
+  padding: 2px 8px; border-radius: 7px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12); }
+.theme-light .tn-date { color: #0f172a; background: rgba(15,23,42,.05); border-color: rgba(15,23,42,.12); }
+.tn-src { font: 600 .74rem/1.5 var(--font-system-ui,system-ui); color: #00d4ff; }
+.tn-media { display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }
+.tn-media img { width: 116px; height: 78px; object-fit: cover; border-radius: 10px; display: block; }
+.tn-flag { display: inline-block; width: 26px; height: 18px; border-radius: 3px; }
+.tn-note { color: #f0b46a; font: 600 .82rem/1.6 var(--font,system-ui); }
+@media (max-width: 560px) {
+  .tn-card { grid-template-columns: 28px minmax(0,1fr); }
+  .tn-media { display: none; }
+  .tn-title { font-size: .92rem; }
+}
+
+/* the Follow pill is a compact control, not a banner (owner note, Dec 2026):
+   one short word beside the bell, never wrapping, sized to its content */
+.nav-follow {
+  padding: 5px 11px 5px 9px; gap: 6px; border-radius: 999px;
+  font-size: 0.74rem; line-height: 1.2; letter-spacing: 0;
+  box-shadow: 0 0 10px rgba(0, 212, 255, 0.14);
+  max-width: none; flex: 0 0 auto;
+}
+.nav-follow-text { white-space: nowrap; }
+.nav-follow-bell { width: 14px; height: 14px; }
+.nav-follow:hover, .nav-follow:focus-visible { box-shadow: 0 0 16px rgba(0, 212, 255, 0.35); }
+/* option B, one class away: the bell alone, the sentence in the tooltip */
+.nav-follow.is-icon-only { padding: 6px 8px; }
+.nav-follow.is-icon-only .nav-follow-text { display: none; }
+@media (max-width: 480px) {
+  .nav-follow { padding: 5px 9px 5px 7px; font-size: 0.7rem; }
+  .nav-follow-bell { width: 13px; height: 13px; }
+}

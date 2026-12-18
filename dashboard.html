@@ -43,11 +43,11 @@
     </div>
   </nav>
 
-  <main class="subpage-content cm-wrap">
+  <main class="subpage-content cm-wrap ds-wrap">
     <header class="cm-hero">
       <span class="cm-tag">للمالك فقط</span>
       <h1 class="cm-title">لوحة المالك</h1>
-      <p class="cm-sub">كل حاجة في مكان واحد: الأرقام، الأخبار وسويتش الكوميونيتي، الرسايل، اللي في الكوميونيتي دلوقتي، والمشتركين.</p>
+      <p class="cm-sub">الأرقام والطلبات والمستخدمين والنشاط في صفحة واحدة. كل رقم هنا من السيرفر، واللي السيرفر مش بيرجّعه بيتكتب «غير متاح» مش صفر.</p>
     </header>
 
     <div class="cm-state" id="ds-state" hidden></div>
@@ -58,7 +58,140 @@
     </section>
 
     <div id="ds-body" hidden>
-      <section class="cm-panel" id="ds-act">
+      <!-- the page is long on purpose: one nav that jumps between its sections -->
+      <nav class="ds-nav" id="ds-nav" aria-label="أقسام اللوحة">
+        <a href="#sec-quick" class="is-on">نظرة سريعة</a>
+        <a href="#sec-requests">الاستشارات والطلبات</a>
+        <a href="#sec-contact">التواصل</a>
+        <a href="#sec-users">المستخدمون</a>
+        <a href="#sec-content">المحتوى</a>
+        <a href="#sec-activity">النشاط</a>
+      </nav>
+
+      <section class="cm-panel" id="sec-quick">
+        <div class="cm-panel-head">
+          <h2 class="cm-h2">نظرة سريعة</h2>
+          <span class="ds-src" id="ds-sum-src"></span>
+        </div>
+        <p class="cm-note">كل مربع بيفتح القسم بتاعه. الأرقام من <code>/api/owner/summary</code>.</p>
+        <p class="cm-note ds-na-line" id="ds-sum-msg" hidden></p>
+        <div class="ds-stats" id="ds-tiles">
+          <a class="ds-stat" href="#sec-requests" data-k="service_requests"><span class="ds-stat-num">—</span><span class="ds-stat-sub">—</span><span class="ds-stat-label">طلبات خدمة</span></a>
+          <a class="ds-stat" href="#sec-requests" data-k="new_contact_requests_this_week"><span class="ds-stat-num">—</span><span class="ds-stat-sub">—</span><span class="ds-stat-label">طلبات جديدة الأسبوع ده</span></a>
+          <a class="ds-stat" href="#sec-contact" data-k="contact_requests"><span class="ds-stat-num">—</span><span class="ds-stat-sub">—</span><span class="ds-stat-label">طلبات تواصل</span></a>
+          <a class="ds-stat" href="#sec-contact" data-k="distinct_contact_requesters"><span class="ds-stat-num">—</span><span class="ds-stat-sub">—</span><span class="ds-stat-label">أشخاص كلّموك</span></a>
+          <a class="ds-stat" href="#sec-users" data-k="verified_users"><span class="ds-stat-num">—</span><span class="ds-stat-sub">—</span><span class="ds-stat-label">مستخدمون مؤكدون</span></a>
+          <a class="ds-stat" href="#sec-content" data-k="room_posts"><span class="ds-stat-num">—</span><span class="ds-stat-sub">—</span><span class="ds-stat-label">بوستات الغرف</span></a>
+          <a class="ds-stat" href="#sec-content" data-k="unread_inbox_messages"><span class="ds-stat-num">—</span><span class="ds-stat-sub">—</span><span class="ds-stat-label">رسايل غير مقروءة</span></a>
+          <a class="ds-stat" href="#sec-content" data-k="unread_notifications"><span class="ds-stat-num">—</span><span class="ds-stat-sub">—</span><span class="ds-stat-label">إشعارات غير مقروءة</span></a>
+        </div>
+      </section>
+
+      <!-- who asked for something, in one list: contact messages and
+           consultation requests together, each row opening its conversation -->
+      <section class="cm-panel" id="sec-requests">
+        <div class="cm-panel-head">
+          <h2 class="cm-h2">الاستشارات والطلبات</h2>
+          <span class="ds-req-total" id="ds-req-total"></span>
+        </div>
+        <p class="cm-note">كل اللي طلب خدمة أو كتب رسالة، الأحدث الأول: الاسم، الإيميل، الخدمة، التاريخ، الحالة، ولينك المحادثة.</p>
+        <p class="cm-note ds-na-line" id="ds-req-msg" hidden></p>
+        <div class="ds-req-wrap" id="ds-req-wrap" hidden>
+          <table class="ds-req-table">
+            <thead>
+              <tr>
+                <th>الاسم</th>
+                <th>الإيميل</th>
+                <th>الخدمة</th>
+                <th>النوع</th>
+                <th>التاريخ</th>
+                <th>الحالة</th>
+                <th>المحادثة</th>
+              </tr>
+            </thead>
+            <tbody id="ds-req-body"></tbody>
+          </table>
+        </div>
+        <div class="ds-users-more" id="ds-req-more-wrap" hidden>
+          <button class="cm-btn cm-btn-ghost" id="ds-req-more" type="button">تحميل المزيد</button>
+        </div>
+      </section>
+
+      <!-- the numbers behind التواصل, kept apart from the request list so the
+           shape of the demand is visible at a glance -->
+      <section class="cm-panel" id="sec-contact">
+        <h2 class="cm-h2">التواصل</h2>
+        <p class="cm-note">كام واحد كلّمك، وكام واحد طلب خدمة، وكام واحد متابع.</p>
+        <div class="ds-stats ds-stats-3">
+          <div class="ds-stat is-flat" data-k="contact_requests"><span class="ds-stat-num">—</span><span class="ds-stat-sub">رسالة وصلت</span><span class="ds-stat-label">تواصل</span></div>
+          <div class="ds-stat is-flat" data-k="service_requests"><span class="ds-stat-num">—</span><span class="ds-stat-sub">طلب خدمة</span><span class="ds-stat-label">استشارات</span></div>
+          <div class="ds-stat is-flat" data-k="distinct_contact_requesters"><span class="ds-stat-num">—</span><span class="ds-stat-sub">شخص مختلف</span><span class="ds-stat-label">أشخاص</span></div>
+        </div>
+        <div class="ds-follow-box">
+          <h3 class="ds-act-h3">مشتركين المتابعة</h3>
+          <p class="cm-note" id="ds-follow-line"><span class="ds-na">غير متاح</span> — مفيش مسار آمن من السيرفر لقايمة المشتركين دلوقتي، فهيتربط في خطوة لوحدها. الرقم مش صفر، هو مش متاح.</p>
+        </div>
+      </section>
+
+      <!-- المستخدمون: registered people, apart from the activity log, which
+           only ever carries numbers (owner-only, behind the owner route) -->
+      <section class="cm-panel" id="sec-users">
+        <div class="cm-panel-head">
+          <h2 class="cm-h2">المستخدمون</h2>
+          <span class="ds-users-total" id="ds-users-total">—</span>
+        </div>
+        <p class="cm-note">الحسابات المؤكدة، الأحدث تسجيلًا الأول. الإيميلات هنا للمالك بس.</p>
+        <div class="ds-users-tools">
+          <input class="ds-users-q" id="ds-users-q" type="search" placeholder="ابحث بالاسم أو الإيميل" aria-label="بحث في المستخدمين" autocomplete="off"/>
+          <span class="ds-users-count" id="ds-users-count"></span>
+        </div>
+        <div class="ds-users-wrap">
+          <table class="ds-users-table">
+            <thead>
+              <tr>
+                <th>الإيميل</th>
+                <th>الاسم العلني</th>
+                <th>سجّل في</th>
+                <th>آخر دخول</th>
+                <th>مرات الدخول</th>
+                <th>آخر ظهور</th>
+              </tr>
+            </thead>
+            <tbody id="ds-users-body"><tr><td colspan="6" class="ds-users-skel">—</td></tr></tbody>
+          </table>
+        </div>
+        <p class="cm-note" id="ds-users-empty" hidden>مفيش مستخدمين مطابقين.</p>
+        <p class="cm-note ds-users-msg" id="ds-users-msg" hidden></p>
+        <div class="ds-users-more" id="ds-users-more-wrap" hidden>
+          <button class="cm-btn cm-btn-ghost" id="ds-users-more" type="button">تحميل المزيد</button>
+        </div>
+      </section>
+
+      <!-- everything he already had, kept inside the dashboard so he never has
+           to leave it for a number or a thread -->
+      <section class="cm-panel" id="sec-content">
+        <div class="cm-panel-head">
+          <h2 class="cm-h2">المحتوى</h2>
+          <span class="fc-count" id="ds-news-count"></span>
+        </div>
+        <p class="cm-note">الأخبار بسويتش الكوميونيتي، والرسايل، واللي في الكوميونيتي دلوقتي.</p>
+        <div class="ds-metric" id="ds-metric"></div>
+        <div class="fc-list" id="ds-news"></div>
+      </section>
+
+      <section class="cm-panel" id="sec-messages">
+        <h2 class="cm-h2">الرسايل</h2>
+        <div class="cm-tabs ds-tabs" id="ds-tabs"></div>
+        <div class="ds-msgs" id="ds-msgs"></div>
+        <div class="ds-thread" id="ds-thread" hidden></div>
+      </section>
+
+      <section class="cm-panel" id="sec-community">
+        <h2 class="cm-h2">اللي في الكوميونيتي دلوقتي</h2>
+        <div class="fc-list" id="ds-community"></div>
+      </section>
+
+      <section class="cm-panel" id="sec-activity">
         <div class="cm-panel-head">
           <h2 class="cm-h2">النشاط</h2>
           <div class="ds-act-tabs" id="ds-act-tabs">
@@ -80,43 +213,6 @@
             <div class="ds-act-list" id="ds-act-interactions"></div>
           </div>
         </div>
-      </section>
-
-      <section class="cm-panel">
-        <h2 class="cm-h2">نظرة سريعة</h2>
-        <div class="ds-stats">
-          <div class="ds-stat"><span class="ds-stat-num" id="ds-stat-msgs">0</span><span class="ds-stat-sub" id="ds-stat-msgs-sub">—</span><span class="ds-stat-label">رسايل</span></div>
-          <div class="ds-stat"><span class="ds-stat-num" id="ds-stat-notifs">0</span><span class="ds-stat-sub" id="ds-stat-notifs-sub">—</span><span class="ds-stat-label">إشعارات</span></div>
-          <div class="ds-stat"><span class="ds-stat-num" id="ds-stat-news">0</span><span class="ds-stat-sub" id="ds-stat-news-sub">—</span><span class="ds-stat-label">أخبار النهارده</span></div>
-          <div class="ds-stat"><span class="ds-stat-num" id="ds-stat-community">0</span><span class="ds-stat-sub" id="ds-stat-community-sub">—</span><span class="ds-stat-label">في الكوميونيتي</span></div>
-        </div>
-      </section>
-
-      <section class="cm-panel">
-        <div class="cm-panel-head">
-          <h2 class="cm-h2">الأخبار</h2>
-          <span class="fc-count" id="ds-news-count"></span>
-        </div>
-        <p class="cm-note">مرتبة بعدد النقاشات. السويتش بيحط الخبر في الكوميونيتي أو بيشيله. مفيش خبر بيدخل لوحده.</p>
-        <div class="ds-metric" id="ds-metric"></div>
-        <div class="fc-list" id="ds-news"></div>
-      </section>
-
-      <section class="cm-panel">
-        <h2 class="cm-h2">الرسايل</h2>
-        <div class="cm-tabs ds-tabs" id="ds-tabs"></div>
-        <div class="ds-msgs" id="ds-msgs"></div>
-        <div class="ds-thread" id="ds-thread" hidden></div>
-      </section>
-
-      <section class="cm-panel">
-        <h2 class="cm-h2">اللي في الكوميونيتي دلوقتي</h2>
-        <div class="fc-list" id="ds-community"></div>
-      </section>
-
-      <section class="cm-panel">
-        <h2 class="cm-h2">المشتركين</h2>
-        <div id="ds-followers"></div>
       </section>
     </div>
   </main>

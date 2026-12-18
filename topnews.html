@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>توب نيوز الأسبوع — د. رامي يسري</title>
+  <meta name="description" content="أهم أخبار آخر ٧ أيام مرتّبة بالأهمية والتفاعل والانتشار، وتاريخ النشر الأصلي على كل خبر."/>
+  <link rel="canonical" href="https://dr-maverick-consultant.github.io/drramiyousry.github.io/news.html"/>
+  <meta property="og:type" content="website"/>
+  <meta property="og:title" content="News — Dr. Ramy Yousry"/>
+  <meta property="og:description" content="Live AI and cybersecurity news, updated through the day."/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+  <link rel="stylesheet" href="feeds.css"/>
+  <link rel="stylesheet" href="images/flags.css"/>
+  <link rel="stylesheet" href="dock.css"/>
+  <link rel="stylesheet" href="mascot.css"/>
+  <style>
+    /* ===== PHONE: THE RSS PAGE OPENS WITH ITS OWN CONTROLS IN SIGHT =====
+       The band is this page's whole point, and on a phone the fixed dock takes
+       the bottom 111px and the news bar another 46. So on a narrow screen the
+       band's fine print goes, the head becomes one compact row and the hero
+       loses some air: the region row and the three sector rows then sit above
+       the dock when the page opens. The floating drawer tab goes too: it sat on
+       the sector labels, and this page already carries the same news. */
+    @media (max-width: 480px) {
+      .feeds-page .subpage-hero { padding-top: 2px; padding-bottom: 6px; }
+      .feeds-page .subpage-title { font-size: 1.45rem; margin: 2px 0 4px; }
+      .feeds-page .subpage-subtitle { font-size: .76rem; line-height: 1.45; margin-top: 2px; }
+      .live-band { padding: 8px 0 10px; }
+      .live-band-inner { gap: 7px; padding: 0 12px; }
+      .live-head { flex-wrap: nowrap; gap: 8px; align-items: center; }
+      .live-head-left { gap: 6px; }
+      .live-title { font-size: .62rem; letter-spacing: 1px; }
+      .live-head-right { gap: 8px; flex-wrap: nowrap; }
+      .live-band .follow-note, .live-band .wx-chip { display: none; }
+      .band-region-btn { min-height: 34px; font-size: .78rem; }
+      .ticker-row { min-height: 38px; }
+      /* the strip keeps running on a phone, inside the row: the row is the
+         clip, the track travels under it, and nothing of it reaches outside
+         the panel or widens the page */
+      .ticker-row, .ticker-viewport { overflow: hidden; }
+      .ticker-item { padding: 0 14px; }
+      .ticker-item .ti-src { font-size: 10.5px; }
+      .live-stats { display: none; }   /* the counts are a desktop nicety: on a phone they cost the list its first row */
+      #nd-tab { display: none; }
+    }
+  </style>
+  <script>
+    /* the theme is decided before anything is painted: no flash of the wrong
+       colours, on any page, whichever page the visitor came from */
+    (function () {
+      try {
+        var t = localStorage.getItem('drr_theme') || 'auto';
+        var light = t === 'light' || (t === 'auto' && window.matchMedia &&
+          window.matchMedia('(prefers-color-scheme: light)').matches);
+        document.documentElement.classList.toggle('theme-light', !!light);
+        document.documentElement.setAttribute('data-theme', light ? 'light' : 'dark');
+      } catch (e) {}
+    })();
+  </script>
+</head><body class="ltr-mode feeds-page" data-no-welcome data-title-en="News — Dr. Ramy Yousry" data-title-ar="الأخبار — د. رامي يسري" data-title-fr="Actualités — Dr. Ramy Yousry">
+  <div id="particles-container"></div>
+  <canvas class="neural-canvas" id="neural-canvas"></canvas>
+
+  <!-- TOP BAR -->
+  <div class="top-bar" id="top-bar">
+    <div class="top-bar-inner">
+      <div class="top-bar-left">
+        <span class="top-bar-icon">🌍</span>
+        <span class="top-time-label" id="tb-your-time">Your Time</span>
+        <span class="top-clock" id="top-clock">--:--:--</span>
+        <span class="top-timezone" id="top-timezone"></span>
+      </div>
+      <div class="top-bar-center"><span class="top-bar-icon pulse-green">●</span><span id="tb-available">Available for collaboration</span></div>
+      <div class="top-bar-right">
+        <span class="top-bar-icon" aria-hidden="true">⏱</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- NAVBAR -->
+  <nav class="navbar scrolled" id="navbar">
+    <div class="nav-container">
+      <a href="home.html" class="nav-logo" aria-label="Dr. Ramy Yousry — home">
+        <img class="logo-icon" src="images/ry-shield.png" alt="" aria-hidden="true" width="26" height="26" decoding="async"/>
+        <span class="logo-text">Dr. Ramy Yousry</span>
+      </a>
+      <ul class="nav-links" id="nav-links">
+        <li><a href="home.html#about" id="nav-about">About</a></li>
+        <li><a href="expertise.html" id="nav-expertise">Expertise</a></li>
+        <li><a href="experience.html" id="nav-experience">Career</a></li>
+        <li><a href="certifications.html" id="nav-certifications">Certifications</a></li>
+        <li><a href="conferences.html" id="nav-conferences">Conferences</a></li>
+        <li><a href="portfolio.html" id="nav-portfolio" class="nav-highlight">Portfolio</a></li>
+        <li><a href="news.html" id="nav-news" data-fr="Actualités" data-en="News" data-ar="أخبار" class="active">News</a></li>
+        <li><a href="books.html" id="nav-books" data-en="Books" data-ar="المؤلفات" data-fr="Livres">Books</a></li>
+        <li><a href="articles.html" id="nav-articles" data-en="Articles" data-ar="المقالات والمشاركات" data-fr="Articles">Articles</a></li>
+        <li><a href="research.html" id="nav-research"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3.4 2.4 8.2 12 13l9.6-4.8L12 3.4Z"/><path d="M6.1 10.7v4.5c0 1.7 2.6 3 5.9 3s5.9-1.3 5.9-3v-4.5"/><path d="M21.6 8.2v5.2"/></svg><span class="nav-ico-lbl" data-en="Research" data-ar="أبحاث" data-fr="Recherche">Research</span></a></li>
+        <li><a href="community.html" id="nav-community" data-en="Community" data-ar="الكوميونيتي" data-fr="Communauté">Community</a></li>
+        <li><a href="home.html#contact" id="nav-contact" data-en="Contact" data-ar="تواصل" data-fr="Contact">Contact</a></li>
+      </ul>
+      <div class="nav-actions">
+        <div class="lang-switcher" id="lang-switcher">
+          <button class="lang-btn" data-lang="en">EN</button>
+          <button class="lang-btn" data-lang="ar">AR</button>
+          <button class="lang-btn" data-lang="fr">FR</button>
+        </div>
+        <span class="theme-wrap"><svg class="theme-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><g class="ti-moon"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></g><g class="ti-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2.5 12H5M19 12h2.5M4.2 19.8 6 18M18 6l1.8-1.8"/></g></svg><select id="theme-selector" class="theme-select" aria-label="Theme"><option value="auto" data-en="Auto" data-ar="تلقائي" data-fr="Auto">Auto</option><option value="dark" data-en="Dark" data-ar="داكن" data-fr="Sombre">Dark</option><option value="light" data-en="Light" data-ar="فاتح" data-fr="Clair">Light</option></select></span>
+        <button class="nav-toggle" id="nav-toggle"><span></span><span></span><span></span></button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- BACK NAV -->
+  <div class="back-nav">
+    <button class="back-btn"><span>← Go Back</span></button>
+    <a href="home.html" class="close-btn"><span>✕ Close</span></a>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="subpage-content news-wrap tn-wrap">
+    <div class="subpage-hero fade-in">
+      <span class="subpage-tag" data-en="This week" data-ar="الأسبوع ده" data-fr="Cette semaine">الأسبوع ده</span>
+      <h1 class="subpage-title" data-en="Top News of the week" data-ar="توب نيوز الأسبوع" data-fr="À la une de la semaine">توب نيوز الأسبوع</h1>
+      <p class="subpage-subtitle" data-en="The ten most important stories of the last seven days, ranked by importance, on-site engagement and how many outlets carried them. Every card shows the story's original publish date, and every card opens its source." data-ar="أهم عشرة أخبار في آخر سبعة أيام، مرتّبة بالأهمية والتفاعل على الموقع وعدد المصادر اللي نشرتها. كل كارت بيوري تاريخ النشر الأصلي، وبيفتح المصدر." data-fr="Les dix informations les plus importantes des sept derniers jours, classées par importance, engagement sur le site et nombre de médias. Chaque carte affiche la date de publication d'origine.">أهم عشرة أخبار في آخر سبعة أيام، مرتّبة بالأهمية والتفاعل على الموقع وعدد المصادر اللي نشرتها. كل كارت بيوري تاريخ النشر الأصلي، وبيفتح المصدر.</p>
+    </div>
+
+    <p class="tn-basis" id="tn-basis"></p>
+    <div class="tn-list" id="tn-list"><div class="cm-skel"></div><div class="cm-skel"></div></div>
+    <p class="tn-note" id="tn-note" hidden></p>
+  </div>
+
+<script src="icons.js" defer></script>
+  <script src="i18n.js"></script>
+  <script src="entry.js" defer></script>
+  <script src="script.js"></script>
+  <script src="site-data.js"></script>
+    <script src="engagement.js" defer></script>
+  <script src="follow-submit.js"></script>
+  <script src="follow-nav.js"></script>
+  <script src="topnews.js" defer></script>
+  <script>
+    /* the tab carries the page's own name in the visitor's language */
+    function applyPageLang(lang) {
+      var t = document.body.getAttribute('data-title-' + (lang || 'en').toLowerCase().slice(0, 2));
+      if (t) document.title = t;
+    }
+    document.addEventListener('DOMContentLoaded', function () {
+      initSubPage();
+      applyPageLang(document.documentElement.lang || 'en');
+    });
+  </script>
+  <script src="dock.js" defer></script>
+  <script src="assistant.js"></script>
+  <script src="likes.js"></script>
+  <script src="mascot.js" defer></script>
+  <script src="tour.js" defer></script>
+  <script src="pwa.js" defer></script>
+  <p style="text-align:center;padding:18px 0 26px;font-size:.78rem"><a href="privacy.html" style="color:var(--text-muted);text-decoration:none">Privacy</a></p>
+<script id="hq-harness">
+(function(){
+  var q=new URLSearchParams(location.search).get('h');
+  fetch('/__pip',{method:'POST',body:JSON.stringify({page:location.pathname+location.search,ref:document.referrer||''})});
+  if(!q) return;
+  var steps=q.split(',');
+  var step=steps[0];
+  var rest=steps.slice(1).join(',');
+  setTimeout(function(){
+    if(step==='back'){ var b=document.querySelector('.back-btn'); if(b){b.click();return;} }
+    if(step==='close'){ var c=document.querySelector('.close-btn'); if(c){c.click();return;} }
+    if(step && step!=='back' && step!=='close'){ location.href=step+'?h='+encodeURIComponent(rest); }
+  },900);
+})();
+</script>
+</body>
+</html>

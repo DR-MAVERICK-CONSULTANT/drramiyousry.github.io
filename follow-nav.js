@@ -152,8 +152,13 @@
       b.setAttribute('aria-haspopup', 'dialog');
       b.setAttribute('aria-expanded', 'false');
       b.setAttribute('aria-controls', 'follow-pop');
-      b.innerHTML = BELL + '<span class="nav-follow-text" data-en="Follow the news" data-ar="تابع الأخبار" data-fr="Suivre l\'actualité">'
-        + msg('Follow the news', 'تابع الأخبار', "Suivre l'actualité") + '</span>';
+      /* the pill is a small control now, not a banner: one short word beside
+         the bell, with the full sentence kept in the tooltip and as the
+         accessible name (owner note, Dec 2026: it dominated the header) */
+      b.innerHTML = BELL + '<span class="nav-follow-text" data-en="Follow" data-ar="متابعة" data-fr="Suivre">'
+        + msg('Follow', 'متابعة', 'Suivre') + '</span>';
+      b.title = msg('Follow the news', 'تابع الأخبار', "Suivre l'actualité");
+      b.setAttribute('aria-label', msg('Follow the news', 'تابع الأخبار', "Suivre l'actualité"));
       /* after the wordmark, never before it: the mark is the first thing on
          the row in every language, and the Follow pill sits beside it */
       var lg = nav.querySelector('.nav-logo');

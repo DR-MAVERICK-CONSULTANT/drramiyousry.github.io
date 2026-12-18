@@ -41,10 +41,23 @@
     return fallback;
   }
 
+  /* The token lives in the readable `drr_csrf` cookie (the same one the
+     community pages read) and, on some pages, in a <meta name="csrf">. This
+     helper only ever looked for a cookie called `csrf`, so every mutating call
+     from the dashboard went out without x-csrf and the server refused it with
+     «رمز الحماية (x-csrf) ناقص» (his screenshot, Dec 2026). */
   function csrf() {
     if (window.DRR_CSRF) return String(window.DRR_CSRF);
-    var m = document.cookie.match(/(?:^|;\s*)csrf=([^;]+)/);
-    return m ? decodeURIComponent(m[1]) : '';
+    try {
+      var meta = document.querySelector('meta[name="csrf"]');
+      if (meta && meta.content) return meta.content;
+    } catch (e) {}
+    var names = ['drr_csrf', 'csrf', 'csrftoken'];
+    for (var i = 0; i < names.length; i++) {
+      var m = document.cookie.match(new RegExp('(?:^|;\\s*)' + names[i] + '=([^;]+)'));
+      if (m && m[1]) return decodeURIComponent(m[1]);
+    }
+    return '';
   }
 
   function feed(limit) {
@@ -72,7 +85,9 @@
     var headers = o.headers || {};
     if (o.body) headers['Content-Type'] = 'application/json';
     var tok = csrf();
-    if (tok && o.method && o.method !== 'GET') headers['x-csrf'] = tok;
+    var mutating = !!o.method && o.method !== 'GET';
+    if (tok && mutating) headers['x-csrf'] = tok;
+    if (mutating && !tok) headers['x-csrf'] = '';
     return fetch(path, {
       method: o.method || 'GET',
       headers: headers,
@@ -108,21 +123,255 @@
   }
 
   /* ---------- section 1: the numbers ---------- */
-  function paintStats() {
-    var threads = data.threads || [];
-    var unreadMsgs = threads.filter(function (t) { return t.unread; }).length;
-    var notifUnread = (data.notifs && (data.notifs.unread_total || 0)) || 0;
-    var today = (data.feed || []).filter(function (it) { return isToday(it.d || it.pub); }).length;
-    var on = (data.featured || []).length;
+  /* ---------- section 1: the quick view, straight from the server --------
+     Nothing on this page counts its own numbers. Every tile is one field of
+     GET /api/owner/summary; when that route is missing or refuses, the tile
+     says «غير متاح» and says why. It never shows a zero it did not receive. */
+  var SUMMARY = null;
 
-    $('ds-stat-msgs').textContent = String(unreadMsgs || threads.length || 0);
-    $('ds-stat-msgs-sub').textContent = unreadMsgs ? (unreadMsgs + ' غير مقروء') : (threads.length + ' محادثة');
-    $('ds-stat-notifs').textContent = String(notifUnread);
-    $('ds-stat-notifs-sub').textContent = data.notifs ? 'غير مقروء' : 'مش متصل';
-    $('ds-stat-news').textContent = String(today);
-    $('ds-stat-news-sub').textContent = (data.feed || []).length + ' في الفيد';
-    $('ds-stat-community').textContent = String(on);
-    $('ds-stat-community-sub').textContent = 'خبر في الكوميونيتي';
+  function paintSummary() {
+    var ok = !!SUMMARY;
+    var tiles = document.querySelectorAll('[data-k]');
+    Array.prototype.forEach.call(tiles, function (tile) {
+      var k = tile.getAttribute('data-k');
+      var num = tile.querySelector('.ds-stat-num');
+      if (!num) return;
+      var v = ok ? SUMMARY[k] : null;
+      if (typeof v === 'number' && isFinite(v)) {
+        num.textContent = String(v);
+        tile.classList.remove('is-na');
+      } else {
+        num.textContent = 'غير متاح';
+        tile.classList.add('is-na');
+      }
+    });
+    var src = $('ds-sum-src');
+    if (src) src.textContent = ok ? 'من السيرفر' : 'مش متاح دلوقتي';
+    var msg = $('ds-sum-msg');
+    if (msg) {
+      if (ok) { msg.hidden = true; msg.textContent = ''; }
+      else {
+        msg.hidden = false;
+        msg.textContent = 'أرقام الملخص مش متاحة دلوقتي: /api/owner/summary مش بيرد على السيرفر (' +
+          (SUMMARY_ERR || 'مفيش رد') + '). مفيش رقم هنا محسوب في الصفحة، فمكانه «غير متاح» لحد ما الراوت يشتغل.';
+      }
+    }
+  }
+
+  var SUMMARY_ERR = '';
+
+  function loadSummary() {
+    return api('/api/owner/summary').then(function (res) {
+      if (res.ok && res.data && res.data.ok) {
+        SUMMARY = res.data;
+        SUMMARY_ERR = '';
+      } else {
+        SUMMARY = null;
+        SUMMARY_ERR = 'كود ' + res.status;
+      }
+      paintSummary();
+    }).catch(function (e) {
+      SUMMARY = null;
+      SUMMARY_ERR = (e && e.message) || 'خطأ في الشبكة';
+      paintSummary();
+    });
+  }
+
+  /* ---------- section 2: who asked for something ------------------------- */
+  var REQ = { rows: [], total: 0, offset: 0, next: null, loading: false, loaded: false, err: '' };
+
+  function reqStatus(st) {
+    var s = String(st || '').toLowerCase();
+    if (s === 'replied') return { text: 'تم الرد', cls: 'is-replied' };
+    if (s === 'new') return { text: 'جديد', cls: 'is-new' };
+    return { text: 'غير معروف', cls: '' };
+  }
+
+  function reqKind(k) {
+    var s = String(k || '').toLowerCase();
+    if (s === 'consultation') return 'استشارة';
+    if (s === 'contact') return 'رسالة';
+    return 'غير محدد';
+  }
+
+  function paintRequests() {
+    var body = $('ds-req-body');
+    var wrap = $('ds-req-wrap');
+    var total = $('ds-req-total');
+    var msg = $('ds-req-msg');
+    var moreWrap = $('ds-req-more-wrap');
+    if (!body || !wrap) return;
+
+    if (REQ.err) {
+      wrap.hidden = true;
+      if (moreWrap) moreWrap.hidden = true;
+      if (total) total.textContent = '';
+      if (msg) {
+        msg.hidden = false;
+        msg.textContent = 'قايمة الطلبات مش متاحة دلوقتي: /api/owner/requests مش بيرد (' + REQ.err +
+          '). مفيش قايمة فاضية هنا بتقول «مفيش طلبات» — القايمة مش موجودة، ودي حاجة تانية.';
+      }
+      return;
+    }
+    if (msg) { msg.hidden = true; msg.textContent = ''; }
+
+    body.innerHTML = '';
+    if (!REQ.rows.length && REQ.loaded) {
+      wrap.hidden = false;
+      var tr0 = document.createElement('tr');
+      var td0 = document.createElement('td');
+      td0.colSpan = 7;
+      td0.className = 'ds-req-empty';
+      td0.textContent = 'مفيش طلبات في القايمة.';
+      tr0.appendChild(td0);
+      body.appendChild(tr0);
+      if (total) total.textContent = '0';
+      if (moreWrap) moreWrap.hidden = true;
+      return;
+    }
+    wrap.hidden = false;
+    if (total) total.textContent = REQ.total ? (REQ.total + ' طلب') : '';
+    REQ.rows.forEach(function (r) {
+      var tr = document.createElement('tr');
+      var tdName = document.createElement('td');
+      tdName.className = 'ds-req-name';
+      tdName.appendChild(span(String(r.name || '—')));
+      /* the email repeats under the name on a phone, where the column itself
+         would push the status and the open button off the screen */
+      var mail2 = document.createElement('span');
+      mail2.className = 'ds-req-mail2';
+      mail2.textContent = String(r.email || '');
+      tdName.appendChild(mail2);
+      tr.appendChild(tdName);
+
+      var tdMail = document.createElement('td');
+      tdMail.className = 'ds-req-mail';
+      var a = document.createElement('a');
+      a.href = 'mailto:' + String(r.email || '');
+      a.textContent = String(r.email || '—');
+      a.title = String(r.email || '');
+      tdMail.appendChild(a);
+      tr.appendChild(tdMail);
+
+      var tdSrv = document.createElement('td');
+      tdSrv.className = 'ds-req-srv';
+      tdSrv.textContent = String(r.service || '—');
+      tr.appendChild(tdSrv);
+
+      var tdKind = document.createElement('td');
+      tdKind.className = 'ds-req-kind';
+      tdKind.textContent = reqKind(r.kind);
+      tr.appendChild(tdKind);
+
+      var tdDate = document.createElement('td');
+      tdDate.className = 'ds-req-date';
+      tdDate.textContent = r.created_at ? arDate(r.created_at, true) : '—';
+      tr.appendChild(tdDate);
+
+      var tdSt = document.createElement('td');
+      tdSt.className = 'ds-req-st';
+      var chip = document.createElement('span');
+      var st = reqStatus(r.status);
+      chip.className = 'ds-req-chip ' + st.cls;
+      chip.textContent = st.text;
+      tdSt.appendChild(chip);
+      tr.appendChild(tdSt);
+
+      var tdGo = document.createElement('td');
+      tdGo.className = 'ds-req-go';
+      var go = document.createElement('button');
+      go.type = 'button';
+      go.className = 'ds-req-open';
+      go.textContent = 'افتح';
+      go.addEventListener('click', function () { openConversation(r); });
+      tdGo.appendChild(go);
+      tr.appendChild(tdGo);
+
+      body.appendChild(tr);
+    });
+    if (moreWrap) moreWrap.hidden = !REQ.next;
+  }
+
+  /* the conversation opens inside the dashboard when its thread is here;
+     otherwise it hands over to the inbox on that thread */
+  function openConversation(r) {
+    var id = String(r.thread_id || '');
+    var here = (data.threads || []).filter(function (t) { return String(t.id) === id; })[0];
+    if (here) {
+      stream = (here.source === 'comment' || here.kind === 'comment') ? 'comment' : 'private';
+      openThread = id;
+      paintMessages();
+      paintThread();
+      var sec = $('sec-messages');
+      if (sec && sec.scrollIntoView) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+    if (id) window.location.href = 'inbox.html?thread=' + encodeURIComponent(id);
+  }
+
+  function loadRequests(more) {
+    if (REQ.loading) return Promise.resolve();
+    REQ.loading = true;
+    var off = more ? (REQ.next || 0) : 0;
+    return api('/api/owner/requests?limit=50&offset=' + off).then(function (res) {
+      REQ.loading = false;
+      if (!res.ok || !res.data || !res.data.ok) {
+        if (!more) { REQ.rows = []; REQ.total = 0; REQ.next = null; }
+        REQ.err = 'كود ' + res.status;
+        REQ.loaded = true;
+        paintRequests();
+        return;
+      }
+      var d = res.data;
+      REQ.err = '';
+      REQ.rows = more ? REQ.rows.concat(d.requests || []) : (d.requests || []);
+      REQ.total = typeof d.total === 'number' ? d.total : REQ.rows.length;
+      REQ.next = (typeof d.next_offset === 'number') ? d.next_offset : null;
+      REQ.loaded = true;
+      paintRequests();
+    }).catch(function (e) {
+      REQ.loading = false;
+      if (!more) { REQ.rows = []; REQ.total = 0; REQ.next = null; }
+      REQ.err = (e && e.message) || 'خطأ في الشبكة';
+      REQ.loaded = true;
+      paintRequests();
+    });
+  }
+
+  function startRequests() {
+    var more = $('ds-req-more');
+    if (more && more.getAttribute('data-wired') !== '1') {
+      more.setAttribute('data-wired', '1');
+      more.addEventListener('click', function () { more.disabled = true; loadRequests(true).then(function () { more.disabled = false; }); });
+    }
+    paintRequests();
+    loadRequests(false);
+  }
+
+  /* ---------- the in-page nav ------------------------------------------- */
+  function startNav() {
+    var nav = $('ds-nav');
+    if (!nav) return;
+    var links = Array.prototype.slice.call(nav.querySelectorAll('a'));
+    function on(href) {
+      links.forEach(function (a) { a.classList.toggle('is-on', a.getAttribute('href') === href); });
+    }
+    nav.addEventListener('click', function (e) {
+      var a = e.target.closest('a');
+      if (!a) return;
+      on(a.getAttribute('href'));
+    });
+    if (window.IntersectionObserver) {
+      var io = new IntersectionObserver(function (rows) {
+        rows.forEach(function (r) {
+          if (r.isIntersecting) on('#' + r.target.id);
+        });
+      }, { rootMargin: '-45% 0px -50% 0px' });
+      links.forEach(function (a) {
+        var sec = document.getElementById(a.getAttribute('href').slice(1));
+        if (sec) io.observe(sec);
+      });
+    }
   }
 
   /* ---------- section 2: the news, with the switch ---------- */
@@ -228,22 +477,87 @@
       bottom.className = 'fc-bottom';
       bottom.appendChild(nums);
 
-      if (!r.on) {
-        var promote = document.createElement('button');
-        promote.type = 'button';
-        promote.className = 'fc-promote';
-        promote.textContent = 'حطّه في الكوميونيتي';
-        promote.addEventListener('click', function () {
-          promote.disabled = true;
-          setFeatured(r, true, { checked: false, disabled: false }, row);
-          setTimeout(function () { promote.disabled = false; }, 800);
-        });
-        bottom.appendChild(promote);
-      }
+      /* the room this story goes to, chosen before it is published */
+      var room = document.createElement('select');
+      room.className = 'fc-room';
+      room.setAttribute('aria-label', 'الغرفة');
+      [['ai', 'الذكاء الاصطناعي'], ['cyber', 'الأمن السيبراني'], ['tech', 'التكنولوجي']].forEach(function (p) {
+        var o = document.createElement('option');
+        o.value = p[0]; o.textContent = p[1];
+        room.appendChild(o);
+      });
+      room.value = (['ai', 'cyber', 'tech'].indexOf(String(r.sector)) > -1) ? String(r.sector) : 'ai';
+      bottom.appendChild(room);
+
+      var publish = document.createElement('button');
+      publish.type = 'button';
+      publish.className = 'fc-publish';
+      publish.textContent = 'انشر في الغرفة';
+      publish.addEventListener('click', function () { publishRoom(r, room.value, publish); });
+      bottom.appendChild(publish);
+
+      var mark = span('مختار');
+      mark.className = 'fc-mark';
+      row.appendChild(mark);
+
       bottom.appendChild(switcher(r.on, function (wanted, cb) { setFeatured(r, wanted, cb, row); }));
       row.appendChild(bottom);
+      syncRow(r, row, room, publish, mark);
       box.appendChild(row);
     });
+  }
+
+  /* the selected state in one place: the row, the mark, the room picker and the
+     publish button all follow r.on, so a click can never leave half the row
+     looking chosen (his note, Dec 2026: «مش متحددة») */
+  function syncRow(r, row, room, publish, mark) {
+    if (row) row.classList.toggle('is-on', !!r.on);
+    if (mark) mark.hidden = !r.on;
+    if (room) room.hidden = !r.on;
+    if (publish) publish.hidden = !r.on;
+  }
+
+  function publishRoom(r, roomSlug, btn) {
+    if (r.publishing) return;
+    r.publishing = true;
+    btn.disabled = true;
+    var old = btn.textContent;
+    btn.textContent = 'بنشر…';
+    /* POST /api/owner/room-post {slug, story_url, title, image?, summary?}
+       201 first time, 200 when that story is already in that room (the original
+       stays as it is), 401 guest, 403 member. */
+    api('/api/owner/room-post', {
+      method: 'POST',
+      body: {
+        slug: roomSlug,
+        story_url: r.url || r.id,
+        title: String(r.title || '').slice(0, 200),
+        image: r.image || undefined,
+        summary: String(r.summary || '').slice(0, 2000) || undefined
+      }
+    })
+      .then(function (res) {
+        if (!res.ok || (res.data && res.data.ok === false)) {
+          var code = (res.data && res.data.error) || ('http_' + res.status);
+          throw new Error(code);
+        }
+        var dup = res.data && res.data.duplicate === true;
+        btn.textContent = dup ? 'موجود في الغرفة ✓' : 'نُشر ✓';
+        setState(dup
+          ? 'الخبر موجود بالفعل في غرفة ' + roomSlug.toUpperCase() + '، والنسخة الأصلية زي ما هي.'
+          : 'الخبر اتنشر في غرفة ' + roomSlug.toUpperCase() + '.', '');
+        setTimeout(function () { btn.textContent = old; btn.disabled = false; r.publishing = false; }, 2200);
+      })
+      .catch(function (e) {
+        btn.textContent = old;
+        btn.disabled = false;
+        r.publishing = false;
+        var m = 'النشر ماوصلش للسيرفر.';
+        if (e.message === 'not_owner') m = 'الجلسة مش جلسة المالك.';
+        else if (e.message === 'session_invalid') m = 'الجلسة انتهت، سجّل الدخول تاني.';
+        else if (e.message === 'no_route') m = 'مسار النشر لسه مش موجود على السيرفر.';
+        setState(m, 'error');
+      });
   }
 
   function switcher(on, handler) {
@@ -260,13 +574,21 @@
     track.appendChild(knob);
     lab.appendChild(cb);
     lab.appendChild(track);
-    cb.addEventListener('change', function () { handler(cb.checked, cb); });
+    cb.addEventListener('change', function () {
+      /* the choice is painted before the answer, then the answer wins */
+      handler(cb.checked, cb);
+    });
     return lab;
   }
 
   function setFeatured(r, wanted, cb, row) {
-    if (busy) { cb.checked = !cb.checked; return; }
-    busy = true; cb.disabled = true;
+    if (r.busy) { cb.checked = r.on; return; }
+    r.busy = true; cb.disabled = true;
+    r.on = wanted;                       /* painted now, corrected by the answer */
+    syncRow(r, row,
+      row ? row.querySelector('.fc-room') : null,
+      row ? row.querySelector('.fc-publish') : null,
+      row ? row.querySelector('.fc-mark') : null);
     api('/api/featured', { method: 'POST', body: { id: r.id, on: wanted } })
       .then(function (res) {
         if (!res.ok || (res.data && res.data.ok === false)) {
@@ -276,7 +598,10 @@
         var nowOn = (res.data && typeof res.data.on === 'boolean') ? res.data.on : wanted;
         r.on = nowOn;
         cb.checked = nowOn;
-        if (row) row.classList.toggle('is-on', nowOn);
+        syncRow(r, row,
+          row ? row.querySelector('.fc-room') : null,
+          row ? row.querySelector('.fc-publish') : null,
+          row ? row.querySelector('.fc-mark') : null);
         syncFeatured(r, nowOn);
         setState('');
       })
@@ -288,7 +613,7 @@
         else if (e.message === 'session_invalid') m = 'الجلسة انتهت، سجّل الدخول تاني.';
         setState(m, 'error');
       })
-      .then(function () { busy = false; cb.disabled = false; });
+      .then(function () { r.busy = false; cb.disabled = false; });
   }
 
   function syncFeatured(r, on) {
@@ -298,7 +623,6 @@
     if (on && i < 0) list.unshift({ id: r.id, added_at: Date.now() });
     if (!on && i > -1) list.splice(i, 1);
     data.featured = list;
-    paintStats();
     paintCommunity();
     paintNewsCount();
   }
@@ -683,6 +1007,138 @@
     });
   }
 
+  /* =====================================================================
+     المستخدمون — registered people, read from GET /api/owner/users
+     {ok,total,limit,offset,next_offset,users:[{email,public_name,created_at,
+     last_login_at,login_count,last_seen_at}]}. Dates are epoch ms; the public
+     name and the two "last" dates may be null. Search filters what is loaded,
+     and «تحميل المزيد» follows next_offset.
+     ===================================================================== */
+  var USERS = { rows: [], total: 0, offset: 0, next: null, q: '', loading: false, loaded: false };
+
+  function arDate(ms, withTime) {
+    if (!ms) return '—';
+    var d = new Date(Number(ms));
+    if (isNaN(d.getTime())) return '—';
+    try {
+      return d.toLocaleDateString('ar-EG', { timeZone: 'Africa/Cairo', day: 'numeric', month: 'short', year: 'numeric' })
+        + (withTime ? ' · ' + d.toLocaleTimeString('ar-EG', { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit', hour12: false }) : '');
+    } catch (e) { return d.toISOString().slice(0, 10); }
+  }
+
+  function usersMsg(text, kind) {
+    var el = $('ds-users-msg');
+    if (!el) return;
+    el.hidden = !text;
+    el.textContent = text || '';
+    el.setAttribute('data-kind', kind || '');
+  }
+
+  function loadUsers(more) {
+    if (USERS.loading) return;
+    USERS.loading = true;
+    var offset = more ? (USERS.next || 0) : 0;
+    api('/api/owner/users?limit=50&offset=' + offset)
+      .then(function (res) {
+        if (!res.ok || (res.data && res.data.ok === false)) {
+          var code = (res.data && res.data.error) || ('http_' + res.status);
+          throw new Error(code);
+        }
+        var d = res.data || {};
+        var list = Array.isArray(d.users) ? d.users : [];
+        USERS.rows = more ? USERS.rows.concat(list) : list;
+        USERS.total = typeof d.total === 'number' ? d.total : USERS.rows.length;
+        USERS.next = (typeof d.next_offset === 'number') ? d.next_offset : null;
+        USERS.loaded = true;
+        usersMsg('');
+        paintUsers();
+        var st = $('ds-stat-users');
+        if (st) st.textContent = String(USERS.total);
+      })
+      .catch(function (e) {
+        var m = 'قائمة المستخدمين ماوصلتش.';
+        if (e.message === 'session_invalid') m = 'الجلسة انتهت، سجّل الدخول تاني.';
+        else if (e.message === 'not_owner') m = 'الجلسة مش جلسة المالك.';
+        usersMsg(m, 'error');
+        paintUsers();
+      })
+      .then(function () { USERS.loading = false; });
+  }
+
+  function paintUsers() {
+    var body = $('ds-users-body');
+    if (!body) return;
+    var q = norm(USERS.q);
+    var rows = USERS.rows.filter(function (u) {
+      if (!q) return true;
+      return norm(u.email).indexOf(q) > -1 || norm(u.public_name).indexOf(q) > -1;
+    });
+    var tot = $('ds-users-total');
+    if (tot) tot.textContent = USERS.loaded ? String(USERS.total) : '—';
+    var cnt = $('ds-users-count');
+    if (cnt) cnt.textContent = q ? (rows.length + ' من ' + USERS.rows.length + ' محمّل') : (USERS.rows.length + ' محمّل');
+    body.innerHTML = '';
+    if (!rows.length) {
+      var tr0 = document.createElement('tr');
+      var td0 = document.createElement('td');
+      td0.colSpan = 6;
+      td0.className = 'ds-users-skel';
+      td0.textContent = USERS.loaded ? 'مفيش مستخدمين مطابقين.' : 'بنجهّز القائمة…';
+      tr0.appendChild(td0);
+      body.appendChild(tr0);
+    } else {
+      rows.forEach(function (u) {
+        var tr = document.createElement('tr');
+        var mail = document.createElement('td');
+        mail.className = 'ds-u-mail';
+        mail.textContent = u.email || '—';
+        mail.title = u.email || '';   /* the whole address on hover, the cell stays one line */
+        tr.appendChild(mail);
+        var nm = document.createElement('td');
+        nm.className = 'ds-u-name';
+        nm.textContent = u.public_name || '—';
+        tr.appendChild(nm);
+        var c = document.createElement('td');
+        c.textContent = arDate(u.created_at);
+        tr.appendChild(c);
+        var ll = document.createElement('td');
+        ll.textContent = arDate(u.last_login_at, true);
+        tr.appendChild(ll);
+        var lc = document.createElement('td');
+        lc.className = 'ds-u-num';
+        lc.textContent = (typeof u.login_count === 'number') ? String(u.login_count) : '—';
+        tr.appendChild(lc);
+        var ls = document.createElement('td');
+        ls.textContent = arDate(u.last_seen_at, true);
+        tr.appendChild(ls);
+        body.appendChild(tr);
+      });
+    }
+    var empty = $('ds-users-empty');
+    if (empty) empty.hidden = true;
+    var wrap = $('ds-users-more-wrap');
+    if (wrap) wrap.hidden = !(USERS.next !== null && USERS.next !== undefined);
+  }
+
+  function startUsers() {
+    var q = $('ds-users-q');
+    var more = $('ds-users-more');
+    if (q && q.getAttribute('data-wired') !== '1') {
+      q.setAttribute('data-wired', '1');
+      var t = 0;
+      q.addEventListener('input', function () {
+        clearTimeout(t);
+        t = setTimeout(function () { USERS.q = q.value || ''; paintUsers(); }, 220);
+      });
+    }
+    if (more && more.getAttribute('data-wired') !== '1') {
+      more.setAttribute('data-wired', '1');
+      more.addEventListener('click', function () { more.disabled = true; loadUsers(true); setTimeout(function () { more.disabled = false; }, 600); });
+    }
+    paintUsers();
+    loadUsers(false);
+  }
+
   function startActivity() {
     loadActivity();
     if (ACT.timer) clearInterval(ACT.timer);
@@ -707,7 +1163,7 @@
   }
 
   function paintAll() {
-    paintStats();
+    paintSummary();
     paintNews();
     paintNewsCount();
     paintMessages();
@@ -731,6 +1187,10 @@
       isOwner = true;
       bodyEl.hidden = false;
       startActivity();
+      startUsers();
+      startNav();
+      loadSummary();
+      startRequests();
       data.threads = d.threads || (d.inbox && d.inbox.threads) || [];
       return Promise.all([
         api('/api/notifications').then(function (r) { return r.ok ? r.data : null; }).catch(function () { return null; }),

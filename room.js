@@ -37,6 +37,8 @@
     refresh: { en: 'Refresh', ar: 'تحديث', fr: 'Rafraîchir' },
     guest: { en: 'Guest', ar: 'زائر', fr: 'Invité' },
     needName: { en: 'Write the name that shows beside your message.', ar: 'اكتب الاسم اللي هيظهر جنب رسالتك.', fr: 'Écrivez le nom affiché à côté de votre message.' },
+    ownerBadge: { en: 'Dr. Yousry', ar: 'د. رامي', fr: 'Dr Yousry' },
+    readStory: { en: 'Open the story ↗', ar: 'افتح الخبر ↗', fr: "Ouvrir l'article ↗" },
     badName: { en: 'That name is too long, or it is an email. Keep it 60 characters and no address.', ar: 'الاسم طويل أو فيه بريد إلكتروني. خليه ٦٠ حرف بالكتير من غير إيميل.', fr: "Nom trop long, ou c'est une adresse e-mail. 60 caractères, sans adresse." }
   };
 
@@ -181,14 +183,60 @@
       joinEl.setAttribute('data-on', isMember ? '1' : '0');
     }
 
+    /* a published story arrives as a message carrying a `story` object (only
+       published story cards have one). It is drawn as a card, not as a line of
+       text: picture, headline, summary, link to the original (Dec 2026). */
+    function storyCard(story) {
+      var card = el('a', 'rm-story');
+      card.href = String(story.url || '#');
+      card.target = '_blank';
+      card.rel = 'noopener noreferrer';
+      var img = String(story.image || '').trim();
+      if (img && /^(https:\/\/|\/)/i.test(img)) {
+        var pic = document.createElement('img');
+        pic.className = 'rm-story-img';
+        pic.src = img;
+        pic.alt = '';
+        pic.loading = 'lazy';
+        pic.addEventListener('error', function () { pic.remove(); });
+        /* the picture lands after the list was scrolled to the bottom, so the
+           card would sit half outside the list: scroll again once it loads */
+        pic.addEventListener('load', scrollBottom);
+        card.appendChild(pic);
+      }
+      var txt = el('span', 'rm-story-txt');
+      txt.appendChild(el('b', 'rm-story-title', String(story.title || '').slice(0, 200)));
+      var sum = String(story.summary || '').trim();
+      if (sum) txt.appendChild(el('span', 'rm-story-sum', sum.slice(0, 400)));
+      txt.appendChild(el('span', 'rm-story-src', t(S.readStory)));
+      card.appendChild(txt);
+      return card;
+    }
+
     function message(m) {
       var row = el('div', 'rm-msg');
       var head = el('div', 'rm-msg-head');
       head.appendChild(el('b', 'rm-msg-who', String(m.name || '').trim() || t(S.guest)));
+      if (m.is_owner === true) head.appendChild(el('span', 'rm-msg-badge', t(S.ownerBadge)));
       if (m.at) head.appendChild(el('span', 'rm-msg-at', when(m.at)));
       row.appendChild(head);
-      row.appendChild(el('p', 'rm-msg-body', String(m.body || '')));
+      var story = m.story && typeof m.story === 'object' ? m.story : null;
+      if (story && story.url) row.appendChild(storyCard(story));
+      if (String(m.body || '').trim()) row.appendChild(el('p', 'rm-msg-body', String(m.body || '')));
       return row;
+    }
+
+    /* the list opens on the newest message. Text reflows after the webfont and
+       after a story picture lands, so scroll again once each of those settles:
+       otherwise the last card sits half outside the list (Dec 2026) */
+    var pinBottom = true;
+    if (listEl) {
+      listEl.addEventListener('scroll', function () {
+        pinBottom = listEl.scrollTop + listEl.clientHeight >= listEl.scrollHeight - 24;
+      }, { passive: true });
+    }
+    function scrollBottom() {
+      if (listEl && pinBottom) listEl.scrollTop = listEl.scrollHeight;
     }
 
     function paintMessages(msgs) {
@@ -199,7 +247,20 @@
         return;
       }
       msgs.forEach(function (m) { listEl.appendChild(message(m)); });
-      listEl.scrollTop = listEl.scrollHeight;
+      pinBottom = true;
+      scrollBottom();
+      setTimeout(scrollBottom, 350);
+      try {
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(scrollBottom);
+      } catch (e) {}
+      /* a message that grows after paint (webfont, a picture landing) must not
+         leave the newest card half outside the list */
+      try {
+        if (window.ResizeObserver) {
+          var ro = new ResizeObserver(scrollBottom);
+          Array.prototype.forEach.call(listEl.children, function (c) { ro.observe(c); });
+        }
+      } catch (e) {}
     }
 
     function load() {

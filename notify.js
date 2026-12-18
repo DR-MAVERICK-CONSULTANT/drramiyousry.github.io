@@ -71,9 +71,10 @@
   }
   function t(o) { var l = lang(); return l === 'ar' ? o.ar : (l === 'fr' ? o.fr : o.en); }
 
-  function el(tag, cls) {
+  function el(tag, cls, text) {
     var n = document.createElement(tag);
     if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
     return n;
   }
   function svg(paths) {
@@ -212,25 +213,71 @@
       .catch(function () { paintMine(null); });
   }
 
-  /* one item, used by the bell and by the section on the account page */
+  /* one row: who did it, what they did, and to what. The actor's name is the
+     title when the row carries one; when it does not, the row's own title is
+     shown as it came and no name is invented (Dec 2026). */
+  var ACTS = {
+    comment: { ar: 'علّق على', en: 'commented on', fr: 'a commenté' },
+    reply: { ar: 'رد على تعليقك في', en: 'replied in', fr: 'a répondu dans' },
+    react: { ar: 'تفاعل على', en: 'reacted to', fr: 'a réagi à' },
+    message: { ar: 'بعت لك رسالة', en: 'sent you a message', fr: 'vous a écrit' },
+    answer: { ar: 'رد على رسالتك', en: 'answered your message', fr: 'a répondu à votre message' },
+    follower: { ar: 'بدأ يتابعك', en: 'started following you', fr: 'vous suit' }
+  };
+  function actText(kind) {
+    var a = ACTS[kind] || ACTS.comment;
+    var l = lang();
+    return l === 'ar' ? a.ar : (l === 'fr' ? a.fr : a.en);
+  }
+  function reactionMark(kind, rx) {
+    if (kind !== 'react') return '';
+    if (rx === 'love' || rx === 'heart' || rx === '❤') return '❤';
+    if (rx === 'like') return '👍';
+    if (rx === 'laugh') return '😄';
+    if (rx === 'dislike') return '👎';
+    return rx ? String(rx) : '';
+  }
+
   function item(it) {
     var a = el('a', 'ntf-item');
     a.setAttribute('data-kind', it.kind);
+    if (it.read === false) a.className += ' is-unread';
     var href = safeUrl(it.url);
     a.href = href || '#';
     if (!href) a.addEventListener('click', function (e) { e.preventDefault(); });
+
     var ico = el('span', 'ntf-ico');
     ico.appendChild(svg(ICONS[it.kind] || ICONS.comment));
     a.appendChild(ico);
+
     var txt = el('span', 'ntf-txt');
-    var b = el('b');
-    b.textContent = String(it.title || '').trim() || t(S.kind[it.kind] || S.kind.comment);
-    var small = el('small');
-    small.textContent = t(S.kind[it.kind] || S.kind.comment) + (when(it.at) ? ' · ' + when(it.at) : '');
+    var line = el('span', 'ntf-line');
+
+    var actor = String(it.actor_name || '').trim();
+    var target = String(it.title || '').trim();
+    if (actor) {
+      line.appendChild(el('b', 'ntf-actor', actor));
+      var act = el('span', 'ntf-act', ' ' + actText(it.kind) + ' ');
+      var mark = reactionMark(it.kind, it.reaction_type);
+      if (mark) act.textContent = ' ' + actText(it.kind) + ' ' + mark + ' ';
+      line.appendChild(act);
+      if (target) line.appendChild(el('b', 'ntf-target', target));
+    } else {
+      /* no actor on this row: the sentence that came from the server stands on
+         its own, and nothing pretends to know who it was */
+      line.appendChild(el('b', 'ntf-target', target || t(S.kind[it.kind] || S.kind.comment)));
+    }
+    txt.appendChild(line);
+
+    var sub = el('span', 'ntf-sub');
+    var svc = String(it.service || it.subject || '').trim();
+    if (svc) sub.appendChild(el('span', 'ntf-svc', svc));
+    var w = when(it.at);
+    if (w) sub.appendChild(el('span', 'ntf-when', w));
+    if (sub.childNodes.length) txt.appendChild(sub);
     a.setAttribute('data-at', String(it.at || ''));
-    txt.appendChild(b);
-    txt.appendChild(small);
     a.appendChild(txt);
+    if (it.read === false) a.appendChild(el('span', 'ntf-unread-dot'));
     return a;
   }
 
@@ -348,18 +395,92 @@
   totalEl.hidden = true;
   head.appendChild(headT);
   head.appendChild(totalEl);
+  var markAll = el('button', 'ntf-markall');
+  markAll.type = 'button';
+  markAll.textContent = t({ en: 'Mark all as read', ar: 'تحديد الكل كمقروء', fr: 'Tout marquer comme lu' });
+  markAll.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); seen(); });
+  head.appendChild(markAll);
+  var muteBtn = el('button', 'ntf-mute');
+  muteBtn.type = 'button';
+  function paintMute() {
+    muteBtn.textContent = muted() ? '🔇' : '🔔';
+    muteBtn.setAttribute('aria-label', muted()
+      ? t({ en: 'Turn the notification sound on', ar: 'شغّل صوت الإشعارات', fr: 'Activer le son' })
+      : t({ en: 'Mute the notification sound', ar: 'اسكت صوت الإشعارات', fr: 'Couper le son' }));
+    muteBtn.setAttribute('aria-pressed', muted() ? 'true' : 'false');
+  }
+  muteBtn.addEventListener('click', function (e) {
+    e.preventDefault(); e.stopPropagation();
+    try { localStorage.setItem(MUTE_KEY, muted() ? '0' : '1'); } catch (err) {}
+    paintMute();
+  });
+  head.appendChild(muteBtn);
   var list = el('div', 'ntf-list');
   var empty = el('div', 'ntf-empty');
+  var foot = el('div', 'ntf-foot');
+  var all = el('a', 'ntf-all');
+  all.href = 'notifications.html';
+  all.textContent = t({ en: 'All notifications', ar: 'كل الإشعارات', fr: 'Toutes les notifications' });
+  foot.appendChild(all);
   panel.appendChild(head);
   panel.appendChild(list);
   panel.appendChild(empty);
+  panel.appendChild(foot);
 
   var unseen = 0;
+  var lastTotal = null;
+
+  /* ---------- the sound ----------
+     A short two-note chime when a new notification lands. Browsers keep audio
+     locked until the visitor has touched the page, so the chime is armed on the
+     first tap, key press or scroll; before that it stays silent and nothing
+     throws. The mute choice is kept in localStorage and is on by default. */
+  var MUTE_KEY = 'drr_ntf_mute';
+  var armed = false;
+  var audioCtx = null;
+  function muted() { try { return localStorage.getItem(MUTE_KEY) === '1'; } catch (e) { return false; } }
+  function armAudio() { armed = true; }
+  ['pointerdown', 'keydown', 'touchstart', 'scroll', 'wheel'].forEach(function (ev) {
+    window.addEventListener(ev, armAudio, { once: true, passive: true });
+  });
+  function chime() {
+    if (!armed || muted()) return;
+    try {
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      audioCtx = audioCtx || new Ctx();
+      if (audioCtx.state === 'suspended') audioCtx.resume().catch(function () {});
+      var now = audioCtx.currentTime;
+      [880, 1180].forEach(function (freq, i) {
+        var osc = audioCtx.createOscillator();
+        var gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        var t0 = now + i * 0.12;
+        gain.gain.setValueAtTime(0.0001, t0);
+        gain.gain.exponentialRampToValueAtTime(0.09, t0 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.16);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(t0); osc.stop(t0 + 0.18);
+      });
+    } catch (e) { /* a blocked or missing audio context never breaks the bell */ }
+  }
+  function pulse() {
+    try {
+      btn.classList.remove('is-ringing');
+      void btn.offsetWidth;
+      btn.classList.add('is-ringing');
+      setTimeout(function () { btn.classList.remove('is-ringing'); }, 2400);
+    } catch (e) {}
+  }
 
   function paintChrome() {
     btn.setAttribute('aria-label', t(S.label));
     headT.textContent = t(S.title);
     empty.textContent = t(S.empty);
+    if (markAll) markAll.textContent = t({ en: 'Mark all as read', ar: 'تحديد الكل كمقروء', fr: 'Tout marquer comme lu' });
+    if (all) all.textContent = t({ en: 'All notifications', ar: 'كل الإشعارات', fr: 'Toutes les notifications' });
+    try { if (typeof paintMute === 'function') paintMute(); } catch (e) {}
   }
 
   function paintDot() {
@@ -438,7 +559,10 @@
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (d) {
         if (!d) { paintList(null); paintAccount(null, signedIn); return; }
-        unseen = Math.max(0, Number(d.total) || 0);
+        var total = Math.max(0, Number(d.total) || 0);
+        if (lastTotal !== null && total > lastTotal) { chime(); pulse(); }
+        lastTotal = total;
+        unseen = total;
         paintDot();
         paintList(d);
         paintAccount(d, signedIn);

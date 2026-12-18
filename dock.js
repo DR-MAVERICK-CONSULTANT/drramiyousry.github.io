@@ -81,26 +81,15 @@
   function buildNewsFab() {
     var fab = el('div', 'news-fab');
     fab.id = 'news-fab';
-    var btn = el('button', 'news-float');
-    btn.type = 'button';
+    /* the button is a door now, not a menu: it opens the week's Top News page.
+       The owner's note (Dec 2026): the button should lead to the real top news
+       of the week, not into the dashboard, and not into a sector menu. */
+    var btn = el('a', 'news-float');
     btn.id = 'news-float';
-    btn.setAttribute('aria-expanded', 'false');
-    btn.setAttribute('aria-controls', 'news-menu');
-    btn.setAttribute('aria-haspopup', 'true');
+    btn.href = 'topnews.html';
+    btn.setAttribute('aria-label', 'Top News of the week');
     btn.innerHTML = NEWS_ICON + '<span class="nf-label" data-en="Top News" data-ar="توب نيوز" data-fr="À la une">' + label('Top News', 'توب نيوز', 'À la une') + '</span>';
-    var menu = el('div', 'news-menu');
-    menu.id = 'news-menu';
-    menu.setAttribute('role', 'menu');
-    menu.setAttribute('aria-label', 'News sectors');
-    menu.hidden = true;
-    menu.innerHTML =
-      '<div class="news-menu-head"><span class="news-menu-title">' + label('Top News', 'توب نيوز', 'À la une') + '</span>' +
-      '<button type="button" class="news-menu-close" id="news-menu-close" aria-label="Close news menu">\u2715</button></div>' +
-      '<a class="news-menu-item nm-cyber" role="menuitem" href="news.html?sector=cyber"><span class="nm-dot" aria-hidden="true"></span><span data-en="Cybersecurity" data-fr="Cybersécurité" data-ar="الأمن السيبراني">' + label('Cybersecurity', 'الأمن السيبراني') + '</span></a>' +
-      '<a class="news-menu-item nm-ai" role="menuitem" href="news.html?sector=ai"><span class="nm-dot" aria-hidden="true"></span><span data-en="AI" data-fr="IA" data-ar="الذكاء الاصطناعي">' + label('AI', 'الذكاء الاصطناعي') + '</span></a>' +
-      '<a class="news-menu-item nm-tech" role="menuitem" href="news.html?sector=tech"><span class="nm-dot" aria-hidden="true"></span><span data-en="Technology" data-fr="Technologie" data-ar="التكنولوجيا">' + label('Technology', 'التكنولوجيا') + '</span></a>';
     fab.appendChild(btn);
-    fab.appendChild(menu);
     return fab;
   }
 
