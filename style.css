@@ -1813,7 +1813,7 @@ body.rtl-mode .hero .hero-title,
 body.rtl-mode .hero .hero-subtitle { letter-spacing: 0; }
 body.rtl-mode .hero .hero-badge { letter-spacing: .06em; }
 body.rtl-mode .hero .stat-label { letter-spacing: 0; }
-/* keep "20+" reading as a number-then-plus in RTL, the same as English */
+/* keep "25+" reading as a number-then-plus in RTL, the same as English */
 body.rtl-mode .hero .stat-item { direction: ltr; }
 
 /* =====================================================================

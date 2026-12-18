@@ -1,0 +1,308 @@
+/* ================================================================
+   RESEARCH PAPERS — أبحاث ومسابقات بحثية
+   Scoped to the section on articles.html only. Uses the site's own
+   variables and logical properties so RTL mirrors without extra rules.
+   ================================================================ */
+
+.papers {
+  max-width: 1180px;
+  margin: 34px auto 10px;
+  padding: 0 24px;
+}
+
+.papers-head { text-align: start; margin-bottom: 24px; }
+
+.papers-kicker {
+  display: inline-block;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--primary);
+  border: 1px solid var(--border);
+  background: var(--bg-glass);
+  border-radius: 20px;
+  padding: 4px 14px;
+}
+
+.papers-title {
+  font-size: clamp(1.3rem, 2.3vw, 1.95rem);
+  line-height: 1.35;
+  margin: 14px 0 10px;
+}
+
+.papers-lede {
+  color: var(--text-secondary);
+  font-size: 1rem;
+  line-height: 1.8;
+  max-width: 82ch;
+  margin: 0;
+}
+
+.papers-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+  align-items: stretch;
+}
+
+.paper-card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 14px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.03);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.38);
+}
+
+.paper-cover {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: top center;
+  background: #04101c;
+}
+
+.paper-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 16px 18px;
+  flex: 1 1 auto;
+}
+
+.paper-badge {
+  align-self: flex-start;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  border-radius: 20px;
+  padding: 3px 11px;
+  color: var(--primary);
+  border: 1px solid var(--border);
+  background: var(--bg-glass);
+}
+
+.paper-badge.is-pending { color: var(--text-secondary); }
+
+.paper-title {
+  margin: 0;
+  font-size: 0.98rem;
+  line-height: 1.6;
+  font-weight: 700;
+}
+
+.paper-competition {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.7;
+  color: var(--text-secondary);
+}
+
+.paper-meta {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.paper-meta span { position: relative; padding-inline-start: 10px; }
+.paper-meta span::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: 0.5em;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--primary);
+}
+
+.paper-open {
+  margin-block-start: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  align-self: stretch;
+  margin-top: 6px;
+  padding: 10px 14px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  text-decoration: none;
+  color: var(--primary);
+  border: 1px solid var(--border);
+  background: var(--bg-glass);
+  border-radius: 10px;
+  transition: border-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+
+.paper-open:hover { border-color: var(--primary); transform: translateY(-1px); }
+
+body.light-mode .paper-card {
+  border-color: rgba(10, 25, 45, 0.14);
+  background: #fff;
+  box-shadow: 0 10px 26px rgba(12, 32, 60, 0.14);
+}
+
+@media (max-width: 900px) {
+  .papers-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 640px) {
+  .papers { margin-top: 26px; padding: 0 16px; }
+  .papers-grid { grid-template-columns: 1fr; gap: 16px; }
+  .paper-cover { aspect-ratio: 16 / 11; }
+}
+
+/* ---- PhD thesis lead entry: first item in the section, larger than the cards ---- */
+.paper-lead {
+  grid-column: 1 / -1;
+  display: block;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.38);
+  padding: 18px;
+}
+
+
+
+.paper-lead-body { display: flex; flex-direction: column; gap: 12px; margin-block-start: 18px; }
+
+.paper-lead-title {
+  margin: 0;
+  font-size: clamp(1.05rem, 1.9vw, 1.4rem);
+  line-height: 1.5;
+  font-weight: 800;
+}
+
+.paper-lead-text {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.95;
+  color: var(--text-secondary);
+}
+
+.paper-lead-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 2px; }
+
+.paper-lead-actions .paper-open { margin-block-start: 0; align-self: auto; padding: 10px 18px; }
+
+.paper-lead-actions .paper-download {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 18px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  text-decoration: none;
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: transparent;
+  transition: border-color 0.18s ease, color 0.18s ease;
+}
+
+.paper-lead-actions .paper-download:hover { border-color: var(--primary); color: var(--primary); }
+
+body.light-mode .paper-lead {
+  border-color: rgba(10, 25, 45, 0.14);
+  background: #fff;
+  box-shadow: 0 10px 26px rgba(12, 32, 60, 0.14);
+}
+
+@media (max-width: 720px) {
+  .paper-lead { padding: 14px; }
+  .paper-lead-actions .paper-open,
+  .paper-lead-actions .paper-download { flex: 1 1 auto; }
+}
+
+/* ---- text-only entry, no cover: the fourth paper until its cover and PDF land ---- */
+.paper-card--text .paper-body { padding: 20px 18px 22px; gap: 12px; }
+.paper-card--text .paper-title { font-size: 1.02rem; }
+.paper-card--text .paper-competition { font-size: 0.86rem; line-height: 1.95; }
+
+/* ---- cover pairs: the same row the books page uses (style.css .book-covers /
+   .book-cover), with the Arabic cover always on the right and the English one
+   on the left, in every language. The row is forced ltr so the order cannot
+   flip with the page direction; each figure keeps its own lang/dir. ---- */
+.paper-covers {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  justify-content: center;
+  flex-wrap: nowrap;
+  direction: ltr;
+  padding: 16px 16px 0;
+}
+
+.paper-lead .paper-covers { padding: 6px 6px 0; }
+
+.paper-covers .book-cover { flex: 1 1 0; min-width: 0; max-width: none; }
+
+@media (max-width: 420px) {
+  .paper-covers { gap: 8px; padding: 8px 8px 0; }
+}
+
+/* a card that has only one cover so far keeps a book-sized cover instead of
+   stretching it across the card; when the English twin lands it joins the pair */
+.paper-covers .book-cover:only-child { max-width: 240px; }
+
+/* ---- summary accordion: the abstract sits behind its own button, closed by
+   default, and opens in place under the button ---- */
+.paper-summary { margin-block-start: 2px; }
+.paper-summary[hidden] { display: none; }
+.paper-summary p {
+  margin: 0 0 12px;
+  font-size: 0.9rem;
+  line-height: 1.95;
+  color: var(--text-secondary);
+}
+.paper-summary p:last-child { margin-block-end: 0; }
+.paper-summary .paper-lead-text { font-size: 0.92rem; }
+button.paper-toggle {
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.paper-toggle::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg) translateY(-2px);
+  transition: transform 0.18s ease;
+}
+.paper-toggle[aria-expanded="true"]::after { transform: rotate(-135deg) translateY(-2px); }
+.paper-toggle:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+/* ---- the summary toggle is orange, deliberately: it must not read as part of
+   the title. Dark ink on every orange state keeps it legible (>= 5.4:1, above AA). ---- */
+.paper-toggle {
+  color: #14100a;
+  background: #f5821f;
+  border-color: #f5821f;
+}
+.paper-toggle:hover {
+  background: #e8740f;
+  border-color: #e8740f;
+  color: #14100a;
+}
+.paper-toggle[aria-expanded="true"] {
+  background: #d96a10;
+  border-color: #d96a10;
+  color: #14100a;
+}
+.paper-toggle:focus-visible { outline-color: #f5821f; }
+body.light-mode .paper-toggle { color: #14100a; }
+
+/* the lead card's download button keeps its row, now below the summary, and
+   fills the width like the summary toggle above it */
+.paper-lead-actions .paper-download { flex: 1 1 auto; }
