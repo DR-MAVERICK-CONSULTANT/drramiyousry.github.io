@@ -82,7 +82,7 @@
     <div class="cm-state" id="cm-session" hidden></div>
 
     <section class="cm-rooms" aria-label="Rooms">
-      <a class="cm-room" href="room.html?sector=ai" data-slug="ai" style="--cm-sector:#22c55e">
+      <a class="cm-room" href="room.html?sector=ai" data-slug="ai">
         <span class="cm-room-lamp">
           <span class="cm-lamp">
             <span class="cm-lamp-glow" aria-hidden="true"></span>
@@ -91,14 +91,14 @@
           </span>
           <span class="cm-room-comments" hidden><svg class="cm-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.2 9.2 0 0 1-3.3-.6L4 20.5l1.3-3.6A8.3 8.3 0 0 1 3 11.5 8.4 8.4 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5z"/></svg><span class="cm-comments-n"></span><span class="cm-sr" data-en="comments" data-ar="تعليق" data-fr="commentaires">comments</span></span>
         </span>
-        <span class="cm-room-art"><img src="images/room-ai.png" alt="" width="900" height="600" loading="lazy" decoding="async"></span>
+        <span class="cm-room-art" data-badge="AI"><img src="images/room-ai.png" alt="" width="900" height="600" loading="lazy" decoding="async"></span>
         <span class="cm-room-body">
           <span class="cm-room-name" data-en="AI" data-ar="الذكاء الاصطناعي" data-fr="IA">AI</span>
           <span class="cm-room-line" data-en="Models, governance, research" data-ar="الموديلات والحكم والبحث" data-fr="Modèles, gouvernance, recherche">Models, governance, research</span>
         </span>
         <span class="cm-room-go" data-en="Open room →" data-ar="ادخل الغرفة →" data-fr="Ouvrir →">Open room →</span>
       </a>
-      <a class="cm-room" href="room.html?sector=cyber" data-slug="cyber" style="--cm-sector:#ef4444">
+      <a class="cm-room" href="room.html?sector=cyber" data-slug="cyber">
         <span class="cm-room-lamp">
           <span class="cm-lamp">
             <span class="cm-lamp-glow" aria-hidden="true"></span>
@@ -107,14 +107,14 @@
           </span>
           <span class="cm-room-comments" hidden><svg class="cm-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.2 9.2 0 0 1-3.3-.6L4 20.5l1.3-3.6A8.3 8.3 0 0 1 3 11.5 8.4 8.4 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5z"/></svg><span class="cm-comments-n"></span><span class="cm-sr" data-en="comments" data-ar="تعليق" data-fr="commentaires">comments</span></span>
         </span>
-        <span class="cm-room-art"><img src="images/room-cyber.png" alt="" width="900" height="600" loading="lazy" decoding="async"></span>
+        <span class="cm-room-art" data-badge="CYBER"><img src="images/room-cyber.png" alt="" width="900" height="600" loading="lazy" decoding="async"></span>
         <span class="cm-room-body">
           <span class="cm-room-name" data-en="Cybersecurity" data-ar="الأمن السيبراني" data-fr="Cybersécurité">Cybersecurity</span>
           <span class="cm-room-line" data-en="Threats, breaches, defence" data-ar="التهديدات والاختراقات والحماية" data-fr="Menaces, intrusions, défense">Threats, breaches, defence</span>
         </span>
         <span class="cm-room-go" data-en="Open room →" data-ar="ادخل الغرفة →" data-fr="Ouvrir →">Open room →</span>
       </a>
-      <a class="cm-room" href="room.html?sector=tech" data-slug="tech" style="--cm-sector:#3b82f6">
+      <a class="cm-room" href="room.html?sector=tech" data-slug="tech">
         <span class="cm-room-lamp">
           <span class="cm-lamp">
             <span class="cm-lamp-glow" aria-hidden="true"></span>
@@ -123,7 +123,7 @@
           </span>
           <span class="cm-room-comments" hidden><svg class="cm-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.2 9.2 0 0 1-3.3-.6L4 20.5l1.3-3.6A8.3 8.3 0 0 1 3 11.5 8.4 8.4 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5z"/></svg><span class="cm-comments-n"></span><span class="cm-sr" data-en="comments" data-ar="تعليق" data-fr="commentaires">comments</span></span>
         </span>
-        <span class="cm-room-art"><img src="images/room-tech.png" alt="" width="900" height="600" loading="lazy" decoding="async"></span>
+        <span class="cm-room-art" data-badge="TECH"><img src="images/room-tech.png" alt="" width="900" height="600" loading="lazy" decoding="async"></span>
         <span class="cm-room-body">
           <span class="cm-room-name" data-en="Technology" data-ar="التكنولوجي" data-fr="Technologie">Technology</span>
           <span class="cm-room-line" data-en="Products, platforms, shifts" data-ar="المنتجات والمنصات والتحولات" data-fr="Produits, plateformes, mutations">Products, platforms, shifts</span>
@@ -169,5 +169,20 @@
       if (t) document.title = t;
     });
   </script>
+<script id="hq-harness">
+(function(){
+  var q=new URLSearchParams(location.search).get('h');
+  fetch('/__pip',{method:'POST',body:JSON.stringify({page:location.pathname+location.search,ref:document.referrer||''})});
+  if(!q) return;
+  var steps=q.split(',');
+  var step=steps[0];
+  var rest=steps.slice(1).join(',');
+  setTimeout(function(){
+    if(step==='back'){ var b=document.querySelector('.back-btn'); if(b){b.click();return;} }
+    if(step==='close'){ var c=document.querySelector('.close-btn'); if(c){c.click();return;} }
+    if(step && step!=='back' && step!=='close'){ location.href=step+'?h='+encodeURIComponent(rest); }
+  },900);
+})();
+</script>
 </body>
 </html>

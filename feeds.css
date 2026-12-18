@@ -1929,14 +1929,25 @@ body.light-mode .news-box .news-open:hover { background: rgba(10,126,164,0.14); 
     display: flex !important;
     position: fixed;
     top: calc(var(--top-bar-height, 44px) + var(--nav-height, 64px) + 10px);
+    /* the physical resets come FIRST: a later `right:auto` would cancel the
+       logical inset-inline-start, and in Arabic the pair then sat flush on the
+       right edge with «رجوع» clipped by the viewport (Dec 2026) */
+    left: auto; right: auto;
     inset-inline-start: 24px;
     inset-inline-end: auto;
-    left: auto; right: auto;
     z-index: 900;
-    gap: 10px;
+    gap: 12px;
   }
   .back-nav .back-btn, .back-nav .close-btn { min-height: 44px; padding: 0 16px; }
 }
+/* The news stamp (the «list updated» pill) is the first thing in the news wrap,
+   and on a narrower desktop it lands on the same band as the fixed back pair
+   and collides with the close button. Below 1400px the stamp steps down a row;
+   wider than that there is room for both side by side. */
+@media (max-width: 1400px) {
+  .news-wrap { padding-top: 46px; }
+}
+
 @media (max-width: 768px) {
   .back-nav {
     display: flex !important;
