@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Research papers and competitions — Dr. Ramy Yousry</title>
+  <meta name="description" content="Papers entered in research competitions, with the result each one reached. The button on each card opens the paper's summary as a PDF."/>
+  <link rel="canonical" href="https://dr-maverick-consultant.github.io/drramiyousry.github.io/research.html"/>
+  <meta property="og:type" content="website"/>
+  <meta property="og:title" content="Research papers and competitions — Dr. Ramy Yousry"/>
+  <meta property="og:description" content="Papers entered in research competitions, with the result each one reached."/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+  <link rel="stylesheet" href="feeds.css"/>
+  <link rel="stylesheet" href="dock.css"/>
+  <link rel="stylesheet" href="mascot.css"/>
+  <link rel="stylesheet" href="research.css"/>
+</head><body class="ltr-mode feeds-page" data-no-welcome>
+  <div id="particles-container"></div>
+  <canvas class="neural-canvas" id="neural-canvas"></canvas>
+
+  <!-- TOP BAR -->
+  <div class="top-bar" id="top-bar">
+    <div class="top-bar-inner">
+      <div class="top-bar-left">
+        <span class="top-bar-icon">🌍</span>
+        <span class="top-time-label" id="tb-your-time">Your Time</span>
+        <span class="top-clock" id="top-clock">--:--:--</span>
+        <span class="top-timezone" id="top-timezone"></span>
+      </div>
+      <div class="top-bar-center"><span class="top-bar-icon pulse-green">●</span><span id="tb-available">Available for collaboration</span></div>
+      <div class="top-bar-right">
+        <span class="top-bar-icon" aria-hidden="true">⏱</span>
+        <span class="top-session-label" id="tb-session">Session</span>
+        <span class="top-session" id="session-timer" aria-label="Session time">00:00:00</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- NAVBAR -->
+  <nav class="navbar scrolled" id="navbar">
+    <div class="nav-container">
+      <a href="home.html" class="nav-logo">
+        <span class="logo-icon">⬡</span>
+        <span class="logo-text">Dr. Ramy Yousry</span>
+      </a>
+      <ul class="nav-links" id="nav-links">
+        <li><a href="home.html#about" id="nav-about">About</a></li>
+        <li><a href="expertise.html" id="nav-expertise">Expertise</a></li>
+        <li><a href="experience.html" id="nav-experience">Career</a></li>
+        <li><a href="certifications.html" id="nav-certifications">Certifications</a></li>
+        <li><a href="conferences.html" id="nav-conferences">Conferences</a></li>
+        <li><a href="portfolio.html" id="nav-portfolio" class="nav-highlight">Portfolio</a></li>
+        <li><a href="news.html" id="nav-news" data-en="News" data-ar="أخبار" data-fr="Actualités">News</a></li>
+        <li><a href="books.html" id="nav-books" data-en="Books" data-ar="المؤلفات" data-fr="Livres">Books</a></li>
+        <li><a href="articles.html" id="nav-articles" data-en="Articles" data-ar="المقالات والمشاركات" data-fr="Articles">Articles</a></li>
+        <li><a href="research.html" id="nav-research"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3.4 2.4 8.2 12 13l9.6-4.8L12 3.4Z"/><path d="M6.1 10.7v4.5c0 1.7 2.6 3 5.9 3s5.9-1.3 5.9-3v-4.5"/><path d="M21.6 8.2v5.2"/></svg><span class="nav-ico-lbl" data-en="Research" data-ar="أبحاث" data-fr="Recherche">Research</span></a></li>
+        <li><a href="home.html#contact" id="nav-contact" data-en="Contact" data-ar="تواصل" data-fr="Contact">Contact</a></li>
+      </ul>
+      <div class="nav-actions">
+        <div class="lang-switcher" id="lang-switcher">
+          <button class="lang-btn" data-lang="en">EN</button>
+          <button class="lang-btn" data-lang="ar">AR</button>
+          <button class="lang-btn" data-lang="fr">FR</button>
+        </div>
+        <select id="theme-selector" class="theme-select" aria-label="Theme"><option value="auto" data-en="Auto" data-ar="تلقائي" data-fr="Auto">Auto</option><option value="dark" data-en="Dark" data-ar="داكن" data-fr="Sombre">Dark</option><option value="light" data-en="Light" data-ar="فاتح" data-fr="Clair">Light</option></select>
+        <button class="nav-toggle" id="nav-toggle"><span></span><span></span><span></span></button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- BACK NAV -->
+  <div class="back-nav">
+    <button class="back-btn"><span>← Go Back</span></button>
+    <a href="home.html" class="close-btn"><span>✕ Close</span></a>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="subpage-content">
+    <div class="subpage-hero fade-in">
+      <span class="subpage-tag" data-en="Research" data-ar="أبحاث" data-fr="Recherche">Research</span>
+      <h1 class="subpage-title" data-en="Research papers and competitions" data-ar="أبحاث ومسابقات بحثية" data-fr="Travaux de recherche et compétitions">Research papers and competitions</h1>
+      <p class="subpage-subtitle" data-en="Papers entered in research competitions, with the result each one reached. The button on each card opens the paper's summary as a PDF." data-ar="أوراق بحثية شارك بها في مسابقات بحثية، ومع كل ورقة النتيجة التي وصلت إليها. زر كل بطاقة يفتح ملخص البحث بصيغة PDF." data-fr="Travaux présentés à des compétitions de recherche, avec le résultat obtenu. Le bouton de chaque carte ouvre le résumé du travail au format PDF.">Papers entered in research competitions, with the result each one reached. The button on each card opens the paper's summary as a PDF.</p>
+    </div>
+
+
+    <!-- RESEARCH PAPERS AND COMPETITIONS -->
+    <section class="papers" id="research-papers">
+
+      <div class="papers-grid">
+
+        <article class="paper-card" id="thesis">
+          <div class="paper-covers">
+            <figure class="book-cover" lang="en" dir="ltr">
+              <img src="assets/research/thesis-abstract-cover-en.jpg" alt="" loading="lazy" decoding="async"/>
+            </figure>
+            <figure class="book-cover" lang="ar" dir="rtl">
+              <img src="assets/research/thesis-abstract-cover.jpg" alt="" loading="lazy" decoding="async"/>
+            </figure>
+          </div>
+          <div class="paper-body">
+            <h3 class="paper-title" data-en="PhD thesis: legislative and security safeguards for protecting the digital transformation ecosystem in the Egyptian government" data-ar="الضمانات التشريعية والأمنية لحماية منظومة التحول الرقمي في الحكومة المصرية — دراسة مقارنة" data-fr="Garanties législatives et sécuritaires pour la protection du système de transformation numérique dans le gouvernement égyptien — une étude comparative">PhD thesis: legislative and security safeguards for protecting the digital transformation ecosystem in the Egyptian government</h3>
+            <span class="paper-badge" data-en="PhD thesis" data-ar="رسالة الدكتوراه" data-fr="Thèse de doctorat">PhD thesis</span>
+            <button type="button" class="paper-open paper-toggle" aria-expanded="false" aria-controls="thesis-summary" data-en="Read the summary" data-ar="اقرأ الملخص" data-fr="Lire le résumé">Read the summary</button>
+            <div class="paper-summary" id="thesis-summary" hidden>
+              <p class="paper-competition" data-en="This thesis examines the legislative and security guarantees required to protect the digital transformation system in the Arab Republic of Egypt. It proceeds from the premise that digital transformation is no longer a merely technical process concerned with automating procedures or introducing digital tools into public administration. Rather, it has become a comprehensive national project that reshapes governmental work patterns, data governance, public service delivery, institutional performance, and national cybersecurity readiness." data-ar="تتناول الرسالة موضوع الضمانات التشريعية والأمنية لحماية منظومة التحول الرقمي في الدولة المصرية، وتنطلق من أن التحول الرقمي لم يعد مجرد عملية فنية تستهدف ميكنة الإجراءات أو إدخال التكنولوجيا إلى الإدارة العامة، وإنما أصبح مشروعا وطنيا متعدد الأبعاد، يرتبط بإعادة تشكيل أنماط العمل الحكومي، وحوكمة البيانات، وحماية الحقوق والحريات داخل الفضاء الرقمي، وتعزيز الأمن القومي المعلوماتي. وقد أوضحت الرسالة أن نجاح هذا التحول لا يتوقف على التكنولوجيا وحدها، بل يتطلب منظومة متكاملة من الضمانات القانونية، والمؤسسية، والأمنية، والتقنية، القادرة على حماية البيانات، وتأمين المعاملات الرقمية، وضمان استدامة الثقة في البيئة الحكومية الرقمية." data-fr="La thèse examine les garanties législatives et sécuritaires nécessaires à la protection du système de transformation numérique de l'État égyptien. Elle part du principe que la transformation numérique n'est plus un simple processus technique visant l'automatisation des procédures ou l'introduction de la technologie dans l'administration publique : elle est devenue un projet national multidimensionnel, lié à la refonte des modes de travail gouvernemental, à la gouvernance des données, à la protection des droits et des libertés dans l'espace numérique et au renforcement de la sécurité nationale de l'information.">This thesis examines the legislative and security guarantees required to protect the digital transformation system in the Arab Republic of Egypt. It proceeds from the premise that digital transformation is no longer a merely technical process concerned with automating procedures or introducing digital tools into public administration. Rather, it has become a comprehensive national project that reshapes governmental work patterns, data governance, public service delivery, institutional performance, and national cybersecurity readiness.</p>
+              <p class="paper-competition" data-en="The study argues that the success of digital transformation depends on the integration of legal, institutional, technical, and security safeguards. Legislative texts alone are insufficient unless supported by effective institutions, clear mechanisms of enforcement, specialized human capacities, digital evidence procedures, cybersecurity standards, and rapid incident-response systems. Accordingly, the thesis adopts an integrated analytical approach that links legislation, governance, technology, and security as interdependent components of one digital protection framework." data-ar="وتؤسس الرسالة لفكرتها المركزية من خلال الربط بين التحول الرقمي والتشريع، إذ لا يمكن النظر إلى الرقمنة بوصفها عملية تقنية محضة، بل هي في جوهرها عملية قانونية وتنظيمية تستلزم وجود إطار تشريعي مرن ومتكامل، قادر على مواكبة التطور التكنولوجي، وضبط استخدام البيانات، وتنظيم المعاملات الرقمية، وحماية الحقوق والحريات. كما تؤكد الرسالة أن غياب هذا الإطار يؤدي إلى إضعاف الثقة في الخدمات الرقمية، وفتح المجال أمام الانتهاكات السيبرانية، وتهديد البنية التحتية المعلوماتية للدولة، بما يجعل التشريع أحد الأعمدة الأساسية لحماية منظومة التحول الرقمي." data-fr="La thèse montre que la réussite de cette transformation ne dépend pas de la seule technologie : elle exige un ensemble intégré de garanties juridiques, institutionnelles, sécuritaires et techniques, capables de protéger les données, de sécuriser les transactions numériques et de préserver la confiance dans l'environnement gouvernemental numérique. Elle construit ensuite son idée centrale en reliant transformation numérique et législation : la numérisation est par nature une opération juridique et réglementaire, qui suppose un cadre législatif souple et intégré.">The study argues that the success of digital transformation depends on the integration of legal, institutional, technical, and security safeguards. Legislative texts alone are insufficient unless supported by effective institutions, clear mechanisms of enforcement, specialized human capacities, digital evidence procedures, cybersecurity standards, and rapid incident-response systems. Accordingly, the thesis adopts an integrated analytical approach that links legislation, governance, technology, and security as interdependent components of one digital protection framework.</p>
+            </div>
+              <a class="paper-download" href="assets/research/thesis-abstract-summary-ar.pdf" download data-en="Download the abstract (PDF)" data-ar="تحميل الملخص (PDF)" data-fr="Télécharger le résumé (PDF)">Download the abstract (PDF)</a>
+          </div>
+        </article>
+
+        <article class="paper-card" id="p1">
+          <div class="paper-covers">
+            <figure class="book-cover" lang="en" dir="ltr">
+              <img src="assets/research/cover-1-en.jpg" alt="" loading="lazy" decoding="async"/>
+            </figure>
+            <figure class="book-cover" lang="ar" dir="rtl">
+              <img src="assets/research/cover-1.jpg" alt="" loading="lazy" decoding="async"/>
+            </figure>
+          </div>
+          <div class="paper-body">
+            <h3 class="paper-title" data-en="The role of security technology in protecting Egypt's cyberspace" data-ar="دور التكنولوجيا الأمنية في حماية الفضاء السيبراني المصري" data-fr="Le rôle de la technologie de sécurité dans la protection du cyberespace égyptien">The role of security technology in protecting Egypt's cyberspace</h3>
+            <span class="paper-badge" data-en="First place — Egypt" data-ar="المركز الأول — مصر" data-fr="Première place — Égypte">First place — Egypt</span>
+            <p class="paper-competition" data-en="Research competition: employing modern technology in developing services" data-ar="المسابقة البحثية «توظيف التكنولوجيا الحديثة في تطوير الخدمات»" data-fr="Compétition de recherche : mobiliser les technologies modernes dans le développement des services">Research competition: employing modern technology in developing services</p>
+            <p class="paper-meta">
+              <span data-en="February 2024" data-ar="فبراير 2024" data-fr="Février 2024">February 2024</span>
+            </p>
+            <a class="paper-open" href="assets/research/research-1-cyber-space-summary.pdf" target="_blank" rel="noopener" data-en="Open the paper summary (PDF)" data-ar="افتح ملخص البحث (PDF)" data-fr="Ouvrir le résumé du travail (PDF)">Open the paper summary (PDF)</a>
+          </div>
+        </article>
+
+        <article class="paper-card" id="p2">
+          <div class="paper-covers">
+            <figure class="book-cover" lang="en" dir="ltr">
+              <img src="assets/research/cover-2-en.jpg" alt="" loading="lazy" decoding="async"/>
+            </figure>
+            <figure class="book-cover" lang="ar" dir="rtl">
+              <img src="assets/research/cover-2.jpg" alt="" loading="lazy" decoding="async"/>
+            </figure>
+          </div>
+          <div class="paper-body">
+            <h3 class="paper-title" data-en="The role of international cooperation in confronting cyber risks and crimes against digital human rights" data-ar="دور التعاون الدولي لمجابهة المخاطر والجرائم السيبرانية على حقوق الإنسان الرقمية" data-fr="Le rôle de la coopération internationale face aux risques et crimes cybernétiques contre les droits humains numériques">The role of international cooperation in confronting cyber risks and crimes against digital human rights</h3>
+            <span class="paper-badge" data-en="First place — Arab states" data-ar="المركز الأول — الدول العربية" data-fr="Première place — États arabes">First place — Arab states</span>
+            <p class="paper-competition" data-en="Research competition of Arab states in the field of human rights" data-ar="المسابقة البحثية من الدول العربية في مجال حقوق الإنسان" data-fr="Compétition de recherche des États arabes dans le domaine des droits humains">Research competition of Arab states in the field of human rights</p>
+            <p class="paper-meta">
+              <span data-en="April 2024" data-ar="أبريل 2024" data-fr="Avril 2024">April 2024</span>
+            </p>
+            <a class="paper-open" href="assets/research/research-2-international-cooperation-summary.pdf" target="_blank" rel="noopener" data-en="Open the paper summary (PDF)" data-ar="افتح ملخص البحث (PDF)" data-fr="Ouvrir le résumé du travail (PDF)">Open the paper summary (PDF)</a>
+          </div>
+        </article>
+
+        <article class="paper-card" id="p3">
+          <div class="paper-covers">
+            <figure class="book-cover" lang="en" dir="ltr">
+              <img src="assets/research/cover-3-en.jpg" alt="" loading="lazy" decoding="async"/>
+            </figure>
+            <figure class="book-cover" lang="ar" dir="rtl">
+              <img src="assets/research/cover-3.jpg" alt="" loading="lazy" decoding="async"/>
+            </figure>
+          </div>
+          <div class="paper-body">
+            <h3 class="paper-title" data-en="The role of security technology in protecting informational and digital human rights" data-ar="دور التكنولوجيا الأمنية لحماية حقوق الإنسان المعلوماتية والرقمية" data-fr="Le rôle de la technologie de sécurité dans la protection des droits humains informationnels et numériques">The role of security technology in protecting informational and digital human rights</h3>
+            <span class="paper-badge" data-en="Second place — Egypt" data-ar="المركز الثاني — مصر" data-fr="Deuxième place — Égypte">Second place — Egypt</span>
+            <p class="paper-competition" data-en="Research paper for the year 2023/2024" data-ar="ورقة بحثية عن العام 2023/2024" data-fr="Travail de recherche pour l'année 2023/2024">Research paper for the year 2023/2024</p>
+            <a class="paper-open" href="assets/research/research-3-information-rights-summary.pdf" target="_blank" rel="noopener" data-en="Open the paper summary (PDF)" data-ar="افتح ملخص البحث (PDF)" data-fr="Ouvrir le résumé du travail (PDF)">Open the paper summary (PDF)</a>
+          </div>
+        </article>
+
+        <article class="paper-card paper-card--text" id="paper-training-2021">
+          <div class="paper-covers">
+            <figure class="book-cover" lang="en" dir="ltr">
+              <img src="assets/research/cover-2021-en.png" alt="" loading="lazy" decoding="async"/>
+            </figure>
+            <figure class="book-cover" lang="ar" dir="rtl">
+              <img src="assets/research/cover-2021-ar.png" alt="" loading="lazy" decoding="async"/>
+            </figure>
+          </div>
+          <div class="paper-body">
+            <span class="paper-badge" data-en="Training evaluation" data-ar="تقييم التدريب" data-fr="Évaluation de la formation">Training evaluation</span>
+            <h3 class="paper-title" data-en="Obstacles to the training process and how to address them — 2021 / 2022" data-ar="معوقات العملية التدريبية وأساليب مواجهتها — 2021 / 2022" data-fr="Les obstacles au processus de formation et les moyens d'y faire face — 2021 / 2022">Obstacles to the training process and how to address them — 2021 / 2022</h3>
+            <button type="button" class="paper-open paper-toggle" aria-expanded="false" aria-controls="paper-2021-summary" data-en="Read the summary" data-ar="اقرأ الملخص" data-fr="Lire le résumé">Read the summary</button>
+            <div class="paper-summary" id="paper-2021-summary" hidden>
+              <p class="paper-competition" data-en="The paper treats training as a core function of human resource management, and follows the training process in an organization's training department from needs assessment through programme design and delivery to evaluation. It sets out the problem of weak systematic evaluation, the missing link between training outcomes and the job itself, and thin follow-up before, during and after training, all of which limits the impact of programmes whatever they cost." data-ar="يعرض البحث التدريب بوصفه وظيفة أساسية من وظائف إدارة الموارد البشرية، ويتتبع العملية التدريبية في إدارة التدريب بالمؤسسات، من تحديد الاحتياجات إلى تصميم البرامج وتنفيذها ثم تقييمها. ويطرح مشكلة ضعف التقييم المنظم، وعدم ربط نتائج التدريب بموقع العمل، وقلة المتابعة قبل التدريب وأثنائه وبعده، وهو ما يحدّ من أثر البرامج مهما بلغت تكلفتها." data-fr="L'article traite la formation comme une fonction essentielle de la gestion des ressources humaines et suit le processus de formation au sein d'une direction de la formation, de l'identification des besoins à la conception des programmes, à leur mise en œuvre et à leur évaluation. Il expose le problème d'une évaluation organisée insuffisante, du faible lien entre les résultats de la formation et le poste de travail, et d'un suivi limité avant, pendant et après la formation, ce qui réduit l'effet des programmes quel qu'en soit le coût.">The paper treats training as a core function of human resource management, and follows the training process in an organization's training department from needs assessment through programme design and delivery to evaluation. It sets out the problem of weak systematic evaluation, the missing link between training outcomes and the job itself, and thin follow-up before, during and after training, all of which limits the impact of programmes whatever they cost.</p>
+              <p class="paper-competition" data-en="Using a descriptive analytical method and reviewing earlier work on programme planning, needs assessment and training return, the study argues that continuous evaluation at its three stages is what turns training into practice, and that tying training to incentives and to human resource plans, and measuring return against the effort and money spent, are the practical route to better performance in organizations." data-ar="ويعتمد البحث المنهج الوصفي التحليلي، ويراجع دراسات سابقة في تخطيط البرامج وتحديد الاحتياجات وتقييم العائد التدريبي. وينتهي إلى أن التقييم المستمر بمراحله الثلاث شرط لتحويل التدريب إلى ممارسة فعلية، وأن ربط التدريب بالحوافز وبخطط الموارد البشرية، وقياس العائد مقابل الجهد والمال المنفقين، هما المدخل العملي لرفع كفاءة الأداء في المؤسسات." data-fr="S'appuyant sur une méthode descriptive et analytique et sur des travaux antérieurs consacrés à la planification des programmes, à l'analyse des besoins et au rendement de la formation, l'étude soutient qu'une évaluation continue, à ses étapes, est ce qui transforme la formation en pratique, et que l'articulation de la formation avec les incitations et les plans de ressources humaines, ainsi que la mesure du rendement au regard de l'effort et des moyens engagés, constituent la voie concrète vers une meilleure performance des organisations.">Using a descriptive analytical method and reviewing earlier work on programme planning, needs assessment and training return, the study argues that continuous evaluation at its three stages is what turns training into practice, and that tying training to incentives and to human resource plans, and measuring return against the effort and money spent, are the practical route to better performance in organizations.</p>
+            </div>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+  </div>
+
+  <script src="icons.js" defer></script>
+  <script src="i18n.js"></script>
+  <script src="script.js"></script>
+  <script src="site-data.js"></script>
+  <script src="follow-submit.js"></script>
+  <script src="follow-nav.js"></script>
+  <script src="articles-data.js"></script>
+  <script src="lists.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () { initSubPage(); });
+  </script>
+
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      document.querySelectorAll('.paper-toggle').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var panel = document.getElementById(btn.getAttribute('aria-controls'));
+          if (!panel) return;
+          var open = btn.getAttribute('aria-expanded') === 'true';
+          btn.setAttribute('aria-expanded', open ? 'false' : 'true');
+          panel.hidden = open;
+        });
+      });
+    });
+  </script>
+  <script src="dock.js" defer></script>
+  <script src="mascot.js" defer></script>
+  <script src="tour.js" defer></script>
+  <script src="pwa.js" defer></script>
+</body>
+</html>

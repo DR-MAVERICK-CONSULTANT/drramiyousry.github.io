@@ -158,45 +158,15 @@ body.light-mode .paper-card {
   .paper-cover { aspect-ratio: 16 / 11; }
 }
 
-/* ---- PhD thesis lead entry: first item in the section, larger than the cards ---- */
-.paper-lead {
-  grid-column: 1 / -1;
-  display: block;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.04);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.38);
-  padding: 18px;
-}
-
-
-
-.paper-lead-body { display: flex; flex-direction: column; gap: 12px; margin-block-start: 18px; }
-
-.paper-lead-title {
-  margin: 0;
-  font-size: clamp(1.05rem, 1.9vw, 1.4rem);
-  line-height: 1.5;
-  font-weight: 800;
-}
-
-.paper-lead-text {
-  margin: 0;
-  font-size: 0.92rem;
-  line-height: 1.95;
-  color: var(--text-secondary);
-}
-
-.paper-lead-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 2px; }
-
-.paper-lead-actions .paper-open { margin-block-start: 0; align-self: auto; padding: 10px 18px; }
-
-.paper-lead-actions .paper-download {
+/* ---- the PhD card carries a second action, the abstract download, under the
+   summary toggle: same shape and weight as the other cards' action button ---- */
+.paper-card .paper-download {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 10px 18px;
+  align-self: stretch;
+  padding: 10px 14px;
   font-size: 0.84rem;
   font-weight: 700;
   text-decoration: none;
@@ -206,20 +176,7 @@ body.light-mode .paper-card {
   background: transparent;
   transition: border-color 0.18s ease, color 0.18s ease;
 }
-
-.paper-lead-actions .paper-download:hover { border-color: var(--primary); color: var(--primary); }
-
-body.light-mode .paper-lead {
-  border-color: rgba(10, 25, 45, 0.14);
-  background: #fff;
-  box-shadow: 0 10px 26px rgba(12, 32, 60, 0.14);
-}
-
-@media (max-width: 720px) {
-  .paper-lead { padding: 14px; }
-  .paper-lead-actions .paper-open,
-  .paper-lead-actions .paper-download { flex: 1 1 auto; }
-}
+.paper-card .paper-download:hover { border-color: var(--primary); color: var(--primary); }
 
 /* ---- text-only entry, no cover: the fourth paper until its cover and PDF land ---- */
 .paper-card--text .paper-body { padding: 20px 18px 22px; gap: 12px; }
@@ -239,8 +196,6 @@ body.light-mode .paper-lead {
   direction: ltr;
   padding: 16px 16px 0;
 }
-
-.paper-lead .paper-covers { padding: 6px 6px 0; }
 
 .paper-covers .book-cover { flex: 1 1 0; min-width: 0; max-width: none; }
 
@@ -263,7 +218,6 @@ body.light-mode .paper-lead {
   color: var(--text-secondary);
 }
 .paper-summary p:last-child { margin-block-end: 0; }
-.paper-summary .paper-lead-text { font-size: 0.92rem; }
 button.paper-toggle {
   cursor: pointer;
   font-family: inherit;
@@ -305,4 +259,3 @@ body.light-mode .paper-toggle { color: #14100a; }
 
 /* the lead card's download button keeps its row, now below the summary, and
    fills the width like the summary toggle above it */
-.paper-lead-actions .paper-download { flex: 1 1 auto; }

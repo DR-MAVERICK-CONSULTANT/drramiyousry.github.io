@@ -1507,7 +1507,10 @@ body.rtl-mode .conf-year-big { right: auto; left: 16px; }
     transform: translateX(-100%);
     transition: transform 0.4s ease;
   }
-  body.rtl-mode .nav-links { transform: translateX(100%); }
+  /* the Arabic panel slides in from the right; the :not(.open) keeps the
+     closed state off-screen without out-ranking the open state, which is what
+     used to leave the menu invisible on Arabic phones */
+  body.rtl-mode .nav-links:not(.open) { transform: translateX(100%); }
   .nav-links.open { transform: translateX(0); }
   .nav-links a { font-size: 1.1rem; }
   /* the open menu is near-black in both themes, so its links stay light */
@@ -2577,3 +2580,34 @@ body.light-mode .nav-highlight { border-color: #8a6d00 !important; }
 body.light-mode .social-link,
 body.light-mode .footer-li,
 body.light-mode #ns-pdf { border-color: #7c8698 !important; }
+
+/* the research entry in the nav carries its own icon (a graduation cap) in front
+   of its label; the label is translated through the span, so the icon survives
+   every language switch */
+.nav-links a#nav-research { display: inline-flex; align-items: center; gap: 6px; }
+.nav-ico { width: 15px; height: 15px; flex: 0 0 auto; }
+.nav-ico-lbl { line-height: 1; }
+@media (max-width: 900px) {
+  .nav-ico { width: 18px; height: 18px; }
+}
+/* between 901 and 1280 the row of links plus the language and theme controls is
+   full, so the research entry keeps its own icon and drops its word; the word
+   stays in the accessibility tree, so the link is still named in every language */
+@media (max-width: 1280px) and (min-width: 901px) {
+  #nav-links a { padding-inline: 7px; font-size: 0.78rem; }
+  #nav-links a#nav-research { padding-inline: 7px; }
+  .nav-links a#nav-research .nav-ico-lbl {
+    position: absolute;
+    width: 1px; height: 1px;
+    margin: -1px; padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* 1121-1190: the follow pill keeps its bell but drops its word, which is the
+   last ~70px the row needs once the research entry is there */
+@media (min-width: 1121px) and (max-width: 1190px) {
+  .nav-follow-text { display: none; }
+}
