@@ -182,17 +182,72 @@
     return { url: url, parts: parts };
   }
 
+  /* ---------- how many people have spoken on this story ----------
+     The count comes from the same batch call (`items[url].comments`), is drawn
+     only when it arrives, and a zero is never shown: a card with nothing said
+     about it stays clean. The count is a link into that story's discussion,
+     which is where he went looking for it and could not find it (Dec 2026). */
+  var COMMENT_ICON = '<path d="M20.6 11.6a8.2 8.2 0 0 1-8.2 8.2H8.4L4 23v-4.7a8.2 8.2 0 1 1 16.6-6.7z"/>';
+
+  function commentWord(n) {
+    var l = lang();
+    if (l === 'ar') {
+      if (n === 1) return 'تعليق واحد';
+      if (n === 2) return 'تعليقين';
+      if (n <= 10) return n + ' تعليقات';
+      return n + ' تعليق';
+    }
+    if (l === 'fr') return n === 1 ? '1 commentaire' : n + ' commentaires';
+    return n === 1 ? '1 comment' : n + ' comments';
+  }
+
+  function titleOf(card) {
+    var t = card.querySelector('.ncc-title, .cm-item-title, .nc-title, .nc-head-title, a[href]');
+    return String((t && t.textContent) || '').trim();
+  }
+
+  function paintComments(card, count, url) {
+    var host = card.querySelector('.ncc-rx-wrap') || card.querySelector('.cm-item-foot') ||
+               card.querySelector('.nc-head') || card.querySelector('.ncc-foot');
+    if (!host) return;
+    var old = host.querySelector('.ncc-cm');
+    if (!(count > 0)) { if (old) old.remove(); return; }
+    var a = old;
+    if (!a) {
+      a = document.createElement('a');
+      a.className = 'ncc-cm';
+      host.appendChild(a);
+    }
+    a.href = 'discuss.html?t=' + encodeURIComponent(titleOf(card)) + '&u=' + encodeURIComponent(url);
+    a.setAttribute('aria-label', commentWord(count));
+    a.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" '
+      + 'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + COMMENT_ICON + '</svg>';
+    var n = document.createElement('span');
+    n.className = 'ncc-cm-n';
+    n.textContent = commentWord(count);
+    a.appendChild(n);
+  }
+
   function scan() {
-    var cards = document.querySelectorAll('.ncc, #cm-news .cm-item');
-    var made = [];
+    /* three shapes carry a story on this site: the news page's `.ncc`, the
+       room/community `.cm-item`, and the weekly-top `.nc`. The reactions are
+       built on the first two; the comment count is read for all three, because
+       the count belongs beside «ناقش» wherever «ناقش» is. A thread card
+       (href="#thread=…") is not a story and is left alone. */
+    var cards = document.querySelectorAll('.ncc, .cm-item, .nc');
+    var made = [], extra = [];
     Array.prototype.forEach.call(cards, function (c) {
-      var r = build(c);
-      if (r) made.push(r);
+      var url = keyOf(c);
+      if (!url || url.charAt(0) === '#') return;
+      var r = (c.classList.contains('ncc') || c.classList.contains('cm-item')) ? build(c) : null;
+      if (r) { r.card = c; made.push(r); }
+      else extra.push({ card: c, url: url });
     });
-    if (!made.length) return;
+    if (!made.length && !extra.length) return;
     /* the row is already on the card with its numbers: the batch call only
        replaces them when it arrives, it never decides whether the row exists */
-    var urls = made.map(function (m) { return m.url; }).slice(0, 50);
+    var urls = made.map(function (m) { return m.url; })
+      .concat(extra.map(function (e) { return e.url; })).slice(0, 50);
     fetch('/api/likes?stories=' + encodeURIComponent(urls.join(',')), { credentials: 'include' })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (d) {
@@ -204,6 +259,11 @@
           if (typeof row.mine === 'string' && TYPES.indexOf(row.mine) >= 0) mine[m.url] = row.mine;
           else if (row.mine === null) delete mine[m.url];
           paint(m.parts, m.url);
+          if (typeof row.comments === 'number') paintComments(m.card, row.comments, m.url);
+        });
+        extra.forEach(function (e) {
+          var row = d.items[e.url];
+          if (row && typeof row.comments === 'number') paintComments(e.card, row.comments, e.url);
         });
         save();
       })

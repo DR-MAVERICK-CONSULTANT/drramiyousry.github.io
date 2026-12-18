@@ -29,7 +29,17 @@
     guestPath: { en: 'Use without email', ar: 'استخدام من غير إيميل', fr: 'Sans e-mail' },
     guestSub: { en: 'Browse, read and discuss with no account, name optional', ar: 'تتصفح وتقرأ وتناقش من غير حساب، والاسم اختياري', fr: 'Naviguer, lire et discuter sans compte, nom facultatif' },
     leave: { en: 'Leave guest mode', ar: 'خروج من وضع الزائر', fr: 'Quitter le mode invité' },
-    close: { en: 'Close', ar: 'إغلاق', fr: 'Fermer' }
+    close: { en: 'Close', ar: 'إغلاق', fr: 'Fermer' },
+    /* the signed-in menu: his name opens it, and the way out is in it
+       (his note, Dec 2026 — he could not find how to sign out) */
+    accountTitle: { en: 'Your account', ar: 'حسابك', fr: 'Votre compte' },
+    myPage: { en: 'My page', ar: 'صفحتي', fr: 'Ma page' },
+    myPageSub: { en: 'Your comments, reactions and messages', ar: 'تعليقاتك وتفاعلاتك ورسائلك', fr: 'Vos commentaires, réactions et messages' },
+    dash: { en: 'Dashboard', ar: 'لوحة التحكم', fr: 'Tableau de bord' },
+    dashSub: { en: 'Owner tools and the activity log', ar: 'أدوات المالك وسجل النشاط', fr: 'Outils du propriétaire et le journal' },
+    logout: { en: 'Sign out', ar: 'تسجيل الخروج', fr: 'Se déconnecter' },
+    logoutSub: { en: 'This device only', ar: 'على الجهاز ده بس', fr: 'Cet appareil uniquement' },
+    logoutFail: { en: 'Could not sign out just now. Try again.', ar: 'مش قادرين نسجّل خروجك دلوقتي. جرب تاني.', fr: 'Déconnexion impossible. Réessayez.' }
   };
 
   function put(node, key) {
@@ -74,9 +84,9 @@
   function close() { panel.hidden = true; btn.setAttribute('aria-expanded', 'false'); }
   function open() { panel.hidden = false; btn.setAttribute('aria-expanded', 'true'); }
 
-  function pathEl(titleKey, subKey, onClick) {
+  function pathEl(titleKey, subKey, onClick, href) {
     var a = document.createElement(onClick ? 'button' : 'a');
-    if (onClick) a.type = 'button'; else a.href = 'login.html';
+    if (onClick) a.type = 'button'; else a.href = href || 'login.html';
     a.className = 'entry-in-path';
     a.appendChild(put(el('b'), titleKey));
     a.appendChild(put(el('small'), subKey));
@@ -84,8 +94,52 @@
     return a;
   }
 
+  /* the cached things that belong to the account, never to the device */
+  function clearLocal() {
+    ['drr_rx', 'drr_liked', 'drr_act', 'drr_pubname', 'drr_guest'].forEach(function (k) {
+      try { localStorage.removeItem(k); } catch (e) {}
+    });
+  }
+
+  function doLogout(row) {
+    row.disabled = true;
+    fetch('/api/auth/logout', {
+      method: 'POST', credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: '{}'
+    }).then(function (r) { return r.ok ? r.json().catch(function () { return {}; }) : null; })
+      .then(function (d) {
+        if (!d) throw new Error('failed');
+        clearLocal();
+        location.href = 'index.html';
+      })
+      .catch(function () {
+        row.disabled = false;
+        var note = panel.querySelector('.entry-in-note');
+        if (!note) {
+          note = el('p', 'entry-in-note');
+          panel.appendChild(note);
+        }
+        put(note, 'logoutFail');
+        note.hidden = false;
+      });
+  }
+
   function buildPaths() {
-    panel.querySelectorAll('.entry-in-path').forEach(function (n) { n.remove(); });
+    panel.querySelectorAll('.entry-in-path, .entry-in-note').forEach(function (n) { n.remove(); });
+    if (state.signedIn) {
+      /* signed in: the way to his page, the dashboard when he owns the site,
+         and the way out */
+      panel.appendChild(pathEl('myPage', 'myPageSub', null, 'account.html'));
+      if (state.owner) panel.appendChild(pathEl('dash', 'dashSub', null, 'dashboard.html'));
+      var out = el('button', 'entry-in-path entry-in-out');
+      out.type = 'button';
+      out.appendChild(put(el('b'), 'logout'));
+      out.appendChild(put(el('small'), 'logoutSub'));
+      out.addEventListener('click', function () { doLogout(out); });
+      panel.appendChild(out);
+      return;
+    }
     panel.appendChild(pathEl('ownerPath', 'ownerSub'));
     panel.appendChild(pathEl('userPath', 'userSub'));
     if (state.guest) {
@@ -126,11 +180,15 @@
       label.setAttribute('data-fr', nm);
     } else put(label, key);
     btn.setAttribute('data-state', state.owner ? 'owner' : (state.signedIn ? 'user' : (state.guest ? 'guest' : 'out')));
+    put(head, state.signedIn ? 'accountTitle' : 'title');
+    /* the menu follows whoever is signed in: the session answers after the
+       panel is built, so the rows are rebuilt here, not only at mount */
+    buildPaths();
   }
 
   btn.addEventListener('click', function () {
-    if (state.owner) { location.href = 'dashboard.html'; return; }
-    if (state.signedIn) { location.href = 'account.html'; return; }
+    /* one control, one menu: his name opens it, and the page, the dashboard and
+       signing out are all inside (his note, Dec 2026) */
     if (panel.hidden) open(); else close();
   });
 

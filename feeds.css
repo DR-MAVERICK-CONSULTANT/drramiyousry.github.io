@@ -579,7 +579,7 @@ html[dir="rtl"] .news-region { direction: rtl; }
   .lang-btn { padding: 5px 9px; font-size: 0.64rem; }
   .theme-select { max-width: 92px; padding: 4px 6px; font-size: 0.68rem; }
   .navbar { padding-inline: 10px; }
-  .top-time-label, .top-session-label { display: none; }
+  .top-time-label { display: none; }
   .top-country { max-width: 86px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: inline-block; vertical-align: middle; }
   .top-clock { font-size: 0.72rem; }
 }
@@ -978,7 +978,7 @@ a.ticker-label:focus-visible { outline: 2px solid var(--primary); outline-offset
 
 @media (max-width: 480px) {
   /* top bar: the clock and the session only, nothing wraps */
-  #top-country, .top-time-label, #tb-session, .top-bar-left .top-bar-icon { display: none; }
+  #top-country, .top-time-label, .top-bar-left .top-bar-icon { display: none; }
   .top-bar-inner { padding: 0 10px; gap: 8px; }
   .top-bar-left, .top-bar-right { font-size: 0.72rem; gap: 5px; }
   .top-clock { font-size: 0.75rem; white-space: nowrap; }

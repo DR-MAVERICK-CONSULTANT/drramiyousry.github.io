@@ -102,7 +102,7 @@ img { max-width: 100%; display: block; }
 
 .top-bar-icon { font-size: 0.85rem; }
 
-.top-time-label, .top-session-label {
+.top-time-label {
   color: var(--text-muted);
   font-size: 0.7rem;
   text-transform: uppercase;
@@ -125,13 +125,6 @@ img { max-width: 100%; display: block; }
   border: 1px solid var(--border);
 }
 
-.top-session {
-  color: var(--gold);
-  font-weight: 700;
-  font-size: 0.82rem;
-  letter-spacing: 1px;
-  min-width: 48px;
-}
 
 .pulse-green {
   animation: pulse-dot 1.5s ease-in-out infinite;
@@ -1860,9 +1853,7 @@ html body.light-mode .news-menu-close {
 body.light-mode .top-bar-left,
 body.light-mode .top-bar-right { color: #334155; }
 body.light-mode .top-time-label,
-body.light-mode .top-session-label { color: #475569; }
 body.light-mode .top-clock { color: #00708c; }
-body.light-mode .top-session { color: #8a6100; }
 body.light-mode .top-timezone { color: #334155; background: rgba(15,23,42,0.05); border-color: rgba(15,23,42,0.14); }
 body.light-mode .section-tag { color: #00708c; border-color: rgba(0,112,140,0.30); background: rgba(0,112,140,0.07); }
 body.light-mode .hero .hero-badge { color: #04607a; border-color: rgba(4,96,122,0.35); background: rgba(255,255,255,0.78); }
@@ -2342,7 +2333,7 @@ html[dir="rtl"] .hero .hero-name { max-width: none; }
    ===================================================================== */
 .top-bar { gap: 10px; }
 .top-bar-left, .top-bar-right { flex: 0 1 auto; min-width: 0; }
-#top-clock, .top-clock, #session-timer, .top-session, #top-timezone, .top-timezone {
+#top-clock, .top-clock, #top-timezone, .top-timezone {
   white-space: nowrap; font-variant-numeric: tabular-nums;
 }
 /* the time is one run of digits with its day period: laid out left to right even
@@ -2352,9 +2343,6 @@ html[dir="rtl"] .hero .hero-name { max-width: none; }
   inline-size: max-content; width: max-content; min-width: 0; }
 /* the session timer is a run of digits and colons: left to right even on an
    Arabic page, monospaced digits so it does not jitter as the seconds change */
-#session-timer, .top-session { direction: ltr; unicode-bidi: isolate; flex: 0 0 auto;
-  inline-size: max-content; width: max-content; font-variant-numeric: tabular-nums;
-  font-feature-settings: 'tnum' 1; }
 @media (max-width: 430px) {
   /* THE STRIP ON A PHONE (Dec 2026, from his phone)
      The bell is no longer fixed over the corner: it is the first thing in the
@@ -2368,18 +2356,13 @@ html[dir="rtl"] .hero .hero-name { max-width: none; }
   /* on a phone the clock already reads the visitor's own time, so the offset
      chip is noise next to it, and it was what squeezed the clock into the edge */
   .top-timezone { display: none; }
-  .top-session { font-size: 0.68rem; letter-spacing: 0; min-width: 0; }
-  .top-time-label, .top-session-label { display: none; }
+  .top-time-label { display: none; }
   .ntf-btn { width: 26px; height: 26px; }
   .ntf-btn svg { width: 14px; height: 14px; }
   .lang-switcher { gap: 2px; }
   .lang-switcher .lang-btn { padding: 4px 6px; font-size: 0.62rem; }
 }
-@media (max-width: 374px) {
-  /* the session counter is the one thing in the strip that carries nothing a
-     phone visitor needs; below 375 it is what would push the bar over */
-  .top-session { display: none; }
-}
+
 
 /* =====================================================================
    THE "OPEN THE PDF" BUTTON IN LIGHT MODE (visitor review, Dec 2026)
@@ -3444,3 +3427,62 @@ html.theme-light .theme-seg { background: rgba(15, 28, 46, .04); border-color: r
 .cm-item-foot .ncc-rx { margin-inline-start: auto; }
 .cm-item-foot .ncc-rx-b { min-height: 34px; padding: 0 8px; }
 .cm-item-foot .ncc-rx-b svg { width: 15px; height: 15px; }
+
+/* =====================================================================
+   THE NAME OPENS A MENU (Dec 2026)
+   His name in the top strip is the account menu now: the page, the dashboard
+   for the owner, and the way out. Signing out is the last row and reads as the
+   one action that ends the visit.
+   ===================================================================== */
+.entry-in-path.entry-in-out {
+  border-color: rgba(255, 90, 90, .38);
+  background: rgba(255, 45, 63, .07);
+}
+.entry-in-path.entry-in-out b { color: #ff8b96; }
+.entry-in-path.entry-in-out small { color: #c98a92; }
+.entry-in-path.entry-in-out:hover,
+.entry-in-path.entry-in-out:focus-visible {
+  border-color: rgba(255, 90, 90, .8);
+  background: rgba(255, 45, 63, .14);
+}
+html.theme-light .entry-in-path.entry-in-out { border-color: rgba(200, 30, 50, .35); background: rgba(200, 30, 50, .06); }
+html.theme-light .entry-in-path.entry-in-out b { color: #b3121f; }
+html.theme-light .entry-in-path.entry-in-out small { color: #8a4a52; }
+.entry-in-note { margin: 8px 0 0; font-size: .76rem; line-height: 1.5; color: #ff8b96; }
+.entry-in-note[hidden] { display: none !important; }
+
+/* the comment count beside «ناقش»: a link into that story's discussion, drawn
+   only when the backend reports at least one comment */
+.ncc-cm {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 5px 10px; border-radius: 999px; text-decoration: none;
+  border: 1px solid rgba(255, 255, 255, .16);
+  background: rgba(255, 255, 255, .05);
+  color: #cfe3f5; font-family: var(--font-main); font-weight: 700;
+  font-size: .74rem; line-height: 1; white-space: nowrap;
+  position: relative; z-index: 2;
+  transition: border-color .25s ease, background .25s ease, color .25s ease;
+}
+.ncc-cm svg { width: 14px; height: 14px; display: block; flex: 0 0 auto; }
+.ncc-cm:hover, .ncc-cm:focus-visible {
+  border-color: rgba(0, 212, 255, .65); background: rgba(0, 212, 255, .12); color: #9fe8ff;
+}
+html.theme-light .ncc-cm { border-color: rgba(15, 28, 46, .16); background: rgba(15, 28, 46, .03); color: #33475b; }
+html.theme-light .ncc-cm:hover { border-color: rgba(0, 112, 140, .5); color: #00708c; }
+@media (max-width: 480px) {
+  .ncc-cm { padding: 5px 8px; font-size: .7rem; }
+  .ncc-cm svg { width: 13px; height: 13px; }
+}
+
+/* the count and «ناقش» travel with the reactions: when the card is narrow the
+   group wraps inside the foot instead of pushing past the card edge */
+.ncc-rx-wrap { flex-wrap: wrap; row-gap: 6px; justify-content: flex-end; max-width: 100%; }
+.ncc-cm { flex: 0 0 auto; }
+.cm-item-foot .ncc-cm, .nc-head .ncc-cm { flex: 0 0 auto; }
+@media (max-width: 480px) {
+  .ncc-rx-wrap { gap: 6px; }
+}
+
+/* the Follow pill keeps its two words on one line: on a wide page it was
+   wrapping inside the pill and reading as two stacked words */
+.nav-follow-text { white-space: nowrap; }

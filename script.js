@@ -53,8 +53,6 @@ const SHEET_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbyrQEsq3d7pfe8
 let currentLang = localStorage.getItem('drr_lang') || 'en';
 /* the session timer starts at zero on every page load and counts this visit
    only: nothing is stored, nothing is restored, and it reads HH:MM:SS */
-let sessionStart = Date.now();
-let sessionInterval = null;
 let clockInterval = null;
 
 /* ===== THE DATE BESIDE THE CLOCK =====
@@ -109,8 +107,6 @@ document.addEventListener('DOMContentLoaded', () => {
 function initTopBar() {
   updateClock();
   clockInterval = setInterval(updateClock, 1000);
-  updateSessionTimer();
-  sessionInterval = setInterval(updateSessionTimer, 1000);
   fetchCountry(); // استدعاء اسم البلد
 }
 
@@ -179,15 +175,6 @@ function updateClock() {
       tzEl.textContent = '';
     }
   }
-}
-
-function updateSessionTimer() {
-  const elapsed = Math.max(0, Math.floor((Date.now() - sessionStart) / 1000));
-  const h = String(Math.floor(elapsed / 3600)).padStart(2, '0');
-  const m = String(Math.floor((elapsed % 3600) / 60)).padStart(2, '0');
-  const s = String(elapsed % 60).padStart(2, '0');
-  const el = document.getElementById('session-timer');
-  if (el) el.textContent = h + ':' + m + ':' + s;
 }
 
 // ===== THEME SELECTOR (Light/Dark/Auto) =====
@@ -342,7 +329,7 @@ function applyLanguage(lang) {
   sessionStorage.setItem('drr_lang', lang);
 
   const map = {
-    'tb-your-time': 'top_your_time', 'tb-session': 'top_session', 'tb-available': 'available',
+    'tb-your-time': 'top_your_time', 'tb-available': 'available',
     'nav-about': 'nav_about', 'nav-expertise': 'nav_expertise', 'nav-experience': 'nav_experience',
     'nav-certifications': 'nav_certifications', 'nav-conferences': 'nav_conferences',
     'nav-portfolio': 'nav_portfolio', 'nav-contact': 'nav_contact',
@@ -1159,7 +1146,6 @@ function applySubPageLanguage(lang) {
   document.documentElement.setAttribute('dir', isRTL ? 'rtl' : 'ltr');
 
   const tbYT = document.getElementById('tb-your-time'); if (tbYT) tbYT.textContent = t.top_your_time;
-  const tbS = document.getElementById('tb-session'); if (tbS) tbS.textContent = t.top_session;
   const tbA = document.getElementById('tb-available'); if (tbA) tbA.textContent = t.available;
 
   ['about','expertise','experience','certifications','conferences','portfolio','contact'].forEach(k => {
