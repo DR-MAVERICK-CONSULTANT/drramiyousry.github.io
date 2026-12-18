@@ -1006,3 +1006,19 @@ html.theme-light .dsc-name input, html.theme-light .dsc-body textarea {
 .dsc-comment p { margin: 0; font-size: .86rem; line-height: 1.7; color: #eaf6ff; }
 html.theme-light .dsc-comment { background: #fff; border-color: rgba(15,28,46,.12); }
 html.theme-light .dsc-comment p { color: #16232f; }
+
+/* the back control, at every width, clear of the top bar and the navbar */
+@media (min-width: 769px) {
+  .cm-page .back-nav {
+    display: flex !important;
+    position: fixed;
+    top: calc(var(--top-bar-height, 44px) + var(--nav-height, 64px) + 10px);
+    inset-inline-start: 24px;
+    inset-inline-end: auto;
+    left: auto; right: auto;
+    z-index: 900;
+    gap: 10px;
+  }
+  .cm-page .back-nav .back-btn,
+  .cm-page .back-nav .close-btn { min-height: 44px; padding: 0 16px; }
+}

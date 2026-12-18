@@ -1915,3 +1915,33 @@ body.light-mode .news-box .nc-name { color: #8a6a00; }
 body.light-mode .news-box .nc-shield { color: #8a6a00; border-color: rgba(138,106,0,0.45); }
 body.light-mode .news-box .news-open { color: #0a7ea4; border-color: #0a7ea4; background: rgba(10,126,164,0.06); }
 body.light-mode .news-box .news-open:hover { background: rgba(10,126,164,0.14); }
+
+/* =====================================================================
+   The back control, on every subpage, at every width (Dec 2026)
+   It was hidden above 768px because the fixed pills sat on the navbar. It is
+   shown again, placed below the top bar and the navbar, so it clears both,
+   and it keeps the phone's static row.
+   ===================================================================== */
+@media (min-width: 769px) {
+  body.feeds-page .back-nav,
+  body.cm-page .back-nav,
+  .back-nav {
+    display: flex !important;
+    position: fixed;
+    top: calc(var(--top-bar-height, 44px) + var(--nav-height, 64px) + 10px);
+    inset-inline-start: 24px;
+    inset-inline-end: auto;
+    left: auto; right: auto;
+    z-index: 900;
+    gap: 10px;
+  }
+  .back-nav .back-btn, .back-nav .close-btn { min-height: 44px; padding: 0 16px; }
+}
+@media (max-width: 768px) {
+  .back-nav {
+    display: flex !important;
+    position: static;
+    inset-inline-start: auto;
+    z-index: auto;
+  }
+}

@@ -8,7 +8,7 @@
    Nothing here touches the Apps Script endpoints: those stay network-only and
    the page falls back to the last snapshot it stored itself.
    ===================================================================== */
-var VERSION = 'drr-v4';
+var VERSION = 'drr-v5';
 var SHELL = VERSION + '-shell';
 
 var PRECACHE = [
@@ -76,6 +76,28 @@ self.addEventListener('fetch', function (e) {
   }
 
   if (url.origin === self.location.origin) {
+    /* Code is network-first: a page must never keep running yesterday's
+       script after a new one is uploaded. Images, fonts and the rest stay
+       cache-first, where speed matters and staleness does not. */
+    var isCode = /\.(js|css|webmanifest)$/.test(url.pathname);
+
+    if (isCode) {
+      e.respondWith(
+        fetch(req).then(function (res) {
+          if (res && res.status === 200) {
+            var copy = res.clone();
+            caches.open(SHELL).then(function (c) { c.put(req, copy); });
+          }
+          return res;
+        }).catch(function () {
+          return caches.match(req).then(function (hit) {
+            return hit || new Response('', { status: 504, statusText: 'Offline' });
+          });
+        })
+      );
+      return;
+    }
+
     e.respondWith(
       caches.match(req).then(function (hit) {
         var net = fetch(req).then(function (res) {
