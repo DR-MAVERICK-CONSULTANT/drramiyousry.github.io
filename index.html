@@ -105,6 +105,18 @@
   }
   /* the community door: the gold and red of the news card, so the fourth door
      reads as the same family as the card it opens */
+  /* the Community row's own badge: the same family as the LIVE dots, in the
+     row's gold and red, breathing like the others */
+  .entry-row.cm .entry-new {
+    display: inline-flex; align-items: center; margin-inline-start: 8px;
+    padding: 2px 9px; border-radius: 999px;
+    font-family: var(--font-tech); font-size: .62rem; font-weight: 800;
+    letter-spacing: .08em; color: #1a0b00;
+    background: linear-gradient(135deg, #ffd166, #ff7a3d);
+    box-shadow: 0 0 12px rgba(255, 122, 61, .55);
+    animation: entry-blink 1.6s ease-in-out infinite;
+  }
+  .entry-row.cm .entry-row-s-strong { color: #ffe0b8; font-weight: 600; }
   .entry-row.cm {
     background: linear-gradient(120deg, rgba(255,209,102,.14), rgba(4,13,26,.92));
     border-color: rgba(255,209,102,.42); color: #fff4e0;
@@ -488,8 +500,8 @@
           </svg>
         </span>
         <span class="entry-row-copy">
-          <span class="entry-row-k" data-en="Community" data-ar="الكوميونيتي" data-fr="Communauté">Community</span>
-          <span class="entry-row-s" data-en="Rooms &middot; top news of the week &middot; discussion" data-ar="غرف &middot; أهم أخبار الأسبوع &middot; نقاش" data-fr="Salles &middot; à la une de la semaine &middot; discussion">Rooms &middot; top news of the week &middot; discussion</span>
+          <span class="entry-row-k"><span data-en="Community" data-ar="الكوميونيتي" data-fr="Communauté">الكوميونيتي</span><span class="entry-new" data-en="New" data-ar="جديد" data-fr="Nouveau">جديد</span></span>
+          <span class="entry-row-s entry-row-s-strong" data-en="Don't miss new knowledge — rooms, discussion and the week's top news" data-ar="ما تفوّتش معرفة جديدة — غرف ونقاش وأهم أخبار الأسبوع" data-fr="Ne manquez pas les nouveautés — salles, discussion et à la une de la semaine">ما تفوّتش معرفة جديدة — غرف ونقاش وأهم أخبار الأسبوع</span>
         </span>
         <span class="entry-live" aria-hidden="true"><span class="entry-live-dot"></span>LIVE</span>
         <span class="entry-chev" aria-hidden="true">&#8250;</span>
