@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>My page — Dr. Ramy Yousry</title>
+  <meta name="robots" content="noindex"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+  <link rel="stylesheet" href="dock.css"/>
+  <link rel="stylesheet" href="mascot.css"/>
+  <link rel="stylesheet" href="images/flags.css"/>
+  <link rel="stylesheet" href="community.css"/>
+</head>
+<body class="ltr-mode cm-page" data-title-en="My page — Dr. Ramy Yousry" data-title-ar="حسابي — د. رامي يسري" data-title-fr="Ma page — Dr. Ramy Yousry">
+  <div id="particles-container"></div>
+
+  <div class="top-bar" id="top-bar">
+    <div class="top-bar-inner">
+      <div class="top-bar-left">
+        <span class="top-bar-icon">&#127758;</span>
+        <span class="top-time-label" id="tb-your-time" data-en="Your Time" data-ar="توقيتك" data-fr="Votre heure">Your Time</span>
+        <span class="top-clock" id="top-clock">--:--:--</span>
+      </div>
+      <div class="top-bar-center"><span class="top-bar-icon pulse-green">&#9679;</span><span id="tb-available" data-en="Community" data-ar="الكوميونيتي" data-fr="Communauté">Community</span></div>
+      <div class="top-bar-right">
+        <span class="top-bar-icon" aria-hidden="true">&#9201;</span>
+        <span class="top-session-label" id="tb-session" data-en="Session" data-ar="الجلسة" data-fr="Session">Session</span>
+        <span class="top-session" id="session-timer">00:00:00</span>
+      </div>
+    </div>
+  </div>
+
+  <nav class="navbar scrolled" id="navbar">
+    <div class="nav-container">
+      <a href="home.html" class="nav-logo" aria-label="Dr. Ramy Yousry — home"><img class="logo-icon" src="images/ry-shield.png" alt="" aria-hidden="true" width="26" height="26" decoding="async"/><span class="logo-text">Dr. Ramy Yousry</span></a>
+      <ul class="nav-links" id="nav-links">
+        <li><a href="home.html#about" data-en="About" data-ar="نبذة" data-fr="À propos">About</a></li>
+        <li><a href="news.html" data-en="News" data-ar="أخبار" data-fr="Actualités">News</a></li>
+        <li><a href="community.html" class="nav-highlight" data-en="Community" data-ar="الكوميونيتي" data-fr="Communauté">Community</a></li>
+        <li><a href="account.html" data-en="My page" data-ar="حسابي" data-fr="Ma page">My page</a></li>
+        <li><a href="inbox.html" data-en="Inbox" data-ar="صندوق الرسايل" data-fr="Boîte">Inbox</a></li>
+      </ul>
+      <div class="nav-actions">
+        <div class="lang-switcher" id="lang-switcher">
+          <button class="lang-btn" data-lang="en">EN</button>
+          <button class="lang-btn" data-lang="ar">AR</button>
+          <button class="lang-btn" data-lang="fr">FR</button>
+        </div>
+        <span class="theme-wrap"><svg class="theme-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><g class="ti-moon"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></g><g class="ti-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2.5 12H5M19 12h2.5M4.2 19.8 6 18M18 6l1.8-1.8"/></g></svg><select id="theme-selector" class="theme-select" aria-label="Theme"><option value="auto" data-en="Auto" data-ar="تلقائي" data-fr="Auto">Auto</option><option value="dark" data-en="Dark" data-ar="داكن" data-fr="Sombre">Dark</option><option value="light" data-en="Light" data-ar="فاتح" data-fr="Clair">Light</option></select></span>
+        <button class="nav-toggle" id="nav-toggle"><span></span><span></span><span></span></button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="back-nav">
+    <button class="back-btn"><span data-en="← Go Back" data-ar="→ رجوع" data-fr="← Retour">← Go Back</span></button>
+    <a href="home.html" class="close-btn"><span data-en="✕ Close" data-ar="✕ إغلاق" data-fr="✕ Fermer">✕ Close</span></a>
+  </div>
+
+  <main class="subpage-content cm-wrap cm-hub">
+    <header class="cm-hero">
+      <span class="cm-tag" data-en="My page" data-ar="حسابي" data-fr="Ma page">My page</span>
+      <h1 class="cm-title" data-en="Your corner with Dr. Yousry" data-ar="صفحتك عند د. رامي" data-fr="Votre espace avec le Dr Yousry">Your corner with Dr. Yousry</h1>
+      <p class="cm-sub" data-en="Your conversations, what Dr. Yousry answered, the news being discussed and the latest news, in one place. Nothing here is public except the news itself." data-ar="محادثاتك، وردود د. رامي، والأخبار اللي بيتناقش فيها، وآخر الأخبار — كله في مكان واحد. مفيش هنا حاجة عامة غير الأخبار نفسها." data-fr="Vos conversations, les réponses du Dr Yousry, les actualités discutées et les dernières nouvelles, au même endroit. Rien ici n'est public sauf les actualités.">Your conversations, the answers, the news being discussed and the latest news.</p>
+    </header>
+
+    <div class="cm-state" id="cm-session" hidden></div>
+
+    <!-- direct contact: the visitor writes to Dr. Yousry from here, no need to
+         leave the page or hunt for the form on another one -->
+    <section class="cm-panel cm-contact" id="hub-contact">
+      <div class="cm-panel-head">
+        <h2 class="cm-h2" data-en="Write to Dr. Yousry" data-ar="اكتب لد. رامي" data-fr="Écrire au Dr Yousry">Write to Dr. Yousry</h2>
+        <span class="cm-hint" data-en="Private" data-ar="خاصة" data-fr="Privé">Private</span>
+      </div>
+      <p class="cm-note" data-en="A private message straight to him. Nobody else reads it, and his answer reaches you by email and here." data-ar="رسالة خاصة له هو. محدش غيرك بيقراها، ورده بيوصلك على الإيميل وهنا كمان." data-fr="Un message privé qui lui est adressé. Personne d'autre ne le lit, et sa réponse vous arrive par e-mail et ici.">A private message straight to him.</p>
+      <form class="cm-form" id="hub-contact-form" autocomplete="on">
+        <div class="cm-row cm-contact-who" id="hub-who">
+          <label class="cm-field">
+            <span class="cm-label" data-en="Your name" data-ar="اسمك" data-fr="Votre nom">Your name</span>
+            <input class="cm-input" id="hub-name" name="name" type="text" autocomplete="name" required/>
+          </label>
+          <label class="cm-field">
+            <span class="cm-label" data-en="Your email" data-ar="بريدك" data-fr="Votre e-mail">Your email</span>
+            <input class="cm-input" id="hub-email" name="email" type="email" autocomplete="email" inputmode="email" required/>
+          </label>
+        </div>
+        <label class="cm-field">
+          <span class="cm-label" data-en="Subject (optional)" data-ar="الموضوع (اختياري)" data-fr="Objet (facultatif)">Subject (optional)</span>
+          <input class="cm-input" id="hub-subject" name="subject" type="text" maxlength="120"/>
+        </label>
+        <label class="cm-field">
+          <span class="cm-label" data-en="Your message" data-ar="رسالتك" data-fr="Votre message">Your message</span>
+          <textarea class="cm-input cm-textarea" id="hub-body" name="body" rows="3" required></textarea>
+        </label>
+        <div class="cm-row">
+          <button class="cm-btn" id="hub-send" type="submit" data-en="Send to Dr. Yousry" data-ar="ابعت لد. رامي" data-fr="Envoyer au Dr Yousry">Send to Dr. Yousry</button>
+          <span class="cm-hint" data-en="He answers by email." data-ar="بيرد عليك على الإيميل." data-fr="Il répond par e-mail.">He answers by email.</span>
+        </div>
+        <p class="cm-state" id="hub-state" hidden></p>
+      </form>
+    </section>
+
+    <div class="cm-hub-grid">
+      <div class="cm-hub-main">
+        <!-- the two streams stay apart: a private message to him, or a comment
+             that came through a news item in the community -->
+        <section class="cm-panel">
+          <div class="cm-panel-head">
+            <h2 class="cm-h2" data-en="Your conversations" data-ar="محادثاتك" data-fr="Vos conversations">Your conversations</h2>
+            <a class="cm-more" href="inbox.html" data-en="Full inbox" data-ar="الصندوق كامل" data-fr="Boîte complète">Full inbox</a>
+          </div>
+          <div class="cm-tabs" id="hub-tabs" role="tablist">
+            <button class="cm-tab is-on" type="button" data-stream="private" role="tab" aria-selected="true"><span data-en="Private" data-ar="رسايل خاصة" data-fr="Privé">Private</span> <span class="cm-tab-n" id="hub-n-private">0</span></button>
+            <button class="cm-tab" type="button" data-stream="community" role="tab" aria-selected="false"><span data-en="Community" data-ar="تعليقات الكوميونيتي" data-fr="Communauté">Community</span> <span class="cm-tab-n" id="hub-n-community">0</span></button>
+          </div>
+          <div class="cm-list" id="hub-list"><div class="cm-skel"></div><div class="cm-skel"></div></div>
+        </section>
+
+        <section class="cm-panel">
+          <div class="cm-panel-head">
+            <h2 class="cm-h2" data-en="Notifications" data-ar="الإشعارات" data-fr="Notifications">Notifications <span class="cm-badge" data-unread-badge hidden></span></h2>
+            <a class="cm-more" href="notifications.html" data-en="All" data-ar="الكل" data-fr="Tout">All</a>
+          </div>
+          <div class="cm-list" id="hub-notifs"><div class="cm-skel"></div></div>
+        </section>
+
+        <section class="cm-panel">
+          <div class="cm-panel-head">
+            <h2 class="cm-h2" data-en="Most discussed" data-ar="الأكثر نقاشاً" data-fr="Les plus discutés">Most discussed</h2>
+            <a class="cm-more" href="news.html" data-en="All news" data-ar="كل الأخبار" data-fr="Toutes">All news</a>
+          </div>
+          <div class="cm-list" id="hub-top"><div class="cm-skel"></div></div>
+        </section>
+      </div>
+
+      <aside class="cm-hub-side">
+        <section class="cm-panel">
+          <div class="cm-panel-head">
+            <h2 class="cm-h2" data-en="Latest news" data-ar="آخر الأخبار" data-fr="Dernières actualités">Latest news</h2>
+            <a class="cm-more" href="news.html" data-en="News page" data-ar="صفحة الأخبار" data-fr="Page actus">News page</a>
+          </div>
+          <div class="cm-list" id="hub-news"><div class="cm-skel"></div><div class="cm-skel"></div><div class="cm-skel"></div></div>
+        </section>
+      </aside>
+    </div>
+
+    <section class="cm-panel" id="ds-owner-link" hidden>
+      <h2 class="cm-h2" data-en="Owner tools" data-ar="أدوات المالك" data-fr="Outils du propriétaire">Owner tools</h2>
+      <p class="cm-note" data-en="Only you see this: the dashboard has the numbers, the news switches and the message streams." data-ar="إنت بس اللي بتشوف ده: الداشبورد فيها الأرقام وسويتشات الأخبار والرسايل." data-fr="Vous seul voyez ceci.">Only you see this.</p>
+      <div class="cm-row"><a class="cm-btn" href="dashboard.html" data-en="Open the dashboard" data-ar="افتح الداشبورد" data-fr="Ouvrir le tableau de bord">Open the dashboard</a></div>
+    </section>
+  </main>
+
+  <p style="text-align:center;padding:18px 0 26px;font-size:.78rem"><a href="privacy.html" style="color:var(--text-muted);text-decoration:none" data-en="Privacy" data-ar="الخصوصية" data-fr="Confidentialité">Privacy</a></p>
+  <script src="i18n.js"></script>
+  <script src="script.js"></script>
+  <script src="site-data.js"></script>
+  <script src="community.js" defer></script>
+  <script src="dock.js" defer></script>
+  <script src="mascot.js" defer></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      if (typeof initSubPage === 'function') initSubPage();
+      var t = document.body.getAttribute('data-title-' + ((document.documentElement.lang || 'en').slice(0, 2)));
+      if (t) document.title = t;
+    });
+  </script>
+  <script>
+    /* the owner's way in: the dashboard link only appears for the owner's own
+       session, decided by is_owner on the inbox call the page already makes */
+    document.addEventListener('DOMContentLoaded', function () {
+      fetch('/api/inbox', { credentials: 'include' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) {
+          var box = document.getElementById('ds-owner-link');
+          if (box && d && d.is_owner === true) box.hidden = false;
+        })
+        .catch(function () {});
+    });
+  </script>
+</body>
+</html>

@@ -1,4 +1,48 @@
 /* ================================================================
+   COUNTRY NAMES — one map for the whole site.
+   The news cards print the country a story came from; the news page,
+   the rooms and the hub all read this one object, so a story reads the
+   same wherever it appears. The flag itself is the fl-<iso> class that
+   images/flags.css ships.
+   ================================================================ */
+window.DRR_COUNTRY_NAMES = {
+    EG: { en: 'Egypt', ar: 'مصر' }, SA: { en: 'Saudi Arabia', ar: 'السعودية' },
+    AE: { en: 'United Arab Emirates', short: 'UAE', ar: 'الإمارات' }, QA: { en: 'Qatar', ar: 'قطر' },
+    KW: { en: 'Kuwait', ar: 'الكويت' }, BH: { en: 'Bahrain', ar: 'البحرين' },
+    OM: { en: 'Oman', ar: 'عُمان' }, MA: { en: 'Morocco', ar: 'المغرب' },
+    DZ: { en: 'Algeria', ar: 'الجزائر' }, TN: { en: 'Tunisia', ar: 'تونس' },
+    LY: { en: 'Libya', ar: 'ليبيا' }, SD: { en: 'Sudan', ar: 'السودان' },
+    JO: { en: 'Jordan', ar: 'الأردن' }, LB: { en: 'Lebanon', ar: 'لبنان' },
+    IQ: { en: 'Iraq', ar: 'العراق' }, SY: { en: 'Syria', ar: 'سوريا' },
+    YE: { en: 'Yemen', ar: 'اليمن' }, PS: { en: 'Palestine', ar: 'فلسطين' },
+    RU: { en: 'Russia', ar: 'روسيا' }, CN: { en: 'China', ar: 'الصين' },
+    HK: { en: 'Hong Kong', ar: 'هونغ كونغ' }, TW: { en: 'Taiwan', ar: 'تايوان' },
+    US: { en: 'United States', short: 'US', ar: 'الولايات المتحدة' }, GB: { en: 'United Kingdom', short: 'UK', ar: 'المملكة المتحدة' },
+    DE: { en: 'Germany', ar: 'ألمانيا' }, FR: { en: 'France', ar: 'فرنسا' },
+    IN: { en: 'India', ar: 'الهند' }, JP: { en: 'Japan', ar: 'اليابان' },
+    KR: { en: 'South Korea', ar: 'كوريا الجنوبية' }, SG: { en: 'Singapore', ar: 'سنغافورة' },
+    IL: { en: 'Israel', ar: 'إسرائيل' }, TR: { en: 'Turkey', ar: 'تركيا' },
+    IR: { en: 'Iran', ar: 'إيران' }, UA: { en: 'Ukraine', ar: 'أوكرانيا' },
+    CA: { en: 'Canada', ar: 'كندا' }, AU: { en: 'Australia', ar: 'أستراليا' },
+    NL: { en: 'Netherlands', short: 'NL', ar: 'هولندا' }, SE: { en: 'Sweden', ar: 'السويد' },
+    CH: { en: 'Switzerland', ar: 'سويسرا' }, PL: { en: 'Poland', ar: 'بولندا' },
+    CZ: { en: 'Czechia', ar: 'التشيك' }, ES: { en: 'Spain', ar: 'إسبانيا' },
+    IT: { en: 'Italy', ar: 'إيطاليا' }, BR: { en: 'Brazil', ar: 'البرازيل' },
+    MX: { en: 'Mexico', ar: 'المكسيك' }, PK: { en: 'Pakistan', ar: 'باكستان' },
+    NG: { en: 'Nigeria', ar: 'نيجيريا' }, KE: { en: 'Kenya', ar: 'كينيا' },
+    ZA: { en: 'South Africa', ar: 'جنوب أفريقيا' }, MY: { en: 'Malaysia', ar: 'ماليزيا' },
+    ID: { en: 'Indonesia', ar: 'إندونيسيا' }, TH: { en: 'Thailand', ar: 'تايلاند' },
+    VN: { en: 'Vietnam', ar: 'فيتنام' }, PH: { en: 'Philippines', ar: 'الفلبين' },
+    NZ: { en: 'New Zealand', ar: 'نيوزيلندا' }, GR: { en: 'Greece', ar: 'اليونان' },
+    PT: { en: 'Portugal', ar: 'البرتغال' }, IE: { en: 'Ireland', ar: 'أيرلندا' },
+    AT: { en: 'Austria', ar: 'النمسا' }, BE: { en: 'Belgium', ar: 'بلجيكا' },
+    DK: { en: 'Denmark', ar: 'الدنمارك' }, NO: { en: 'Norway', ar: 'النرويج' },
+    FI: { en: 'Finland', ar: 'فنلندا' }, HU: { en: 'Hungary', ar: 'المجر' },
+    RO: { en: 'Romania', ar: 'رومانيا' }, BG: { en: 'Bulgaria', ar: 'بلغاريا' }
+  };
+
+
+/* ================================================================
    DR. RAMY YOUSRY — MAIN SCRIPT v2
    EN default | AR | FR support
    Top Bar: Timezone + Session Timer
@@ -471,6 +515,14 @@ function initForm() {
   const form = document.getElementById('contact-form');
   if (!form) return;
 
+  /* a news item's "Discuss" button hands off to this form with the item as the
+     subject, so the visitor only writes their own words */
+  try {
+    var pre = new URLSearchParams(location.search).get('subject');
+    var box = document.getElementById('message');
+    if (pre && box && !box.value) box.value = pre + '\n\n';
+  } catch (e) {}
+
   form.addEventListener('submit', async e => {
     e.preventDefault();
     /* the number goes out with its country code, whichever way it was typed */
@@ -507,22 +559,46 @@ function initForm() {
     fd.set('lang', l);
     if (codeSel && codeSel.value) fd.set('phone_code', codeSel.value);
 
-    try {
-      const resp = await fetch(SHEET_WEBAPP_URL, { method: 'POST', body: fd });
-      const j = await resp.json().catch(() => null);
-      /* The server answers a repeat of the same message from the same address
-         with success + duplicate:true, and it does not write a second row. That
-         is the server accepting the request, so it is not a failure and the
-         visitor must not be told it failed. */
-      const accepted = !!(j && j.result === 'success' && (j.mailed || j.stored || j.duplicate));
+    /* the visitor's message is now the thing that creates a conversation: the
+       community Worker opens the thread, records the first message and mails
+       Dr. Ramy. Same address, same form, one path instead of two. */
+    const interestSel = document.getElementById('interest');
+    const interestText = interestSel && interestSel.selectedIndex >= 0
+      ? String(interestSel.options[interestSel.selectedIndex].text || '').trim() : '';
+    const phoneValue = String(fd.get('phone') || '').trim();
+    const messageValue = String(fd.get('message') || '').trim();
+    /* when the form was opened from a news item's "Discuss", the headline is the
+       thread's subject: that is what makes a comment on a news item tell itself
+       apart from a private message written to him directly */
+    const fromNews = (function () {
+      try { return String(new URLSearchParams(location.search).get('subject') || '').trim(); } catch (e) { return ''; }
+    })();
+    const contactPayload = {
+      name: String(fd.get('name') || '').trim(),
+      email: String(fd.get('email') || '').trim(),
+      subject: fromNews || (interestSel && interestSel.value ? interestText : ''),
+      body: phoneValue ? messageValue + '\n\nPhone: ' + phoneValue : messageValue,
+      hp: String(fd.get('website') || '')
+    };
+    /* The sheet keeps filling exactly as it did before: same endpoint, same
+       fields, so the same columns in his submissions sheet. It runs beside the
+       thread and never decides the outcome: a sheet failure must not cost the
+       visitor their message, and a thread failure must not be reported as
+       success. */
+    const sheetPost = fetch(SHEET_WEBAPP_URL, { method: 'POST', body: fd })
+      .then(function (r) { return r.json().catch(function () { return null; }); })
+      .catch(function () { return null; });
 
-      /* THE STORED PATH PLUGS IN HERE, and only here.
-         handleContact_ also writes a row to the Submissions sheet when the Apps
-         Script project's Script Property SUBMISSIONS_SHEET_ID points at that
-         sheet; the response then carries stored:true. The success line below is
-         worded so it stays true either way, so nothing else in the page has to
-         change when that property is set. */
-      if (j && j.stored) { /* a row was recorded as well as the email */ }
+    try {
+      const resp = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'accept': 'application/json' },
+        body: JSON.stringify(contactPayload)
+      });
+      const j = await resp.json().catch(() => null);
+      /* the thread is what the visitor is promised here; the sheet post above is
+         their copy for Dr. Ramy's records and is not part of this decision */
+      const accepted = !!(resp.ok && j && j.ok);
 
       if (accepted) {
         form.reset();

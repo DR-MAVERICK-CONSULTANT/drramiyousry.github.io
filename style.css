@@ -214,7 +214,7 @@ img { max-width: 100%; display: block; }
   font-size: 26px;
   color: var(--primary);
   filter: drop-shadow(0 0 8px var(--primary));
-  animation: spin-hex 10s linear infinite;
+  
 }
 
 @keyframes spin-hex {
@@ -1493,7 +1493,7 @@ body.rtl-mode .conf-year-big { right: auto; left: 16px; }
 
 /* the header needs its own, earlier breakpoint: between 769 and 900 the eight
    links no longer fit, and the collapse used to start too late */
-@media (max-width: 900px) {
+@media (max-width: 1299px) {
   .nav-links {
     position: fixed;
     top: 0; left: 0; right: 0; bottom: 0;
@@ -2581,33 +2581,365 @@ body.light-mode .social-link,
 body.light-mode .footer-li,
 body.light-mode #ns-pdf { border-color: #7c8698 !important; }
 
-/* the research entry in the nav carries its own icon (a graduation cap) in front
-   of its label; the label is translated through the span, so the icon survives
-   every language switch */
+/* the research entry: its own cap icon in front of its word, and the word lives
+   in a span so the page's translator rewrites the span and never the icon */
 .nav-links a#nav-research { display: inline-flex; align-items: center; gap: 6px; }
 .nav-ico { width: 15px; height: 15px; flex: 0 0 auto; }
 .nav-ico-lbl { line-height: 1; }
-@media (max-width: 900px) {
-  .nav-ico { width: 18px; height: 18px; }
+
+/* ================================================================
+   THE HEADER ROW WHEN SPACE IS SHORT — one rule, two steps.
+
+   The control cluster (language switcher, theme control, menu button) never
+   changes shape at any width: it always shows its full labels and its icon.
+   The two optional words in the row go together, and the link list is the only
+   thing that ever leaves the row.
+
+   >= 1420px  full row: every link with its word (Research included), the Follow
+              pill with its word, EN / AR / FR, theme icon + selector.
+   1300-1419  the same row, but the Follow pill keeps its bell only and the
+              Research entry its cap only; both words go at the same breakpoint.
+   <= 1299px  the link list moves into the menu behind the button; the row keeps
+              the logo, the Follow bell, EN / AR / FR, the theme control and the
+              button, all at full size.
+
+   The numbers are measured, not guessed: the widest of the three languages is
+   Arabic, which needs 1396px for the full row of twelve links and 1320px with
+   both words gone. English and French fit inside those with room to spare.
+   ================================================================ */
+
+/* the theme control: a sun or moon beside the selector, following the theme
+   that is actually on the page, so "auto" shows the icon of what the visitor
+   is looking at rather than the word in the box */
+.theme-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
 }
-/* between 901 and 1280 the row of links plus the language and theme controls is
-   full, so the research entry keeps its own icon and drops its word; the word
-   stays in the accessibility tree, so the link is still named in every language */
-@media (max-width: 1280px) and (min-width: 901px) {
-  #nav-links a { padding-inline: 7px; font-size: 0.78rem; }
-  #nav-links a#nav-research { padding-inline: 7px; }
-  .nav-links a#nav-research .nav-ico-lbl {
+.theme-ic {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 auto;
+  color: var(--text-secondary);
+  transition: var(--transition);
+}
+.theme-wrap:hover .theme-ic,
+.theme-wrap:focus-within .theme-ic { color: var(--primary); }
+.theme-ic .ti-sun { display: none; }
+body.light-mode .theme-ic .ti-moon { display: none; }
+body.light-mode .theme-ic .ti-sun { display: block; }
+
+@media (max-width: 1419px) {
+  .nav-follow-text { display: none; }
+}
+@media (min-width: 1300px) and (max-width: 1419px) {
+  #nav-links a#nav-research .nav-ico-lbl {
     position: absolute;
-    width: 1px; height: 1px;
-    margin: -1px; padding: 0;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
   }
 }
+@media (max-width: 1299px) {
+  /* the panel carries the links here, so the theme control keeps its full size
+     instead of the squeezed 70px it used to get in this range */
+  .theme-select { max-width: 112px; min-width: 104px; font-size: 0.74rem; }
+  .nav-ico { width: 18px; height: 18px; }
+  /* the panel's own spacing and size, re-asserted because the inline-link bands
+     above (901-1120 and 1121+) would otherwise shrink the menu's links */
+  .nav-links { gap: 18px; }
+  .nav-links a { font-size: 1.1rem; }
+}
 
-/* 1121-1190: the follow pill keeps its bell but drops its word, which is the
-   last ~70px the row needs once the research entry is there */
-@media (min-width: 1121px) and (max-width: 1190px) {
-  .nav-follow-text { display: none; }
+/* twelve links at full padding do not fit in Arabic below ~1530px; six pixels a
+   side buys back the seventy-odd pixels that let the inline row start at 1300 */
+@media (min-width: 1300px) {
+  #nav-links a { padding-inline: 6px; font-size: 0.78rem; }
+}
+
+/* =====================================================================
+   COMPACT NEWS CARD (Dec 2026) — the list version of his news template
+   One component, used by the news page list (feeds.js) and by the
+   community page and the rooms (community.js), so the three read as one
+   family. Dark navy, a thin glowing gold frame, the red accent, a small
+   thumbnail, a two-line headline, the source and the date, "Discuss".
+   The big .nc card is untouched: it stays for a single published post.
+   ===================================================================== */
+.ncc {
+  position: relative;
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px 10px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 209, 102, 0.30);
+  background:
+    radial-gradient(120% 150% at 100% 0%, rgba(0, 212, 255, 0.07), transparent 58%),
+    linear-gradient(160deg, #0a1626 0%, #071120 62%, #06101c 100%);
+  box-shadow:
+    0 0 0 1px rgba(255, 209, 102, 0.06),
+    0 8px 24px rgba(0, 0, 0, 0.38),
+    inset 0 0 22px rgba(255, 209, 102, 0.045);
+  color: #e8f4fd;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+.ncc:hover,
+.ncc:focus-within {
+  border-color: rgba(255, 209, 102, 0.62);
+  box-shadow:
+    0 0 0 1px rgba(255, 209, 102, 0.12),
+    0 10px 28px rgba(0, 0, 0, 0.45),
+    inset 0 0 22px rgba(255, 209, 102, 0.075);
+}
+/* the red accent of the template, kept to one thin bar so a list of sixty
+   of these does not turn into a wall of red */
+.ncc::before {
+  content: '';
+  position: absolute;
+  inset-block: 9px;
+  inset-inline-start: 0;
+  width: 3px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #ff2d3f, #ff5a3d);
+  box-shadow: 0 0 12px rgba(255, 45, 63, 0.55);
+}
+/* the whole card opens the story; the Discuss button sits above this layer */
+.ncc-hit {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: 14px;
+  -webkit-tap-highlight-color: transparent;
+}
+.ncc-hit:focus-visible { outline: 2px solid #00d4ff; outline-offset: 2px; }
+
+.ncc-thumb {
+  position: relative;
+  display: block;
+  width: 112px;
+  height: 84px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1.5px solid #ffd166;
+  background: radial-gradient(80% 80% at 50% 40%, #0d1d31, #06101c);
+  box-shadow: 0 0 14px rgba(255, 209, 102, 0.28), inset 0 0 14px rgba(255, 209, 102, 0.10);
+}
+.ncc-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.ncc-tile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  font-family: var(--font-tech);
+  font-weight: 800;
+  font-size: 0.6rem;
+  letter-spacing: 1px;
+}
+.ncc-tile--ai { color: #9fe8ff; background: radial-gradient(90% 90% at 50% 40%, rgba(0, 212, 255, 0.24), rgba(6, 16, 28, 0.92)); }
+.ncc-tile--cyber { color: #dcc6ff; background: radial-gradient(90% 90% at 50% 40%, rgba(123, 47, 255, 0.30), rgba(6, 16, 28, 0.92)); }
+.ncc-tile--tech { color: #ffe3a3; background: radial-gradient(90% 90% at 50% 40%, rgba(255, 209, 102, 0.24), rgba(6, 16, 28, 0.92)); }
+
+.ncc-body { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.ncc-top { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.ncc-pill {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  height: 18px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-family: var(--font-tech);
+  font-weight: 700;
+  font-size: 0.56rem;
+  letter-spacing: 1px;
+  color: #04101d;
+}
+.ncc-pill--ai { background: linear-gradient(135deg, #00d4ff, #4ea8ff); }
+.ncc-pill--cyber { background: linear-gradient(135deg, #7b2fff, #b46bff); color: #f4f0ff; }
+.ncc-pill--tech { background: linear-gradient(135deg, #ffd166, #ffb020); }
+.ncc-pill--pdf { background: #ff2d3f; color: #fff; }
+.ncc-src {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.7rem;
+  color: #9fb3c8;
+}
+.ncc-title {
+  margin: 0;
+  text-align: start;
+  font-size: 0.94rem;
+  line-height: 1.55;
+  font-weight: 700;
+  color: #fff;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+/* the site's RTL block sets text-align:right on every h3, which would also
+   right-align an English headline inside a card on an Arabic page; the
+   headline follows its own direction instead */
+.ncc-title[dir="ltr"] { text-align: left; }
+.ncc-title[dir="rtl"] { text-align: right; }
+.ncc-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; }
+.ncc-date {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.68rem;
+  color: #8fa6ba;
+}
+.ncc-discuss {
+  position: relative;
+  z-index: 2;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 9px;
+  background: linear-gradient(135deg, #ff2d3f, #ff5a3d);
+  color: #fff;
+  font-family: inherit;
+  font-weight: 800;
+  font-size: 0.72rem;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(255, 45, 63, 0.32);
+  -webkit-tap-highlight-color: transparent;
+}
+.ncc-discuss:hover { box-shadow: 0 6px 18px rgba(255, 45, 63, 0.45); }
+.ncc-discuss:active { transform: translateY(1px); }
+
+@media (max-width: 480px) {
+  .ncc {
+    grid-template-columns: 92px minmax(0, 1fr);
+    gap: 10px;
+    padding: 9px 10px;
+    border-radius: 12px;
+  }
+  .ncc-hit { border-radius: 12px; }
+  .ncc-thumb { width: 92px; height: 70px; border-radius: 9px; }
+  .ncc-title { font-size: 0.88rem; line-height: 1.6; }
+  .ncc-src { font-size: 0.66rem; }
+  .ncc-date { font-size: 0.64rem; }
+  .ncc-discuss { min-height: 34px; padding: 0 12px; font-size: 0.7rem; }
+}
+@media (min-width: 900px) {
+  .ncc { grid-template-columns: 132px minmax(0, 1fr); }
+  .ncc-thumb { width: 132px; height: 99px; }
+  .ncc-title { font-size: 1rem; }
+}
+
+
+/* the country block on the compact card: the same flag the big card carries,
+   at list size, and the country's name beside it */
+.ncc-flag {
+  display: inline-flex; align-items: center; gap: 5px;
+  flex: 0 1 auto; min-width: 0;
+  font-size: .66rem; font-weight: 700; color: #ff7a3d;
+  line-height: 1;
+}
+.ncc-flagimg {
+  display: block; flex: 0 0 auto;
+  height: 13px; width: auto;
+  border-radius: 2px;
+  background-size: cover; background-position: center;
+  box-shadow: 0 0 0 1px rgba(255,255,255,.18);
+}
+.ncc-flag-name {
+  min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  max-width: 7.5em;
+}
+@media (max-width: 480px) {
+  .ncc-flag { font-size: .62rem; gap: 4px; }
+  .ncc-flagimg { height: 11px; }
+  .ncc-flag-name { max-width: 5.5em; }
+}
+
+
+/* the compact card on the news page: one column on a phone, two on a desktop,
+   so a page of many stories is read down each column instead of one long run */
+@media (min-width: 1000px) {
+  #news-list.news-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    align-items: start;
+  }
+}
+/* the country block at the foot of the compact card: the same block the big
+   card carries, at list size, with the flag and the country's name in it */
+.ncc-foot { flex-wrap: wrap; row-gap: 6px; }
+.ncc-flag {
+  display: inline-flex; align-items: center; gap: 6px;
+  flex: 0 0 auto; min-width: 0;
+  padding: 3px 7px 3px 4px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.04);
+  line-height: 1;
+}
+.ncc-flag-name { color: #ff7a3d; font-weight: 800; font-size: .68rem; }
+/* the foot reads left to right as: the country block, the date, then Discuss
+   pushed to the far edge, so the country sits in the empty area at the bottom
+   of the card and the button stays where the card's action lives */
+.ncc-foot .ncc-date { margin-inline-start: 2px; }
+.ncc-foot .ncc-discuss { margin-inline-start: auto; }
+
+
+/* the placeholder inside the compact thumbnail: the same sector mark the big
+   card draws, sized for a 112x84 frame, so a story with no picture reads as a
+   deliberate tile instead of an empty box */
+.ncc-tile { flex-direction: column; gap: 3px; padding: 4px; text-align: center; }
+.ncc-tile-mark { width: 26px; height: 26px; display: block; }
+.ncc-tile-sector { font-size: .56rem; letter-spacing: .08em; line-height: 1; }
+.ncc-tile-src {
+  font-size: .5rem; line-height: 1.2; color: #7f95aa;
+  max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+@media (max-width: 480px) {
+  .ncc-tile-mark { width: 22px; height: 22px; }
+  .ncc-tile-sector { font-size: .52rem; }
+  .ncc-tile-src { font-size: .46rem; }
+}
+
+
+/* =====================================================================
+   The new shield as the site's mark (Dec 2026)
+   The spinning hexagon is gone: the mark is his transparent monogram, the
+   same box and the same place, lit by a soft glow instead of a rotation.
+   No plate, no tint, no filter on the pixels themselves.
+   ===================================================================== */
+.nav-logo .logo-icon,
+.footer-brand .logo-icon {
+  display: inline-block;
+  width: 26px; height: 26px;
+  object-fit: contain;
+  animation: none !important;
+  filter: drop-shadow(0 0 6px rgba(0, 212, 255, 0.30));
+  transition: transform 0.25s ease, filter 0.25s ease;
+}
+.footer-brand .logo-icon { width: 32px; height: 32px; }
+.nav-logo:hover .logo-icon,
+.footer-brand:hover .logo-icon {
+  transform: scale(1.04);
+  filter: drop-shadow(0 0 9px rgba(0, 212, 255, 0.45));
+}
+body.light-mode .nav-logo .logo-icon,
+body.light-mode .footer-brand .logo-icon {
+  filter: drop-shadow(0 0 5px rgba(10, 126, 164, 0.22));
+}
+@media (max-width: 480px) {
+  .nav-logo .logo-icon { width: 24px; height: 24px; }
 }

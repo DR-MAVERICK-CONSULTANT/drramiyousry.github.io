@@ -550,6 +550,9 @@ window.__isArabicTitle = function (v) {
   /* FLAG-CODES:BEGIN - generated from images/flags.css, do not edit by hand */
 var FLAG_CODES = {'ae':1,'at':1,'au':1,'be':1,'bg':1,'bh':1,'br':1,'ca':1,'ch':1,'cn':1,'cz':1,'de':1,'dk':1,'dz':1,'eg':1,'es':1,'fi':1,'fr':1,'gb':1,'gr':1,'hk':1,'hu':1,'id':1,'ie':1,'il':1,'in':1,'iq':1,'ir':1,'it':1,'jo':1,'jp':1,'ke':1,'kr':1,'kw':1,'lb':1,'ly':1,'ma':1,'mx':1,'my':1,'ng':1,'nl':1,'no':1,'nz':1,'om':1,'ph':1,'pk':1,'pl':1,'ps':1,'pt':1,'qa':1,'ro':1,'ru':1,'sa':1,'sd':1,'se':1,'sg':1,'sy':1,'th':1,'tn':1,'tr':1,'tw':1,'ua':1,'us':1,'vn':1,'ye':1,'za':1};
 /* FLAG-CODES:END */
+/* the country names live in script.js, which every page loads, so the rooms
+     and the hub read the same names this card does */
+  /* the names live in script.js, which every page loads */
 var COUNTRY_NAMES = {
     EG: { en: 'Egypt', ar: 'مصر' }, SA: { en: 'Saudi Arabia', ar: 'السعودية' },
     AE: { en: 'United Arab Emirates', short: 'UAE', ar: 'الإمارات' }, QA: { en: 'Qatar', ar: 'قطر' },
@@ -586,6 +589,7 @@ var COUNTRY_NAMES = {
     RO: { en: 'Romania', ar: 'رومانيا' }, BG: { en: 'Bulgaria', ar: 'بلغاريا' }
   };
 
+
   var REGION_COUNTRY = {
     global: ['RU', 'US', 'CN', 'GB', 'DE', 'FR', 'IT', 'ES', 'NL', 'BE', 'LU', 'IE', 'PT', 'AT',
              'SE', 'DK', 'FI', 'PL', 'CZ', 'SK', 'HU', 'RO', 'BG', 'GR', 'HR', 'SI', 'EE', 'LV',
@@ -594,6 +598,7 @@ var COUNTRY_NAMES = {
     mena: ['EG', 'SA', 'AE', 'QA', 'KW', 'BH', 'OM', 'JO', 'LB', 'IQ', 'SY', 'YE', 'PS',
            'MA', 'DZ', 'TN', 'LY', 'SD', 'MR', 'SO', 'DJ', 'KM']
   };
+  window.DRR_FLAG_CODES = FLAG_CODES;
 
   function regionAllows(cc) {
     var on = Object.keys(newsState.regions).filter(function (k) { return newsState.regions[k]; });
@@ -703,76 +708,46 @@ var COUNTRY_NAMES = {
     }
 
     items.forEach(function (it, idx) {
-      /* his card template: dark navy card, a neon-framed image panel, the
-         Arabic headline, the summary under it, three small outlined boxes, a
-         red "read the full story" button, the brand line at the foot.
-         Everything below comes from real feed fields; a field that is not in
-         the feed yet is simply not rendered. */
-      var card = el('a', 'nc');
+      /* the list version of his news card: the same template language as the
+         big card (dark navy, a thin glowing gold frame, the red accent, the
+         sector pill, the date) at the size a visitor scans on a phone. The
+         thumbnail, the headline on two lines, the source, the date and
+         "Discuss"; the summary, the three boxes and the brand line belong to
+         the big card, which stays for a single published post. */
+      var card = el('article', 'ncc');
       var cardTitle = cleanTitle(it.t);
       var arTitle = isArabicTitle(cardTitle);
-      card.setAttribute('dir', arTitle ? 'rtl' : 'ltr');
-      card.href = safeUrl(it.u);
-      card.target = '_blank';
-      card.rel = 'noopener';
-
       var sector = (it.s || 'ai');
       var techView = (newsState.filter === 'tech');
       var sectorLabel = techView ? 'TECHNOLOGY' : (sector === 'cyber' ? 'CYBER' : 'AI');
       var sectorClass = techView ? 'tech' : (sector === 'cyber' ? 'cyber' : 'ai');
+      /* the row itself follows the page, so a list of mixed-language stories
+         does not zig-zag; only the headline carries its own direction */
+      card.setAttribute('data-sector', sectorClass);
 
-      var head = el('div', 'nc-head');
-      var left = el('div', 'nc-head-left');
-      var shield = document.createElement('img');
-      shield.className = 'nc-shield';
-      shield.src = 'images/ry-shield.png';
-      shield.alt = '';
-      shield.setAttribute('aria-hidden', 'true');
-      shield.width = 46; shield.height = 40; shield.loading = 'lazy';
-      left.appendChild(shield);
-      var num = el('span', 'nc-num', String(idx + 1));
-      left.appendChild(num);
-      var pill = el('span', 'nc-pill ' + sectorClass, sectorLabel);
-      left.appendChild(pill);
-      if (it.k === 'pdf') left.appendChild(el('span', 'nc-pill pdf', 'REPORT'));
-      head.appendChild(left);
-      head.appendChild(el('span', 'nc-cta', t('Read the full story', 'اقرأ الخبر كاملاً')));
-      card.appendChild(head);
+      /* the card opens the story: one link over the whole card, with the
+         Discuss button above it so the two never fight for the same tap */
+      var hit = el('a', 'ncc-hit');
+      hit.href = safeUrl(it.u);
+      hit.target = '_blank';
+      hit.rel = 'noopener';
+      hit.setAttribute('aria-label', cardTitle || '');
+      card.appendChild(hit);
 
-      var body = el('div', 'nc-body');
-
-      var media = el('div', 'nc-media');
-      var img = document.createElement('img');
+      var thumb = el('span', 'ncc-thumb');
       var imgSrc = pickImage(it);
-      img.alt = '';
-      img.loading = 'lazy';
-      img.decoding = 'async';
-      if (imgSrc) {
-        img.src = imgUrl(imgSrc);
-        img.onerror = function () {
-          if (/^http:\/\//i.test(imgSrc) && img.getAttribute('src') !== imgSrc) {
-            img.onerror = function () { img.remove(); media.classList.add('is-empty'); };
-            img.src = imgSrc;
-            return;
-          }
-          img.remove(); media.classList.add('is-empty');
-        };
-      } else {
-        media.classList.add('is-empty');
-      }
-      if (imgSrc) media.appendChild(img);
-      if (!imgSrc) {
-        /* No story image. The news action returns none for any row yet, so the
-           slot gets a deliberate sector tile rather than a favicon floating in
-           a circle: the sector's own mark and the source's name, filling the
-           panel edge to edge. */
-        var tile = el('div', 'nc-tile nc-tile-' + sectorClass);
+      /* No picture, or a picture that never arrives: the compact card fills
+         the thumbnail with the big card's own placeholder rather than leaving
+         an empty frame. Same mark, same sector label, same outlet underneath. */
+      function tile() {
+        thumb.innerHTML = '';
+        var tl = el('span', 'ncc-tile ncc-tile--' + sectorClass);
         var mark = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-        mark.setAttribute('class', 'nc-tile-mark');
+        mark.setAttribute('class', 'ncc-tile-mark');
         mark.setAttribute('viewBox', '0 0 24 24');
         mark.setAttribute('fill', 'none');
         mark.setAttribute('stroke', 'currentColor');
-        mark.setAttribute('stroke-width', '1.6');
+        mark.setAttribute('stroke-width', '1.8');
         mark.setAttribute('stroke-linecap', 'round');
         mark.setAttribute('stroke-linejoin', 'round');
         mark.setAttribute('aria-hidden', 'true');
@@ -781,111 +756,291 @@ var COUNTRY_NAMES = {
           : sectorClass === 'tech'
             ? '<path d="M13 2L4.5 13.5H11l-1 8.5L19.5 10H13l0-8z"/>'
             : '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8"/><circle cx="12" cy="12" r="3.2"/>';
-        tile.appendChild(mark);
-        /* the sector says what kind of story this is, in the site's own tech
-           face, and the outlet sits small underneath it: a deliberate tile
-           rather than a missing picture with a name in it */
-        tile.appendChild(el('span', 'nc-tile-sector', sectorLabel));
-        var srcName = it.src || hostOf(it.u) || '';
-        if (srcName) tile.appendChild(el('span', 'nc-tile-src', srcName));
-        media.appendChild(tile);
+        tl.appendChild(mark);
+        tl.appendChild(el('span', 'ncc-tile-sector', sectorLabel));
+        var srcLabel = it.src || hostOf(it.u) || '';
+        if (srcLabel) tl.appendChild(el('span', 'ncc-tile-src', srcLabel));
+        thumb.appendChild(tl);
       }
-      body.appendChild(media);
-
-      var text = el('div', 'nc-text');
-      text.appendChild(el('h3', 'nc-title', cardTitle || ''));
-      /* A foreign headline keeps its own language, and the Arabic rendering the
-         collector stored in the row is printed directly under it: the original
-         stays the loud element, the Arabic sits one step smaller and muted,
-         two lines at most. No Arabic on the row means no line, and the card is
-         exactly what it was. */
-      var arT = String(it.ar || it.Ar || '').trim();
-      if (arT && arT !== String(it.t || '').trim()) {
-        var arLine = el('p', 'nc-title-ar', arT);
-        arLine.setAttribute('dir', 'rtl');
-        arLine.setAttribute('lang', 'ar');
-        text.appendChild(arLine);
+      if (imgSrc) {
+        var img = document.createElement('img');
+        img.alt = '';
+        img.loading = 'lazy';
+        img.decoding = 'async';
+        /* The frame must never stay empty. Three things can go wrong and all
+           three land on the sector tile: the address is dead (onerror), the
+           host answers with something that is not a picture (onload with no
+           pixels), or the request never finishes at all, which is what a slow
+           or blocked host looks like. The timer is the net under the third. */
+        var settled = false;
+        function fail() {
+          if (settled) return;
+          settled = true;
+          tile();
+        }
+        img.onerror = function () {
+          if (/^http:\/\//i.test(imgSrc) && img.getAttribute('src') !== imgSrc) {
+            img.onerror = fail;
+            img.src = imgSrc;
+            return;
+          }
+          fail();
+        };
+        img.onload = function () {
+          if (!img.naturalWidth || !img.naturalHeight) fail(); else settled = true;
+        };
+        setTimeout(function () {
+          if (!settled && (!img.complete || !img.naturalWidth)) fail();
+        }, 6000);
+        img.src = imgUrl(imgSrc);
+        thumb.appendChild(img);
+      } else {
+        tile();
       }
-      var summary = it.summary || it.Summary || it.sum || it.excerpt || '';
-      if (summary) text.appendChild(el('p', 'nc-excerpt', summary));
+      card.appendChild(thumb);
 
-      /* The country the story came from, when the API sends one: a flag block
-         in the empty space under the summary. A block, not a floating flag:
-         rounded corners and a thin edge, no shadow and no gloss, so it reads as
-         part of the card rather than a sticker or a button. No country means no
-         block; a code we ship no flag for shows the code inside the block. */
+      var body = el('div', 'ncc-body');
+      var top = el('div', 'ncc-top');
+      top.appendChild(el('span', 'ncc-pill ncc-pill--' + sectorClass, sectorLabel));
+      if (it.k === 'pdf') top.appendChild(el('span', 'ncc-pill ncc-pill--pdf', 'REPORT'));
+      /* the country the story came from: the same block the big card carried,
+         at the compact card's size. The flag itself is the class flags.css
+         already ships for that code, and the name beside it is the same map the
+         big card uses; a code we ship no flag for keeps its name only, and a
+         row with no country gets nothing at all. */
       var cc = String(it.country || it.Country || '').trim().toUpperCase();
       var flagBlock = null;
       if (/^[A-Z]{2}$/.test(cc)) {
-        /* the country, written out beside its flag: he does not read flags, the
-           name is what tells him where the story came from. Arabic on an Arabic
-           card, English on an English one, taken from the card's own language
-           rather than the page's, so a card never mixes the two. */
-        var names = COUNTRY_NAMES[cc] || null;
-        var wanted = arTitle ? 'ar' : ((document.documentElement.getAttribute('lang') || 'en').toLowerCase().slice(0, 2));
-        var full = names ? (names[wanted] || names.en) : cc;
-        /* a name that cannot fit the block at its full length is written short
-           (UAE, US, UK) and the full name stays in the tooltip; nothing is ever
-           clipped and no name is ever broken mid-word */
-        var label = (wanted !== 'ar' && names && names.short) ? names.short : full;
-        flagBlock = el('span', 'nc-flagblock nc-flagblock--named nc-flagblock--orange');
-        flagBlock.title = full;
-        /* the pixels come from a class in images/flags.css, embedded as a data
-           URI, so the site ships no flags folder and fetches nothing for a flag.
-           A country we hold no flag for keeps the code pill in the block. */
+        var cNames = COUNTRY_NAMES[cc] || null;
+        var cLang = arTitle ? 'ar' : ((document.documentElement.getAttribute('lang') || 'en').toLowerCase().slice(0, 2));
+        var cFull = cNames ? (cNames[cLang] || cNames.en) : cc;
+        var cShort = (cLang !== 'ar' && cNames && cNames.short) ? cNames.short : cFull;
+        var flag = el('span', 'ncc-flag');
+        flag.title = cFull;
         if (FLAG_CODES[cc.toLowerCase()]) {
-          var fi = el('span', 'nc-flagimg fl-' + cc.toLowerCase());
+          var fi = el('span', 'ncc-flagimg fl-' + cc.toLowerCase());
           fi.setAttribute('role', 'img');
-          fi.setAttribute('aria-label', label);
-          flagBlock.appendChild(fi);
-        } else {
-          flagBlock.classList.add('nc-flagblock-code');
+          fi.setAttribute('aria-label', cFull);
+          flag.appendChild(fi);
         }
-        /* the column beside the flag is fixed, so a long name steps down a size
-           rather than running into the edge of the block. Arabic glyphs run
-           wider than Latin ones, so its steps come sooner. */
-        var ln = label.length;
-        var step = (wanted === 'ar')
-          ? (ln >= 10 ? ' is-sm' : (ln >= 7 ? ' is-md' : ''))
-          : (ln >= 12 ? ' is-sm' : (ln >= 9 ? ' is-md' : ''));
-        var nm = el('span', 'nc-flagblock-name' + step, label);
-        nm.setAttribute('dir', wanted === 'ar' ? 'rtl' : 'ltr');
-        flagBlock.appendChild(nm);
+        flag.appendChild(el('span', 'ncc-flag-name', cShort));
+        flagBlock = flag;
       }
+      var srcName = it.src || hostOf(it.u);
+      if (srcName) top.appendChild(el('span', 'ncc-src', srcName));
+      body.appendChild(top);
 
-      var boxes = el('div', 'nc-boxes');
-      var src = it.src || hostOf(it.u);
-      if (src) boxes.appendChild(el('span', 'nc-box', src));
-      if (it.d) boxes.appendChild(el('span', 'nc-box', fmtDate(it.d)));
-      /* the item's own day and, when the feed carries a time, the time too.
-         Absent on older rows: then nothing is added and the card is unchanged. */
-      if (it.pub) {
-        var pubLabel = fmtPub(it.pub);
-        if (pubLabel) boxes.appendChild(el('span', 'nc-box nc-box-pub', pubLabel));
-      }
-      var langCode = String(it.language || it.Language || it.lang || '').toLowerCase().slice(0, 2);
-      var langLabel = langCode === 'ar' ? t('Arabic', 'عربي')
-        : langCode === 'en' ? t('English', 'إنجليزي')
-        : langCode === 'de' ? t('German', 'ألماني') : '';
-      if (langLabel) boxes.appendChild(el('span', 'nc-box', langLabel));
-      /* the flag block rides on the chip band, at the end of the row, in the
-         empty space between the chips and the card's edge. It is positioned
-         against the chip row rather than laid out in it, so it cannot move the
-         chips, the headline or the summary, and it cannot make the card taller. */
-      if (flagBlock) boxes.appendChild(flagBlock);
-      if (boxes.children.length) text.appendChild(boxes);
-      body.appendChild(text);
+      var titleEl = el('h3', 'ncc-title', cardTitle || '');
+      titleEl.setAttribute('dir', arTitle ? 'rtl' : 'ltr');
+      body.appendChild(titleEl);
+
+      var foot = el('div', 'ncc-foot');
+      /* the country rides at the foot of the card, in the empty area under the
+         headline, the way the big card carries it: a small block with the flag
+         and the name beside it, not an inline chip up beside the source */
+      if (flagBlock) foot.appendChild(flagBlock);
+      var when = it.pub || it.d;
+      var whenText = when ? (fmtPub(when) || fmtDate(when)) : '';
+      if (whenText) foot.appendChild(el('span', 'ncc-date', whenText));
+      var dis = el('button', 'ncc-discuss', t('Discuss', 'ناقش'));
+      dis.type = 'button';
+      dis.addEventListener('click', function () {
+        location.href = 'home.html?subject=' + encodeURIComponent(String(it.t || '').trim()) + '#contact';
+      });
+      foot.appendChild(dis);
+      body.appendChild(foot);
+
       card.appendChild(body);
-
-      var foot = el('div', 'nc-foot');
-      foot.appendChild(el('span', 'nc-handle', '@dr_ramy_yousry'));
-      foot.appendChild(el('span', 'nc-sign', 'د. رامي يسري'));
-      card.appendChild(foot);
-
       list.appendChild(card);
     });
   }
 
+
+  /* The big card, kept here for the day a single published post gets its own
+     page: it is the same markup the news list used to print for every item,
+     untouched. The list itself now prints the compact card above. */
+  function bigNewsCard(it, idx) {
+        /* his card template: dark navy card, a neon-framed image panel, the
+           Arabic headline, the summary under it, three small outlined boxes, a
+           red "read the full story" button, the brand line at the foot.
+           Everything below comes from real feed fields; a field that is not in
+           the feed yet is simply not rendered. */
+        var card = el('a', 'nc');
+        var cardTitle = cleanTitle(it.t);
+        var arTitle = isArabicTitle(cardTitle);
+        card.setAttribute('dir', arTitle ? 'rtl' : 'ltr');
+        card.href = safeUrl(it.u);
+        card.target = '_blank';
+        card.rel = 'noopener';
+
+        var sector = (it.s || 'ai');
+        var techView = (newsState.filter === 'tech');
+        var sectorLabel = techView ? 'TECHNOLOGY' : (sector === 'cyber' ? 'CYBER' : 'AI');
+        var sectorClass = techView ? 'tech' : (sector === 'cyber' ? 'cyber' : 'ai');
+
+        var head = el('div', 'nc-head');
+        var left = el('div', 'nc-head-left');
+        var shield = document.createElement('img');
+        shield.className = 'nc-shield';
+        shield.src = 'images/ry-shield.png';
+        shield.alt = '';
+        shield.setAttribute('aria-hidden', 'true');
+        shield.width = 46; shield.height = 40; shield.loading = 'lazy';
+        left.appendChild(shield);
+        var num = el('span', 'nc-num', String(idx + 1));
+        left.appendChild(num);
+        var pill = el('span', 'nc-pill ' + sectorClass, sectorLabel);
+        left.appendChild(pill);
+        if (it.k === 'pdf') left.appendChild(el('span', 'nc-pill pdf', 'REPORT'));
+        head.appendChild(left);
+        head.appendChild(el('span', 'nc-cta', t('Read the full story', 'اقرأ الخبر كاملاً')));
+        card.appendChild(head);
+
+        var body = el('div', 'nc-body');
+
+        var media = el('div', 'nc-media');
+        var img = document.createElement('img');
+        var imgSrc = pickImage(it);
+        img.alt = '';
+        img.loading = 'lazy';
+        img.decoding = 'async';
+        if (imgSrc) {
+          img.src = imgUrl(imgSrc);
+          img.onerror = function () {
+            if (/^http:\/\//i.test(imgSrc) && img.getAttribute('src') !== imgSrc) {
+              img.onerror = function () { img.remove(); media.classList.add('is-empty'); };
+              img.src = imgSrc;
+              return;
+            }
+            img.remove(); media.classList.add('is-empty');
+          };
+        } else {
+          media.classList.add('is-empty');
+        }
+        if (imgSrc) media.appendChild(img);
+        if (!imgSrc) {
+          /* No story image. The news action returns none for any row yet, so the
+             slot gets a deliberate sector tile rather than a favicon floating in
+             a circle: the sector's own mark and the source's name, filling the
+             panel edge to edge. */
+          var tile = el('div', 'nc-tile nc-tile-' + sectorClass);
+          var mark = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+          mark.setAttribute('class', 'nc-tile-mark');
+          mark.setAttribute('viewBox', '0 0 24 24');
+          mark.setAttribute('fill', 'none');
+          mark.setAttribute('stroke', 'currentColor');
+          mark.setAttribute('stroke-width', '1.6');
+          mark.setAttribute('stroke-linecap', 'round');
+          mark.setAttribute('stroke-linejoin', 'round');
+          mark.setAttribute('aria-hidden', 'true');
+          mark.innerHTML = sectorClass === 'cyber'
+            ? '<path d="M12 3l7 3v6c0 4.2-2.9 7.6-7 9-4.1-1.4-7-4.8-7-9V6l7-3z"/><path d="M9.4 12.2l1.9 1.9 3.4-3.6"/>'
+            : sectorClass === 'tech'
+              ? '<path d="M13 2L4.5 13.5H11l-1 8.5L19.5 10H13l0-8z"/>'
+              : '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8"/><circle cx="12" cy="12" r="3.2"/>';
+          tile.appendChild(mark);
+          /* the sector says what kind of story this is, in the site's own tech
+             face, and the outlet sits small underneath it: a deliberate tile
+             rather than a missing picture with a name in it */
+          tile.appendChild(el('span', 'nc-tile-sector', sectorLabel));
+          var srcName = it.src || hostOf(it.u) || '';
+          if (srcName) tile.appendChild(el('span', 'nc-tile-src', srcName));
+          media.appendChild(tile);
+        }
+        body.appendChild(media);
+
+        var text = el('div', 'nc-text');
+        text.appendChild(el('h3', 'nc-title', cardTitle || ''));
+        /* A foreign headline keeps its own language, and the Arabic rendering the
+           collector stored in the row is printed directly under it: the original
+           stays the loud element, the Arabic sits one step smaller and muted,
+           two lines at most. No Arabic on the row means no line, and the card is
+           exactly what it was. */
+        var arT = String(it.ar || it.Ar || '').trim();
+        if (arT && arT !== String(it.t || '').trim()) {
+          var arLine = el('p', 'nc-title-ar', arT);
+          arLine.setAttribute('dir', 'rtl');
+          arLine.setAttribute('lang', 'ar');
+          text.appendChild(arLine);
+        }
+        var summary = it.summary || it.Summary || it.sum || it.excerpt || '';
+        if (summary) text.appendChild(el('p', 'nc-excerpt', summary));
+
+        /* The country the story came from, when the API sends one: a flag block
+           in the empty space under the summary. A block, not a floating flag:
+           rounded corners and a thin edge, no shadow and no gloss, so it reads as
+           part of the card rather than a sticker or a button. No country means no
+           block; a code we ship no flag for shows the code inside the block. */
+        var cc = String(it.country || it.Country || '').trim().toUpperCase();
+        var flagBlock = null;
+        if (/^[A-Z]{2}$/.test(cc)) {
+          /* the country, written out beside its flag: he does not read flags, the
+             name is what tells him where the story came from. Arabic on an Arabic
+             card, English on an English one, taken from the card's own language
+             rather than the page's, so a card never mixes the two. */
+          var names = COUNTRY_NAMES[cc] || null;
+          var wanted = arTitle ? 'ar' : ((document.documentElement.getAttribute('lang') || 'en').toLowerCase().slice(0, 2));
+          var full = names ? (names[wanted] || names.en) : cc;
+          /* a name that cannot fit the block at its full length is written short
+             (UAE, US, UK) and the full name stays in the tooltip; nothing is ever
+             clipped and no name is ever broken mid-word */
+          var label = (wanted !== 'ar' && names && names.short) ? names.short : full;
+          flagBlock = el('span', 'nc-flagblock nc-flagblock--named nc-flagblock--orange');
+          flagBlock.title = full;
+          /* the pixels come from a class in images/flags.css, embedded as a data
+             URI, so the site ships no flags folder and fetches nothing for a flag.
+             A country we hold no flag for keeps the code pill in the block. */
+          if (FLAG_CODES[cc.toLowerCase()]) {
+            var fi = el('span', 'nc-flagimg fl-' + cc.toLowerCase());
+            fi.setAttribute('role', 'img');
+            fi.setAttribute('aria-label', label);
+            flagBlock.appendChild(fi);
+          } else {
+            flagBlock.classList.add('nc-flagblock-code');
+          }
+          /* the column beside the flag is fixed, so a long name steps down a size
+             rather than running into the edge of the block. Arabic glyphs run
+             wider than Latin ones, so its steps come sooner. */
+          var ln = label.length;
+          var step = (wanted === 'ar')
+            ? (ln >= 10 ? ' is-sm' : (ln >= 7 ? ' is-md' : ''))
+            : (ln >= 12 ? ' is-sm' : (ln >= 9 ? ' is-md' : ''));
+          var nm = el('span', 'nc-flagblock-name' + step, label);
+          nm.setAttribute('dir', wanted === 'ar' ? 'rtl' : 'ltr');
+          flagBlock.appendChild(nm);
+        }
+
+        var boxes = el('div', 'nc-boxes');
+        var src = it.src || hostOf(it.u);
+        if (src) boxes.appendChild(el('span', 'nc-box', src));
+        if (it.d) boxes.appendChild(el('span', 'nc-box', fmtDate(it.d)));
+        /* the item's own day and, when the feed carries a time, the time too.
+           Absent on older rows: then nothing is added and the card is unchanged. */
+        if (it.pub) {
+          var pubLabel = fmtPub(it.pub);
+          if (pubLabel) boxes.appendChild(el('span', 'nc-box nc-box-pub', pubLabel));
+        }
+        var langCode = String(it.language || it.Language || it.lang || '').toLowerCase().slice(0, 2);
+        var langLabel = langCode === 'ar' ? t('Arabic', 'عربي')
+          : langCode === 'en' ? t('English', 'إنجليزي')
+          : langCode === 'de' ? t('German', 'ألماني') : '';
+        if (langLabel) boxes.appendChild(el('span', 'nc-box', langLabel));
+        /* the flag block rides on the chip band, at the end of the row, in the
+           empty space between the chips and the card's edge. It is positioned
+           against the chip row rather than laid out in it, so it cannot move the
+           chips, the headline or the summary, and it cannot make the card taller. */
+        if (flagBlock) boxes.appendChild(flagBlock);
+        if (boxes.children.length) text.appendChild(boxes);
+        body.appendChild(text);
+        card.appendChild(body);
+
+        var foot = el('div', 'nc-foot');
+        foot.appendChild(el('span', 'nc-handle', '@dr_ramy_yousry'));
+        foot.appendChild(el('span', 'nc-sign', 'د. رامي يسري'));
+        card.appendChild(foot);
+
+    return card;
+  }
   /* The article's own publication time, in the page's language and Cairo time:
      "7 Dec, 10:00 pm" / "7 ديسمبر، 10:00 م". The time is printed only when the
      value actually carries one; a date-only value prints the day. */

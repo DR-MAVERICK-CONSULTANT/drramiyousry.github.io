@@ -1,0 +1,958 @@
+/* ================================================================
+   COMMUNITY — the five community pages only.
+   Nothing here touches an existing page: it is a separate stylesheet
+   loaded by community.html, room.html, inbox.html, login.html and
+   notifications.html. Colours come from the site's own variables so
+   the light and dark themes both work, and the sector colours match
+   the ones the news band already uses.
+   ================================================================ */
+.cm-wrap {
+  max-width: 720px;
+  margin: 0 auto;
+  /* clears the fixed top bar, the fixed navbar and the floating back buttons,
+     then leaves room for the dock at the bottom */
+  padding: calc(var(--top-bar-height, 56px) + 148px) 14px 130px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.cm-narrow { max-width: 520px; }
+
+/* a flex display would otherwise beat the hidden attribute the page uses to
+   keep a step or a panel out of the way */
+.cm-page [hidden] { display: none !important; }
+
+.cm-hero { display: flex; flex-direction: column; gap: 6px; }
+.cm-tag {
+  align-self: flex-start;
+  font-size: .62rem; letter-spacing: 1.4px; text-transform: uppercase;
+  color: var(--primary);
+  border: 1px solid rgba(0,212,255,.35);
+  border-radius: 999px; padding: 4px 10px;
+  background: rgba(0,212,255,.08);
+}
+.cm-title { font-size: 1.5rem; line-height: 1.25; margin: 2px 0 0; color: var(--text-primary); }
+.cm-sub { font-size: .86rem; line-height: 1.65; color: var(--text-secondary); margin: 0; }
+
+/* rooms */
+.cm-rooms { display: flex; flex-direction: column; gap: 10px; }
+.cm-room {
+  position: relative;
+  display: grid; grid-template-columns: 10px 1fr; grid-template-areas: "dot name" "dot line" "dot go";
+  gap: 2px 10px;
+  padding: 14px 14px 14px 14px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--panel-solid-2, rgba(255,255,255,.03));
+  text-decoration: none;
+  min-height: 92px;
+}
+.cm-room:active { transform: scale(.995); }
+.cm-room-dot { grid-area: dot; width: 10px; height: 10px; border-radius: 50%; background: var(--cm-sector, var(--primary)); margin-top: 6px; }
+.cm-room-name { grid-area: name; font-size: 1rem; font-weight: 700; color: var(--text-primary); }
+.cm-room-line { grid-area: line; font-size: .8rem; color: var(--text-secondary); }
+.cm-room-go { grid-area: go; font-size: .74rem; color: var(--cm-sector, var(--primary)); font-weight: 600; margin-top: 4px; }
+
+/* panels and lists */
+.cm-panel {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--panel-solid-2, rgba(255,255,255,.03));
+  padding: 14px;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.cm-panel-tight { padding: 12px; }
+.cm-panel-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.cm-h2 { font-size: .95rem; margin: 0; color: var(--text-primary); }
+.cm-more { font-size: .74rem; color: var(--primary); text-decoration: none; }
+.cm-list { display: flex; flex-direction: column; gap: 8px; }
+
+.cm-item {
+  display: flex; flex-direction: column; gap: 6px;
+  padding: 11px 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: rgba(255,255,255,.02);
+}
+.cm-item-top { display: flex; align-items: center; gap: 8px; font-size: .68rem; color: var(--text-muted); }
+.cm-sec {
+  font-size: .58rem; letter-spacing: .8px; text-transform: uppercase; font-weight: 700;
+  padding: 2px 7px; border-radius: 999px;
+  color: #04121b; background: var(--primary);
+}
+.cm-sec[data-s="ai"] { background: #22c55e; }
+.cm-sec[data-s="cyber"] { background: #ef4444; color: #fff; }
+.cm-sec[data-s="tech"] { background: #3b82f6; color: #fff; }
+.cm-item-title { font-size: .88rem; line-height: 1.5; color: var(--text-primary); text-decoration: none; }
+.cm-item-foot { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+/* buttons */
+.cm-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; padding: 10px 16px;
+  border-radius: 12px; border: 1px solid rgba(0,212,255,.45);
+  background: rgba(0,212,255,.12); color: var(--primary);
+  font-size: .82rem; font-weight: 700; text-decoration: none; cursor: pointer;
+  font-family: inherit;
+}
+.cm-btn:disabled { opacity: .55; }
+.cm-btn-ghost { background: transparent; border-color: var(--border); color: var(--text-secondary); font-weight: 600; }
+.cm-btn-sm { min-height: 38px; padding: 7px 12px; font-size: .74rem; }
+.cm-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+/* states and notes */
+.cm-state {
+  border: 1px solid var(--border); border-radius: 12px;
+  padding: 11px 12px; font-size: .8rem; line-height: 1.6;
+  color: var(--text-secondary); background: rgba(0,212,255,.06);
+}
+.cm-state[data-kind="error"] { border-color: rgba(239,68,68,.45); background: rgba(239,68,68,.08); color: #fca5a5; }
+.cm-state[data-kind="ok"] { border-color: rgba(34,197,94,.45); background: rgba(34,197,94,.08); }
+.cm-note { font-size: .78rem; line-height: 1.65; color: var(--text-muted); margin: 0; }
+.cm-note-box { border: 1px dashed var(--border); border-radius: 12px; padding: 11px 12px; }
+.cm-hint { font-size: .72rem; color: var(--text-muted); }
+
+/* thread */
+.cm-thread { display: flex; flex-direction: column; gap: 10px; scroll-margin-top: calc(var(--top-bar-height, 56px) + 90px); }
+.cm-thread-head { display: flex; flex-direction: column; gap: 6px; }
+.cm-back { align-self: flex-start; background: none; border: 0; padding: 6px 0; color: var(--primary); font: inherit; font-size: .78rem; cursor: pointer; }
+.cm-msgs { display: flex; flex-direction: column; gap: 8px; }
+.cm-msg { max-width: 92%; padding: 10px 12px; border-radius: 12px; font-size: .84rem; line-height: 1.6; }
+.cm-msg .cm-msg-who { display: block; font-size: .64rem; color: var(--text-muted); margin-bottom: 3px; }
+.cm-msg.in { align-self: flex-start; background: rgba(255,255,255,.05); border: 1px solid var(--border); color: var(--text-secondary); }
+.cm-msg.out { align-self: flex-end; background: rgba(0,212,255,.12); border: 1px solid rgba(0,212,255,.3); color: var(--text-primary); }
+
+/* forms */
+.cm-form { display: flex; flex-direction: column; gap: 8px; }
+.cm-label { font-size: .74rem; color: var(--text-secondary); }
+.cm-input {
+  width: 100%; min-height: 46px; padding: 10px 12px;
+  border-radius: 12px; border: 1px solid var(--border);
+  background: var(--input-bg, rgba(255,255,255,.04));
+  color: var(--text-primary); font: inherit; font-size: .88rem;
+  box-sizing: border-box;
+}
+.cm-input:focus { outline: 2px solid rgba(0,212,255,.45); outline-offset: 1px; }
+.cm-code { letter-spacing: 6px; font-size: 1.15rem; text-align: center; }
+textarea.cm-input { min-height: 88px; resize: vertical; }
+
+/* skeletons */
+.cm-skel { height: 62px; border-radius: 12px; border: 1px solid var(--border); background: linear-gradient(90deg, rgba(255,255,255,.03), rgba(255,255,255,.07), rgba(255,255,255,.03)); background-size: 200% 100%; animation: cm-shimmer 1.2s linear infinite; }
+@keyframes cm-shimmer { from { background-position: 0 0; } to { background-position: -200% 0; } }
+
+/* tabs */
+.cm-tabs { display: flex; gap: 8px; }
+.cm-tab {
+  flex: 1; text-align: center; padding: 9px 10px; min-height: 44px;
+  border-radius: 11px; border: 1px solid var(--border);
+  color: var(--text-secondary); text-decoration: none; font-size: .78rem; font-weight: 600;
+  display: flex; align-items: center; justify-content: center;
+}
+.cm-tab.is-on { border-color: rgba(0,212,255,.5); color: var(--primary); background: rgba(0,212,255,.1); }
+/* the streams' tabs are buttons, not links: without this the browser's own
+   button face shows through as a white block on a dark page */
+button.cm-tab { background: transparent; font: inherit; font-size: .78rem; font-weight: 600; cursor: pointer; color: var(--text-secondary); }
+button.cm-tab.is-on { color: var(--primary); background: rgba(0,212,255,.1); }
+
+/* light theme: keep the accent readable on white */
+body.light-mode .cm-btn { color: #0b5f8a; border-color: rgba(0,120,190,.45); background: rgba(0,140,200,.1); }
+body.light-mode .cm-tag { color: #0b5f8a; border-color: rgba(0,120,190,.35); background: rgba(0,140,200,.08); }
+body.light-mode .cm-state { background: rgba(0,140,200,.06); }
+body.light-mode .cm-msg.out { background: rgba(0,140,200,.1); border-color: rgba(0,120,190,.35); }
+body.light-mode .cm-item, body.light-mode .cm-panel, body.light-mode .cm-room { background: rgba(10,30,45,.03); }
+
+/* Arabic: the page direction is already RTL, only the arrow flips */
+html[dir="rtl"] .cm-room-go { /* text comes from data-ar, already with the right arrow */ }
+
+/* ===== the header must behave exactly like the news page's header =====
+   The site already decides this in feeds.css for its own subpages: the
+   floating back button is hidden on desktop and becomes a normal row at the
+   top of the content on a phone. These five pages do not load feeds.css, so
+   the same two rules are repeated here, scoped to .cm-page, with the site's
+   own measurements. Without them the fixed pills sat on top of the navbar. */
+@media (min-width: 769px) {
+  .cm-page .back-nav { display: none; }
+}
+@media (max-width: 768px) {
+  .cm-page .back-nav {
+    position: static; top: auto; left: auto; right: auto;
+    display: flex; justify-content: flex-end; gap: 8px;
+    padding: calc(var(--top-bar-height, 44px) + var(--nav-height, 64px) + 8px) 14px 0;
+  }
+  .cm-page .back-nav .back-btn,
+  .cm-page .back-nav .close-btn { min-height: 44px; padding: 0 16px; }
+  .cm-page .cm-wrap { padding-top: 10px; }
+}
+
+/* =====================================================================
+   MY PAGE (account.html) — the visitor's hub, Dec 2026
+   One page that holds the private conversation with Dr. Yousry, the two
+   streams kept apart, the activity around them and the news, instead of
+   a single long page with nothing else on it.
+   ===================================================================== */
+.cm-wrap.cm-hub { max-width: 1040px; }
+.cm-hub-grid { display: flex; flex-direction: column; gap: 14px; }
+.cm-hub-main, .cm-hub-side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+
+/* the direct-contact box: the first thing on the page, because writing to him
+   is the reason a visitor comes back */
+.cm-contact { border-color: rgba(0,212,255,.35); background: rgba(0,212,255,.04); }
+.cm-field { display: flex; flex-direction: column; gap: 5px; flex: 0 0 auto; min-width: 0; }
+/* only the side-by-side name/email pair splits the row; a field on its own
+   keeps its own height instead of stretching the panel */
+.cm-contact-who .cm-field { flex: 1 1 160px; }
+.cm-contact-who { align-items: flex-end; }
+.cm-contact .cm-form { gap: 10px; }
+
+/* the count beside a stream's name */
+.cm-tab-n {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 20px; height: 20px; padding: 0 6px; margin-inline-start: 4px;
+  border-radius: 999px; font-size: .68rem; font-weight: 800;
+  background: rgba(255,255,255,.10); color: var(--text-secondary);
+}
+.cm-tab.is-on .cm-tab-n { background: rgba(0,212,255,.22); color: var(--primary); }
+.cm-tab.has-new .cm-tab-n { background: #ff2d3f; color: #fff; }
+
+/* one line of activity: what happened, on which conversation, and when */
+.cm-notif {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center;
+  gap: 9px; padding: 10px 12px; border-radius: 12px;
+  border: 1px solid var(--border); background: rgba(255,255,255,.02);
+  text-decoration: none; color: inherit;
+}
+.cm-notif.is-new { border-color: rgba(255,45,63,.45); background: rgba(255,45,63,.06); }
+.cm-notif-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border); }
+.cm-notif.is-new .cm-notif-dot { background: #ff2d3f; box-shadow: 0 0 8px rgba(255,45,63,.7); }
+.cm-notif-main { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.cm-notif-what { font-size: .8rem; color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cm-notif-sub { font-size: .68rem; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cm-notif-when { font-size: .66rem; color: var(--text-muted); white-space: nowrap; }
+
+/* a compact card inside the hub's narrow column keeps its shape but loses the
+   date line: the column is half the news page's width */
+.cm-hub .ncc { grid-template-columns: 88px minmax(0, 1fr); }
+.cm-hub .ncc-thumb { width: 88px; height: 66px; }
+
+@media (min-width: 900px) {
+  .cm-hub-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, .85fr); align-items: start; }
+  .cm-hub-side { position: sticky; top: calc(var(--top-bar-height, 56px) + 84px); }
+  .cm-hub .ncc { grid-template-columns: 96px minmax(0, 1fr); }
+  .cm-hub .ncc-thumb { width: 96px; height: 72px; }
+}
+
+/* the discussion count that rides on a card in "most discussed" */
+.cm-hub-count {
+  margin-inline-start: auto; flex: 0 0 auto;
+  font-size: .62rem; font-weight: 700; color: #ffd166;
+  border: 1px solid rgba(255,209,102,.45); border-radius: 999px;
+  padding: 1px 8px; white-space: nowrap;
+}
+
+/* the unread count: one red pill, on the Community entry and on any element
+   that carries data-unread-badge */
+.cm-badge {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 18px; height: 18px; padding: 0 5px; margin-inline-start: 6px;
+  border-radius: 999px; background: #ff2d3f; color: #fff;
+  font-size: .62rem; font-weight: 800; line-height: 1; vertical-align: middle;
+}
+.cm-badge[hidden] { display: none !important; }
+/* a conversation with something unread in it */
+.cm-item.is-new { border-color: rgba(255,45,63,.45); background: rgba(255,45,63,.05); }
+
+
+/* =====================================================================
+   The news card template on the community page (Dec 2026)
+   The block above is the news page's own card, copied verbatim so the two
+   pages cannot drift apart. The community page holds two to four stories, so
+   the card is a step smaller here: less padding, a narrower picture panel, a
+   smaller headline. Everything else, including the country block at the foot,
+   is exactly the news card's.
+   ===================================================================== */
+/* =====================================================================
+   News cards in his own template (Dec 2026)
+   ===================================================================== */
+.nc {
+  position: relative; display: block; overflow: hidden;
+  margin: 0 0 18px; padding: 18px 22px 12px;
+  border-radius: 16px; border: 1px solid rgba(0, 212, 255, 0.18);
+  background:
+    radial-gradient(120% 140% at 100% 0%, rgba(0, 212, 255, 0.07), transparent 60%),
+    linear-gradient(160deg, #0a1626 0%, #071120 60%, #06101c 100%);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.35);
+  color: var(--text-primary); text-decoration: none;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+.nc:hover, .nc:focus-visible { border-color: rgba(0, 212, 255, 0.45); box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45); }
+.nc::before {
+  content: ''; position: absolute; inset-block-start: 0; inset-inline: 0; height: 2px;
+  background: linear-gradient(90deg, #00d4ff, #2f8bff, #7b2fff); opacity: 0.75;
+}
+.nc::after {
+  content: ''; position: absolute; inset-block: 0; inset-inline-end: 0; width: 3px;
+  background: linear-gradient(180deg, #00d4ff, #2f8bff 45%, #7b2fff); opacity: 0.85;
+}
+.nc-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; direction: ltr; }
+.nc-head-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.nc-num {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 30px; height: 30px; padding: 0 6px; border-radius: 9px;
+  border: 1px solid rgba(255, 209, 102, 0.5);
+  color: #ffd166; font-family: var(--font-tech); font-weight: 700; font-size: 0.85rem;
+}
+.nc-pill {
+  display: inline-flex; align-items: center; height: 30px; padding: 0 12px;
+  border-radius: 999px; font-family: var(--font-tech); font-weight: 700;
+  font-size: 0.7rem; letter-spacing: 1.2px; color: #04101d;
+}
+.nc-pill.ai { background: linear-gradient(135deg, #00d4ff, #4ea8ff); }
+.nc-pill.cyber { background: linear-gradient(135deg, #7b2fff, #b46bff); color: #f4f0ff; }
+.nc-pill.tech { background: linear-gradient(135deg, #ffd166, #ffb020); }
+.nc-pill.pdf { background: #ff2d3f; color: #fff; }
+.nc-cta {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; padding: 0 20px; border-radius: 12px;
+  background: linear-gradient(135deg, #ff2d3f, #ff5a3d); color: #fff;
+  font-weight: 800; font-size: 0.85rem; white-space: nowrap;
+  box-shadow: 0 6px 20px rgba(255, 45, 63, 0.35);
+}
+.nc-body { display: grid; grid-template-columns: 300px 1fr; gap: 22px; align-items: start; }
+.nc[dir="rtl"] .nc-body { grid-template-columns: 1fr 300px; }
+.nc[dir="rtl"] .nc-media { order: 2; }
+.nc[dir="rtl"] .nc-text { order: 1; }
+.nc-media {
+  position: relative; height: 240px; border-radius: 14px; overflow: hidden;
+  border: 2px solid #ffd166;
+  box-shadow: 0 0 20px rgba(255, 209, 102, 0.35), inset 0 0 24px rgba(255, 209, 102, 0.12);
+  background: radial-gradient(80% 80% at 50% 40%, #0d1d31, #06101c);
+  display: flex; align-items: center; justify-content: center;
+}
+.nc-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.nc-media.is-empty img.nc-mark {
+  width: 86px; height: 86px; border-radius: 50%; object-fit: cover; opacity: 0.62;
+  box-shadow: 0 0 26px rgba(0, 212, 255, 0.35); border: 1px solid rgba(0, 212, 255, 0.4);
+}
+.nc-title { font-size: 1.22rem; line-height: 1.65; font-weight: 800; color: #fff; margin: 0 0 10px; }
+/* the Arabic rendering of a headline that arrived in another language: under
+   the title, one step smaller, muted, two lines at most. The original keeps
+   the weight, so a Chinese or Russian headline still reads as the story. */
+.nc-title-ar {
+  margin: -4px 0 10px;
+  font-size: 1.02rem; line-height: 1.75; font-weight: 600;
+  color: #9fb4c6; text-align: start;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.nc-excerpt {
+  font-size: 0.92rem; line-height: 1.9; color: #b9cbdd; margin: 0 0 14px;
+  display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;
+}
+.nc-boxes { display: flex; flex-wrap: wrap; gap: 10px; }
+.nc-box {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 40px; padding: 6px 14px; border-radius: 10px;
+  border: 1px solid rgba(0, 212, 255, 0.45); background: rgba(0, 212, 255, 0.05);
+  color: #9fc2dd; font-size: 0.74rem; line-height: 1.4; text-align: center;
+}
+.nc-foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; direction: ltr;
+  margin-top: 16px; padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.09); font-size: 0.74rem;
+}
+.nc-handle { color: #ff6b6b; font-weight: 700; letter-spacing: 0.02em; }
+.nc-sign { color: #ffd166; font-weight: 700; }
+
+@media (max-width: 768px) {
+  .nc { padding: 14px 14px 10px; border-radius: 14px; margin-bottom: 14px; }
+  .nc-body, .nc[dir="rtl"] .nc-body { grid-template-columns: 1fr; gap: 12px; }
+  .nc-media, .nc[dir="rtl"] .nc-media { order: 1; height: 172px; }
+  .nc-text, .nc[dir="rtl"] .nc-text { order: 2; }
+  .nc-title { font-size: 1.02rem; line-height: 1.7; }
+  .nc-title-ar { margin: -2px 0 8px; font-size: 0.9rem; line-height: 1.8; }
+  .nc-excerpt { font-size: 0.9rem; line-height: 1.85; -webkit-line-clamp: 5; }
+  .nc-cta { min-height: 42px; padding: 0 14px; font-size: 0.8rem; }
+  /* the meta on a phone stays chips: inline, sized to their text, side by side
+     under the title. Nothing on the card should read as a control except
+     "Read the full story". */
+  .nc-boxes { display: flex; flex-wrap: wrap; gap: 6px; }
+  .nc-box {
+    flex: 0 1 auto; min-width: 0; max-width: 100%;
+    min-height: 0; padding: 5px 10px; border-radius: 8px;
+    font-size: 0.68rem; line-height: 1.3;
+  }
+  .nc-media.is-empty, .nc[dir="rtl"] .nc-media.is-empty { height: 172px; }
+}
+
+
+.news-summary img#ns-img { display: none !important; }
+.news-summary .ns-links a {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 46px; padding: 0 18px; border-radius: 12px;
+  font-weight: 800; font-size: 0.86rem;
+  border-color: rgba(0, 212, 255, 0.45); color: #e8f4fd;
+}
+
+/* =====================================================================
+   Follow control: the visual top-left of the header, both directions
+   ===================================================================== */
+.navbar .nav-container { direction: ltr; }
+html[dir="rtl"] .navbar .nav-logo,
+html[dir="rtl"] .navbar .nav-follow,
+html[dir="rtl"] .navbar .nav-links { direction: rtl; }
+/* the action group keeps its own left-to-right order in Arabic too, so the menu
+   button always sits in the far right corner, well away from the Follow pill,
+   and the language buttons always read EN · AR · FR */
+.navbar .nav-actions { direction: ltr; }
+.navbar .nav-container { padding-left: 30px; padding-right: 24px; }
+html[dir="rtl"] .navbar .nav-container { padding-left: 24px; padding-right: 30px; }
+@media (max-width: 768px) {
+  .navbar .nav-container { padding-left: 12px; padding-right: 8px; gap: 4px; }
+  html[dir="rtl"] .navbar .nav-container { padding-left: 8px; padding-right: 12px; }
+}
+@media (max-width: 400px) {
+  .navbar .nav-container { gap: 2px; }
+  .lang-switcher .lang-btn { padding: 5px 7px; }
+}
+
+/* --- the panel: channel and time as two simple choices --- */
+.fp-field { margin: 0; }
+.follow-card [hidden] { display: none !important; }
+.fp-seg span { padding: 9px 8px; }
+@media (max-width: 400px) {
+  .fp-seg span { font-size: 0.76rem; padding: 9px 4px; }
+}
+
+/* =====================================================================
+   His shield in the corner of every news card
+   ===================================================================== */
+.nc-shield {
+  flex: 0 0 auto; display: block; width: 46px; height: 40px;
+  object-fit: cover; object-position: center;
+  border-radius: 9px;
+  border: 1px solid rgba(0, 212, 255, 0.32);
+  box-shadow: 0 0 12px rgba(0, 212, 255, 0.18);
+  background: #0b1626;
+}
+@media (max-width: 768px) {
+  .nc-shield { width: 40px; height: 35px; border-radius: 8px; }
+}
+
+/* the WhatsApp note: what it will be, and that it is not live yet */
+.fp-note { margin: 8px 0 0; font-size: 0.72rem; line-height: 1.55; color: var(--text-muted); }
+
+
+
+/* ===== r9 (Dec 2026): closing the assistant must be instant and reliable =====
+   The panel is closed by toggling its own display, never by removing the open class,
+   because dropping that class on a phone wedges the render of the blurred fixed layer
+   and the panel appears not to close. Open always animates in; there is no
+   motion gate. */
+.ai-chat-modal { backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+.ai-chat-modal.active { animation: ai-panel-in .18s ease-out both; }
+@keyframes ai-panel-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+/* ===== r10 (Dec 2026): the about card keeps its credentials, not a portrait =====
+   The photo is gone, so the visual column becomes a compact credential panel: the
+   same three tags, stacked and centred on the same card surface, no ratio box left. */
+.about-card-3d {
+  padding-bottom: 0 !important;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 12px;
+  padding: 26px 22px;
+  border: 1px solid var(--border); border-radius: 20px;
+  background: var(--bg-glass);
+  box-shadow: 0 18px 50px rgba(0, 212, 255, 0.10);
+}
+.about-card-3d .floating-tag {
+  position: static !important; inset: auto !important;
+  animation: none !important; margin: 0;
+  white-space: nowrap; font-size: 0.9rem; padding: 9px 16px;
+}
+@media (max-width: 768px) {
+  .about-card-3d { padding: 18px 14px; gap: 8px; }
+  .about-card-3d .floating-tag { font-size: 0.82rem; padding: 7px 12px; }
+}
+
+/* ===== r11 (Dec 2026): the about card carries the three title clips =====
+   One 16:9 clip on the card surface, the three credential tags in a row under
+   it, and the same panel border and glow as before. */
+.about-card-3d {
+  display: flex; flex-wrap: wrap; justify-content: center; align-items: center;
+  gap: 10px; padding: 14px 14px 18px;
+}
+.about-media {
+  position: relative; flex: 0 0 100%; width: 100%;
+  aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden;
+  background: #08111c; box-shadow: inset 0 0 0 1px var(--border);
+}
+.about-video {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; opacity: 0; transition: opacity .6s ease;
+}
+.about-video.is-on { opacity: 1; }
+.about-card-3d .floating-tag { font-size: 0.82rem; padding: 7px 12px; }
+@media (max-width: 768px) {
+  .about-card-3d { padding: 10px 10px 14px; gap: 8px; }
+  .about-card-3d .floating-tag { font-size: 0.78rem; padding: 6px 10px; }
+}
+
+
+/* =====================================================================
+   v10: live news drawer (replaces the vertical edge rails)
+   tab on the LEFT edge, drawer slides in from the left
+   ===================================================================== */
+.nd-tab {
+  position: fixed; left: 0; top: 46%; transform: translateY(-50%); z-index: 850;
+  width: 38px; padding: 14px 0 12px; border: 0; border-radius: 0 14px 14px 0; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  background: linear-gradient(180deg, #00d4ff, #7b2fff); color: #04101f;
+  box-shadow: 0 0 22px rgba(0,212,255,0.4); font-family: var(--font-tech);
+  transition: width .2s ease, box-shadow .2s ease;
+}
+.nd-tab:hover, .nd-tab:focus-visible { width: 44px; box-shadow: 0 0 30px rgba(0,212,255,0.65); }
+.nd-tab-label { writing-mode: vertical-rl; font-size: .66rem; font-weight: 800; letter-spacing: .16em; }
+.nd-alt { writing-mode: vertical-rl; font-size: .62rem; font-weight: 800; letter-spacing: .14em; padding-top: 8px; margin-top: 2px;
+  border-top: 1px solid rgba(4,16,31,.35); color: #fff; text-shadow: 0 0 6px rgba(4,16,31,.45); min-height: 3.6em;
+  transition: opacity .35s ease, transform .35s ease; }
+.nd-alt.out { opacity: 0; transform: translateY(6px); }
+.nd-dot {
+  display: inline-block; width: 9px; height: 9px; border-radius: 50%; flex: 0 0 auto;
+  background: #ff2d3f; box-shadow: 0 0 0 0 rgba(255,45,63,.7); margin-inline-end: 0;
+  animation: nd-heartbeat 1.8s ease-in-out infinite;
+}
+.nd-head-title .nd-dot { margin-inline-end: 10px; }
+@keyframes nd-heartbeat {
+  0%, 100% { opacity: .35; transform: scale(.8); box-shadow: 0 0 0 0 rgba(255,45,63,0); }
+  18%      { opacity: 1;   transform: scale(1.15); box-shadow: 0 0 0 6px rgba(255,45,63,.25); }
+  34%      { opacity: .55; transform: scale(.9);  box-shadow: 0 0 0 0 rgba(255,45,63,0); }
+  50%      { opacity: 1;   transform: scale(1.1); box-shadow: 0 0 0 5px rgba(255,45,63,.2); }
+}
+.nd-dim { position: fixed; inset: 0; z-index: 1990; background: rgba(2,7,14,.5); opacity: 0; visibility: hidden;
+  transition: opacity .25s ease, visibility .25s; }
+.nd-dim.open { opacity: 1; visibility: visible; }
+.nd-drawer {
+  position: fixed; top: 0; bottom: 0; left: 0; z-index: 2000; width: min(390px, 92vw);
+  display: flex; flex-direction: column;
+  background: linear-gradient(180deg, #07182c, #040d1a); color: #e8f4fd;
+  border-right: 1px solid var(--border-glow); box-shadow: 20px 0 60px rgba(0,0,0,.55);
+  transform: translateX(-104%); visibility: hidden;
+  transition: transform .28s ease, visibility .28s;
+}
+.nd-drawer.open { transform: translateX(0); visibility: visible; }
+.nd-head { display: flex; align-items: center; justify-content: space-between; padding: 16px 18px; border-bottom: 1px solid var(--border); }
+.nd-head-title { display: inline-flex; align-items: center; font-family: var(--font-tech); font-size: .82rem; letter-spacing: .14em; }
+.nd-close { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--border); background: transparent; color: #9fb3c8; font-size: 1.05rem; cursor: pointer; }
+.nd-close:hover { color: #fff; border-color: var(--border-hover); }
+.nd-tabs { display: flex; gap: 8px; padding: 12px 16px 6px; }
+.nd-sector { padding: 7px 18px; border-radius: 999px; border: 1px solid var(--border); background: transparent; color: #b9c9da;
+  font-family: var(--font-tech); font-size: .7rem; font-weight: 800; letter-spacing: .1em; cursor: pointer; }
+.nd-sector.on.nd-ai { background: linear-gradient(135deg, #00d4ff, #4ea8ff); color: #04101f; border-color: transparent; }
+.nd-sector.on.nd-cyber { background: linear-gradient(135deg, #7b2fff, #b46bff); color: #fff; border-color: transparent; }
+.nd-sector.on.nd-tech { background: linear-gradient(135deg, #ffb020, #ffd700); color: #1a1200; border-color: transparent; }
+.nd-list { flex: 1 1 auto; overflow-y: auto; padding: 4px 16px 12px; overscroll-behavior: contain; }
+.nd-item { display: block; padding: 13px 6px; border-bottom: 1px solid var(--border); text-decoration: none; color: #e1eefa; }
+.nd-item:hover .nd-title { color: var(--primary); }
+.nd-title { display: block; font-size: .94rem; line-height: 1.55; font-weight: 600; }
+.nd-src { display: block; margin-top: 3px; font-size: .72rem; color: var(--text-muted); }
+.nd-all { flex: 0 0 auto; padding: 15px 18px; border-top: 1px solid var(--border); color: var(--primary); font-weight: 700; font-size: .9rem; text-decoration: none; }
+.nd-all:hover { background: var(--bg-glass); }
+@media (max-width: 768px) {
+  .nd-tab { width: 30px; padding: 10px 0 9px; gap: 8px; top: 52%; }
+  .nd-tab:hover, .nd-tab:focus-visible { width: 30px; }
+  .nd-tab-label { font-size: .58rem; }
+}
+/* light mode */
+body.light-mode .nd-drawer { background: #ffffff; color: #111827; border-right-color: #d1d5db; box-shadow: 20px 0 50px rgba(15,23,42,.18); }
+body.light-mode .nd-dim { background: rgba(15,23,42,.35); }
+body.light-mode .nd-head-title { color: #111827; }
+body.light-mode .nd-close { color: #374151; border-color: #d1d5db; }
+body.light-mode .nd-close:hover { color: #111827; border-color: #9ca3af; }
+body.light-mode .nd-sector { color: #374151; border-color: #d1d5db; }
+body.light-mode .nd-item { color: #111827; border-bottom-color: #e5e7eb; }
+body.light-mode .nd-item:hover .nd-title { color: #0a7ea4; }
+body.light-mode .nd-src { color: #6b7280; }
+body.light-mode .nd-all { color: #0a7ea4; border-top-color: #e5e7eb; }
+body.light-mode .nd-all:hover { background: #f3f6fa; }
+body.light-mode .nd-head, body.light-mode .nd-tabs { border-color: #e5e7eb; }
+
+/* v11: three sectors in the band and the drawer */
+@media (max-width: 768px) {
+  .nd-tabs { gap: 6px; padding: 10px 14px 4px; }
+  .nd-sector { padding: 6px 13px; font-size: .64rem; letter-spacing: .06em; }
+}
+
+/* =====================================================================
+   v11: one soft tinted plate per headline, a different colour item to item,
+   so two stories in the same row never read as one continuous line.
+   Tints are alpha-only, so the text keeps its own colour and contrast in
+   both themes.
+   ===================================================================== */
+.ticker-item {
+  padding: 7px 16px;
+  margin: 0 7px;
+  border-radius: 11px;
+  border: 1px solid var(--ti-bd, rgba(255,255,255,0.10));
+  background: var(--ti-bg, rgba(255,255,255,0.04));
+  transition: border-color .2s ease, background .2s ease;
+}
+.ticker-item.ti-c0 { --ti-bg: rgba(0,212,255,0.13);  --ti-bd: rgba(0,212,255,0.38);  --ti-bgl: rgba(0,150,205,0.20); --ti-bdl: rgba(0,140,190,0.45); }
+.ticker-item.ti-c1 { --ti-bg: rgba(123,47,255,0.17); --ti-bd: rgba(160,110,255,0.42); --ti-bgl: rgba(110,60,220,0.15); --ti-bdl: rgba(110,60,220,0.40); }
+.ticker-item.ti-c2 { --ti-bg: rgba(255,215,0,0.14);  --ti-bd: rgba(255,215,0,0.38);  --ti-bgl: rgba(190,150,0,0.18);  --ti-bdl: rgba(176,138,0,0.42); }
+.ticker-item.ti-c3 { --ti-bg: rgba(34,211,166,0.15); --ti-bd: rgba(34,211,166,0.40); --ti-bgl: rgba(0,160,128,0.20);  --ti-bdl: rgba(0,150,120,0.45); }
+.ticker-item.ti-c4 { --ti-bg: rgba(255,92,138,0.15); --ti-bd: rgba(255,92,138,0.40); --ti-bgl: rgba(214,40,90,0.14);  --ti-bdl: rgba(214,40,90,0.38); }
+.ticker-item.ti-c5 { --ti-bg: rgba(255,138,61,0.15); --ti-bd: rgba(255,138,61,0.40); --ti-bgl: rgba(206,96,20,0.14);  --ti-bdl: rgba(206,96,20,0.38); }
+.ticker-item:hover { border-color: var(--ti-bd); }
+body.light-mode .ticker-item { background: var(--ti-bgl); border-color: var(--ti-bdl); color: #24303f; }
+body.light-mode .ticker-item .ti-src { color: #5b6b7d; }
+body.light-mode .ticker-item .ti-sep { color: #9aa8b8; }
+@media (max-width: 720px) {
+  .ticker-item { padding: 6px 12px; margin: 0 5px; border-radius: 9px; font-size: 12.5px; }
+}
+
+/* the source's own logo in the card's image panel: contained, never stretched,
+   and only used when the article has no image of its own */
+.nc-mark.nc-logo { width: auto; max-width: 62%; max-height: 62%; object-fit: contain; }
+.nc-box-pub { white-space: nowrap; }
+
+/* ---- the country flag ----
+   A block on the chip band, at the end of that row, in the empty space between
+   the chips and the card's edge: the flag at its own proportions beside the
+   country's name. Positioned against the chip row rather than laid out in it,
+   so it cannot push the chips, the headline or the summary, and cannot change
+   the card's height. Rounded corners, one hairline edge, no shadow, no gloss.
+   Two colour treatments for the name, one class each: --head uses the card's
+   own headline white, --accent the site's cyan. */
+.nc-boxes { position: relative; }
+.nc-flagblock {
+  position: absolute; top: 0; inset-inline-end: 0;
+  width: 232px; height: 104px; border-radius: 10px; overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.04);
+  display: flex; align-items: center; gap: 10px; padding: 7px 10px 7px 7px;
+  line-height: 1;
+}
+.nc-flagblock img {
+  display: block; height: 88px; width: auto; max-width: 132px;
+  object-fit: contain; border-radius: 4px; flex: 0 0 auto;
+}
+.nc-flagblock-name {
+  flex: 1 1 auto; min-width: 0;
+  font-size: 1rem; font-weight: 800; line-height: 1.2;
+  letter-spacing: 0.01em;
+  /* two whole words on two lines is fine; a word is never split, so a name that
+     is still too long for the column steps down a size instead */
+  overflow-wrap: normal; word-break: normal; hyphens: manual;
+}
+.nc-flagblock-name.is-md { font-size: 0.9rem; }
+.nc-flagblock-name.is-sm { font-size: 0.8rem; }
+.nc-flagblock--head .nc-flagblock-name { color: #ffffff; }
+.nc-flagblock--accent .nc-flagblock-name { color: #35d8f2; }
+/* Shipped default: the site's orange, the light end of the Top News button's
+   own gradient (#ff2d3f -> #ff7a3d), stepped to that lighter end because the
+   dark red end only reaches 4.8:1 on the card while #ff7a3d reaches 6.8:1. */
+.nc-flagblock--orange .nc-flagblock-name { color: #ff7a3d; }
+.nc-flagblock-code { justify-content: center; }
+.nc-flagblock-code .nc-flagblock-name { flex: 0 0 auto; letter-spacing: 0.1em; }
+/* On a phone the chip row takes the width, so the region beside it is gone and
+   the block drops under the chips at a smaller size. */
+@media (max-width: 768px) {
+  .nc-flagblock {
+    position: static; margin: 10px 0 0;
+    width: 168px; height: 72px; border-radius: 8px;
+    gap: 7px; padding: 5px 8px 5px 5px;
+  }
+  .nc-flagblock img { height: 60px; max-width: 92px; }
+  .nc-flagblock-name { font-size: 0.82rem; line-height: 1.2; }
+  .nc-flagblock-name.is-md { font-size: 0.76rem; }
+  .nc-flagblock-name.is-sm { font-size: 0.7rem; }
+}
+
+/* ---- the image panel when a story carries no picture ----
+   The collector stores no story image yet, so every card lands here. Instead
+   of a favicon floating in a circle, the panel is filled edge to edge by the
+   sector's own tile: its mark above the source's name, on a field tinted to
+   that sector, with the gold frame replaced by the sector colour. */
+.nc-media.is-empty {
+  border-color: rgba(0, 212, 255, 0.30);
+  box-shadow: inset 0 0 34px rgba(0, 212, 255, 0.10), 0 0 18px rgba(0, 212, 255, 0.12);
+}
+.nc-tile {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 10px; padding: 16px; text-align: center; direction: ltr;
+}
+.nc-tile-ai {
+  background:
+    radial-gradient(90% 90% at 26% 18%, rgba(0, 212, 255, 0.22), rgba(6, 16, 28, 0) 68%),
+    linear-gradient(150deg, #071e2c 0%, #04101c 100%);
+}
+.nc-tile-cyber {
+  background:
+    radial-gradient(90% 90% at 74% 18%, rgba(123, 47, 255, 0.26), rgba(6, 16, 28, 0) 68%),
+    linear-gradient(150deg, #0a1226 0%, #050a14 100%);
+}
+.nc-tile-tech {
+  background:
+    radial-gradient(90% 90% at 26% 82%, rgba(0, 224, 138, 0.22), rgba(6, 16, 28, 0) 68%),
+    linear-gradient(150deg, #061a16 0%, #04100f 100%);
+}
+.nc-tile-mark { width: 72px; height: 72px; display: block; opacity: 0.95; }
+.nc-tile-sector {
+  font-family: var(--font-tech); font-size: 0.66rem; letter-spacing: 0.22em;
+  text-transform: uppercase; color: #7f9ab2; margin-top: -4px;
+}
+.nc-tile-ai .nc-tile-sector { color: #6fd9f0; }
+.nc-tile-cyber .nc-tile-sector { color: #b49bff; }
+.nc-tile-tech .nc-tile-sector { color: #6fe0b4; }
+.nc-tile-ai .nc-tile-mark { color: #2fd4ef; filter: drop-shadow(0 0 12px rgba(47, 212, 239, 0.45)); }
+.nc-tile-cyber .nc-tile-mark { color: #9d7bff; filter: drop-shadow(0 0 12px rgba(123, 47, 255, 0.45)); }
+.nc-tile-tech .nc-tile-mark { color: #34e3a0; filter: drop-shadow(0 0 12px rgba(0, 224, 138, 0.42)); }
+.nc-tile-src {
+  max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: 0.7rem; font-weight: 600; letter-spacing: 0.02em; color: #8fa7bb;
+}
+@media (max-width: 768px) {
+  .nc-tile { gap: 7px; padding: 12px; }
+  .nc-tile-mark { width: 56px; height: 56px; }
+  .nc-tile-sector { font-size: 0.6rem; letter-spacing: 0.18em; }
+  .nc-tile-src { font-size: 0.66rem; }
+}
+
+/* =====================================================================
+   light theme: the story card kept its dark palette, which left the
+   headline white on a white card and the importance line barely there.
+   These overrides are scoped to the story card and use the colours the
+   rest of the site already uses in light mode: #111827 for text, #6b7280
+   for the quiet lines, #0a7ea4 for the accent the light drawer uses, and
+   #b3121f for the red. The gold has no light-mode value elsewhere on the
+   site, so it is the same gold darkened to #8a6a00 to stay readable.
+   Dark mode is untouched.
+   ===================================================================== */
+
+/* the card, one step down from the news page's */
+.nc.nc--sm { padding: 14px 16px 10px; border-radius: 14px; margin-bottom: 14px; }
+.nc.nc--sm .nc-body { grid-template-columns: 240px 1fr; gap: 16px; }
+.nc.nc--sm[dir="rtl"] .nc-body { grid-template-columns: 1fr 240px; }
+.nc.nc--sm .nc-media { height: 152px; }
+.nc.nc--sm .nc-title { font-size: 1.08rem; line-height: 1.6; margin-bottom: 8px; }
+.nc.nc--sm .nc-title-ar { font-size: 0.88rem; line-height: 1.75; }
+.nc.nc--sm .nc-cta { min-height: 34px; padding: 0 14px; font-size: 0.78rem; }
+@media (max-width: 768px) {
+  .nc.nc--sm { padding: 12px 12px 8px; }
+  .nc.nc--sm .nc-body, .nc.nc--sm[dir="rtl"] .nc-body { grid-template-columns: 1fr; gap: 10px; }
+  .nc.nc--sm .nc-media, .nc.nc--sm[dir="rtl"] .nc-media { height: 156px; }
+  .nc.nc--sm .nc-title { font-size: 0.98rem; line-height: 1.7; }
+  .nc.nc--sm .nc-title-ar { font-size: 0.86rem; }
+}
+/* the headline is a link inside the card, so it must not look like a stray
+   blue link: it keeps the card's own headline colour */
+.nc-title-link { display: block; color: inherit; text-decoration: none; }
+.nc-title-link:hover { color: #ffd166; }
+/* "Discuss" takes the corner the news card gives to its read button */
+.nc-cta--discuss {
+  border: 0; cursor: pointer; font-family: inherit; font-weight: 800;
+  background: linear-gradient(135deg, #ff2d3f, #ff5a3d); color: #fff;
+  box-shadow: 0 4px 14px rgba(255, 45, 63, 0.32);
+  -webkit-tap-highlight-color: transparent;
+}
+.nc-cta--discuss:hover { box-shadow: 0 6px 18px rgba(255, 45, 63, 0.45); }
+.nc-cta--discuss:active { transform: translateY(1px); }
+
+/* on the community card the country block sits in the flow at the foot of the
+   card, under the chips, the way the phone layout of the news card carries it:
+   absolutely placed it would land on top of the date chip and the brand line at
+   this card's size */
+@media (min-width: 769px) {
+  .nc.nc--sm .nc-flagblock {
+    position: static;
+    width: auto; min-width: 0; height: auto;
+    margin: 0; padding: 6px 10px 6px 6px;
+    border-radius: 8px;
+    gap: 8px;
+  }
+  .nc.nc--sm .nc-flagblock img { height: 40px; max-width: 64px; }
+  .nc.nc--sm .nc-flagblock-name { font-size: 0.86rem; }
+  .nc.nc--sm .nc-flagblock-name.is-md { font-size: 0.8rem; }
+  .nc.nc--sm .nc-flagblock-name.is-sm { font-size: 0.74rem; }
+}
+
+
+/* =====================================================================
+   The owner's control page (Dec 2026): the news sorted by how much it is
+   being discussed, one switch per story to put it in the community.
+   ===================================================================== */
+.fc-list { display: flex; flex-direction: column; gap: 8px; }
+.fc-count { font-size: .78rem; color: #9fb3c8; }
+.fc-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 209, 102, 0.22);
+  border-radius: 12px;
+  background: linear-gradient(160deg, #0a1626 0%, #071120 70%);
+  transition: border-color .2s ease, background .2s ease;
+}
+.fc-row.is-on { border-color: rgba(34, 197, 94, 0.55); background: linear-gradient(160deg, #0a1c22 0%, #07141c 70%); }
+.fc-rank {
+  flex: 0 0 auto; width: 26px; height: 26px; border-radius: 8px;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-family: var(--font-tech); font-size: .72rem; font-weight: 800;
+  color: #ffd166; border: 1px solid rgba(255, 209, 102, 0.35);
+}
+.fc-main { min-width: 0; flex: 1 1 auto; }
+.fc-title {
+  display: block; color: #eaf6ff; font-weight: 700; font-size: .92rem; line-height: 1.5;
+  text-decoration: none; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+}
+.fc-title:hover { color: #ffd166; }
+.fc-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 5px; font-size: .7rem; color: #8fa6ba; }
+.fc-sec { color: #00d4ff; font-family: var(--font-tech); letter-spacing: .06em; }
+.fc-talk { color: #ff7a3d; font-weight: 800; }
+.fc-switch { flex: 0 0 auto; position: relative; display: inline-flex; align-items: center; cursor: pointer; }
+.fc-switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.fc-track {
+  display: block; width: 44px; height: 24px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.10);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  transition: background .2s ease, border-color .2s ease;
+}
+.fc-knob {
+  display: block; width: 18px; height: 18px; margin: 2px; border-radius: 50%;
+  background: #9fb3c8; transition: transform .2s ease, background .2s ease;
+}
+.fc-switch input:checked + .fc-track { background: rgba(34, 197, 94, 0.85); border-color: rgba(34, 197, 94, 0.9); }
+.fc-switch input:checked + .fc-track .fc-knob { transform: translateX(20px); background: #fff; }
+.fc-switch input:focus-visible + .fc-track { outline: 2px solid #00d4ff; outline-offset: 2px; }
+.fc-switch input:disabled + .fc-track { opacity: .55; }
+@media (max-width: 480px) {
+  .fc-row { gap: 9px; padding: 9px 10px; }
+  .fc-title { font-size: .86rem; }
+  .fc-rank { width: 22px; height: 22px; font-size: .66rem; }
+}
+
+/* =====================================================================
+   The owner's dashboard (Dec 2026): four numbers, the news with its switch,
+   the two message streams, what is featured, and the followers.
+   ===================================================================== */
+.ds-page { background: #06101c; }
+.ds-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (min-width: 900px) { .ds-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.ds-stat {
+  display: flex; flex-direction: column; gap: 2px;
+  padding: 14px 14px 12px; border-radius: 14px;
+  border: 1px solid rgba(255, 209, 102, 0.24);
+  background: linear-gradient(160deg, #0a1626 0%, #071120 70%);
+}
+.ds-stat-num { font-family: var(--font-tech); font-size: 1.6rem; font-weight: 800; color: #ffd166; line-height: 1.1; }
+.ds-stat-sub { font-size: .72rem; color: #8fa6ba; }
+.ds-stat-label { font-size: .78rem; color: #eaf6ff; font-weight: 700; margin-top: 4px; }
+.ds-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.ds-msgs { display: flex; flex-direction: column; gap: 8px; }
+.ds-thread {
+  display: flex; flex-direction: column; gap: 4px; width: 100%; text-align: start;
+  padding: 10px 12px; border-radius: 12px; cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  background: rgba(255, 255, 255, 0.03);
+  color: #cfe3f5; font-family: inherit; font-size: .82rem;
+}
+.ds-thread.is-new { border-color: rgba(0, 212, 255, 0.45); }
+.ds-thread.is-open { border-color: rgba(255, 209, 102, 0.6); }
+.ds-thread-top { display: flex; justify-content: space-between; gap: 10px; font-weight: 700; color: #eaf6ff; font-size: .84rem; }
+.ds-thread-prev { display: block; color: #8fa6ba; font-size: .78rem; line-height: 1.6;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.ds-page, body.ds-page.light-mode { background: #06101c; color: #eaf6ff; }
+body.ds-page.light-mode .cm-hero .cm-title { color: #eaf6ff; }
+body.ds-page.light-mode .cm-hero .cm-sub { color: #9fb3c8; }
+body.ds-page .ds-thread { color: #cfe3f5; }
+body.ds-page .cm-h2 { color: #ffd166; }
+.ds-thread.is-open { background: rgba(255, 209, 102, 0.06); }
+.ds-thread-head { font-weight: 800; color: #ffd166; margin-bottom: 8px; }
+.ds-thread-msgs { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+.ds-msg { padding: 9px 12px; border-radius: 12px; max-width: 92%; font-size: .84rem; line-height: 1.7; }
+.ds-msg.is-in { background: rgba(0, 212, 255, 0.08); border: 1px solid rgba(0, 212, 255, 0.25); align-self: flex-start; }
+.ds-msg.is-out { background: rgba(255, 209, 102, 0.10); border: 1px solid rgba(255, 209, 102, 0.35); align-self: flex-end; }
+.ds-msg-who { display: block; font-size: .68rem; color: #8fa6ba; margin-bottom: 3px; }
+.ds-reply { display: flex; flex-direction: column; gap: 8px; }
+.ds-reply textarea {
+  width: 100%; padding: 10px 12px; border-radius: 12px; resize: vertical;
+  border: 1px solid rgba(255, 255, 255, 0.14); background: rgba(255, 255, 255, 0.04);
+  color: #eaf6ff; font-family: inherit; font-size: .86rem;
+}
+.ds-reply .cm-btn { align-self: flex-start; }
+.ds-follow-count { font-weight: 800; color: #ffd166; margin-bottom: 8px; }
+.ds-follow { padding: 8px 10px; border-bottom: 1px solid rgba(255, 255, 255, 0.07); font-size: .82rem; color: #cfe3f5; }
+
+
+/* the dashboard's header follows the site's dark bar, not the visitor's light
+   reading theme: it is a work page */
+.ds-nav-fix .navbar,
+.ds-nav-fix .navbar.scrolled,
+body.ds-page .navbar,
+body.ds-page .navbar.scrolled {
+  background: rgba(6, 16, 28, 0.94) !important;
+  border-bottom: 1px solid rgba(255, 209, 102, 0.16) !important;
+  backdrop-filter: blur(10px);
+}
+body.ds-page .nav-logo .logo-text,
+body.ds-page .nav-links a { color: #eaf6ff; }
+body.ds-page .nav-links a:hover { color: #ffd166; }
+body.ds-page .nav-toggle span { background: #eaf6ff; }
+
+/* engagement: the two numbers and the metric switch on the dashboard */
+.ds-metric { display: inline-flex; gap: 6px; margin-bottom: 10px; }
+.ds-metric button {
+  min-height: 32px; padding: 0 12px; border-radius: 999px; cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, 0.16); background: rgba(255, 255, 255, 0.04);
+  color: #9fb3c8; font-family: inherit; font-size: .76rem; font-weight: 700;
+}
+.ds-metric button.is-on { border-color: rgba(255, 209, 102, 0.7); color: #ffd166; background: rgba(255, 209, 102, 0.10); }
+.fc-nums { display: flex; gap: 10px; margin-top: 5px; font-size: .7rem; }
+.fc-num { color: #9fb3c8; }
+.fc-num b { color: #ffd166; font-family: var(--font-tech); font-size: .78rem; }
+.fc-promote {
+  flex: 0 0 auto; min-height: 30px; padding: 0 10px; border-radius: 9px; cursor: pointer;
+  border: 1px solid rgba(34, 197, 94, 0.55); background: rgba(34, 197, 94, 0.12);
+  color: #86efac; font-family: inherit; font-size: .72rem; font-weight: 800;
+}
+.fc-promote:disabled { opacity: .5; cursor: default; }
+
+/* ---- the dashboard's news rows ----
+   Desktop keeps the row it had: rank, the story, then the numbers and the
+   actions at the end. On a phone the story takes the full width on its own
+   line and everything else drops under it, so no title is cut and no label
+   wraps one letter per line. */
+.fc-bottom { display: flex; align-items: center; gap: 10px; flex: 0 0 auto; }
+@media (min-width: 561px) {
+  .ds-page .fc-row { align-items: center; }
+  .ds-page .fc-main { flex: 1 1 auto; }
+}
+@media (max-width: 560px) {
+  .ds-page .fc-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 11px 12px;
+  }
+  .ds-page .fc-rank { flex: 0 0 auto; margin-top: 2px; }
+  .ds-page .fc-main { flex: 1 1 calc(100% - 34px); min-width: 0; }
+  .ds-page .fc-title {
+    font-size: .88rem; line-height: 1.55;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+    overflow: hidden; white-space: normal;
+  }
+  .ds-page .fc-meta { gap: 6px; font-size: .68rem; margin-top: 4px; }
+  .ds-page .fc-bottom {
+    flex: 1 1 100%;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 2px;
+    padding-inline-start: 30px;
+  }
+  .ds-page .fc-nums { gap: 8px; margin: 0; flex: 1 1 auto; white-space: nowrap; }
+  .ds-page .fc-num { font-size: .66rem; white-space: nowrap; }
+  .ds-page .fc-num b { font-size: .74rem; }
+  .ds-page .fc-promote { font-size: .68rem; padding: 0 9px; min-height: 30px; white-space: nowrap; }
+  .ds-page .fc-switch { flex: 0 0 auto; }
+}

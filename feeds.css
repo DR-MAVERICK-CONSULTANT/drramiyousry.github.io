@@ -551,15 +551,14 @@ html[dir="rtl"] .news-region { direction: rtl; }
   .live-stats { gap: 14px; font-size: 12px; }
 }
 
-/* the extra nav item needs a little room between 769px and 1200px */
+/* the link list lives in the menu below 1201px, so this range only needs the
+   container padding and the smaller logo word; the theme control used to be
+   hidden here to make room, and the links used to shrink, both of which the
+   one-row policy in style.css now makes unnecessary */
 @media (max-width: 1200px) and (min-width: 769px) {
-  .nav-links { gap: 2px; }
-  .nav-links a { padding: 6px 9px; font-size: 0.82rem; }
   .nav-container { padding: 0 16px; }
 }
 @media (max-width: 920px) and (min-width: 769px) {
-  #theme-selector { display: none; }
-  .nav-links a { padding: 6px 7px; font-size: 0.78rem; }
   .nav-logo .logo-text { font-size: 1rem; }
 }
 

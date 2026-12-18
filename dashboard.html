@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>لوحة المالك — د. رامي يسري</title>
+  <meta name="robots" content="noindex, nofollow"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+  <link rel="stylesheet" href="community.css"/>
+  <link rel="stylesheet" href="dock.css"/>
+  <link rel="stylesheet" href="mascot.css"/>
+</head>
+<body class="ltr-mode cm-page ds-page">
+  <div id="particles-container"></div>
+
+  <nav class="navbar scrolled" id="navbar">
+    <div class="nav-container">
+      <a href="home.html" class="nav-logo" aria-label="Dr. Ramy Yousry — home"><img class="logo-icon" src="images/ry-shield.png" alt="" aria-hidden="true" width="26" height="26" decoding="async"/><span class="logo-text">Dr. Ramy Yousry</span></a>
+      <ul class="nav-links" id="nav-links">
+        <li><a href="news.html">أخبار</a></li>
+        <li><a href="community.html">الكوميونيتي</a></li>
+        <li><a href="account.html">حسابي</a></li>
+        <li><a href="inbox.html">صندوق الرسايل</a></li>
+      </ul>
+      <div class="nav-actions">
+        <button class="nav-toggle" id="nav-toggle"><span></span><span></span><span></span></button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="subpage-content cm-wrap">
+    <header class="cm-hero">
+      <span class="cm-tag">للمالك فقط</span>
+      <h1 class="cm-title">لوحة المالك</h1>
+      <p class="cm-sub">كل حاجة في مكان واحد: الأرقام، الأخبار وسويتش الكوميونيتي، الرسايل، اللي في الكوميونيتي دلوقتي، والمشتركين.</p>
+    </header>
+
+    <div class="cm-state" id="ds-state" hidden></div>
+
+    <section class="cm-panel" id="ds-locked" hidden>
+      <p class="cm-note">الصفحة دي للمالك بس. سجّل الدخول بحساب المالك وارجع تاني.</p>
+      <div class="cm-row"><a class="cm-btn" href="login.html">دخول</a></div>
+    </section>
+
+    <div id="ds-body" hidden>
+      <section class="cm-panel">
+        <h2 class="cm-h2">نظرة سريعة</h2>
+        <div class="ds-stats">
+          <div class="ds-stat"><span class="ds-stat-num" id="ds-stat-msgs">0</span><span class="ds-stat-sub" id="ds-stat-msgs-sub">—</span><span class="ds-stat-label">رسايل</span></div>
+          <div class="ds-stat"><span class="ds-stat-num" id="ds-stat-notifs">0</span><span class="ds-stat-sub" id="ds-stat-notifs-sub">—</span><span class="ds-stat-label">إشعارات</span></div>
+          <div class="ds-stat"><span class="ds-stat-num" id="ds-stat-news">0</span><span class="ds-stat-sub" id="ds-stat-news-sub">—</span><span class="ds-stat-label">أخبار النهارده</span></div>
+          <div class="ds-stat"><span class="ds-stat-num" id="ds-stat-community">0</span><span class="ds-stat-sub" id="ds-stat-community-sub">—</span><span class="ds-stat-label">في الكوميونيتي</span></div>
+        </div>
+      </section>
+
+      <section class="cm-panel">
+        <div class="cm-panel-head">
+          <h2 class="cm-h2">الأخبار</h2>
+          <span class="fc-count" id="ds-news-count"></span>
+        </div>
+        <p class="cm-note">مرتبة بعدد النقاشات. السويتش بيحط الخبر في الكوميونيتي أو بيشيله. مفيش خبر بيدخل لوحده.</p>
+        <div class="ds-metric" id="ds-metric"></div>
+        <div class="fc-list" id="ds-news"></div>
+      </section>
+
+      <section class="cm-panel">
+        <h2 class="cm-h2">الرسايل</h2>
+        <div class="cm-tabs ds-tabs" id="ds-tabs"></div>
+        <div class="ds-msgs" id="ds-msgs"></div>
+        <div class="ds-thread" id="ds-thread" hidden></div>
+      </section>
+
+      <section class="cm-panel">
+        <h2 class="cm-h2">اللي في الكوميونيتي دلوقتي</h2>
+        <div class="fc-list" id="ds-community"></div>
+      </section>
+
+      <section class="cm-panel">
+        <h2 class="cm-h2">المشتركين</h2>
+        <div id="ds-followers"></div>
+      </section>
+    </div>
+  </main>
+
+  <script src="i18n.js"></script>
+  <script src="script.js"></script>
+  <script src="site-data.js"></script>
+  <script src="dashboard.js" defer></script>
+  <script src="dock.js" defer></script>
+  <script src="mascot.js" defer></script>
+</body>
+</html>

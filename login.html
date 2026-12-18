@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Sign in — Dr. Ramy Yousry</title>
+  <meta name="robots" content="noindex"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+  <link rel="stylesheet" href="dock.css"/>
+  <link rel="stylesheet" href="mascot.css"/>
+  <link rel="stylesheet" href="images/flags.css"/>
+  <link rel="stylesheet" href="community.css"/>
+</head>
+<body class="ltr-mode cm-page" data-title-en="Sign in — Dr. Ramy Yousry" data-title-ar="الدخول — د. رامي يسري" data-title-fr="Connexion — Dr. Ramy Yousry">
+  <div id="particles-container"></div>
+
+  <div class="top-bar" id="top-bar">
+    <div class="top-bar-inner">
+      <div class="top-bar-left">
+        <span class="top-bar-icon">&#127758;</span>
+        <span class="top-time-label" id="tb-your-time" data-en="Your Time" data-ar="توقيتك" data-fr="Votre heure">Your Time</span>
+        <span class="top-clock" id="top-clock">--:--:--</span>
+      </div>
+      <div class="top-bar-center"><span class="top-bar-icon pulse-green">&#9679;</span><span id="tb-available" data-en="Community" data-ar="الكوميونيتي" data-fr="Communauté">Community</span></div>
+      <div class="top-bar-right">
+        <span class="top-bar-icon" aria-hidden="true">&#9201;</span>
+        <span class="top-session-label" id="tb-session" data-en="Session" data-ar="الجلسة" data-fr="Session">Session</span>
+        <span class="top-session" id="session-timer">00:00:00</span>
+      </div>
+    </div>
+  </div>
+
+  <nav class="navbar scrolled" id="navbar">
+    <div class="nav-container">
+      <a href="home.html" class="nav-logo" aria-label="Dr. Ramy Yousry — home"><img class="logo-icon" src="images/ry-shield.png" alt="" aria-hidden="true" width="26" height="26" decoding="async"/><span class="logo-text">Dr. Ramy Yousry</span></a>
+      <ul class="nav-links" id="nav-links">
+        <li><a href="home.html#about" data-en="About" data-ar="نبذة" data-fr="À propos">About</a></li>
+        <li><a href="news.html" data-en="News" data-ar="أخبار" data-fr="Actualités">News</a></li>
+        <li><a href="community.html" class="nav-highlight" data-en="Community" data-ar="الكوميونيتي" data-fr="Communauté">Community</a></li>
+        <li><a href="inbox.html" data-en="Inbox" data-ar="صندوق الرسايل" data-fr="Boîte">Inbox</a></li>
+      </ul>
+      <div class="nav-actions">
+        <div class="lang-switcher" id="lang-switcher">
+          <button class="lang-btn" data-lang="en">EN</button>
+          <button class="lang-btn" data-lang="ar">AR</button>
+          <button class="lang-btn" data-lang="fr">FR</button>
+        </div>
+        <span class="theme-wrap"><svg class="theme-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><g class="ti-moon"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></g><g class="ti-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2.5 12H5M19 12h2.5M4.2 19.8 6 18M18 6l1.8-1.8"/></g></svg><select id="theme-selector" class="theme-select" aria-label="Theme"><option value="auto" data-en="Auto" data-ar="تلقائي" data-fr="Auto">Auto</option><option value="dark" data-en="Dark" data-ar="داكن" data-fr="Sombre">Dark</option><option value="light" data-en="Light" data-ar="فاتح" data-fr="Clair">Light</option></select></span>
+        <button class="nav-toggle" id="nav-toggle"><span></span><span></span><span></span></button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="back-nav">
+    <button class="back-btn"><span data-en="← Go Back" data-ar="→ رجوع" data-fr="← Retour">← Go Back</span></button>
+    <a href="home.html" class="close-btn"><span data-en="✕ Close" data-ar="✕ إغلاق" data-fr="✕ Fermer">✕ Close</span></a>
+  </div>
+
+  <main class="subpage-content cm-wrap cm-narrow">
+    <header class="cm-hero">
+      <span class="cm-tag" data-en="Sign in" data-ar="الدخول" data-fr="Connexion">Sign in</span>
+      <h1 class="cm-title" data-en="Email and a code" data-ar="إيميل وكود" data-fr="E-mail et code">Email and a code</h1>
+      <p class="cm-sub" data-en="No password. We send a 6-digit code to your email; it works for 10 minutes and 5 tries." data-ar="من غير باسورد. بنبعت كود ٦ أرقام على إيميلك، صالح ١٠ دقايق و٥ محاولات." data-fr="Sans mot de passe. Un code à 6 chiffres arrive par e-mail ; valable 10 minutes et 5 essais.">No password.</p>
+    </header>
+    <div class="cm-state" id="cm-state" hidden></div>
+
+    <form class="cm-form" id="cm-step-email">
+      <label class="cm-label" for="cm-email" data-en="Email" data-ar="الإيميل" data-fr="E-mail">Email</label>
+      <input class="cm-input" id="cm-email" type="email" inputmode="email" autocomplete="email" dir="ltr" placeholder="name@example.com" required/>
+      <button class="cm-btn" type="submit" id="cm-send-code" data-en="Send me a code" data-ar="ابعتلي كود" data-fr="Envoyer un code">Send me a code</button>
+    </form>
+
+    <form class="cm-form" id="cm-step-code" hidden>
+      <p class="cm-note" id="cm-sent-to"></p>
+      <label class="cm-label" for="cm-code" data-en="The 6-digit code" data-ar="الكود (٦ أرقام)" data-fr="Le code à 6 chiffres">The 6-digit code</label>
+      <input class="cm-input cm-code" id="cm-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*" dir="ltr" required/>
+      <button class="cm-btn" type="submit" id="cm-verify" data-en="Sign in" data-ar="دخول" data-fr="Se connecter">Sign in</button>
+      <div class="cm-row">
+        <button class="cm-btn cm-btn-ghost" type="button" id="cm-again" data-en="Send a new code" data-ar="ابعت كود جديد" data-fr="Nouveau code">Send a new code</button>
+        <button class="cm-btn cm-btn-ghost" type="button" id="cm-change" data-en="Change email" data-ar="غيّر الإيميل" data-fr="Changer d'e-mail">Change email</button>
+      </div>
+    </form>
+  </main>
+
+  <p style="text-align:center;padding:18px 0 26px;font-size:.78rem"><a href="privacy.html" style="color:var(--text-muted);text-decoration:none" data-en="Privacy" data-ar="الخصوصية" data-fr="Confidentialité">Privacy</a></p>
+  <script src="i18n.js"></script>
+  <script src="script.js"></script>
+  <script src="site-data.js"></script>
+  <script src="community.js" defer></script>
+  <script src="dock.js" defer></script>
+  <script src="mascot.js" defer></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      if (typeof initSubPage === 'function') initSubPage();
+      var t = document.body.getAttribute('data-title-' + ((document.documentElement.lang || 'en').slice(0, 2)));
+      if (t) document.title = t;
+    });
+  </script>
+</body>
+</html>
