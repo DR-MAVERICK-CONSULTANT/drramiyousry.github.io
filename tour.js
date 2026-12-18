@@ -20,6 +20,8 @@
       en: 'This is the personal page.', ar: 'دي الصفحة الشخصية.', fr: 'Voici la page personnelle.' },
     { page: 'index.html', sel: '.entry-row.rss',
       en: 'The news platform lives here.', ar: 'منصة الأخبار هنا.', fr: 'La plateforme d\'actualités est ici.' },
+    { page: 'index.html', sel: '.entry-row.cm',
+      en: 'The community: rooms, discussion and the week\'s top news.', ar: 'الكوميونيتي: غرف ونقاش وأهم أخبار الأسبوع.', fr: 'La communauté : salles, discussion et à la une de la semaine.' },
     { page: 'index.html', sel: '.entry-theme',
       en: 'Day or night, your choice.', ar: 'نهار أو ليل، زي ما تحب.', fr: 'Jour ou nuit, à votre choix.' },
     /* personal page */
@@ -42,8 +44,6 @@
       en: 'Back to the top.', ar: 'ارجع لأول الصفحة.', fr: 'Retour en haut.' },
     { page: 'home.html', sel: '#contact-float', dwell: 2200,
       en: 'Contact him from here.', ar: 'تواصل معاه من هنا.', fr: 'Contactez-le ici.' },
-    { page: 'home.html', sel: '#news-float', dwell: 2200,
-      en: 'The latest news.', ar: 'آخر الأخبار.', fr: 'Les dernières actualités.' },
     /* the pages inside */
     { page: 'expertise.html', sel: '.subpage-title',
       en: 'Expertise in detail.', ar: 'الخبرة بالتفصيل.', fr: 'L\'expertise en détail.' },
@@ -74,7 +74,10 @@
       ready: function () { return !!document.querySelector('.ticker-item'); },
       en: 'The live strip, always moving.', ar: 'الشريط الحي، بيتحرك دايمًا.', fr: 'Le bandeau live, toujours en mouvement.' },
     { page: 'news.html', sel: '#ai-chat-btn', dwell: 3600, wait: 4000,
-      en: 'The assistant is here too.', ar: 'المساعد موجود هنا كمان.', fr: 'L\'assistant est là aussi.' }
+      en: 'The assistant is here too.', ar: 'المساعد موجود هنا كمان.', fr: 'L\'assistant est là aussi.' },
+    /* community */
+    { page: 'community.html', sel: '.cm-hero',
+      en: 'The community page: his rooms and your inbox.', ar: 'صفحة الكوميونيتي: غرفه وصندوقك.', fr: 'La page communauté : ses salles et votre boîte.' }
   ];
 
   var page = (location.pathname.split('/').pop() || 'index.html');

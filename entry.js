@@ -47,7 +47,7 @@
     return n;
   }
 
-  var state = { owner: false, signedIn: false, guest: false };
+  var state = { owner: false, signedIn: false, guest: false, name: '', named: false };
   try { state.guest = localStorage.getItem('drr_guest') === '1'; } catch (e) {}
 
   var wrap = el('span', 'entry-in');
@@ -113,7 +113,18 @@
 
   function paintLabel() {
     var key = state.owner ? 'owner' : (state.signedIn ? 'user' : (state.guest ? 'guest' : 'signin'));
-    put(label, key);
+    var nm = String(state.name || '').trim();
+    /* once someone is signed in, the top bar says who they are, and falls
+       back to the plain wording when the session carries no name */
+    state.named = !!(state.signedIn && nm);
+    if (state.named) {
+      /* the name is the label: it carries itself in all three languages, so a
+         later translation pass cannot turn it back into a word */
+      label.textContent = nm;
+      label.setAttribute('data-en', nm);
+      label.setAttribute('data-ar', nm);
+      label.setAttribute('data-fr', nm);
+    } else put(label, key);
     btn.setAttribute('data-state', state.owner ? 'owner' : (state.signedIn ? 'user' : (state.guest ? 'guest' : 'out')));
   }
 
@@ -128,11 +139,15 @@
 
   /* the page language changes: every string follows, without a reload */
   function retranslate() {
-    [label, head, closeBtn].forEach(function (n) {
+    [head, closeBtn].forEach(function (n) {
       var l = lang();
       var v = n.getAttribute('data-' + l);
       if (v) n.textContent = v;
     });
+    if (!state.named) {
+      var lv = label.getAttribute('data-' + lang());
+      if (lv) label.textContent = lv;
+    }
     panel.querySelectorAll('[data-en]').forEach(function (n) {
       var v = n.getAttribute('data-' + lang());
       if (v) n.textContent = v;
@@ -148,6 +163,15 @@
     document.body.appendChild(panel);
     buildPaths();
     paintLabel();
+    /* the bell rides beside this control on every page. It keeps its own file
+       so this one stays what it is: the way in. */
+    if (!document.querySelector('script[data-notify]')) {
+      var ns = document.createElement('script');
+      ns.src = 'notify.js';
+      ns.async = true;
+      ns.setAttribute('data-notify', '1');
+      document.head.appendChild(ns);
+    }
   }
 
   function who() {
@@ -157,6 +181,7 @@
         if (!d) return;
         state.signedIn = d.ok !== false;
         state.owner = d.is_owner === true;
+        state.name = (d.user && (d.user.name || d.user.display_name)) || d.name || '';
         paintLabel();
       })
       .catch(function () {});

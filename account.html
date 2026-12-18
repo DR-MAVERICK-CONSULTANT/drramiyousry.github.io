@@ -81,9 +81,29 @@
 
     <div class="cm-state" id="cm-session" hidden></div>
 
+    <!-- what happened since he was last here: the reason to open this page,
+         above the private message, which waits behind its button -->
+    <section class="cm-panel" id="hub-notify" hidden>
+      <div class="cm-panel-head">
+        <h2 class="cm-h2" data-en="Notifications" data-ar="الإشعارات" data-fr="Notifications">الإشعارات</h2>
+        <span class="cm-badge" id="hub-notify-count" hidden></span>
+      </div>
+      <div class="ntf-list ntf-list-in" id="hub-notify-list"></div>
+      <p class="cm-note" id="hub-notify-empty" data-en="Nothing new yet." data-ar="مفيش جديد لسه." data-fr="Rien de neuf pour l'instant." hidden>مفيش جديد لسه.</p>
+    </section>
+
+    <!-- his own activity comes first; the private form waits behind this -->
+    <div class="cm-row cm-msg-row">
+      <button class="cm-btn cm-btn-ghost cm-msg-open" id="hub-msg-open" type="button"
+              aria-expanded="false" aria-controls="hub-contact">
+        <span data-en="Message Dr. Yousry directly" data-ar="تواصل مع د. رامي مباشرة" data-fr="Écrire directement au Dr Yousry">تواصل مع د. رامي مباشرة</span>
+      </button>
+      <span class="cm-hint" data-en="Private, and only he reads it." data-ar="خاصة، وهو بس اللي بيقراها." data-fr="Privé, lui seul le lit.">خاصة</span>
+    </div>
+
     <!-- direct contact: the visitor writes to Dr. Yousry from here, no need to
          leave the page or hunt for the form on another one -->
-    <section class="cm-panel cm-contact" id="hub-contact">
+    <section class="cm-panel cm-contact" id="hub-contact" hidden>
       <div class="cm-panel-head">
         <h2 class="cm-h2" data-en="Write to Dr. Yousry" data-ar="اكتب لد. رامي" data-fr="Écrire au Dr Yousry">Write to Dr. Yousry</h2>
         <span class="cm-hint" data-en="Private" data-ar="خاصة" data-fr="Privé">Private</span>
@@ -115,6 +135,7 @@
         <p class="cm-state" id="hub-state" hidden></p>
       </form>
     </section>
+
 
     <div class="cm-hub-grid">
       <div class="cm-hub-main">
@@ -193,8 +214,37 @@
         .then(function (d) {
           var box = document.getElementById('ds-owner-link');
           if (box && d && d.is_owner === true) box.hidden = false;
+          /* the header says who this page belongs to, when the session has a
+             name; without one it keeps the plain wording */
+          var nm = d && d.user && (d.user.name || d.user.display_name);
+          if (nm && String(nm).trim()) {
+            var tag = document.querySelector('.cm-hero .cm-tag');
+            if (tag) {
+              ['data-en', 'data-ar', 'data-fr'].forEach(function (a) { tag.removeAttribute(a); });
+              tag.textContent = String(nm).trim();
+            }
+          }
         })
         .catch(function () {});
+    });
+  </script>
+  <script>
+    /* the private message sits behind its button: the page opens on his own
+       conversations, and the form is one press away, and one press to close */
+    document.addEventListener('DOMContentLoaded', function () {
+      var open = document.getElementById('hub-msg-open');
+      var panel = document.getElementById('hub-contact');
+      if (!open || !panel) return;
+      panel.hidden = true;
+      open.addEventListener('click', function () {
+        var show = panel.hidden;
+        panel.hidden = !show;
+        open.setAttribute('aria-expanded', show ? 'true' : 'false');
+        if (!show) return;
+        try { panel.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) { panel.scrollIntoView(); }
+        var first = panel.querySelector('input, textarea');
+        if (first) { try { first.focus({ preventScroll: true }); } catch (e2) {} }
+      });
     });
   </script>
 </body>

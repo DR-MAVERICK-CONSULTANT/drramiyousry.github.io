@@ -3131,3 +3131,159 @@ html.theme-light .ncc-like.is-on { border-color: rgba(200, 30, 50, 0.55); backgr
 
 /* the panel is closed until it is asked for: [hidden] must win over display */
 .entry-in-panel[hidden], .ncc-like[hidden] { display: none !important; }
+
+/* =====================================================================
+   The bell, the three reactions and a way in you can find (Dec 2026)
+   ===================================================================== */
+
+/* ---------- I. the bell in the top bar ---------- */
+.ntf { display: inline-flex; align-items: center; position: relative; }
+.ntf[hidden] { display: none !important; }
+.ntf-btn {
+  position: relative; display: inline-flex; align-items: center; justify-content: center;
+  width: 30px; height: 30px; padding: 0; border-radius: 999px; cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, 0.18); background: rgba(255, 255, 255, 0.05);
+  color: #cfe3f5; font-family: inherit;
+}
+.ntf-btn svg { width: 16px; height: 16px; display: block; }
+.ntf-btn:hover { border-color: rgba(0, 212, 255, 0.6); color: #9fe8ff; }
+.ntf-btn[aria-expanded="true"] { border-color: rgba(0, 212, 255, 0.75); background: rgba(0, 212, 255, 0.14); color: #9fe8ff; }
+.ntf-dot {
+  position: absolute; top: -2px; inset-inline-end: -2px; width: 9px; height: 9px; border-radius: 50%;
+  background: #ff2d3f;
+  box-shadow: 0 0 0 2px rgba(6, 16, 28, 0.92), 0 0 8px 2px rgba(255, 45, 63, 0.75);
+  animation: ntf-glow 2.6s ease-in-out infinite;
+}
+.ntf-dot[hidden] { display: none !important; }
+@keyframes ntf-glow {
+  0%, 100% { box-shadow: 0 0 0 2px rgba(6, 16, 28, 0.92), 0 0 6px 1px rgba(255, 45, 63, 0.55); }
+  50% { box-shadow: 0 0 0 2px rgba(6, 16, 28, 0.92), 0 0 15px 4px rgba(255, 45, 63, 0.95); }
+}
+.ntf-panel {
+  position: fixed; top: 78px; inset-inline-end: 18px; z-index: 1205;
+  width: min(340px, calc(100vw - 28px)); max-height: min(64vh, 470px);
+  display: flex; flex-direction: column; overflow: hidden;
+  border-radius: 16px; border: 1px solid rgba(0, 212, 255, 0.32);
+  background: rgba(6, 16, 28, 0.98); box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
+  color: #eaf6ff; font-size: 0.84rem;
+}
+.ntf-panel[hidden] { display: none !important; }
+.ntf-head {
+  display: flex; align-items: center; gap: 8px; padding: 12px 14px 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.ntf-head b { font-weight: 800; color: #ffd166; font-size: 0.86rem; }
+.ntf-total {
+  margin-inline-start: auto; font-size: 0.68rem; font-weight: 800; padding: 2px 8px;
+  border-radius: 999px; background: rgba(255, 45, 63, 0.18); color: #ff8f9a;
+  font-variant-numeric: tabular-nums;
+}
+.ntf-total[hidden] { display: none !important; }
+.ntf-list { overflow: auto; display: flex; flex-direction: column; -webkit-overflow-scrolling: touch; }
+.ntf-list[hidden] { display: none !important; }
+.ntf-item {
+  display: flex; gap: 10px; align-items: flex-start; padding: 10px 14px;
+  color: inherit; text-decoration: none; border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+.ntf-item:last-child { border-bottom: 0; }
+.ntf-item:hover { background: rgba(0, 212, 255, 0.08); }
+.ntf-ico {
+  width: 26px; height: 26px; flex: 0 0 auto; border-radius: 9px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: rgba(0, 212, 255, 0.12); color: #9fe8ff;
+}
+.ntf-ico svg { width: 14px; height: 14px; display: block; }
+.ntf-item[data-kind="reply"] .ntf-ico { background: rgba(167, 139, 250, 0.16); color: #c9b8ff; }
+.ntf-item[data-kind="follower"] .ntf-ico { background: rgba(0, 224, 184, 0.14); color: #7fe6c8; }
+.ntf-item[data-kind="message"] .ntf-ico { background: rgba(255, 209, 102, 0.14); color: #ffd166; }
+.ntf-txt { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.ntf-txt b {
+  font-weight: 700; font-size: 0.82rem; line-height: 1.35; color: #eaf6ff;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.ntf-txt small { font-size: 0.68rem; color: #8fa6bd; }
+.ntf-empty { padding: 18px 14px 20px; text-align: center; color: #8fa6bd; font-size: 0.8rem; }
+.ntf-empty[hidden] { display: none !important; }
+html.theme-light .ntf-btn { border-color: rgba(15, 28, 46, 0.16); background: rgba(15, 28, 46, 0.04); color: #33465c; }
+html.theme-light .ntf-btn:hover { border-color: rgba(0, 140, 190, 0.55); color: #0b6f92; }
+html.theme-light .ntf-btn[aria-expanded="true"] { border-color: rgba(0, 140, 190, 0.6); background: rgba(0, 140, 190, 0.10); color: #0b6f92; }
+html.theme-light .ntf-dot { box-shadow: 0 0 0 2px #fff, 0 0 8px 2px rgba(255, 45, 63, 0.7); }
+html.theme-light .ntf-panel {
+  background: #fff; border-color: rgba(15, 28, 46, 0.14); color: #16283c;
+  box-shadow: 0 18px 44px rgba(15, 28, 46, 0.18);
+}
+html.theme-light .ntf-head { border-bottom-color: rgba(15, 28, 46, 0.10); }
+html.theme-light .ntf-head b { color: #b3480f; }
+html.theme-light .ntf-item { border-bottom-color: rgba(15, 28, 46, 0.07); }
+html.theme-light .ntf-item:hover { background: rgba(0, 140, 190, 0.07); }
+html.theme-light .ntf-txt b { color: #0f1c2e; }
+html.theme-light .ntf-txt small { color: #5b6f85; }
+html.theme-light .ntf-empty { color: #5b6f85; }
+@media (max-width: 480px) {
+  .ntf-panel { top: 70px; inset-inline-end: 10px; width: calc(100vw - 20px); max-height: 70vh; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ntf-dot { animation: none; }
+}
+
+/* ---------- J. the three reactions on a story card ---------- */
+.ncc-rx { display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto; }
+.ncc-rx-b {
+  display: inline-flex; align-items: center; gap: 4px; min-height: 30px; padding: 0 8px;
+  border-radius: 9px; cursor: pointer; font-family: inherit; font-size: 0.7rem; font-weight: 800;
+  border: 1px solid rgba(255, 255, 255, 0.14); background: rgba(255, 255, 255, 0.04);
+  color: #9fb3c8; line-height: 1;
+}
+.ncc-rx-b svg { width: 15px; height: 15px; display: block; }
+.ncc-rx-b:hover { color: #dbe9f6; border-color: rgba(255, 255, 255, 0.30); }
+.ncc-rx-n { font-variant-numeric: tabular-nums; }
+.ncc-rx-n.is-zero { display: none; }
+.ncc-rx-b.is-on svg { stroke-width: 2.4; }
+.ncc-rx-b[data-type="heart"].is-on { border-color: rgba(255, 45, 63, 0.75); background: rgba(255, 45, 63, 0.16); color: #ff5a6a; }
+.ncc-rx-b[data-type="heart"].is-on svg { fill: currentColor; }
+.ncc-rx-b[data-type="happy"].is-on { border-color: rgba(0, 224, 184, 0.65); background: rgba(0, 224, 184, 0.13); color: #4ee0b8; }
+.ncc-rx-b[data-type="sad"].is-on { border-color: rgba(90, 160, 255, 0.65); background: rgba(90, 160, 255, 0.13); color: #7fb6ff; }
+html.theme-light .ncc-rx-b { border-color: rgba(15, 28, 46, 0.16); background: rgba(15, 28, 46, 0.03); color: #4a5d72; }
+html.theme-light .ncc-rx-b:hover { border-color: rgba(15, 28, 46, 0.34); color: #22374d; }
+html.theme-light .ncc-rx-b[data-type="heart"].is-on { border-color: rgba(200, 30, 50, 0.55); background: rgba(200, 30, 50, 0.10); color: #c81e32; }
+html.theme-light .ncc-rx-b[data-type="happy"].is-on { border-color: rgba(10, 150, 120, 0.5); background: rgba(10, 150, 120, 0.10); color: #0a8f70; }
+html.theme-light .ncc-rx-b[data-type="sad"].is-on { border-color: rgba(30, 100, 190, 0.5); background: rgba(30, 100, 190, 0.09); color: #1e64be; }
+@media (max-width: 480px) {
+  .ncc-rx { gap: 3px; }
+  .ncc-rx-b { min-height: 30px; padding: 0 6px; font-size: 0.66rem; }
+  .ncc-rx-b svg { width: 14px; height: 14px; }
+}
+
+/* ---------- K. a way in you can find ---------- */
+.entry-in-btn[data-state="out"] {
+  border-color: transparent;
+  background: linear-gradient(135deg, #7c5cff, #b06bff 55%, #ff5ea8);
+  color: #fff; font-weight: 800;
+  box-shadow: 0 0 0 0 rgba(124, 92, 255, 0.5), 0 6px 18px rgba(124, 92, 255, 0.26);
+  animation: entry-pulse 3.4s ease-in-out infinite;
+}
+.entry-in-btn[data-state="out"]:hover { filter: brightness(1.08); }
+@keyframes entry-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(124, 92, 255, 0.55), 0 6px 18px rgba(124, 92, 255, 0.24); }
+  50% { box-shadow: 0 0 0 7px rgba(124, 92, 255, 0), 0 8px 26px rgba(176, 107, 255, 0.55); }
+}
+html.theme-light .entry-in-btn[data-state="out"] { color: #fff; border-color: transparent; }
+@media (prefers-reduced-motion: reduce) {
+  .entry-in-btn[data-state="out"] { animation: none; }
+}
+
+/* [hidden] must win over any display rule these three carry */
+.ntf[hidden], .ntf-dot[hidden], .ntf-panel[hidden], .ntf-total[hidden],
+.ntf-list[hidden], .ntf-empty[hidden] { display: none !important; }
+
+/* the same list, inside the account page's own panel */
+.ntf-list-in { margin: 0 -4px; }
+.ntf-list-in .ntf-item { padding: 9px 8px; border-radius: 10px; }
+.ntf-list-in .ntf-item:last-child { border-bottom: 0; }
+.ntf-list-in .ntf-item:hover { background: rgba(0, 212, 255, 0.06); }
+html.theme-light .ntf-list-in .ntf-item:hover { background: rgba(0, 140, 190, 0.06); }
+
+/* the reactions and «ناقش» stay together at every width */
+.ncc-rx-wrap { display: inline-flex; align-items: center; gap: 8px; margin-inline-start: auto; flex: 0 0 auto; }
+.ncc-rx-wrap .ncc-discuss { margin-inline-start: 0; }
+.ncc-foot { column-gap: 8px; }
