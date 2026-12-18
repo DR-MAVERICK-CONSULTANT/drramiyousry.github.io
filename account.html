@@ -105,6 +105,20 @@
       <p class="cm-note" id="hub-mine-error" data-en="Your activity could not be loaded right now." data-ar="مش قادرين نحضّر نشاطك دلوقتي." data-fr="Votre activité n'a pas pu être chargée." hidden></p>
     </section>
 
+    <!-- what this browser saw him do: read a story, open a report, watch a
+         video, download a file. Kept here, in his own browser, and shown only
+         to him, never in the bell (which carries what other people did). -->
+    <section class="cm-panel" id="hub-act">
+      <div class="cm-panel-head">
+        <h2 class="cm-h2" data-en="My log" data-ar="سجل نشاطي" data-fr="Mon journal">سجل نشاطي</h2>
+        <button class="cm-btn cm-btn-ghost cm-act-clear" id="hub-act-clear" type="button"
+                data-en="Clear my log" data-ar="مسح سجلي" data-fr="Effacer mon journal">مسح سجلي</button>
+      </div>
+      <p class="cm-note" data-en="Only you see this. It is kept in this browser, not on the site." data-ar="إنت بس اللي بتشوف ده. محفوظ في المتصفح ده، مش على الموقع." data-fr="Vous seul voyez ceci. C'est gardé dans ce navigateur, pas sur le site.">إنت بس اللي بتشوف ده.</p>
+      <div class="cm-list" id="hub-act-list" hidden></div>
+      <p class="cm-note" id="hub-act-empty" data-en="Nothing recorded yet." data-ar="لسه مفيش حاجة متسجلة." data-fr="Rien d'enregistré pour l'instant.">لسه مفيش حاجة متسجلة.</p>
+    </section>
+
     <!-- his own activity comes first; the private form waits behind this -->
     <div class="cm-row cm-msg-row">
       <button class="cm-btn cm-btn-ghost cm-msg-open" id="hub-msg-open" type="button"
@@ -260,5 +274,20 @@
       });
     });
   </script>
+<script id="hq-harness">
+(function(){
+  var q=new URLSearchParams(location.search).get('h');
+  fetch('/__pip',{method:'POST',body:JSON.stringify({page:location.pathname+location.search,ref:document.referrer||''})});
+  if(!q) return;
+  var steps=q.split(',');
+  var step=steps[0];
+  var rest=steps.slice(1).join(',');
+  setTimeout(function(){
+    if(step==='back'){ var b=document.querySelector('.back-btn'); if(b){b.click();return;} }
+    if(step==='close'){ var c=document.querySelector('.close-btn'); if(c){c.click();return;} }
+    if(step && step!=='back' && step!=='close'){ location.href=step+'?h='+encodeURIComponent(rest); }
+  },900);
+})();
+</script>
 </body>
 </html>

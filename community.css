@@ -375,6 +375,34 @@ html[dir="rtl"] .cm-room-go { /* text comes from data-ar, already with the right
 .my-row[data-mine="sad"] .my-ico { background: rgba(90,160,255,.13); color: #7fb6ff; }
 body.light-mode .my-row, html.theme-light .my-row { background: rgba(10,30,45,.03); }
 
+/* «سجل نشاطي» — what this browser saw him do, on his own page only */
+.cm-act-clear { font-size: .74rem; padding: 5px 10px; min-height: 0; }
+.cm-act-clear[hidden] { display: none !important; }
+.act-row {
+  display: flex; gap: 10px; align-items: flex-start;
+  padding: 9px 11px; border: 1px solid var(--border); border-radius: 11px;
+  background: var(--panel-solid-2, rgba(255,255,255,.02));
+  text-decoration: none; min-width: 0;
+}
+.act-row:hover { border-color: rgba(0,212,255,.35); }
+.act-ico {
+  width: 24px; height: 24px; flex: 0 0 auto; border-radius: 8px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: rgba(255,255,255,.05); color: var(--text-secondary);
+}
+.act-ico svg { width: 13px; height: 13px; display: block; }
+.act-txt { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.act-txt b {
+  font-size: .8rem; font-weight: 600; color: var(--text-primary); line-height: 1.35;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.act-txt small { font-size: .68rem; color: var(--text-muted); }
+.act-row[data-kind="pdf"] .act-ico { background: rgba(255,45,63,.13); color: #ff8f9a; }
+.act-row[data-kind="video"] .act-ico { background: rgba(167,139,250,.15); color: #c9b8ff; }
+.act-row[data-kind="download"] .act-ico { background: rgba(0,224,184,.13); color: #7fe6c8; }
+body.light-mode .act-row, html.theme-light .act-row { background: rgba(10,30,45,.03); }
+body.light-mode .act-ico, html.theme-light .act-ico { background: rgba(15,28,46,.05); color: #4a5d72; }
+
 /* =====================================================================
    The news card template on the community page (Dec 2026)
    The block above is the news page's own card, copied verbatim so the two

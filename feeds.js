@@ -700,9 +700,13 @@ var COUNTRY_NAMES = {
         list.appendChild(st);
         return;
       }
-      st.textContent = API
-        ? t3('No items in this filter yet.', 'لا توجد أخبار في هذا التصنيف حتى الآن.', 'Aucun article dans ce filtre pour le moment.')
-        : t3('The feed is not connected yet.', 'لم يُربط مصدر الأخبار بعد.', "Le flux d'actualités n'est pas encore connecté.");
+      /* the Reports tab carries its own block above the list: an empty list
+         there must never say "no items" while the reports sit right above it */
+      st.textContent = newsState.filter === 'pdf'
+        ? t3('The reports are above.', 'التقارير فوق.', 'Les rapports sont ci-dessus.')
+        : (API
+          ? t3('No items in this filter yet.', 'لا توجد أخبار في هذا التصنيف حتى الآن.', 'Aucun article dans ce filtre pour le moment.')
+          : t3('The feed is not connected yet.', 'لم يُربط مصدر الأخبار بعد.', "Le flux d'actualités n'est pas encore connecté."));
       list.appendChild(st);
       return;
     }
@@ -1129,7 +1133,10 @@ var COUNTRY_NAMES = {
       chip.addEventListener('click', function () {
         document.querySelectorAll('.news-chip').forEach(function (c) { c.classList.remove('active'); });
         chip.classList.add('active');
-        loadNews(chip.getAttribute('data-filter') || 'all');
+        var f = chip.getAttribute('data-filter') || 'all';
+        var rp = document.getElementById('news-reports');
+        if (rp) rp.hidden = f !== 'pdf';
+        loadNews(f);
       });
     });
 
@@ -1174,8 +1181,37 @@ var COUNTRY_NAMES = {
       if (dateEl && s.latest.date) dateEl.textContent = fmtDate(s.latest.date);
       var pdf = document.getElementById('ns-pdf');
       if (pdf && s.latest.pdf) { pdf.href = safeUrl(s.latest.pdf); pdf.hidden = false; }
+      /* the reports tab: the daily one is the same file the brief links to;
+         weekly and monthly exist only when the pipeline publishes them, and
+         until then the button says so instead of pretending */
+      var daily = document.getElementById('nr-daily');
+      if (daily && s.latest.pdf) {
+        daily.href = safeUrl(s.latest.pdf);
+        daily.hidden = false;
+        var dd = document.getElementById('nr-daily-date');
+        if (dd && s.latest.date) dd.textContent = fmtDate(s.latest.date);
+      }
+      wireReport('nr-weekly', s.latest.weekly_pdf, s.latest.weekly_date);
+      wireReport('nr-monthly', s.latest.monthly_pdf, s.latest.monthly_date);
       box.hidden = false;
     }).catch(function () {});
+  }
+
+  /* a report button that only becomes a link when the pipeline has published
+     that period; otherwise it stays the quiet "coming soon" it is in the markup */
+  function wireReport(id, url, date) {
+    var b = document.getElementById(id);
+    if (!b || !url) return;
+    var a = document.createElement('a');
+    a.className = 'nr-btn';
+    a.id = id;
+    a.href = safeUrl(url);
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.innerHTML = b.innerHTML;
+    var d = a.querySelector('.nr-soon');
+    if (d) { d.className = 'nr-d'; d.textContent = date ? fmtDate(date) : ''; }
+    b.parentNode.replaceChild(a, b);
   }
 
   /* ---------------- gallery ---------------- */

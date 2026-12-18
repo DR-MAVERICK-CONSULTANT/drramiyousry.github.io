@@ -39,6 +39,12 @@
     empty: { en: 'Nothing new', ar: 'مفيش جديد', fr: 'Rien de neuf' },
     now: { en: 'now', ar: 'دلوقتي', fr: "à l'instant" },
     mineComments: { en: 'comment', ar: 'تعليق', fr: 'commentaire' },
+    act: {
+      story: { en: 'Read a story', ar: 'قرأت خبر', fr: 'Article lu' },
+      pdf: { en: 'Opened a report', ar: 'فتحت تقرير', fr: 'Rapport ouvert' },
+      video: { en: 'Watched a video', ar: 'شاهدت فيديو', fr: 'Vidéo regardée' },
+      download: { en: 'Downloaded a file', ar: 'نزّلت ملف', fr: 'Fichier téléchargé' }
+    },
     rx: {
       heart: { en: 'Your like', ar: 'إعجابك', fr: "Votre j'aime" },
       happy: { en: 'Your happy face', ar: 'مبسوط', fr: 'Content' },
@@ -239,6 +245,87 @@
     return rows;
   }
 
+  /* ---------- the visitor's own log ----------
+     What this browser saw: a story read, a report opened, a video watched, a
+     file downloaded. It lives in localStorage under `drr_act`, newest first,
+     capped at 60 entries, and it is shown on the account page only. Activity
+     never goes to the bell: the bell carries what other people did. */
+  var ACT = 'drr_act';
+
+  function actRead() {
+    try {
+      var a = JSON.parse(localStorage.getItem(ACT) || '[]');
+      return Array.isArray(a) ? a : [];
+    } catch (e) { return []; }
+  }
+  function actWrite(a) {
+    try { localStorage.setItem(ACT, JSON.stringify(a.slice(0, 60))); } catch (e) {}
+  }
+  function actAdd(kind, title, url) {
+    if (!kind) return;
+    var a = actRead();
+    var now = Date.now();
+    if (a[0] && a[0].kind === kind && a[0].url === url && (now - a[0].at) < 60000) return;
+    a.unshift({ kind: kind, title: String(title || '').slice(0, 180), url: String(url || '').slice(0, 400), at: now });
+    actWrite(a);
+    paintAct();
+  }
+  function actKind(a) {
+    var href = a.getAttribute('href') || '';
+    if (!href || href.charAt(0) === '#' || /^javascript:/i.test(href)) return '';
+    if (/\.pdf($|\?)/i.test(href) || /\/pdf\b/i.test(href)) return 'pdf';
+    if (/(youtube\.com|youtu\.be|vimeo\.com|\.mp4($|\?))/i.test(href)) return 'video';
+    if (a.hasAttribute('download') || /\.(zip|docx?|xlsx?|pptx?|csv|rar)($|\?)/i.test(href)) return 'download';
+    if (/discuss\.html/i.test(href)) return 'story';
+    if (a.closest('.ncc') || a.classList.contains('ncc-hit')) return 'story';
+    return '';
+  }
+  function actTitle(a) {
+    var n = a.querySelector('.ncc-title') || a.querySelector('b') || a.querySelector('.nr-k');
+    var t = (n && n.textContent) || a.getAttribute('aria-label') || a.getAttribute('title') || a.textContent || '';
+    return String(t).replace(/\s+/g, ' ').trim().slice(0, 180);
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+    if (!a) return;
+    var k = actKind(a);
+    if (k) actAdd(k, actTitle(a), a.href || a.getAttribute('href'));
+  }, true);
+
+  function actRow(it) {
+    var a = el('a', 'act-row');
+    var href = safeUrl(it.url);
+    a.href = href || '#';
+    if (!href) a.addEventListener('click', function (e) { e.preventDefault(); });
+    var ico = el('span', 'act-ico');
+    ico.appendChild(svg(ICONS[it.kind] || ICONS.comment));
+    a.appendChild(ico);
+    var txt = el('span', 'act-txt');
+    var b = el('b');
+    b.textContent = String(it.title || '').trim() || t(S.act[it.kind] || S.act.story);
+    var small = el('small');
+    var at = when(it.at);
+    small.textContent = t(S.act[it.kind] || S.act.story) + (at ? ' · ' + at : '');
+    a.setAttribute('data-kind', it.kind);
+    txt.appendChild(b);
+    txt.appendChild(small);
+    a.appendChild(txt);
+    return a;
+  }
+
+  function paintAct() {
+    var box = document.getElementById('hub-act-list');
+    if (!box) return;
+    var a = actRead();
+    box.textContent = '';
+    a.forEach(function (it) { if (it && it.kind) box.appendChild(actRow(it)); });
+    box.hidden = box.children.length === 0;
+    var empty = document.getElementById('hub-act-empty');
+    if (empty) empty.hidden = box.children.length > 0;
+    var btn = document.getElementById('hub-act-clear');
+    if (btn) btn.hidden = box.children.length === 0;
+  }
+
   /* ---------- the bell ---------- */
   var wrap = el('span', 'ntf');
   var btn = el('button', 'ntf-btn');
@@ -381,6 +468,12 @@
     paintDot();
     who();
     loadMine();
+    paintAct();
+    var clear = document.getElementById('hub-act-clear');
+    if (clear && clear.getAttribute('data-act') !== '1') {
+      clear.setAttribute('data-act', '1');
+      clear.addEventListener('click', function () { actWrite([]); paintAct(); });
+    }
   }
 
   /* the session decides whether the bell is shown at all; the site already

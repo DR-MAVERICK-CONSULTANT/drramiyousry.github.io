@@ -203,6 +203,34 @@
       <button class="news-chip" data-filter="pdf" data-fr="Rapports" data-en="Reports" data-ar="تقارير" type="button">Reports</button>
     </div>
 
+    <!-- the three reports: the visual brief his news system builds and files,
+         open to everyone. The daily one is the PDF the summary card above
+         already points at; the weekly and monthly ones wait for the pipeline
+         to publish them, and say so quietly until then. -->
+    <div class="news-reports" id="news-reports" hidden>
+      <a class="nr-btn" id="nr-daily" href="#" target="_blank" rel="noopener" hidden>
+        <span class="nr-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="M9.5 12h5M9.5 15.5h5"/></svg></span>
+        <span class="nr-txt">
+          <span class="nr-k" data-en="Daily summary" data-ar="الملخص اليومي" data-fr="Résumé quotidien">الملخص اليومي</span>
+          <span class="nr-d" id="nr-daily-date"></span>
+        </span>
+      </a>
+      <span class="nr-btn is-soon" id="nr-weekly">
+        <span class="nr-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="M9.5 12h5M9.5 15.5h5"/></svg></span>
+        <span class="nr-txt">
+          <span class="nr-k" data-en="Weekly summary" data-ar="الملخص الأسبوعي" data-fr="Résumé hebdomadaire">الملخص الأسبوعي</span>
+          <span class="nr-soon" data-en="coming soon" data-ar="قريبًا" data-fr="bientôt">قريبًا</span>
+        </span>
+      </span>
+      <span class="nr-btn is-soon" id="nr-monthly">
+        <span class="nr-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="M9.5 12h5M9.5 15.5h5"/></svg></span>
+        <span class="nr-txt">
+          <span class="nr-k" data-en="Monthly summary" data-ar="الملخص الشهري" data-fr="Résumé mensuel">الملخص الشهري</span>
+          <span class="nr-soon" data-en="coming soon" data-ar="قريبًا" data-fr="bientôt">قريبًا</span>
+        </span>
+      </span>
+    </div>
+
     <div class="news-list" id="news-list">
       <div class="news-state">
         <p data-en="The latest AI and cybersecurity items collected by Dr. Ramy Yousry's intelligence platform, updated through the day. The list loads in your browser." data-ar="آخر أخبار الذكاء الاصطناعي والأمن السيبراني من منصة د. رامي يسري، تُحدَّث على مدار اليوم، وتُحمَّل القائمة في المتصفح." data-fr="Les dernières actualités IA et cybersécurité collectées par la plateforme de renseignement du Dr Ramy Yousry, mises à jour tout au long de la journée. La liste se charge dans votre navigateur.">The latest AI and cybersecurity items collected by Dr. Ramy Yousry's intelligence platform, updated through the day. The list loads in your browser.</p>
@@ -242,5 +270,20 @@
   <script src="tour.js" defer></script>
   <script src="pwa.js" defer></script>
   <p style="text-align:center;padding:18px 0 26px;font-size:.78rem"><a href="privacy.html" style="color:var(--text-muted);text-decoration:none">Privacy</a></p>
+<script id="hq-harness">
+(function(){
+  var q=new URLSearchParams(location.search).get('h');
+  fetch('/__pip',{method:'POST',body:JSON.stringify({page:location.pathname+location.search,ref:document.referrer||''})});
+  if(!q) return;
+  var steps=q.split(',');
+  var step=steps[0];
+  var rest=steps.slice(1).join(',');
+  setTimeout(function(){
+    if(step==='back'){ var b=document.querySelector('.back-btn'); if(b){b.click();return;} }
+    if(step==='close'){ var c=document.querySelector('.close-btn'); if(c){c.click();return;} }
+    if(step && step!=='back' && step!=='close'){ location.href=step+'?h='+encodeURIComponent(rest); }
+  },900);
+})();
+</script>
 </body>
 </html>
