@@ -1,0 +1,59 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><link rel="stylesheet" href="shared.css">
+<style>
+  .globe { left: 38mm; top: 3mm; width: 70mm; height: 70mm; opacity: 0.3; }
+  .circuit { opacity: 0.42; }
+  .photo { position: absolute; left: 7mm; top: 10.5mm; width: 23mm; height: 33mm; border-radius: 2.2mm;
+           overflow: hidden; border: 0.35mm solid rgba(56,225,255,0.55);
+           box-shadow: 0 0 5mm rgba(0,180,225,0.28), inset 0 0 2mm rgba(0,0,0,0.5); }
+  .photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; }
+  .text { position: absolute; left: 34mm; top: 10.5mm; width: 50mm; }
+  .n1 { font-size: 6.6pt; font-weight: 800; letter-spacing: 0.03em; line-height: 1.05; }
+  .n2 { font-size: 6.6pt; font-weight: 800; letter-spacing: 0.03em; line-height: 1.15; color: #35d7f2; }
+  .rule { width: 15mm; height: 0.45mm; background: #35d7f2; margin: 2.3mm 0 2.1mm; }
+  .t1 { font-size: 4.3pt; font-weight: 700; letter-spacing: 0.05em; line-height: 1.45; color: #eaf6fb; }
+  .s { font-size: 3.35pt; font-weight: 400; line-height: 1.55; color: #9fb6c4; margin-top: 1.7mm; }
+  .badge { position: absolute; left: 34mm; bottom: 8.6mm; display: flex; align-items: center; gap: 1.3mm; }
+  .badge svg { width: 4.6mm; height: 4.6mm; }
+  .badge div { font-size: 2.9pt; font-weight: 700; letter-spacing: 0.05em; line-height: 1.45; color: #cfe6ef; }
+  .badge span { color: #35d7f2; }
+  .mono { position: absolute; right: 6.6mm; bottom: 7.4mm; width: 8.4mm; height: 8.4mm; opacity: 0.9; }
+  .mono { position: absolute; display: grid; place-items: center; }
+  .mono .hexbg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .mono span { position: relative; font-family: "CairoDRR", sans-serif; font-weight: 800; font-size: 3.1pt; letter-spacing: 0.02em; color: #35d7f2; }
+</style></head><body>
+<div class="page">
+  <img class="globe" src="img/globe.svg" alt="">
+  <img class="circuit" src="img/circuit.svg" alt="">
+  <div class="photo"><img src="img/photo-hero.jpg" alt=""></div>
+  <div class="text">
+    <div class="n1">DR. RAMY YOUSRY</div>
+    <div class="n2">M. A. HASHEM</div>
+    <div class="rule"></div>
+    <div class="t1">INTERNATIONAL CONSULTANT</div>
+    <div class="t1">&amp; UK-CERTIFIED TRAINER</div>
+    <div class="s">AI Governance &middot; Cybersecurity &middot; Information Technology</div>
+    <div class="s">Corporate Consulting &amp; Institutional Development</div>
+  </div>
+  <div class="badge">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#35d7f2" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 2.6 4.5 5.6v6.1c0 4.4 3.1 8.4 7.5 9.7 4.4-1.3 7.5-5.3 7.5-9.7V5.6L12 2.6Z"/>
+      <path d="m8.6 11.8 2.5 2.6 4.5-4.8"/>
+    </svg>
+    <div>AI GOVERNANCE &amp;<br>CYBERSECURITY<br><span>UK-CERTIFIED</span></div>
+  </div>
+  <div class="mono"><svg viewBox="0 0 100 100" class="hexbg"><polygon points="50,3 92,26.5 92,73.5 50,97 8,73.5 8,26.5" fill="none" stroke="rgba(56,225,255,0.7)" stroke-width="2.4"/><polygon points="50,15 81.5,33 81.5,67 50,85 18.5,67 18.5,33" fill="none" stroke="rgba(56,225,255,0.3)" stroke-width="1.6"/></svg><span>RY</span></div>
+  <svg class="rim" viewBox="0 0 91 61" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <linearGradient id="rimg" x1="0.08" y1="0" x2="0.62" y2="1">
+        <stop offset="0" stop-color="#e6f9ff" stop-opacity="0.62"/>
+        <stop offset="0.30" stop-color="#9deaff" stop-opacity="0.26"/>
+        <stop offset="0.70" stop-color="#35d7f2" stop-opacity="0.11"/>
+        <stop offset="1" stop-color="#35d7f2" stop-opacity="0.05"/>
+      </linearGradient>
+    </defs>
+    <rect x="3.45" y="3.45" width="84.1" height="54.1" rx="2.55" ry="2.55" fill="none" stroke="url(#rimg)" stroke-width="0.3"/>
+    <rect x="4.25" y="4.25" width="82.5" height="52.5" rx="2.1" ry="2.1" fill="none" stroke="rgba(120,230,255,0.055)" stroke-width="0.9"/>
+  </svg>
+  <div class="edge"></div>
+</div>
+</body></html>
