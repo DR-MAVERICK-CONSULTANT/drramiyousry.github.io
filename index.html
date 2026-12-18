@@ -166,23 +166,29 @@
   }
   .entry-chev { opacity: .6; font-size: 1.4rem; line-height: 1; }
   /* the signal on each door: a red word that pulses, a green circle that beats */
+  /* THE WORD IS ALWAYS READABLE (his phone, Dec 2026)
+     The whole chip used to blink down to 10% opacity for half of every cycle,
+     so half the time the «LIVE» tag read as a washed-out grey smudge. The word
+     now holds full strength and only the dot breathes, which is where the
+     "live" signal belongs. */
   .entry-live {
     margin-inline-start: auto; display: inline-flex; align-items: center; gap: 7px;
-    font-family: var(--font-tech); font-size: .7rem; letter-spacing: .18em; font-weight: 700;
-    padding: 5px 11px; border-radius: 999px; background: rgba(4,13,26,.5);
-    border: 1px solid rgba(255,87,102,.45); color: #ff6b78;
-    text-shadow: 0 0 14px rgba(255,45,63,.95);
-    animation: entry-blink 1.6s ease-in-out infinite;
+    font-family: var(--font-tech); font-size: .7rem; letter-spacing: .16em; font-weight: 700;
+    padding: 5px 11px; border-radius: 999px; background: rgba(4,13,26,.62);
+    border: 1px solid rgba(255,87,102,.62); color: #ff8b96;
+    text-shadow: 0 0 12px rgba(255,45,63,.8);
   }
   .entry-live-dot {
     flex: 0 0 auto; width: 9px; height: 9px; border-radius: 50%; background: #ff2d3f;
     box-shadow: 0 0 10px rgba(255,45,63,.95), 0 0 20px rgba(255,45,63,.6);
+    animation: entry-blink 1.9s ease-in-out infinite;
   }
   /* the Social Listening row carries the same word in its own colour: green,
      on the same blink rhythm as the red one on the news row */
   .entry-row.sl .entry-live {
-    border-color: rgba(0,255,136,.45); color: #00ff88;
-    text-shadow: 0 0 14px rgba(0,255,136,.95);
+    background: rgba(3,30,24,.6);
+    border-color: rgba(0,255,136,.6); color: #66ffb4;
+    text-shadow: 0 0 12px rgba(0,255,136,.8);
   }
   .entry-row.sl .entry-live-dot {
     background: #00ff88;
@@ -200,7 +206,7 @@
   /* on for a beat, off for a beat: the live signal */
   @keyframes entry-blink {
     0%, 40%   { opacity: 1; }
-    50%, 90%  { opacity: .1; }
+    50%, 90%  { opacity: .28; }
     100%      { opacity: 1; }
   }
   /* the blue light that runs round the edge of each of the three boxes:
@@ -346,7 +352,11 @@
   body.light-mode .entry-row-ico { background: rgba(255,255,255,.78); color: #6a2ee0; }
   body.light-mode .entry-row.sl .entry-row-ico { color: #067d99; }
   body.light-mode .entry-chev { color: #33566b; }
-  body.light-mode .entry-live { background: rgba(255,255,255,.82); }
+  body.light-mode .entry-live {
+    background: rgba(255,255,255,.92); color: #c8102e;
+    border-color: rgba(200,16,46,.45); text-shadow: none;
+  }
+  body.light-mode .entry-row.sl .entry-live { color: #067d5a; border-color: rgba(6,125,90,.4); }
   body.light-mode .entry-photo {
     background: linear-gradient(160deg, rgba(0,212,255,.12), rgba(123,47,255,.10));
     border-color: rgba(0,150,180,.32);

@@ -1016,74 +1016,6 @@ body.light-mode .ticker-item .ti-sep { color: #9aa8b8; }
 .ds-stat-num { font-family: var(--font-tech); font-size: 1.6rem; font-weight: 800; color: #ffd166; line-height: 1.1; }
 .ds-stat-sub { font-size: .72rem; color: #8fa6ba; }
 .ds-stat-label { font-size: .78rem; color: #eaf6ff; font-weight: 700; margin-top: 4px; }
-/* ===== «النشاط» on the owner dashboard (Dec 2026) =====
-   Six small totals with a today / 7-day switch, the signed-in sessions seen in
-   the last quarter hour, and two lists newest first. Same dark palette the
-   dashboard already wears in both themes: it is a dark page by design. */
-.ds-act-tabs { display: inline-flex; gap: 4px; padding: 3px; border-radius: 999px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.10); }
-.ds-act-tab {
-  appearance: none; border: 0; cursor: pointer;
-  padding: 6px 13px; border-radius: 999px;
-  font-family: var(--font-main); font-size: .78rem; font-weight: 700;
-  color: #9fb3c8; background: transparent;
-  transition: background .18s ease, color .18s ease;
-}
-.ds-act-tab:hover { color: #eaf6ff; }
-.ds-act-tab.is-on { color: #06101c; background: #ffd166; }
-
-.ds-act-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 10px 0 4px; }
-@media (min-width: 620px) { .ds-act-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (min-width: 1000px) { .ds-act-tiles { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
-.ds-act-tile {
-  display: flex; flex-direction: column; gap: 2px;
-  padding: 10px 11px; border-radius: 12px;
-  background: rgba(255,255,255,.04);
-  border: 1px solid rgba(255,255,255,.09);
-}
-.ds-act-num { font-family: var(--font-tech); font-size: 1.35rem; font-weight: 800; color: #ffd166; line-height: 1.1; }
-.ds-act-label { font-size: .72rem; color: #9fb3c8; }
-
-.ds-act-sessions {
-  display: flex; align-items: baseline; gap: 7px; flex-wrap: wrap;
-  margin: 12px 0 0; padding: 9px 12px; border-radius: 12px;
-  background: rgba(34,197,94,.07); border: 1px solid rgba(34,197,94,.22);
-}
-.ds-act-sessions-n { font-family: var(--font-tech); font-size: 1.2rem; font-weight: 800; color: #4ade80; }
-.ds-act-sessions-l { font-size: .76rem; color: #a7c0d4; }
-
-.ds-act-line { margin: 10px 0 0; font-size: .78rem; color: #f6c66b; }
-.ds-act-line[hidden] { display: none !important; }
-
-.ds-act-cols { display: grid; grid-template-columns: 1fr; gap: 14px; margin-top: 14px; }
-@media (min-width: 900px) { .ds-act-cols { grid-template-columns: 1fr 1fr; gap: 18px; } }
-.ds-act-h3 { margin: 0 0 7px; font-size: .86rem; font-weight: 800; color: #eaf6ff; }
-.ds-act-list { display: flex; flex-direction: column; gap: 6px; }
-.ds-act-row {
-  display: flex; align-items: center; gap: 9px;
-  padding: 8px 10px; border-radius: 10px;
-  background: rgba(255,255,255,.035);
-  border: 1px solid rgba(255,255,255,.07);
-  font-size: .82rem;
-}
-.ds-act-row--int { align-items: center; }
-.ds-act-badge {
-  flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
-  width: 26px; height: 26px; border-radius: 8px;
-  background: rgba(56,189,248,.12); color: #38bdf8;
-}
-.ds-act-badge--reaction { background: rgba(244,114,182,.12); color: #f472b6; }
-.ds-act-badge--room_post { background: rgba(34,197,94,.12); color: #4ade80; }
-.ds-act-badge--suggestion { background: rgba(251,191,36,.12); color: #fbbf24; }
-.ds-act-ico { width: 15px; height: 15px; }
-.ds-act-mid { display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1 1 auto; }
-.ds-act-who { color: #eaf6ff; font-weight: 700; }
-.ds-act-what { color: #8fa6ba; font-size: .76rem; text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; unicode-bidi: plaintext; }
-a.ds-act-what:hover { color: #ffd166; }
-.ds-act-when { margin-inline-start: auto; flex: 0 0 auto; color: #7f95a8; font-size: .72rem; }
-.ds-act-empty { margin: 2px 0; font-size: .78rem; color: #8fa6ba; }
-body.light-mode .ds-act-tile, html.theme-light .ds-act-tile { background: rgba(255,255,255,.05); }
-body.light-mode .ds-act-row, html.theme-light .ds-act-row { background: rgba(255,255,255,.04); }
-
 .ds-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
 .ds-msgs { display: flex; flex-direction: column; gap: 8px; }
 .ds-thread {
@@ -1292,3 +1224,31 @@ html.theme-light .rm-msg { background: rgba(10, 30, 45, .03); }
   .rm-list { max-height: 340px; }
   .rm-msg-body { font-size: .82rem; }
 }
+
+/* =====================================================================
+   «بياناتي» ON THE ACCOUNT PAGE (Dec 2026, for the store listings)
+   Two actions, the delete behind a two-step confirmation that says what goes.
+   ===================================================================== */
+.ds-confirm {
+  margin-top: 12px; padding: 14px; border-radius: 14px;
+  border: 1px solid rgba(255, 90, 90, .42);
+  background: rgba(255, 45, 63, .07);
+}
+.ds-confirm[hidden] { display: none !important; }
+.ds-warn { margin: 0 0 12px; font-size: .84rem; line-height: 1.7; color: #ffc2c8; }
+.ds-ok { display: flex; align-items: flex-start; gap: 9px; margin: 0 0 12px; font-size: .84rem; line-height: 1.55; color: var(--text-primary); cursor: pointer; }
+.ds-ok input { width: 18px; height: 18px; margin: 2px 0 0; flex: 0 0 auto; accent-color: #ff2d3f; }
+.ds-danger { border-color: rgba(255, 90, 90, .5) !important; color: #ff8b96 !important; }
+.ds-danger:hover:not(:disabled), .ds-danger:focus-visible:not(:disabled) { border-color: rgba(255, 90, 90, .9) !important; background: rgba(255, 45, 63, .12) !important; }
+.ds-danger:disabled { opacity: .45; cursor: not-allowed; }
+.ds-msg[data-kind="ok"] { color: #6ef0b0; }
+.ds-msg[data-kind="error"] { color: #ff8b96; }
+html body.light-mode .ds-warn { color: #a1121f; }
+html body.light-mode .ds-danger { color: #b3121f !important; }
+
+/* the public name field: the hint under it, and the checkbox that offers to
+   rename the comments already written */
+.dsc-name-hint { margin: 6px 0 0; }
+.dsc-old { display: flex; align-items: flex-start; gap: 8px; margin: 10px 0 0; font-size: .8rem; line-height: 1.55; color: var(--text-secondary); cursor: pointer; }
+.dsc-old[hidden] { display: none !important; }
+.dsc-old input { width: 17px; height: 17px; margin: 1px 0 0; flex: 0 0 auto; }

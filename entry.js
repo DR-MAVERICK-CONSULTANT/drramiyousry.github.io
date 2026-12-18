@@ -197,7 +197,9 @@
         if (!d) return;
         state.signedIn = d.ok !== false;
         state.owner = d.is_owner === true;
-        state.name = (d.user && (d.user.name || d.user.display_name)) || d.name || '';
+        /* the chosen public name first: it is what the site shows everywhere
+           (his note, Dec 2026), then the older fields */
+        state.name = (d.user && (d.user.public_name || d.user.name || d.user.display_name || d.user.suggested_name)) || d.name || '';
         paintLabel();
       })
       .catch(function () {});

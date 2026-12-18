@@ -457,11 +457,21 @@
   function show() { wrap.hidden = false; }
 
   function mount() {
-    var bar = document.querySelector('.top-bar-right') || document.querySelector('.nav-actions');
+    /* THE BELL LIVES IN THE STRIP, AT ITS START (Dec 2026, from his phone)
+       It used to be fixed to the corner and the bar reserved that corner with
+       padding, so on a narrow screen it landed on top of the language pills.
+       Now it is the first item of the top strip: it takes its own width, it
+       cannot cover another control, and the strip keeps it in sight. */
+    var left = document.querySelector('.top-bar-left');
+    var bar = left || document.querySelector('.top-bar-right') || document.querySelector('.nav-actions');
     if (bar && !document.querySelector('.ntf')) {
-      var entry = bar.querySelector('.entry-in');
-      if (entry) bar.insertBefore(wrap, entry);
-      else bar.insertBefore(wrap, bar.firstChild);
+      if (left) {
+        left.insertBefore(wrap, left.firstChild);
+      } else {
+        var entry = bar.querySelector('.entry-in');
+        if (entry) bar.insertBefore(wrap, entry);
+        else bar.insertBefore(wrap, bar.firstChild);
+      }
       document.body.appendChild(panel);
     }
     paintChrome();

@@ -28,6 +28,8 @@
     offline: { en: 'Cannot reach the server. Try again.', ar: 'مش قادر أوصل للسيرفر. جرّب تاني.', fr: 'Serveur injoignable. Réessayez.' },
     story: { en: 'The story', ar: 'الخبر', fr: 'L article' }
   };
+  MSG.needName = { ar: 'اكتب الاسم اللي هيظهر جنب تعليقك.', en: 'Write the name that shows beside your comment.', fr: 'Écrivez le nom affiché à côté de votre commentaire.' };
+  MSG.badName = { ar: 'الاسم طويل أو فيه بريد إلكتروني. خليه 60 حرف بالكتير من غير إيميل.', en: 'That name is too long, or it is an email. Keep it 60 characters and no address.', fr: "Nom trop long, ou c'est une adresse e-mail. 60 caractères, sans adresse." };
   function m(key) { var r = MSG[key]; return r[L()] || r.en; }
   var BASE = (window.SITE_CONFIG && window.SITE_CONFIG.apiUrl) || '';
   var $ = function (id) { return document.getElementById(id); };
@@ -56,16 +58,35 @@
 
   if (storyEl) storyEl.textContent = title || m('story');
 
-  /* who is writing: the same inbox call the rest of the site makes */
+  /* who is writing, and under what name. Everyone picks the public name; a
+     signed-in visitor gets it prefilled with the backend's suggestion and can
+     change it, a guest has to write one (his note, Dec 2026). */
+  var me = null, myName = '';
+  var oldWrap = $('dsc-old-wrap');
+  var oldBox = $('dsc-update-old');
+
+  function remembered() { try { return localStorage.getItem('drr_pubname') || ''; } catch (e) { return ''; } }
+  function remember(n) { try { if (n) localStorage.setItem('drr_pubname', n); } catch (e) {} }
+
   fetch('/api/inbox', { credentials: 'include' })
     .then(function (r) { return r.ok ? r.json() : null; })
-    .then(function (d) { signedIn = !!(d && d.ok !== false); })
-    .catch(function () { signedIn = false; });
+    .then(function (d) {
+      signedIn = !!(d && d.ok !== false);
+      me = (signedIn && d.user) || null;
+      myName = (me && (me.public_name || me.suggested_name || me.display_name || me.name)) || remembered();
+      if (nameEl && myName && !nameEl.value) nameEl.value = myName;
+      if (oldWrap) oldWrap.hidden = !signedIn;
+    })
+    .catch(function () {
+      signedIn = false;
+      if (nameEl && remembered() && !nameEl.value) nameEl.value = remembered();
+    });
 
   check.addEventListener('change', function () {
     withEmail = check.checked;
     signin.hidden = !(withEmail && !signedIn);
-    nameWrap.hidden = withEmail;
+    /* the public name stays asked for either way */
+    if (nameWrap) nameWrap.hidden = false;
     sendBtn.disabled = withEmail && !signedIn;
   });
 
@@ -149,13 +170,46 @@
 
   loadComments();
 
+  /* the chosen public name, sent to the backend once for the account so the
+     next visit (and the top bar) carries it */
+  function saveName(name) {
+    if (!signedIn || !name) return Promise.resolve();
+    if (myName && name === myName) return Promise.resolve();
+    var csrf = '';
+    try { csrf = document.querySelector('meta[name="csrf"]') ? document.querySelector('meta[name="csrf"]').content : ''; } catch (e) {}
+    var body = { name: name };
+    if (oldBox && oldBox.checked) body.update_existing = true;
+    return fetch('/api/me/name', {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json', 'x-csrf': csrf },
+      body: JSON.stringify(body)
+    }).then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) { if (d && d.ok) myName = name; remember(name); })
+      .catch(function () { remember(name); });
+  }
+
   sendBtn.addEventListener('click', function () {
     var body = (textEl.value || '').trim();
+    var chosen = (nameEl.value || '').trim();
+    if (!chosen) {
+      setState(m('needName'), 'error');
+      if (nameEl) nameEl.focus();
+      return;
+    }
+    if (chosen.length > 60 || chosen.indexOf('@') > -1) {
+      setState(m('badName'), 'error');
+      if (nameEl) nameEl.focus();
+      return;
+    }
     if (body.length < 2) { setState(m('needText'), 'error'); textEl.focus(); return; }
     if (withEmail && !signedIn) { setState(m('needSignin'), 'error'); return; }
     sendBtn.disabled = true;
     setState(m('sending'));
-    post(body, withEmail ? '' : (nameEl.value || '').trim(), withEmail)
+    remember(chosen);
+    saveName(chosen).then(function () {
+      return post(body, chosen, withEmail);
+    })
       .then(function (res) {
         if (res.ok) {
           setState(withEmail ? m('sentEmail') : m('sentGuest'), 'ok');

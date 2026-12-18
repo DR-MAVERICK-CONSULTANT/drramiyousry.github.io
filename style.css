@@ -77,9 +77,6 @@ img { max-width: 100%; display: block; }
   max-width: 1200px;
   margin: 0 auto;
   padding: 0 24px;
-  /* the bell's corner: kept clear so the clock, the entry control and the
-     session never slide under it */
-  padding-right: 62px;
   height: 100%;
   display: flex;
   align-items: center;
@@ -2359,16 +2356,29 @@ html[dir="rtl"] .hero .hero-name { max-width: none; }
   inline-size: max-content; width: max-content; font-variant-numeric: tabular-nums;
   font-feature-settings: 'tnum' 1; }
 @media (max-width: 430px) {
-  .top-bar { padding: var(--safe-top) 10px 0; gap: 6px; }
-  /* neither half may be squeezed below what it holds: that shrink is what cut
-     the clock at the edge of the bar */
-  .top-bar-left, .top-bar-right { gap: 5px; flex: 0 0 auto; min-width: auto; }
-  .top-clock { font-size: 0.72rem; letter-spacing: 0; }
+  /* THE STRIP ON A PHONE (Dec 2026, from his phone)
+     The bell is no longer fixed over the corner: it is the first thing in the
+     bar, at the start side, and everything else shares what is left. Nothing
+     here may overflow the bar: at 360 the clock, the entry control, three
+     language pills, the theme control and the bell have to sit in 344px. */
+  .top-bar { padding: var(--safe-top) 8px 0; gap: 0; }
+  .top-bar-inner { padding: 0; gap: 6px; justify-content: space-between; }
+  .top-bar-left, .top-bar-right { gap: 5px; flex: 0 1 auto; min-width: 0; }
+  .top-clock { font-size: 0.7rem; letter-spacing: 0; }
   /* on a phone the clock already reads the visitor's own time, so the offset
      chip is noise next to it, and it was what squeezed the clock into the edge */
   .top-timezone { display: none; }
-  .top-session { font-size: 0.74rem; letter-spacing: 0; min-width: 0; }
+  .top-session { font-size: 0.68rem; letter-spacing: 0; min-width: 0; }
   .top-time-label, .top-session-label { display: none; }
+  .ntf-btn { width: 26px; height: 26px; }
+  .ntf-btn svg { width: 14px; height: 14px; }
+  .lang-switcher { gap: 2px; }
+  .lang-switcher .lang-btn { padding: 4px 6px; font-size: 0.62rem; }
+}
+@media (max-width: 374px) {
+  /* the session counter is the one thing in the strip that carries nothing a
+     phone visitor needs; below 375 it is what would push the bar over */
+  .top-session { display: none; }
 }
 
 /* =====================================================================
@@ -2632,7 +2642,10 @@ body.light-mode #ns-pdf { border-color: #7c8698 !important; }
 body.light-mode .theme-ic .ti-moon { display: none; }
 body.light-mode .theme-ic .ti-sun { display: block; }
 
-@media (max-width: 1419px) {
+@media (min-width: 901px) and (max-width: 1419px) {
+  /* only where the twelve inline links are still on the row: there the label
+     was what pushed the theme control off the edge. On a phone the links are in
+     the drawer, so the pill keeps its word (his note, Dec 2026). */
   .nav-follow-text { display: none; }
 }
 @media (min-width: 1300px) and (max-width: 1419px) {
@@ -3145,7 +3158,7 @@ html.theme-light .ncc-like.is-on { border-color: rgba(200, 30, 50, 0.55); backgr
    stays where the eye lands first (the start side in Arabic) on every page and
    at every scroll position. The bar reserves that corner so nothing sits under
    it. The red dot only goes out when the list is opened. */
-.ntf { display: inline-flex; align-items: center; position: fixed; top: calc(var(--safe-top, 0px) + 6px); right: 10px; z-index: 1120; }
+.ntf { display: inline-flex; align-items: center; position: relative; flex: 0 0 auto; z-index: 1120; }
 .ntf[hidden] { display: none !important; }
 .ntf-btn {
   position: relative; display: inline-flex; align-items: center; justify-content: center;
@@ -3168,7 +3181,7 @@ html.theme-light .ncc-like.is-on { border-color: rgba(200, 30, 50, 0.55); backgr
   50% { box-shadow: 0 0 0 2px rgba(6, 16, 28, 0.92), 0 0 15px 4px rgba(255, 45, 63, 0.95); }
 }
 .ntf-panel {
-  position: fixed; top: 78px; inset-inline-end: 18px; z-index: 1205;
+  position: fixed; top: calc(var(--safe-top, 0px) + 48px); inset-inline-start: 12px; inset-inline-end: auto; z-index: 1205;
   width: min(340px, calc(100vw - 28px)); max-height: min(64vh, 470px);
   display: flex; flex-direction: column; overflow: hidden;
   border-radius: 16px; border: 1px solid rgba(0, 212, 255, 0.32);
@@ -3406,4 +3419,22 @@ html.theme-light .theme-seg { background: rgba(15, 28, 46, .04); border-color: r
 @media (max-width: 600px) {
   .theme-seg-btn { width: 28px; height: 26px; }
   .theme-seg-btn svg { width: 13px; height: 13px; }
+}
+
+/* =====================================================================
+   THE HEADER ON A PHONE (Dec 2026, from his phone)
+   The wordmark, the Follow pill, three language pills, the theme control and
+   the menu button all had to fit 360px: the row ran past the right edge and
+   the page could be dragged sideways. The wordmark keeps its mark, the theme
+   control keeps its selector and drops its icon, and the Follow pill keeps its
+   word.
+   ===================================================================== */
+@media (max-width: 768px) {
+  .logo-text { display: none; }
+}
+@media (max-width: 480px) {
+  .theme-wrap { gap: 0; }
+  .theme-ic { display: none; }
+  .theme-select { max-width: 66px; min-width: 0; font-size: 0.68rem; padding-inline: 4px; }
+  .navbar .nav-container { gap: 4px; }
 }

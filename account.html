@@ -119,6 +119,33 @@
       <p class="cm-note" id="hub-act-empty" data-en="Nothing recorded yet." data-ar="لسه مفيش حاجة متسجلة." data-fr="Rien d'enregistré pour l'instant.">لسه مفيش حاجة متسجلة.</p>
     </section>
 
+    <!-- HIS DATA, IN HIS OWN HANDS (Dec 2026, for the store listings)
+         Two plain actions: a copy of everything the site holds about him, and
+         deleting the account and its data. The delete is two steps and says
+         what goes; it never appears for the owner account. -->
+    <section class="cm-panel" id="hub-data" hidden>
+      <div class="cm-panel-head">
+        <h2 class="cm-h2" data-en="My data" data-ar="بياناتي" data-fr="Mes données">بياناتي</h2>
+      </div>
+      <p class="cm-note" data-en="A copy of everything the site holds about you, or delete your account and its data." data-ar="تقدر تنزّل نسخة من كل اللي الموقع محتفظ بيه عنك، أو تحذف حسابك وبياناتك." data-fr="Une copie de tout ce que le site conserve sur vous, ou la suppression de votre compte et de vos données.">تقدر تنزّل نسخة من كل اللي الموقع محتفظ بيه عنك، أو تحذف حسابك وبياناتك.</p>
+      <div class="cm-row">
+        <button class="cm-btn" id="ds-export" type="button" data-en="Download my data" data-ar="تحميل بياناتي" data-fr="Télécharger mes données">تحميل بياناتي</button>
+        <button class="cm-btn cm-btn-ghost ds-danger" id="ds-del-open" type="button" data-en="Delete my account and data" data-ar="حذف حسابي وبياناتي" data-fr="Supprimer mon compte et mes données">حذف حسابي وبياناتي</button>
+      </div>
+      <div class="ds-confirm" id="ds-del-box" hidden>
+        <p class="ds-warn" data-en="This deletes: your account and its sessions, your reactions, your comments and room posts (they are removed, not hidden), your messages, your suggestions, and your notification state. It cannot be undone." data-ar="ده بيحذف: حسابك وجلساته، وتفاعلاتك، وتعليقاتك ورسايلك في الغرف (بتتشال مش بتتخفي)، ورسائلك، واقتراحاتك، وحالة إشعاراتك. مفيش رجوع بعد كده." data-fr="Cela supprime : votre compte et ses sessions, vos réactions, vos commentaires et messages dans les salles (supprimés, pas masqués), vos messages, vos suggestions et l'état de vos notifications. C'est définitif.">ده بيحذف: حسابك وجلساته، وتفاعلاتك، وتعليقاتك ورسايلك في الغرف، ورسائلك، واقتراحاتك، وحالة إشعاراتك. مفيش رجوع بعد كده.</p>
+        <label class="ds-ok">
+          <input type="checkbox" id="ds-del-ok"/>
+          <span data-en="Yes, I understand, delete it all" data-ar="أيوه، فاهم، احذف كله" data-fr="Oui, je comprends, tout supprimer">أيوه، فاهم، احذف كله</span>
+        </label>
+        <div class="cm-row">
+          <button class="cm-btn ds-danger" id="ds-del-go" type="button" disabled data-en="Delete for good" data-ar="احذف نهائيًا" data-fr="Supprimer définitivement">احذف نهائيًا</button>
+          <button class="cm-btn cm-btn-ghost" id="ds-del-cancel" type="button" data-en="Cancel" data-ar="إلغاء" data-fr="Annuler">إلغاء</button>
+        </div>
+      </div>
+      <p class="cm-note ds-msg" id="ds-data-msg" hidden></p>
+    </section>
+
     <!-- his own activity comes first; the private form waits behind this -->
     <div class="cm-row cm-msg-row">
       <button class="cm-btn cm-btn-ghost cm-msg-open" id="hub-msg-open" type="button"
@@ -289,5 +316,122 @@
   },900);
 })();
 </script>
+
+  <script>
+    /* ===== «بياناتي»: export and delete, drawn before any call ===== */
+    (function () {
+      var box = document.getElementById('hub-data');
+      if (!box) return;
+      var expBtn = document.getElementById('ds-export');
+      var delOpen = document.getElementById('ds-del-open');
+      var delBox = document.getElementById('ds-del-box');
+      var delOk = document.getElementById('ds-del-ok');
+      var delGo = document.getElementById('ds-del-go');
+      var delNo = document.getElementById('ds-del-cancel');
+      var msg = document.getElementById('ds-data-msg');
+      var AR = (document.documentElement.lang || 'en').toLowerCase().indexOf('ar') === 0;
+      function say(text, kind) {
+        if (!msg) return;
+        msg.hidden = !text;
+        msg.textContent = text || '';
+        msg.setAttribute('data-kind', kind || '');
+      }
+      function line(kind, ar, en) { say(AR ? ar : en, kind); }
+
+      /* the section exists only for a signed-in visitor who is not the owner */
+      fetch('/api/inbox', { credentials: 'include' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) {
+          if (!d || d.ok === false) return;
+          if (d.is_owner === true) return;
+          box.hidden = false;
+          var u = d.user || {};
+          var nm = u.public_name || u.name || u.display_name || '';
+          var tag = document.querySelector('.cm-tag');
+          if (nm && tag) tag.textContent = nm;
+        })
+        .catch(function () {});
+
+      if (expBtn) expBtn.addEventListener('click', function () {
+        expBtn.disabled = true;
+        say('');
+        fetch('/api/me/export', { credentials: 'include' })
+          .then(function (r) {
+            if (r.status === 401 || r.status === 403) throw new Error('session');
+            if (!r.ok) throw new Error('failed');
+            return r.blob();
+          })
+          .then(function (blob) {
+            var a = document.createElement('a');
+            var url = URL.createObjectURL(blob);
+            a.href = url;
+            a.download = 'dr-ramy-my-data-' + new Date().toISOString().slice(0, 10) + '.json';
+            document.body.appendChild(a);
+            a.click();
+            setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 2000);
+            line('ok', 'تم التحميل.', 'Downloaded.');
+          })
+          .catch(function (e) {
+            if (e.message === 'session') line('error', 'محتاج تسجّل دخول تاني.', 'You need to sign in again.');
+            else line('error', 'مش قادرين نجهّز الملف دلوقتي. جرب تاني بعد شوية.', 'We could not prepare the file just now. Try again in a moment.');
+          })
+          .then(function () { expBtn.disabled = false; });
+      });
+
+      if (delOpen) delOpen.addEventListener('click', function () {
+        delBox.hidden = false;
+        delOpen.disabled = true;
+        say('');
+      });
+      if (delNo) delNo.addEventListener('click', function () {
+        delBox.hidden = true;
+        delOpen.disabled = false;
+        if (delOk) delOk.checked = false;
+        if (delGo) delGo.disabled = true;
+        say('');
+      });
+      if (delOk) delOk.addEventListener('change', function () {
+        if (delGo) delGo.disabled = !delOk.checked;
+      });
+      if (delGo) delGo.addEventListener('click', function () {
+        delGo.disabled = true;
+        var csrf = '';
+        try { var m = document.querySelector('meta[name="csrf"]'); if (m) csrf = m.content; } catch (e) {}
+        fetch('/api/me/delete', {
+          method: 'POST', credentials: 'include',
+          headers: { 'Content-Type': 'application/json', 'x-csrf': csrf },
+          body: JSON.stringify({ confirm: true })
+        }).then(function (r) {
+          return r.json().catch(function () { return {}; }).then(function (d) {
+            if (r.ok) return d;
+            var code = (d && d.error) || '';
+            if (r.status === 401) throw new Error('session');
+            if (code === 'owner_deletion_not_allowed') throw new Error('owner');
+            if (code === 'confirmation_required') throw new Error('confirm');
+            if (r.status === 429 || code === 'rate_limited') throw new Error('rate');
+            if (r.status === 403) throw new Error('csrf');
+            throw new Error('failed');
+          });
+        }).then(function () {
+          /* the log this browser kept goes with the account */
+          try {
+            localStorage.removeItem('drr_act');
+            localStorage.removeItem('drr_pubname');
+          } catch (e) {}
+          line('ok', 'تم حذف الحساب وبياناته. تحوّلك للصفحة الرئيسية…', 'Your account and its data are deleted. Taking you home…');
+          setTimeout(function () { location.href = 'index.html'; }, 1800);
+        }).catch(function (e) {
+          var m = e.message;
+          if (m === 'session') line('error', 'محتاج تسجّل دخول تاني.', 'You need to sign in again.');
+          else if (m === 'owner') line('error', 'حساب المالك مش بيتمسح من هنا.', 'The owner account cannot be deleted here.');
+          else if (m === 'confirm') line('error', 'التأكيد مطلوب. علّم على المربع وجرب تاني.', 'The confirmation is required. Tick the box and try again.');
+          else if (m === 'rate') line('error', 'استنى ٣٠ ثانية وجرب تاني.', 'Wait 30 seconds and try again.');
+          else if (m === 'csrf') line('error', 'الصفحة قديمة. اعمل تحديث وجرب تاني.', 'This page is out of date. Refresh and try again.');
+          else line('error', 'الحذف متمّش. جرب تاني بعد شوية.', 'The delete did not go through. Try again in a moment.');
+          delGo.disabled = false;
+        });
+      });
+    })();
+  </script>
 </body>
 </html>

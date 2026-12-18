@@ -35,8 +35,27 @@
     joinNote: { en: 'Sign in to follow this room and get its activity in your bell.', ar: 'سجّل دخول عشان تتابع الغرفة وتوصلك حركتها في الجرس.', fr: 'Connectez-vous pour suivre cette salle.' },
     loading: { en: 'Loading the room…', ar: 'بيفتح الغرفة…', fr: 'Chargement…' },
     refresh: { en: 'Refresh', ar: 'تحديث', fr: 'Rafraîchir' },
-    guest: { en: 'Guest', ar: 'زائر', fr: 'Invité' }
+    guest: { en: 'Guest', ar: 'زائر', fr: 'Invité' },
+    needName: { en: 'Write the name that shows beside your message.', ar: 'اكتب الاسم اللي هيظهر جنب رسالتك.', fr: 'Écrivez le nom affiché à côté de votre message.' },
+    badName: { en: 'That name is too long, or it is an email. Keep it 60 characters and no address.', ar: 'الاسم طويل أو فيه بريد إلكتروني. خليه ٦٠ حرف بالكتير من غير إيميل.', fr: "Nom trop long, ou c'est une adresse e-mail. 60 caractères, sans adresse." }
   };
+
+  /* the name this browser last used, and the one the account carries */
+  var myName = '';
+  function remembered() { try { return localStorage.getItem('drr_pubname') || ''; } catch (e) { return ''; } }
+  function remember(n) { try { if (n) localStorage.setItem('drr_pubname', n); } catch (e) {} }
+  function saveName(name, signed) {
+    if (!signed || !name || name === myName) return Promise.resolve();
+    var csrf = '';
+    try { var m = document.querySelector('meta[name="csrf"]'); if (m) csrf = m.content; } catch (e) {}
+    return fetch('/api/me/name', {
+      method: 'POST', credentials: 'include',
+      headers: { 'Content-Type': 'application/json', 'x-csrf': csrf },
+      body: JSON.stringify({ name: name })
+    }).then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) { if (d && d.ok) myName = name; })
+      .catch(function () {});
+  }
 
   function lang() {
     var l = (document.documentElement.getAttribute('lang') || 'en').toLowerCase().slice(0, 2);
@@ -205,16 +224,19 @@
       var body = String((bodyEl && bodyEl.value) || '').trim();
       if (!body) { say(t(S.empty)); return; }
       if (body.length > 2000) { say(t(S.tooLong)); return; }
+      var nm = String((nameEl && nameEl.value) || '').trim();
+      if (!nm) { say(t(S.needName)); if (nameEl) nameEl.focus(); return; }
+      if (nm.length > 60 || nm.indexOf('@') > -1) { say(t(S.badName)); if (nameEl) nameEl.focus(); return; }
       if (sendEl) sendEl.disabled = true;
       var payload = { slug: slug, body: body };
-      var nm = String((nameEl && nameEl.value) || '').trim();
-      if (!signedIn && nm) payload.name = nm;
-      api('/api/room', {
+      if (nm) payload.name = nm;
+      remember(nm);
+      saveName(nm, signedIn).then(function () { return api('/api/room', {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
-      }).then(function (res) {
+      }); }).then(function (res) {
         var d = res.d || {};
         if (res.ok && d.ok) {
           if (bodyEl) bodyEl.value = '';
@@ -256,12 +278,20 @@
 
     /* the session decides whether the name field is needed and whether the
        join button makes sense; the room itself is public either way */
+    /* the public name is chosen here by everyone: required for a guest,
+       prefilled and editable when signed in (his note, Dec 2026) */
     api('/api/inbox').then(function (res) {
       var d = res.d;
       signedIn = !!(res.ok && d && d.ok !== false);
-      if (nameField) nameField.hidden = signedIn;
+      var u = (signedIn && d && d.user) || null;
+      myName = (u && (u.public_name || u.suggested_name || u.display_name || u.name)) || remembered();
+      if (nameField) nameField.hidden = false;
+      if (nameEl && myName && !nameEl.value) nameEl.value = myName;
       paintMeta();
-    }).catch(function () { if (nameField) nameField.hidden = false; });
+    }).catch(function () {
+      if (nameField) nameField.hidden = false;
+      if (nameEl && remembered() && !nameEl.value) nameEl.value = remembered();
+    });
 
     load();
   }

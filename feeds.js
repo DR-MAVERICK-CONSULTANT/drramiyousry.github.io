@@ -1134,8 +1134,6 @@ var COUNTRY_NAMES = {
         document.querySelectorAll('.news-chip').forEach(function (c) { c.classList.remove('active'); });
         chip.classList.add('active');
         var f = chip.getAttribute('data-filter') || 'all';
-        var rp = document.getElementById('news-reports');
-        if (rp) rp.hidden = f !== 'pdf';
         loadNews(f);
       });
     });

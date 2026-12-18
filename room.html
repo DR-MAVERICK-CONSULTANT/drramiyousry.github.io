@@ -95,9 +95,12 @@
       <p class="cm-note rm-join-note" id="rm-join-note" data-en="Sign in to follow this room and get its activity in your bell." data-ar="سجّل دخول عشان تتابع الغرفة وتوصلك حركتها في الجرس." data-fr="Connectez-vous pour suivre cette salle et recevoir son activité." hidden>سجّل دخول عشان تتابع الغرفة وتوصلك حركتها في الجرس.</p>
       <div class="rm-list" id="rm-list"><div class="cm-skel"></div></div>
       <form class="rm-form" id="rm-form" autocomplete="off">
-        <label class="cm-field rm-name-field" id="rm-name-field" hidden>
-          <span class="cm-label" data-en="Your name (optional)" data-ar="اسمك (اختياري)" data-fr="Votre nom (facultatif)">اسمك (اختياري)</span>
-          <input class="cm-input" id="rm-name" type="text" maxlength="40" autocomplete="nickname"/>
+        <!-- the name that shows beside the post: chosen by everyone, required
+             for a guest, prefilled and editable when signed in (Dec 2026) -->
+        <label class="cm-field rm-name-field" id="rm-name-field">
+          <span class="cm-label" data-en="The name that will show" data-ar="اسمك اللي هيظهر" data-fr="Le nom qui s'affichera">اسمك اللي هيظهر</span>
+          <input class="cm-input" id="rm-name" type="text" maxlength="60" autocomplete="nickname"/>
+          <span class="cm-hint" data-en="This name shows beside your messages." data-ar="الاسم ده هيظهر جنب رسايلك." data-fr="Ce nom s'affiche à côté de vos messages.">الاسم ده هيظهر جنب رسايلك.</span>
         </label>
         <label class="cm-field">
           <span class="cm-label" data-en="Write in the room" data-ar="اكتب في الغرفة" data-fr="Écrire dans la salle">اكتب في الغرفة</span>

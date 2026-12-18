@@ -84,9 +84,17 @@
         <a class="cm-btn cm-btn-sm" href="login.html">دخول</a>
       </div>
 
+      <!-- everyone who comments picks the name that stands beside the comment,
+           signed in or not (his note, Dec 2026). Required for a guest, prefilled
+           and editable for a signed-in visitor, remembered in this browser. -->
       <div class="dsc-name" id="dsc-name-wrap">
-        <label for="dsc-name" data-en="Name (optional)" data-ar="الاسم (اختياري)" data-fr="Nom (facultatif)">الاسم (اختياري)</label>
-        <input id="dsc-name" type="text" autocomplete="nickname" placeholder="اكتب اسمك أو سيبه فاضي" data-en="Your name, or leave it empty" data-ar="اكتب اسمك أو سيبه فاضي" data-fr="Votre nom, ou laissez vide"/>
+        <label for="dsc-name" data-en="The name that will show" data-ar="اسمك اللي هيظهر" data-fr="Le nom qui s'affichera">اسمك اللي هيظهر</label>
+        <input id="dsc-name" type="text" maxlength="60" autocomplete="nickname" placeholder="اكتب الاسم اللي هيظهر جنب تعليقك" data-en="The name that shows beside your comment" data-ar="اكتب الاسم اللي هيظهر جنب تعليقك" data-fr="Le nom affiché à côté de votre commentaire"/>
+        <p class="cm-hint dsc-name-hint" data-en="This name shows beside your comments." data-ar="الاسم ده هيظهر جنب تعليقاتك." data-fr="Ce nom s'affiche à côté de vos commentaires.">الاسم ده هيظهر جنب تعليقاتك.</p>
+        <label class="dsc-old" id="dsc-old-wrap" hidden>
+          <input type="checkbox" id="dsc-update-old"/>
+          <span data-en="Update my old comments with this name" data-ar="حدّث تعليقاتي القديمة بالاسم ده" data-fr="Mettre à jour mes anciens commentaires avec ce nom">حدّث تعليقاتي القديمة بالاسم ده</span>
+        </label>
       </div>
 
       <div class="dsc-body">
