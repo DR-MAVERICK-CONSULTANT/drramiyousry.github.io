@@ -101,10 +101,10 @@
     return l === 'ar' ? ('قبل ' + days + ' يوم') : (l === 'fr' ? ('il y a ' + days + ' j') : (days + ' d ago'));
   }
 
-  function loadComments() {
-    if (!listEl) return;
+  function loadComments(markFirst) {
+    if (!listEl) return Promise.resolve();
     var q = '?story=' + encodeURIComponent(url) + '&limit=50';
-    fetch('/api/comments' + q, { credentials: 'include' })
+    return fetch('/api/comments' + q, { credentials: 'include' })
       .then(function (r) { return r.ok ? r.json() : { comments: [] }; })
       .then(function (d) {
         var rows = (d && d.comments) || [];
@@ -134,6 +134,15 @@
           item.appendChild(head); item.appendChild(body);
           listEl.appendChild(item);
         });
+        /* the comment that was just written is the one the visitor looks for:
+           mark it, and bring it into view instead of leaving it under the
+           composer where nobody scrolls */
+        if (markFirst && listEl.firstElementChild) {
+          listEl.firstElementChild.classList.add('dsc-fresh');
+          try {
+            listEl.firstElementChild.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          } catch (e) { listEl.firstElementChild.scrollIntoView(); }
+        }
       })
       .catch(function () {});
   }
@@ -149,9 +158,9 @@
     post(body, withEmail ? '' : (nameEl.value || '').trim(), withEmail)
       .then(function (res) {
         if (res.ok) {
-          setState(withEmail ? m('sentEmail') : m('sentGuest'));
+          setState(withEmail ? m('sentEmail') : m('sentGuest'), 'ok');
           textEl.value = '';
-          if (res.data && res.data.ok) loadComments();
+          loadComments(true);
           return;
         }
         var code = (res.data && res.data.error) || ('http_' + res.status);

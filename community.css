@@ -1007,18 +1007,18 @@ html.theme-light .dsc-name input, html.theme-light .dsc-body textarea {
 html.theme-light .dsc-comment { background: #fff; border-color: rgba(15,28,46,.12); }
 html.theme-light .dsc-comment p { color: #16232f; }
 
-/* the back control, at every width, clear of the top bar and the navbar */
-@media (min-width: 769px) {
-  .cm-page .back-nav {
-    display: flex !important;
-    position: fixed;
-    top: calc(var(--top-bar-height, 44px) + var(--nav-height, 64px) + 10px);
-    inset-inline-start: 24px;
-    inset-inline-end: auto;
-    left: auto; right: auto;
-    z-index: 900;
-    gap: 10px;
-  }
-  .cm-page .back-nav .back-btn,
-  .cm-page .back-nav .close-btn { min-height: 44px; padding: 0 16px; }
+/* =====================================================================
+   The comment just written (Dec 2026): marked for a moment, so the visitor
+   who publishes sees their own words instead of wondering where they went
+   ===================================================================== */
+.dsc-comment.dsc-fresh {
+  border-color: rgba(34, 197, 94, 0.55);
+  box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.30), 0 0 18px rgba(34, 197, 94, 0.14);
+  animation: dscFresh 1.8s ease-out 2;
 }
+@keyframes dscFresh {
+  0%, 100% { background: rgba(34, 197, 94, 0.10); }
+  50%      { background: rgba(34, 197, 94, 0.03); }
+}
+html.theme-light .dsc-comment.dsc-fresh { border-color: rgba(22, 163, 74, 0.55); }
+html.theme-light .dsc-comment.dsc-fresh { animation: none; background: rgba(34, 197, 94, 0.08); }
