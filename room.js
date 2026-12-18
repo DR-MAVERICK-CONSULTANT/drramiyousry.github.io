@@ -1,0 +1,253 @@
+/* =====================================================================
+   The rooms (Dec 2026)
+
+   The three rooms on the community page and room.html were furniture: a
+   name, a line, and a link. This file makes them real, on the routes the
+   Worker already serves:
+
+     GET  /api/rooms            -> {ok, count, rooms:[{slug, sector, title_ar,
+                                    title_en, members, messages, last_at}]}
+     GET  /api/room?slug=ai     -> {ok, room:{slug,sector,title_ar,title_en,members},
+                                    is_member, count, messages:[{id,name,body,at,signed_in}]}
+     POST /api/room {slug, body, name?}
+     POST /api/room/join|leave {slug}
+
+   A guest reads and writes with a name (or «زائر»); joining is what puts the
+   room's activity in that person's bell, so it is offered to signed-in people
+   and explained to guests rather than hidden from them.
+   ===================================================================== */
+(function () {
+  'use strict';
+
+  var S = {
+    members: { en: 'members', ar: 'عضو', fr: 'membres' },
+    messages: { en: 'messages', ar: 'رسالة', fr: 'messages' },
+    noMsg: { en: 'The room is quiet. Say the first thing.', ar: 'الغرفة هادية. ابدأ إنت الكلام.', fr: 'La salle est calme. Lancez la discussion.' },
+    empty: { en: 'Write something first.', ar: 'اكتب حاجة الأول.', fr: 'Écrivez quelque chose.' },
+    tooLong: { en: 'That is too long (2000 characters).', ar: 'الكلام طويل (٢٠٠٠ حرف كحد أقصى).', fr: 'Trop long (2000 caractères).' },
+    rate: { en: 'One at a time, try again in a moment.', ar: 'واحد ورا التاني، جرّب بعد شوية.', fr: 'Un à la fois, réessayez.' },
+    sent: { en: 'Sent.', ar: 'اتبعتت.', fr: 'Envoyé.' },
+    failed: { en: 'It did not go through.', ar: 'مابعتنش.', fr: "Ce n'est pas parti." },
+    join: { en: 'Join the room', ar: 'انضم للغرفة', fr: 'Rejoindre la salle' },
+    leave: { en: 'Leave the room', ar: 'اطلع من الغرفة', fr: 'Quitter la salle' },
+    joined: { en: 'You are in. Its activity reaches your bell.', ar: 'بقيت جوه. حركة الغرفة هتوصلك في الجرس.', fr: 'Vous êtes dedans.' },
+    left: { en: 'You left the room.', ar: 'طلعت من الغرفة.', fr: 'Vous avez quitté.' },
+    joinNote: { en: 'Sign in to follow this room and get its activity in your bell.', ar: 'سجّل دخول عشان تتابع الغرفة وتوصلك حركتها في الجرس.', fr: 'Connectez-vous pour suivre cette salle.' },
+    loading: { en: 'Loading the room…', ar: 'بيفتح الغرفة…', fr: 'Chargement…' },
+    refresh: { en: 'Refresh', ar: 'تحديث', fr: 'Rafraîchir' },
+    guest: { en: 'Guest', ar: 'زائر', fr: 'Invité' }
+  };
+
+  function lang() {
+    var l = (document.documentElement.getAttribute('lang') || 'en').toLowerCase().slice(0, 2);
+    return (l === 'ar' || l === 'fr') ? l : 'en';
+  }
+  function t(o) { var l = lang(); return l === 'ar' ? o.ar : (l === 'fr' ? o.fr : o.en); }
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+  function num(n) {
+    try { return Number(n || 0).toLocaleString(lang() === 'ar' ? 'ar-EG' : lang()); }
+    catch (e) { return String(n || 0); }
+  }
+  function when(ms) {
+    var n = Number(ms);
+    if (!n) return '';
+    try {
+      return new Date(n).toLocaleString(lang() === 'ar' ? 'ar-EG' : lang(),
+        { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    } catch (e) { return ''; }
+  }
+
+  function api(path, opts) {
+    return fetch(path, opts).then(function (r) {
+      return r.json().catch(function () { return null; }).then(function (d) {
+        return { ok: r.ok, status: r.status, d: d };
+      });
+    });
+  }
+
+  /* ---------- the community page: live numbers on the three rows ---------- */
+  function rows() {
+    var cards = document.querySelectorAll('.cm-room');
+    if (!cards.length) return;
+    api('/api/rooms').then(function (res) {
+      var d = res.d;
+      if (!d || !d.ok || !d.rooms) return;
+      var bySlug = {};
+      d.rooms.forEach(function (r) { bySlug[String(r.slug || r.sector || '').toLowerCase()] = r; });
+      Array.prototype.forEach.call(cards, function (card) {
+        var href = card.getAttribute('href') || '';
+        var m = /[?&](sector|slug)=([^&]+)/.exec(href);
+        if (!m) return;
+        var row = bySlug[decodeURIComponent(m[2]).toLowerCase()];
+        if (!row) return;
+        var line = card.querySelector('.cm-room-line');
+        if (!line || line.querySelector('.cm-room-stats')) return;
+        var bits = [];
+        if (typeof row.members === 'number') bits.push(num(row.members) + ' ' + t(S.members));
+        if (typeof row.messages === 'number') bits.push(num(row.messages) + ' ' + t(S.messages));
+        if (!bits.length) return;
+        var stat = el('span', 'cm-room-stats', ' · ' + bits.join(' · '));
+        line.appendChild(stat);
+      });
+    }).catch(function () {});
+  }
+
+  /* ---------- room.html ---------- */
+  function room() {
+    var panel = document.getElementById('rm-panel');
+    if (!panel) return;
+
+    var q = new URLSearchParams(location.search);
+    var slug = String(q.get('slug') || q.get('sector') || 'ai').toLowerCase();
+    if (['ai', 'cyber', 'tech'].indexOf(slug) < 0) slug = 'ai';
+
+    var listEl = document.getElementById('rm-list');
+    var form = document.getElementById('rm-form');
+    var bodyEl = document.getElementById('rm-body');
+    var nameEl = document.getElementById('rm-name');
+    var nameField = document.getElementById('rm-name-field');
+    var sendEl = document.getElementById('rm-send');
+    var stateEl = document.getElementById('rm-state');
+    var joinEl = document.getElementById('rm-join');
+    var metaEl = document.getElementById('rm-members');
+    var titleEl = document.getElementById('cm-room-title');
+
+    var signedIn = false;
+    var isMember = false;
+    var members = 0;
+
+    function say(msg) {
+      if (!stateEl) return;
+      stateEl.textContent = msg || '';
+      if (msg) setTimeout(function () { if (stateEl.textContent === msg) stateEl.textContent = ''; }, 4000);
+    }
+
+    function paintMeta() {
+      if (metaEl) metaEl.textContent = num(members) + ' ' + t(S.members);
+      if (!joinEl) return;
+      if (!signedIn) {
+        joinEl.hidden = true;
+        var hint = document.getElementById('rm-join-note');
+        if (hint) hint.hidden = false;
+        return;
+      }
+      var hint2 = document.getElementById('rm-join-note');
+      if (hint2) hint2.hidden = true;
+      joinEl.hidden = false;
+      joinEl.textContent = isMember ? t(S.leave) : t(S.join);
+      joinEl.setAttribute('data-on', isMember ? '1' : '0');
+    }
+
+    function message(m) {
+      var row = el('div', 'rm-msg');
+      var head = el('div', 'rm-msg-head');
+      head.appendChild(el('b', 'rm-msg-who', String(m.name || '').trim() || t(S.guest)));
+      if (m.at) head.appendChild(el('span', 'rm-msg-at', when(m.at)));
+      row.appendChild(head);
+      row.appendChild(el('p', 'rm-msg-body', String(m.body || '')));
+      return row;
+    }
+
+    function paintMessages(msgs) {
+      if (!listEl) return;
+      listEl.textContent = '';
+      if (!msgs || !msgs.length) {
+        listEl.appendChild(el('p', 'cm-note rm-empty', t(S.noMsg)));
+        return;
+      }
+      msgs.forEach(function (m) { listEl.appendChild(message(m)); });
+      listEl.scrollTop = listEl.scrollHeight;
+    }
+
+    function load() {
+      return api('/api/room?slug=' + encodeURIComponent(slug) + '&limit=50').then(function (res) {
+        var d = res.d;
+        if (!d || !d.ok) {
+          paintMessages([]);
+          return;
+        }
+        var r = d.room || {};
+        var nm = (lang() === 'ar' ? r.title_ar : r.title_en) || r.title_ar || r.title_en || slug;
+        if (titleEl) titleEl.textContent = nm;
+        members = Number(r.members) || 0;
+        isMember = d.is_member === true;
+        paintMeta();
+        paintMessages(d.messages);
+      }).catch(function () { paintMessages([]); });
+    }
+
+    function post(e) {
+      if (e) e.preventDefault();
+      var body = String((bodyEl && bodyEl.value) || '').trim();
+      if (!body) { say(t(S.empty)); return; }
+      if (body.length > 2000) { say(t(S.tooLong)); return; }
+      if (sendEl) sendEl.disabled = true;
+      var payload = { slug: slug, body: body };
+      var nm = String((nameEl && nameEl.value) || '').trim();
+      if (!signedIn && nm) payload.name = nm;
+      api('/api/room', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      }).then(function (res) {
+        var d = res.d || {};
+        if (res.ok && d.ok) {
+          if (bodyEl) bodyEl.value = '';
+          say(t(S.sent));
+          load();
+          return;
+        }
+        var err = String(d.error || '');
+        if (err === 'too_long') say(t(S.tooLong));
+        else if (err === 'rate_limited') say(t(S.rate));
+        else if (err === 'empty') say(t(S.empty));
+        else say(t(S.failed));
+      }).catch(function () { say(t(S.failed)); })
+        .then(function () { if (sendEl) sendEl.disabled = false; });
+    }
+
+    function joinToggle() {
+      if (!signedIn || !joinEl) return;
+      joinEl.disabled = true;
+      api('/api/room/' + (isMember ? 'leave' : 'join'), {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ slug: slug })
+      }).then(function (res) {
+        var d = res.d || {};
+        if (res.ok && d.ok) {
+          isMember = d.joined === true;
+          if (typeof d.members === 'number') members = d.members;
+          paintMeta();
+          say(isMember ? t(S.joined) : t(S.left));
+        }
+      }).catch(function () {})
+        .then(function () { joinEl.disabled = false; });
+    }
+
+    if (form) form.addEventListener('submit', post);
+    if (joinEl) joinEl.addEventListener('click', joinToggle);
+
+    /* the session decides whether the name field is needed and whether the
+       join button makes sense; the room itself is public either way */
+    api('/api/inbox').then(function (res) {
+      var d = res.d;
+      signedIn = !!(res.ok && d && d.ok !== false);
+      if (nameField) nameField.hidden = signedIn;
+      paintMeta();
+    }).catch(function () { if (nameField) nameField.hidden = false; });
+
+    load();
+  }
+
+  function start() { rows(); room(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
+})();

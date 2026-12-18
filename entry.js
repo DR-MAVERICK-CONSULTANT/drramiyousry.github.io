@@ -172,6 +172,22 @@
       ns.setAttribute('data-notify', '1');
       document.head.appendChild(ns);
     }
+    /* the theme switcher, in the site's own clothes instead of the browser's */
+    if (!document.querySelector('script[data-theme]')) {
+      var th = document.createElement('script');
+      th.src = 'theme.js';
+      th.async = true;
+      th.setAttribute('data-theme', '1');
+      document.head.appendChild(th);
+    }
+    /* and the quiet line for someone who cannot find what they came for */
+    if (!document.querySelector('script[data-suggest]')) {
+      var sg = document.createElement('script');
+      sg.src = 'suggest.js';
+      sg.async = true;
+      sg.setAttribute('data-suggest', '1');
+      document.head.appendChild(sg);
+    }
   }
 
   function who() {

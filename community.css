@@ -1007,18 +1007,51 @@ html.theme-light .dsc-name input, html.theme-light .dsc-body textarea {
 html.theme-light .dsc-comment { background: #fff; border-color: rgba(15,28,46,.12); }
 html.theme-light .dsc-comment p { color: #16232f; }
 
-/* =====================================================================
-   The comment just written (Dec 2026): marked for a moment, so the visitor
-   who publishes sees their own words instead of wondering where they went
-   ===================================================================== */
-.dsc-comment.dsc-fresh {
-  border-color: rgba(34, 197, 94, 0.55);
-  box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.30), 0 0 18px rgba(34, 197, 94, 0.14);
-  animation: dscFresh 1.8s ease-out 2;
+/* the back control, at every width, clear of the top bar and the navbar */
+@media (min-width: 769px) {
+  .cm-page .back-nav {
+    display: flex !important;
+    position: fixed;
+    top: calc(var(--top-bar-height, 44px) + var(--nav-height, 64px) + 10px);
+    inset-inline-start: 24px;
+    inset-inline-end: auto;
+    left: auto; right: auto;
+    z-index: 900;
+    gap: 10px;
+  }
+  .cm-page .back-nav .back-btn,
+  .cm-page .back-nav .close-btn { min-height: 44px; padding: 0 16px; }
 }
-@keyframes dscFresh {
-  0%, 100% { background: rgba(34, 197, 94, 0.10); }
-  50%      { background: rgba(34, 197, 94, 0.03); }
+
+/* ===== the room itself (Dec 2026) ===== */
+.rm-panel { display: flex; flex-direction: column; gap: 10px; }
+.rm-panel .cm-panel-head { flex-wrap: wrap; row-gap: 6px; }
+.rm-meta { font-size: .72rem; color: var(--text-muted); font-weight: 600; margin-inline-start: auto; }
+.rm-join { min-height: 32px; padding: 0 12px; font-size: .74rem; }
+.rm-join[hidden] { display: none !important; }
+.rm-join[data-on="1"] { border-color: rgba(255, 209, 102, .55); color: #ffd166; }
+.rm-join-note { margin: 0; }
+.rm-join-note[hidden] { display: none !important; }
+.rm-list {
+  display: flex; flex-direction: column; gap: 8px; max-height: 420px; overflow: auto;
+  padding: 4px 2px;
 }
-html.theme-light .dsc-comment.dsc-fresh { border-color: rgba(22, 163, 74, 0.55); }
-html.theme-light .dsc-comment.dsc-fresh { animation: none; background: rgba(34, 197, 94, 0.08); }
+.rm-msg {
+  border: 1px solid var(--border); border-radius: 12px; padding: 9px 12px;
+  background: rgba(255, 255, 255, .025);
+}
+.rm-msg-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.rm-msg-who { font-size: .78rem; color: var(--primary, #00d4ff); font-weight: 700; }
+.rm-msg-at { font-size: .66rem; color: var(--text-muted); }
+.rm-msg-body { margin: 4px 0 0; font-size: .86rem; line-height: 1.6; color: var(--text-primary); white-space: pre-wrap; word-break: break-word; }
+.rm-empty { margin: 6px 0; }
+.rm-form { display: flex; flex-direction: column; gap: 8px; }
+.rm-name-field[hidden] { display: none !important; }
+.rm-news-h { margin: 22px 0 10px; }
+.cm-room-stats { color: var(--text-muted); font-weight: 600; }
+body.light-mode .rm-msg { background: rgba(10, 30, 45, .03); }
+html.theme-light .rm-msg { background: rgba(10, 30, 45, .03); }
+@media (max-width: 480px) {
+  .rm-list { max-height: 340px; }
+  .rm-msg-body { font-size: .82rem; }
+}

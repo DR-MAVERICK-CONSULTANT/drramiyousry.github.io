@@ -186,3 +186,10 @@ body.mascot-behind .mascot-bubble { z-index: 1; }
 /* inside the bar he stays under its buttons whatever is open, because the bar
    itself already sits below every panel */
 body.mascot-behind .mascot-stage.in-dock { z-index: -1; }
+
+/* ===== his own click box, above the dock (Dec 2026) =====
+   The dock's icons are at 1600 and his strip at 1300, so a tap on him where he
+   crosses the dock landed on the button instead. The box is invisible and
+   takes nothing from the page until it is live. */
+.mascot-hit { position: fixed; z-index: 1650; pointer-events: none; }
+.mascot-hit.is-live { pointer-events: auto; cursor: pointer; }

@@ -84,6 +84,33 @@
       <a class="cm-tab" href="room.html?sector=tech" data-sector="tech" data-en="Tech" data-ar="تكنولوجي" data-fr="Tech">Tech</a>
     </div>
     <div class="cm-state" id="cm-state" hidden></div>
+    <!-- the room itself: real messages, a real send, and joining is what puts
+         its activity in your bell -->
+    <section class="cm-panel rm-panel" id="rm-panel">
+      <div class="cm-panel-head">
+        <h2 class="cm-h2" data-en="The room" data-ar="الغرفة" data-fr="La salle">الغرفة</h2>
+        <span class="rm-meta" id="rm-members"></span>
+        <button class="cm-btn cm-btn-ghost rm-join" id="rm-join" type="button" hidden></button>
+      </div>
+      <p class="cm-note rm-join-note" id="rm-join-note" data-en="Sign in to follow this room and get its activity in your bell." data-ar="سجّل دخول عشان تتابع الغرفة وتوصلك حركتها في الجرس." data-fr="Connectez-vous pour suivre cette salle et recevoir son activité." hidden>سجّل دخول عشان تتابع الغرفة وتوصلك حركتها في الجرس.</p>
+      <div class="rm-list" id="rm-list"><div class="cm-skel"></div></div>
+      <form class="rm-form" id="rm-form" autocomplete="off">
+        <label class="cm-field rm-name-field" id="rm-name-field" hidden>
+          <span class="cm-label" data-en="Your name (optional)" data-ar="اسمك (اختياري)" data-fr="Votre nom (facultatif)">اسمك (اختياري)</span>
+          <input class="cm-input" id="rm-name" type="text" maxlength="40" autocomplete="nickname"/>
+        </label>
+        <label class="cm-field">
+          <span class="cm-label" data-en="Write in the room" data-ar="اكتب في الغرفة" data-fr="Écrire dans la salle">اكتب في الغرفة</span>
+          <textarea class="cm-input cm-textarea" id="rm-body" rows="2" maxlength="2000" required></textarea>
+        </label>
+        <div class="cm-row">
+          <button class="cm-btn" id="rm-send" type="submit" data-en="Send" data-ar="ابعت" data-fr="Envoyer">ابعت</button>
+          <span class="cm-hint" id="rm-state"></span>
+        </div>
+      </form>
+    </section>
+
+    <h2 class="cm-h2 rm-news-h" data-en="Sector news" data-ar="أخبار القطاع" data-fr="Actualités du secteur">أخبار القطاع</h2>
     <div class="cm-list" id="cm-news"><div class="cm-skel"></div><div class="cm-skel"></div></div>
     <div class="cm-note cm-note-box" id="cm-discuss-note" hidden></div>
   </main>
@@ -94,6 +121,7 @@
   <script src="script.js"></script>
   <script src="site-data.js"></script>
   <script src="community.js" defer></script>
+  <script src="room.js" defer></script>
   <script src="dock.js" defer></script>
   <script src="assistant.js"></script>
   <script src="likes.js"></script>

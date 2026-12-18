@@ -512,7 +512,8 @@
       dx, dy, dw, dh);
 
     if (hit) {
-      var hx = Math.round(dx), hy = Math.round(dy), hw = Math.round(dw), hh = Math.round(dh);
+      var sx = parseFloat(stage.style.left) || 0, sy = parseFloat(stage.style.top) || 0;
+      var hx = Math.round(dx + sx), hy = Math.round(dy + sy), hw = Math.round(dw), hh = Math.round(dh);
       if (hx !== hit._x || hy !== hit._y || hw !== hit._w || hh !== hit._h) {
         hit._x = hx; hit._y = hy; hit._w = hw; hit._h = hh;
         hit.style.left = hx + 'px';
@@ -908,13 +909,19 @@
       if (tries++ < 40) { setTimeout(init, 250); return; }
       return;
     }
-    /* he only takes a click when there is something for it to open: a page
-       without an assistant panel leaves every click to the page under him */
-    if (!doc.getElementById('ai-chat-modal') && typeof win.openAIChat !== 'function') {
-      CFG.clickOpensChat = false;
-    }
+    /* The decision belongs to the click, not to this moment: the assistant
+       wires itself up a beat after the page starts, and deciding here used to
+       cost him every click on the page for good. The box is always live; a
+       click with nothing to open simply does nothing. */
+    CFG.clickOpensChat = true;
     visitStart = now();
 
+    /* one of each, always: a second init used to leave the old stage and the
+       old click box in the page, and the box on top was the one with no
+       handlers on it */
+    Array.prototype.forEach.call(doc.querySelectorAll('.mascot-stage, .mascot-hit, .mascot-bubble'), function (n) {
+      if (n.parentNode) n.parentNode.removeChild(n);
+    });
     stage = doc.createElement('div');
     stage.className = 'mascot-stage';
     stage.setAttribute('aria-hidden', 'true');
@@ -926,7 +933,11 @@
        the only part of the stage that accepts a click. */
     hit = doc.createElement('div');
     hit.className = 'mascot-hit';
-    stage.appendChild(hit);
+    /* The box is his alone and it has to be above the dock: the dock's icons
+       sit at 1600 on this site and his strip at 1300, so a tap on him there
+       went to the button in front of him. The box is invisible; only it moves
+       up, and the character is drawn exactly where he was. */
+    doc.body.appendChild(hit);
     doc.body.appendChild(stage);
 
     bub = doc.createElement('div');
@@ -939,18 +950,47 @@
 
     if (CFG.clickOpensChat) {
       stage.classList.add('is-live');
+      hit.classList.add('is-live');
       hit.setAttribute('role', 'button');
       hit.setAttribute('tabindex', '0');
       hit.setAttribute('aria-label', strings().welcome);
       var open = function () {
-        /* the assistant button is gone: the panel is opened by the page's own
-           opener, and the old button is only a fallback */
-        if (typeof win.openAIChat === 'function') { win.openAIChat(); return; }
+        /* asked at the moment of the click, in the order the page offers it:
+           the page's own opener, then the assistant button, then the panel */
+        if (typeof win.openAIChat === 'function') {
+          try { win.openAIChat(); } catch (e) {}
+          /* if it opened, stop here: pressing the button as well would toggle
+             the panel straight back shut */
+          var mm = doc.getElementById('ai-chat-modal');
+          if (mm && mm.classList.contains('active')) return true;
+        }
         var b = el('#ai-chat-btn');
-        if (b) b.click();
+        if (b && typeof b.click === 'function') {
+          b.click();
+          var m2 = doc.getElementById('ai-chat-modal');
+          return !!(m2 && m2.classList.contains('active'));
+        }
+        var m = doc.getElementById('ai-chat-modal');
+        if (m) {
+          m.classList.add('active');
+          m.setAttribute('aria-hidden', 'false');
+          return true;
+        }
+        return false;
       };
       /* what real control, if any, is under the pointer right now */
-      var CONTROL = 'a[href], button, input, select, textarea, label, summary, [role="button"]';
+      /* he walks along the bottom bar where the dock buttons live, so a tap on
+         him must not become a tap on whatever button he is standing in front
+         of: only a field or a real link keeps the click, and a button under
+         him is ignored so that his own body takes the tap */
+      var CONTROL = 'a[href], input, select, textarea';
+      /* the dock is where he walks: its icons are not "a control underneath",
+         they are what he is standing in front of. A tap there is a tap on him. */
+      var DOCK = '.float-dock, .news-fab, .whatsapp-float, .ai-chat-btn, #ai-chat-btn,' +
+                 ' .home-float, .contact-float, #news-float, .entry-float, .mascot-stage, .mascot-hit';
+      function dockish(n) {
+        try { return !!(n && n.closest && n.closest(DOCK)); } catch (e) { return false; }
+      }
       function controlUnder(x, y) {
         try {
           var stack = document.elementsFromPoint(x, y) || [];
@@ -958,7 +998,11 @@
             var n = stack[i];
             if (stage.contains(n)) continue;
             var c = n.closest ? n.closest(CONTROL) : null;
-            if (c) return c;
+            /* the first control in the stack decides: if it is one of the dock
+               icons he is standing in front of, the tap is his and the page
+               behind the dock does not get it either */
+            if (c) return dockish(c) ? null : c;
+            if (dockish(n)) return null;
           }
         } catch (err) {}
         return null;
@@ -967,11 +1011,22 @@
          whatever he is standing in front of. The control underneath keeps it. */
       hit.addEventListener('mousedown', function (e) {
         var u = controlUnder(e.clientX, e.clientY);
-        hit._pass = u;
-        if (u) e.preventDefault();      /* do not pull focus onto the mascot */
+        /* a dock icon is never "the control underneath", here as well */
+        hit._pass = (u && !dockish(u)) ? u : null;
+        if (hit._pass) e.preventDefault();   /* do not pull focus onto the mascot */
       });
+      /* the dock's own box decides, whatever the element stack says: a tap
+         inside the dock while he is there is a tap on him */
+      function overDock(x, y) {
+        var nodes = doc.querySelectorAll('.float-dock, .news-fab, .whatsapp-float, #news-float, .home-float, .contact-float, #ai-chat-btn');
+        for (var i = 0; i < nodes.length; i++) {
+          var r = nodes[i].getBoundingClientRect();
+          if (r.width && r.height && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return true;
+        }
+        return false;
+      }
       hit.addEventListener('click', function (e) {
-        var under = hit._pass || controlUnder(e.clientX, e.clientY);
+        var under = overDock(e.clientX, e.clientY) ? null : (hit._pass || controlUnder(e.clientX, e.clientY));
         hit._pass = null;
         if (under) {
           e.stopPropagation();
@@ -985,10 +1040,33 @@
           return;
         }
         /* the page closes the panel on any click outside it, and this click is
-           outside it: keep it from reaching that handler */
+           outside it: keep it from reaching that handler. Some of the dock's
+           own handlers run anyway, so the open is re-asserted once the event
+           has finished travelling. */
         e.stopPropagation();
         open();
+        setTimeout(function () {
+          var m = doc.getElementById('ai-chat-modal');
+          if (m && !m.classList.contains('active')) open();
+        }, 0);
       });
+      /* The dock's icons sit above him on the page (the WhatsApp button is at
+         1600, his strip at 1300), so at those points the browser never sends
+         the tap to him at all. This listens first, on the way down: if the
+         pointer is on his body and the thing in front of it is one of the dock
+         controls, he takes the tap and the control does not. */
+      doc.addEventListener('click', function (e) {
+        if (!hit || !hit.getBoundingClientRect) return;
+        var r = hit.getBoundingClientRect();
+        if (!r.width || !r.height) return;
+        if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;
+        var top = null;
+        try { top = doc.elementFromPoint(e.clientX, e.clientY); } catch (err) { top = null; }
+        if (!top || !dockish(top)) return;
+        e.preventDefault();
+        e.stopPropagation();
+        open();
+      }, true);
       hit.addEventListener('keydown', function (e) {
         if (e.key === 'Enter' || e.key === ' ' || e.keyCode === 13 || e.keyCode === 32) {
           e.preventDefault();
