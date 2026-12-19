@@ -56,6 +56,14 @@
           window.matchMedia('(prefers-color-scheme: light)').matches);
         document.documentElement.classList.toggle('theme-light', !!light);
         document.documentElement.setAttribute('data-theme', light ? 'light' : 'dark');
+        /* the language too: an Arabic visitor is never laid out left to right
+           while the page loads (Dec 2026) */
+        var lg = localStorage.getItem('drr_lang') || sessionStorage.getItem('drr_lang') ||
+                 (navigator.language || navigator.userLanguage || 'en');
+        lg = String(lg).toLowerCase().slice(0, 2);
+        if (lg !== 'ar' && lg !== 'fr') lg = 'en';
+        document.documentElement.setAttribute('lang', lg);
+        document.documentElement.setAttribute('dir', lg === 'ar' ? 'rtl' : 'ltr');
       } catch (e) {}
     })();
   </script>
@@ -159,7 +167,7 @@
   <script src="welcome.js" defer></script>
   <script src="tour.js" defer></script>
   <script src="pwa.js" defer></script>
-  <p style="text-align:center;padding:18px 0 26px;font-size:.78rem"><a href="privacy.html" style="color:var(--text-muted);text-decoration:none">Privacy</a></p>
+  <p style="text-align:center;padding:18px 0 26px;font-size:.78rem"><a href="privacy.html" style="color:var(--text-muted);text-decoration:none" data-en="Privacy" data-ar="الخصوصية" data-fr="Confidentialité">Privacy</a></p>
 <script id="hq-harness">
 (function(){
   var q=new URLSearchParams(location.search).get('h');

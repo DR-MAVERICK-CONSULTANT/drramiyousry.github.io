@@ -144,6 +144,14 @@
     n.__t = setTimeout(function () { n.hidden = true; }, 6000);
   }
 
+  /* the flag the news card already prints is the country the story came from;
+     the publish payload carries it so the community card can print it too */
+  function countryOf(card) {
+    var f = card.querySelector && card.querySelector('.ncc-flagimg');
+    var m = f && /(?:^|\s)fl-([a-z]{2})(?:\s|$)/.exec(f.className || '');
+    return m ? m[1].toUpperCase() : '';
+  }
+
   function publish(card, slug, btn) {
     var url = urlOf(card);
     if (!url) { note(card, t('This card has no story link.', 'الكارت ده مالهوش لينك خبر.', 'Cette carte n\'a pas de lien.'), false); return; }
@@ -158,6 +166,7 @@
         story_url: url,
         title: titleOf(card) || url,
         image: imgOf(card) || undefined,
+        country: countryOf(card) || undefined,
         summary: ((card.querySelector('.ncc-ar, .ncc-excerpt, .tn-sum') || {}).textContent || '').slice(0, 400) || undefined
       })
     }).then(function (r) {

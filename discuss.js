@@ -56,7 +56,22 @@
     if (kind) stateEl.setAttribute('data-kind', kind); else stateEl.removeAttribute('data-kind');
   }
 
-  if (storyEl) storyEl.textContent = title || m('story');
+  /* the story wears its news card here too, when the card that sent the
+     visitor over passed its picture and summary along (Dec 2026) */
+  if (storyEl) {
+    var pic = (q.get('i') || '').trim();
+    var sum = (q.get('s') || '').trim();
+    var sec = (q.get('k') || '').trim();
+    if ((pic || sum) && window.DRRStoryCard && typeof window.DRRStoryCard.build === 'function') {
+      storyEl.textContent = '';
+      storyEl.classList.add('dsc-story-card');
+      storyEl.appendChild(window.DRRStoryCard.build(
+        { u: url, t: title, image: pic, summary: sum, s: sec, country: (q.get('c') || '').trim() },
+        { sector: sec }));
+    } else {
+      storyEl.textContent = title || m('story');
+    }
+  }
 
   /* who is writing, and under what name. Everyone picks the public name; a
      signed-in visitor gets it prefilled with the backend's suggestion and can
@@ -150,6 +165,14 @@
           var when = document.createElement('span');
           when.textContent = relTime(c.at);
           head.appendChild(who); head.appendChild(when);
+          /* the owner's delete control, hidden until the API says it is him */
+          if (window.DRROwnerDelete && c.id) {
+            head.appendChild(window.DRROwnerDelete.button('comment', c.id, function (ok, msg) {
+              var note = document.getElementById('dsc-state');
+              if (ok) { item.remove(); if (note) { note.hidden = false; note.textContent = msg; } return; }
+              if (note) { note.hidden = false; note.textContent = msg; }
+            }));
+          }
           var body = document.createElement('p');
           body.textContent = c.body || '';
           item.appendChild(head); item.appendChild(body);

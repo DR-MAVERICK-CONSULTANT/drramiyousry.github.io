@@ -22,6 +22,14 @@
           window.matchMedia('(prefers-color-scheme: light)').matches);
         document.documentElement.classList.toggle('theme-light', !!light);
         document.documentElement.setAttribute('data-theme', light ? 'light' : 'dark');
+        /* the language too: an Arabic visitor is never laid out left to right
+           while the page loads (Dec 2026) */
+        var lg = localStorage.getItem('drr_lang') || sessionStorage.getItem('drr_lang') ||
+                 (navigator.language || navigator.userLanguage || 'en');
+        lg = String(lg).toLowerCase().slice(0, 2);
+        if (lg !== 'ar' && lg !== 'fr') lg = 'en';
+        document.documentElement.setAttribute('lang', lg);
+        document.documentElement.setAttribute('dir', lg === 'ar' ? 'rtl' : 'ltr');
       } catch (e) {}
     })();
   </script>
@@ -77,9 +85,7 @@
       <p class="cm-sub" data-en="Every conversation that has activity, newest first." data-ar="كل محادثة فيها حركة، الأحدث الأول." data-fr="Chaque conversation active, la plus récente d'abord.">Every conversation with activity.</p>
     </header>
     <div class="cm-state" id="cm-state" hidden></div>
-    <div class="cm-panel cm-panel-tight">
-      <p class="cm-note" data-en="Every conversation with activity, newest first. The red dot means something arrived since you last opened it, and it clears when you open the conversation. Replies also reach you by email." data-ar="كل محادثة فيها حركة، الأحدث الأول. النقطة الحمرا معناها إن فيه جديد من آخر مرة فتحتها، وبتتشال لما تفتح المحادثة. والردود كمان بتوصلك على الإيميل." data-fr="Chaque conversation active, la plus récente d'abord. Le point rouge signale du nouveau depuis votre dernière ouverture, et disparaît quand vous ouvrez la conversation. Les réponses arrivent aussi par e-mail.">Every conversation with activity.</p>
-    </div>
+    
     <div class="cm-list" id="cm-notifs"><div class="cm-skel"></div></div>
   </main>
 

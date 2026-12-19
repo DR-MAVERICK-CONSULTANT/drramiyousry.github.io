@@ -19,7 +19,7 @@
       <div class="chat-avatar"><img src="images/orion-84.png" alt="" width="42" height="42" loading="lazy" decoding="async" onerror="this.style.display='none'"/></div>
       <div class="chat-info">
         <h4 id="ai-title">AI Assistant — Dr. Ramy</h4>
-        <span class="chat-status" id="ai-status">Online Now</span>
+        <span class="chat-status" id="ai-status" data-en="Online Now" data-ar="متاح الآن" data-fr="En ligne">Online Now</span>
       </div>
       <button class="chat-close" id="chat-close" type="button" aria-label="Close the assistant"><span class="chat-close-x" aria-hidden="true">✕</span><span class="chat-close-txt" data-en="Close" data-ar="إغلاق" data-fr="Fermer">Close</span></button>
     </div>
@@ -50,6 +50,15 @@
     var holder = document.createElement('div');
     holder.innerHTML = MARKUP;
     document.body.appendChild(holder.firstElementChild);
+    /* the panel is built after the page has already applied its language, so
+       its own data-en / data-ar / data-fr are applied here too (Dec 2026) */
+    try {
+      var l = (localStorage.getItem('drr_lang') || document.documentElement.getAttribute('lang') || 'en')
+        .toLowerCase().slice(0, 2);
+      if (typeof window.localizeDataAttrs === 'function') window.localizeDataAttrs(l);
+      var st = document.getElementById('ai-status');
+      if (st && st.getAttribute('data-' + l)) st.textContent = st.getAttribute('data-' + l);
+    } catch (e) {}
   }
 
   function wire() {

@@ -29,7 +29,9 @@
       hub_community: 'Community',
       hub_none_private: 'No private messages yet. Write to Dr. Yousry in the box above.',
       hub_none_community: 'No comments on the news yet. Open a news item and press Discuss.',
-      hub_no_notifs: 'Nothing new yet. A reply or a new comment shows up here.',
+      hub_unread_no_rows: '{n} new updates are waiting. The list of them could not be loaded just now — open the inbox to read them.',
+    hub_open_inbox: 'Open the inbox',
+    hub_no_notifs: 'Nothing new yet. A reply or a new comment shows up here.',
       hub_sent: 'Sent. Dr. Yousry has it, and his answer reaches you by email and here.',
       hub_send: 'Send to Dr. Yousry',
       hub_need_name: 'Write your name and your email so he can answer you.',
@@ -87,6 +89,8 @@
       hub_community: 'تعليقات الكوميونيتي',
       hub_none_private: 'مفيش رسايل خاصة لسه. اكتب لد. رامي في الصندوق اللي فوق.',
       hub_none_community: 'مفيش تعليقات على الأخبار لسه. افتح أي خبر واضغط «ناقش».',
+      hub_unread_no_rows: 'فيه {n} تحديث جديد مستني. القايمة نفسها مش راضية تتحمّل دلوقتي — افتح صندوق الرسايل تقراها.',
+      hub_open_inbox: 'افتح صندوق الرسايل',
       hub_no_notifs: 'مفيش جديد لسه. أي رد أو تعليق جديد بيظهر هنا.',
       hub_sent: 'اتبعتت. د. رامي استلمها، ورده هيوصلك على الإيميل وهنا كمان.',
       hub_send: 'ابعت لد. رامي',
@@ -145,6 +149,8 @@
       hub_community: 'Communauté',
       hub_none_private: 'Aucun message privé. Écrivez au Dr Yousry dans la case ci-dessus.',
       hub_none_community: "Aucun commentaire sur l'actualité. Ouvrez une actualité et touchez « Discuter ».",
+      hub_unread_no_rows: '{n} nouveautés vous attendent. La liste n\'a pas pu être chargée — ouvrez la boîte de réception.',
+      hub_open_inbox: 'Ouvrir la boîte',
       hub_no_notifs: 'Rien de nouveau. Une réponse ou un commentaire apparaît ici.',
       hub_sent: 'Envoyé. Le Dr Yousry l’a reçu, et sa réponse vous arrive par e-mail et ici.',
       hub_send: 'Envoyer au Dr Yousry',
@@ -398,6 +404,20 @@
     var titleEl = CM.el('h3', 'ncc-title', it.t || '');
     titleEl.setAttribute('dir', CM.isAr(it.t) ? 'rtl' : 'ltr');
     body.appendChild(titleEl);
+    /* the item's own details, inside the card: the Arabic rendering of a
+       foreign headline, then the summary (Dec 2026) */
+    var arT = String(it.ar || it.Ar || '').trim();
+    if (arT && arT !== String(it.t || '').trim()) {
+      var arLine = CM.el('p', 'ncc-title-ar', arT);
+      arLine.setAttribute('dir', 'rtl');
+      body.appendChild(arLine);
+    }
+    var sum = String(it.summary || it.Summary || it.excerpt || it.desc || '').trim();
+    if (sum) {
+      var sumEl = CM.el('p', 'ncc-sum', sum);
+      sumEl.setAttribute('dir', 'rtl');
+      body.appendChild(sumEl);
+    }
 
     var foot = CM.el('div', 'ncc-foot');
     var when = it.d || it.pub;
@@ -574,7 +594,17 @@
     location.href = 'discuss.html?t=' + encodeURIComponent(title) + '&u=' + encodeURIComponent(url);
   };
 
+  /* the room's news list: the news card itself, so a story published into a
+     room looks exactly like it does on the news page — picture, Arabic
+     summary, the shield in the corner (Dec 2026). The small text card below
+     stays only as the fallback for a page that did not load newscard.js. */
   CM.newsCard = function (it, onDiscuss) {
+    if (window.DRRStoryCard && typeof window.DRRStoryCard.build === 'function') {
+      return window.DRRStoryCard.build(it, {
+        sector: it.s || it.sector,
+        onDiscuss: function (item, btn) { onDiscuss(item, btn); }
+      });
+    }
     var card = CM.el('div', 'cm-item');
     var top = CM.el('div', 'cm-item-top');
     if (it.s) { var b = CM.el('span', 'cm-sec', String(it.s).toUpperCase()); b.setAttribute('data-s', it.s); top.appendChild(b); }
@@ -731,7 +761,21 @@
     CM.notifs(null, 50).then(function (d) {
       var rows = (d && d.notifications) || [];
       CM.setUnread(d && d.unread_total);
-      if (!rows.length) { list.appendChild(CM.el('p', 'cm-note', CM.t('hub_no_notifs'))); return; }
+      if (!rows.length) {
+        /* the bell said there is something new, so the page must not answer
+           "nothing new": it says how much is waiting and where it is (Dec 2026) */
+        var unread = Number(d && d.unread_total) || 0;
+        if (unread > 0) {
+          var note = CM.el('p', 'cm-note', CM.t('hub_unread_no_rows').replace('{n}', String(unread)));
+          list.appendChild(note);
+          var go = CM.el('a', 'cm-btn cm-btn-sm', CM.t('hub_open_inbox'));
+          go.href = 'inbox.html';
+          list.appendChild(go);
+        } else {
+          list.appendChild(CM.el('p', 'cm-note', CM.t('hub_no_notifs')));
+        }
+        return;
+      }
       rows.forEach(function (n) {
         list.appendChild(CM.notifItem(n, function () {
           location.href = 'inbox.html#thread=' + encodeURIComponent(n.thread_id || '');

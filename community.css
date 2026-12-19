@@ -1033,8 +1033,8 @@ body.light-mode .ticker-item .ti-sep { color: #9aa8b8; }
 body.ds-page, body.ds-page.light-mode { background: #06101c; color: #eaf6ff; }
 body.ds-page.light-mode .cm-hero .cm-title { color: #eaf6ff; }
 body.ds-page.light-mode .cm-hero .cm-sub { color: #9fb3c8; }
-body.ds-page .ds-thread { color: #cfe3f5; }
-body.ds-page .cm-h2 { color: #ffd166; }
+html:not(.theme-light) body.ds-page .ds-thread { color: #cfe3f5; }
+html:not(.theme-light) body.ds-page .cm-h2 { color: #ffd166; }
 .ds-thread.is-open { background: rgba(255, 209, 102, 0.06); }
 .ds-thread-head { font-weight: 800; color: #ffd166; margin-bottom: 8px; }
 .ds-thread-msgs { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
@@ -1057,16 +1057,16 @@ body.ds-page .cm-h2 { color: #ffd166; }
    reading theme: it is a work page */
 .ds-nav-fix .navbar,
 .ds-nav-fix .navbar.scrolled,
-body.ds-page .navbar,
+html:not(.theme-light) body.ds-page .navbar,
 body.ds-page .navbar.scrolled {
   background: rgba(6, 16, 28, 0.94) !important;
   border-bottom: 1px solid rgba(255, 209, 102, 0.16) !important;
   backdrop-filter: blur(10px);
 }
-body.ds-page .nav-logo .logo-text,
+html:not(.theme-light) body.ds-page .nav-logo .logo-text,
 body.ds-page .nav-links a { color: #eaf6ff; }
-body.ds-page .nav-links a:hover { color: #ffd166; }
-body.ds-page .nav-toggle span { background: #eaf6ff; }
+html:not(.theme-light) body.ds-page .nav-links a:hover { color: #ffd166; }
+html:not(.theme-light) body.ds-page .nav-toggle span { background: #eaf6ff; }
 
 /* engagement: the two numbers and the metric switch on the dashboard */
 .ds-metric { display: inline-flex; gap: 6px; margin-bottom: 10px; }
@@ -1320,37 +1320,36 @@ html[dir="rtl"] .fc-switch input:checked + .fc-track .fc-knob { transform: trans
 
 /* the overview tiles keep the dashboard's own dark surface in both themes, and
    they are doors now: the whole card is the target */
-body.ds-page .ds-stats .ds-stat,
+html:not(.theme-light) body.ds-page .ds-stats .ds-stat,
 body.ds-page .ds-stats a.ds-stat {
   background: linear-gradient(160deg, #0a1626 0%, #071120 70%);
   border-color: rgba(255, 209, 102, 0.24);
   color: #eaf6ff;
 }
-body.ds-page .ds-stats a.ds-stat:hover,
+html:not(.theme-light) body.ds-page .ds-stats a.ds-stat:hover,
 body.ds-page .ds-stats a.ds-stat:focus-visible {
   border-color: rgba(0, 212, 255, .7);
   background: linear-gradient(160deg, #0e2136 0%, #0a1728 70%);
 }
 
 /* =====================================================================
-   THE DASHBOARD'S OWN COLOURS, IN BOTH THEMES (Dec 2026)
-   The owner dashboard keeps a dark surface whatever the visitor's theme is, so
-   its text cannot borrow the page's theme variables: on a light-themed visit
-   the table came out dark-on-dark. Everything below is stated for the
-   dashboard's surface, not for the theme.
+   THE DASHBOARD'S OWN COLOURS, IN DARK MODE (Dec 2026, revised)
+   The console follows the visitor's theme like every other page; these are
+   the colours for its dark surface, and the light surface has its own block
+   further down. Stated per surface, never borrowed from theme variables.
    ===================================================================== */
-body.ds-page .ds-stat-num { color: #ffd166 !important; }
-body.ds-page .ds-stat-sub { color: #a9c1d6 !important; }
-body.ds-page .ds-stat-label { color: #f2f8ff !important; }
-body.ds-page .ds-users-table th { color: #cfe0f0 !important; background: rgba(255, 255, 255, .07) !important; }
-body.ds-page .ds-users-table td { color: #eaf3fb !important; border-top-color: rgba(255, 255, 255, .12) !important; }
-body.ds-page .ds-users-table td.ds-u-mail { color: #8fe3ff !important; }
-body.ds-page .ds-users-table td.ds-u-name { color: #ffffff !important; }
-body.ds-page .ds-users-table td.ds-u-num { color: #ffd166 !important; }
-body.ds-page .ds-users-skel { color: #b9cde0 !important; }
-body.ds-page .ds-users-count { color: #b9cde0 !important; }
-body.ds-page .ds-users-total { color: #7fe6c8 !important; }
-body.ds-page .ds-users-wrap { border-color: rgba(255, 255, 255, .16) !important; }
+html:not(.theme-light) body.ds-page .ds-stat-num { color: #ffd166 !important; }
+html:not(.theme-light) body.ds-page .ds-stat-sub { color: #a9c1d6 !important; }
+html:not(.theme-light) body.ds-page .ds-stat-label { color: #f2f8ff !important; }
+html:not(.theme-light) body.ds-page .ds-users-table th { color: #cfe0f0 !important; background: rgba(255, 255, 255, .07) !important; }
+html:not(.theme-light) body.ds-page .ds-users-table td { color: #eaf3fb !important; border-top-color: rgba(255, 255, 255, .12) !important; }
+html:not(.theme-light) body.ds-page .ds-users-table td.ds-u-mail { color: #8fe3ff !important; }
+html:not(.theme-light) body.ds-page .ds-users-table td.ds-u-name { color: #ffffff !important; }
+html:not(.theme-light) body.ds-page .ds-users-table td.ds-u-num { color: #ffd166 !important; }
+html:not(.theme-light) body.ds-page .ds-users-skel { color: #b9cde0 !important; }
+html:not(.theme-light) body.ds-page .ds-users-count { color: #b9cde0 !important; }
+html:not(.theme-light) body.ds-page .ds-users-total { color: #7fe6c8 !important; }
+html:not(.theme-light) body.ds-page .ds-users-wrap { border-color: rgba(255, 255, 255, .16) !important; }
 
 /* --- published story card inside a room message (Dec 2026) ---------------- */
 .rm-msg-badge{display:inline-block;margin-inline-start:6px;padding:1px 7px;border-radius:999px;
@@ -1514,3 +1513,83 @@ body.ds-page .ds-users-wrap { border-color: rgba(255, 255, 255, .16) !important;
 .ncc-note { display: block; margin-top: 6px; font: 600 .72rem/1.5 var(--font,system-ui);
   color: #f0b46a; }
 .ncc-note[hidden] { display: none !important; }
+
+/* ---- the dashboard in light mode -------------------------------------
+   The owner console used to keep its own dark palette whatever the theme
+   was, so in light mode the page stayed dark under a light navbar. It now
+   follows the theme like every other page: the same boxes, the same
+   layout, a light surface and the ink that reads on it (Dec 2026). */
+html.theme-light body.ds-page { background: #eef3f9; color: #16232f; }
+html.theme-light body.ds-page .ds-stat-num { color: #8a6a12 !important; }
+html.theme-light body.ds-page .ds-stat-sub { color: #5b6b7c !important; }
+html.theme-light body.ds-page .ds-stat-label { color: #16232f !important; }
+html.theme-light body.ds-page .ds-users-table th { color: #33475e !important; background: #eef3f9 !important; }
+html.theme-light body.ds-page .ds-users-table td { color: #16232f !important; border-top-color: rgba(15, 23, 42, 0.10) !important; }
+html.theme-light body.ds-page .ds-users-table td.ds-u-mail { color: #0b6fa4 !important; }
+html.theme-light body.ds-page .ds-users-table td.ds-u-name { color: #0b1626 !important; }
+html.theme-light body.ds-page .ds-users-table td.ds-u-num { color: #8a6a12 !important; }
+html.theme-light body.ds-page .ds-users-skel,
+html.theme-light body.ds-page .ds-users-count { color: #5b6b7c !important; }
+html.theme-light body.ds-page .ds-users-total { color: #0f7a5f !important; }
+html.theme-light body.ds-page .ds-users-wrap { border-color: rgba(15, 23, 42, 0.14) !important; }
+html.theme-light body.ds-page .navbar,
+html.theme-light body.ds-page .navbar.scrolled { background: rgba(255, 255, 255, 0.94); border-bottom-color: rgba(15, 23, 42, 0.10); }
+html.theme-light body.ds-page .nav-logo .logo-text,
+html.theme-light body.ds-page .nav-links a { color: #16232f; }
+html.theme-light body.ds-page .nav-links a:hover { color: #8a6a12; }
+html.theme-light body.ds-page .nav-toggle span { background: #16232f; }
+html.theme-light body.ds-page .cm-hero .cm-title { color: #16232f; }
+html.theme-light body.ds-page .cm-hero .cm-sub { color: #4b5f74; }
+html.theme-light body.ds-page .cm-h2 { color: #8a6a12; }
+html.theme-light body.ds-page .cm-tag { background: rgba(212, 168, 67, 0.16); color: #7a5a10; border-color: rgba(150, 110, 20, 0.35); }
+html.theme-light body.ds-page .cm-panel,
+html.theme-light body.ds-page .ds-stat,
+html.theme-light body.ds-page .ds-thread,
+html.theme-light body.ds-page .ds-user,
+html.theme-light body.ds-page .ds-follow-box,
+html.theme-light body.ds-page .ds-req-wrap,
+html.theme-light body.ds-page .ds-users-wrap,
+html.theme-light body.ds-page .ds-online-list,
+html.theme-light body.ds-page .ds-act-tiles > *,
+html.theme-light body.ds-page .ds-user-item { background: #ffffff; border-color: rgba(15, 23, 42, 0.12); color: #16232f; box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06); }
+html.theme-light body.ds-page .ds-stat-num,
+html.theme-light body.ds-page .ds-thread-head,
+html.theme-light body.ds-page .ds-follow-count,
+html.theme-light body.ds-page .ds-req-total,
+html.theme-light body.ds-page .ds-users-total { color: #8a6a12; }
+html.theme-light body.ds-page .ds-stat-label,
+html.theme-light body.ds-page .ds-thread-top,
+html.theme-light body.ds-page .ds-user-name,
+html.theme-light body.ds-page .ds-act-h3 { color: #16232f; }
+html.theme-light body.ds-page .ds-stat-sub,
+html.theme-light body.ds-page .ds-thread-prev,
+html.theme-light body.ds-page .ds-msg-who,
+html.theme-light body.ds-page .ds-user-meta,
+html.theme-light body.ds-page .ds-src,
+html.theme-light body.ds-page .ds-na { color: #5b6b7c; }
+html.theme-light body.ds-page .ds-msg.is-in { background: #eaf4ff; border-color: #b9dcff; color: #16232f; }
+html.theme-light body.ds-page .ds-msg.is-out { background: #fff7e0; border-color: #e8cf8f; color: #16232f; }
+html.theme-light body.ds-page .ds-thread.is-open { background: #fffdf6; }
+html.theme-light body.ds-page .ds-follow { color: #33475e; border-bottom-color: rgba(15, 23, 42, 0.10); }
+html.theme-light body.ds-page table { background: #ffffff; }
+html.theme-light body.ds-page th { background: #eef3f9; color: #33475e; border-bottom-color: rgba(15, 23, 42, 0.12); }
+html.theme-light body.ds-page td { color: #16232f; border-bottom-color: rgba(15, 23, 42, 0.08); }
+html.theme-light body.ds-page .ds-tabs button,
+html.theme-light body.ds-page .ds-tab { color: #33475e; border-color: rgba(15, 23, 42, 0.16); }
+html.theme-light body.ds-page .ds-tabs button.is-on,
+html.theme-light body.ds-page .ds-tab.is-on { background: #d4a843; color: #08131f; border-color: #d4a843; }
+html.theme-light body.ds-page input,
+html.theme-light body.ds-page textarea,
+html.theme-light body.ds-page select { background: #ffffff; color: #16232f; border-color: rgba(15, 23, 42, 0.16); }
+
+html.theme-light body.ds-page .navbar,
+html.theme-light body.ds-page .navbar.scrolled { background: rgba(255, 255, 255, 0.96) !important; border-bottom: 1px solid rgba(15, 23, 42, 0.10) !important; }
+html.theme-light body.ds-page .nav-links a { color: #16232f !important; }
+html.theme-light body.ds-page .nav-logo .logo-text { color: #0b1626 !important; }
+html.theme-light body.ds-page .nav-toggle span { background: #16232f !important; }
+html.theme-light body.ds-page .ds-nav { background: #ffffff; border-color: rgba(15, 23, 42, 0.12);
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06); backdrop-filter: none; }
+html.theme-light body.ds-page .ds-nav a { color: #33475e; }
+html.theme-light body.ds-page .ds-nav a:hover { color: #16232f; background: rgba(15, 23, 42, 0.05); }
+html.theme-light body.ds-page .ds-nav a.is-on { color: #08131f; background: #d4a843; border-color: #d4a843; }
+html.theme-light body.ds-page .cm-tabs { background: transparent; }

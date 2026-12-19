@@ -43,13 +43,50 @@
     return false;
   }
 
+  /* A visitor who chose to sign in is looking at the sign-in panel; the tour
+     must not land on top of it. The tour is told to start when that panel
+     closes — or after a minute, so someone who leaves the panel open still
+     gets the tour instead of losing it. */
+  function tellTourWhenClear() {
+    var waited = 0;
+    var t = setInterval(function () {
+      waited += 500;
+      var panel = document.querySelector('.entry-in-panel');
+      var open = !!(panel && !panel.hidden);
+      if (!open || waited >= 60000) {
+        clearInterval(t);
+        try { document.dispatchEvent(new CustomEvent('drr:welcome-done')); } catch (e) {}
+      }
+    }, 500);
+  }
+
   function done(goToLogin) {
     try { localStorage.setItem(KEY, '1'); } catch (e) {}
     window.__welcomeOpen = false;
     var box = document.getElementById('drr-welcome');
     if (box) box.remove();
+    if (goToLogin) {
+      if (openSiteSignIn()) { tellTourWhenClear(); return; }
+      try { document.dispatchEvent(new CustomEvent('drr:welcome-done')); } catch (e) {}
+      location.href = 'login.html';
+      return;
+    }
     try { document.dispatchEvent(new CustomEvent('drr:welcome-done')); } catch (e) {}
-    if (goToLogin && !openSiteSignIn()) location.href = 'login.html';
+  }
+
+  /* a panel the visitor opened (contact, the assistant, the follow form) owns
+     the screen: the first-visit line steps out of its way and comes back when
+     the panel closes (Dec 2026) */
+  function panelOpen() {
+    var sel = '.cp-card, .cp-overlay:not([hidden]), #ai-chat-modal.active, .follow-panel:not([hidden]), .drr-welcome-hidden';
+    try { return !!document.querySelector('.cp-card, #ai-chat-modal.active, .follow-panel:not([hidden])'); } catch (e) { return false; }
+  }
+  function watchPanels() {
+    setInterval(function () {
+      var box = document.getElementById('drr-welcome');
+      if (!box) return;
+      box.style.display = panelOpen() ? 'none' : '';
+    }, 900);
   }
 
   function build() {
@@ -94,7 +131,15 @@
     var row = el('div', 'drr-welcome-actions');
     var reg = el('button', 'drr-welcome-ok', t('Register', 'سجّل', 'S\'inscrire'));
     reg.type = 'button';
-    reg.addEventListener('click', function () { done(true); });
+    /* the sheet removes itself and then clicks the site's own sign-in control
+       in the same gesture, so this click would keep bubbling to the document,
+       where entry.js reads any click outside the panel as "close it" and shuts
+       the panel again before it is ever seen. The stop is the whole fix: the
+       panel is opened by the button's own click, not by this one. */
+    reg.addEventListener('click', function (e) {
+      if (e && e.stopPropagation) e.stopPropagation();
+      done(true);
+    });
     var skip = el('button', 'drr-welcome-skip', t('Not now', 'متسجلش', 'Pas maintenant'));
     skip.type = 'button';
     skip.addEventListener('click', function () { done(false); });
@@ -103,6 +148,7 @@
     box.appendChild(row);
 
     document.body.appendChild(box);
+    watchPanels();
     window.__welcomeOpen = true;
   }
 

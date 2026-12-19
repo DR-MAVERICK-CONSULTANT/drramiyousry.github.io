@@ -605,7 +605,13 @@
     bub.style.fontSize = (geo.small ? 12 : 15) + 'px';
 
     shot.visible = true;
-    placeBubble(cur);
+    if (placeBubble(cur) === false) {
+      /* no room for the line without covering something: no line this time */
+      shot.visible = false;
+      shot.count--;
+      due = t + 12000;
+      return;
+    }
     bub.classList.add('is-on');
     clearTimeout(shot.hideTimer);
     shot.hideTimer = setTimeout(hideBubble, readTime(line));
@@ -728,8 +734,33 @@
     if (top < lowest) top = lowest;
     if (top < pad) top = pad;
 
+    /* his line used to land on whatever was behind him — a room card, a
+       certificate card, the Follow panel. It now only speaks where it would
+       cover no content block; over content he stays quiet and just walks
+       (Dec 2026). */
+    if (hitsContent(left, top, bw, bh)) return false;
+
     bub.style.transform = 'translate3d(' + Math.round(left) + 'px,' + Math.round(top) + 'px,0)';
     bub.style.setProperty('--tail-x', Math.round(clamp(s.x - left, 22, Math.max(22, bw - 22))) + 'px');
+    return true;
+  }
+
+  /* the blocks a line must never sit on top of */
+  var CONTENT_SEL = '.ncc, .cm-item, .nc, .tn-card, .cm-room, .cm-panel, .port-item-card, article, ' +
+                    '.follow-panel, .follow-box, table, form, .cp-card, .hero-card, .sl-card, .box, ' +
+                    '.dsc-check, .dsc-body, .ds-stat, .ds-thread';
+  function hitsContent(left, top, bw, bh) {
+    var nodes;
+    try { nodes = doc.querySelectorAll(CONTENT_SEL); } catch (e) { return false; }
+    for (var i = 0; i < nodes.length; i++) {
+      var n = nodes[i];
+      if (!n.getClientRects || !n.getClientRects().length) continue;
+      if (n.closest && n.closest('.drr-welcome, .tour-veil, .tour-card')) continue;
+      var r = n.getBoundingClientRect();
+      if (!r.width || !r.height) continue;
+      if (left < r.right - 2 && left + bw > r.left + 2 && top < r.bottom - 2 && top + bh > r.top + 2) return true;
+    }
+    return false;
   }
 
   /* -------------------------------------------------------------- triggers */

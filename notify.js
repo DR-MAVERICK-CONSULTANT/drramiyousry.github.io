@@ -205,11 +205,41 @@
     if (cnt) { cnt.textContent = rows ? String(rows) : ''; cnt.hidden = !rows; }
   }
 
+  /* a visitor who is not signed in has no activity to load: the page asks them
+     to sign in instead of telling them something failed (Dec 2026) */
+  function paintGuest() {
+    var err = document.getElementById('hub-mine-error');
+    if (err) err.hidden = true;
+    var empty = document.getElementById('hub-mine-empty');
+    var box = document.getElementById('hub-mine-list');
+    if (box) box.hidden = true;
+    var cnt = document.getElementById('hub-mine-count');
+    if (cnt) { cnt.textContent = ''; cnt.hidden = true; }
+    if (!empty) return;
+    empty.hidden = false;
+    empty.textContent = '';
+    var l = (localStorage.getItem('drr_lang') || document.documentElement.getAttribute('lang') || 'en')
+      .toLowerCase().slice(0, 2);
+    var msg = l === 'ar' ? 'سجّل الدخول تشوف نشاطك: تعليقاتك والخبر اللي ناقشته.'
+      : (l === 'fr' ? 'Connectez-vous pour voir votre activité : vos commentaires et les articles discutés.'
+        : 'Sign in to see your activity: your comments and the stories you discussed.');
+    var btn = l === 'ar' ? 'تسجيل الدخول' : (l === 'fr' ? 'Se connecter' : 'Sign in');
+    empty.appendChild(document.createTextNode(msg + ' '));
+    var a = document.createElement('a');
+    a.className = 'cm-btn cm-btn-sm';
+    a.href = 'login.html';
+    a.textContent = btn;
+    empty.appendChild(a);
+  }
+
   function loadMine() {
     if (!document.getElementById('hub-mine-list')) return;
     fetch('/api/my/stories', { credentials: 'include' })
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (d) { paintMine(d && d.ok !== false ? d : null); })
+      .then(function (r) {
+        if (r.status === 401) { paintGuest(); return null; }
+        return r.ok ? r.json() : null;
+      })
+      .then(function (d) { if (d !== null) paintMine(d && d.ok !== false ? d : null); })
       .catch(function () { paintMine(null); });
   }
 

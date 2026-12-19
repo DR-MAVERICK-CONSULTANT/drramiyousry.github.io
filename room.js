@@ -21,6 +21,7 @@
 
   var S = {
     members: { en: 'members', ar: 'عضو', fr: 'membres' },
+    memberOne: { en: 'member', ar: 'عضو', fr: 'membre' },
     messages: { en: 'messages', ar: 'رسالة', fr: 'messages' },
     noMsg: { en: 'The room is quiet. Say the first thing.', ar: 'الغرفة هادية. ابدأ إنت الكلام.', fr: 'La salle est calme. Lancez la discussion.' },
     empty: { en: 'Write something first.', ar: 'اكتب حاجة الأول.', fr: 'Écrivez quelque chose.' },
@@ -167,8 +168,24 @@
       if (msg) setTimeout(function () { if (stateEl.textContent === msg) stateEl.textContent = ''; }, 4000);
     }
 
+    /* the room always has the people who posted in it, so a zero from the
+       count is never the truth: it falls back to the people in the list, and
+       one member is never "1 members" (Dec 2026) */
+    function peopleInList() {
+      var seen = {};
+      var n = 0;
+      Array.prototype.forEach.call(document.querySelectorAll('.rm-msg-who'), function (el) {
+        var who = String(el.textContent || '').trim();
+        if (who && !seen[who]) { seen[who] = 1; n++; }
+      });
+      return n;
+    }
+
     function paintMeta() {
-      if (metaEl) metaEl.textContent = num(members) + ' ' + t(S.members);
+      var shown = members > 0 ? members : peopleInList();
+      if (metaEl) {
+        metaEl.textContent = num(shown) + ' ' + t(shown === 1 ? S.memberOne : S.members);
+      }
       if (!joinEl) return;
       if (!signedIn) {
         joinEl.hidden = true;
@@ -184,32 +201,30 @@
     }
 
     /* a published story arrives as a message carrying a `story` object (only
-       published story cards have one). It is drawn as a card, not as a line of
-       text: picture, headline, summary, link to the original (Dec 2026). */
+       published story cards have one). It is drawn with the news card the
+       news page prints — the picture, the Arabic summary, the RY shield in
+       the corner — not as a line of text (Dec 2026). */
     function storyCard(story) {
+      if (window.DRRStoryCard && typeof window.DRRStoryCard.build === 'function') {
+        return window.DRRStoryCard.build({
+          u: story.url || story.story_url || '',
+          t: story.title || story.story_title || '',
+          image: story.image || '',
+          summary: story.summary || '',
+          s: story.sector || story.s || slug,
+          country: story.country || story.Country || '',
+          src: story.source || story.src || '',
+          d: story.published_at || story.at || ''
+        }, {
+          sector: story.sector || story.s || slug,
+          onImageLoad: scrollBottom
+        });
+      }
       var card = el('a', 'rm-story');
       card.href = String(story.url || '#');
       card.target = '_blank';
       card.rel = 'noopener noreferrer';
-      var img = String(story.image || '').trim();
-      if (img && /^(https:\/\/|\/)/i.test(img)) {
-        var pic = document.createElement('img');
-        pic.className = 'rm-story-img';
-        pic.src = img;
-        pic.alt = '';
-        pic.loading = 'lazy';
-        pic.addEventListener('error', function () { pic.remove(); });
-        /* the picture lands after the list was scrolled to the bottom, so the
-           card would sit half outside the list: scroll again once it loads */
-        pic.addEventListener('load', scrollBottom);
-        card.appendChild(pic);
-      }
-      var txt = el('span', 'rm-story-txt');
-      txt.appendChild(el('b', 'rm-story-title', String(story.title || '').slice(0, 200)));
-      var sum = String(story.summary || '').trim();
-      if (sum) txt.appendChild(el('span', 'rm-story-sum', sum.slice(0, 400)));
-      txt.appendChild(el('span', 'rm-story-src', t(S.readStory)));
-      card.appendChild(txt);
+      card.appendChild(el('b', 'rm-story-title', String(story.title || '').slice(0, 200)));
       return card;
     }
 
@@ -220,6 +235,15 @@
       if (m.is_owner === true) head.appendChild(el('span', 'rm-msg-badge', t(S.ownerBadge)));
       if (m.at) head.appendChild(el('span', 'rm-msg-at', when(m.at)));
       row.appendChild(head);
+      /* his own control: only his account sees it, and the route refuses
+         everyone else (Dec 2026) */
+      if (window.DRROwnerDelete && m.id) {
+        var delBtn = window.DRROwnerDelete.button('room_message', m.id, function (ok, msg) {
+          if (ok) { row.remove(); say(msg); return; }
+          say(msg);
+        });
+        head.appendChild(delBtn);
+      }
       var story = m.story && typeof m.story === 'object' ? m.story : null;
       if (story && story.url) row.appendChild(storyCard(story));
       if (String(m.body || '').trim()) row.appendChild(el('p', 'rm-msg-body', String(m.body || '')));

@@ -50,7 +50,7 @@ window.DRR_COUNTRY_NAMES = {
 
 const SHEET_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbyrQEsq3d7pfe8WbzSBoeXjX4BJOP7HFdrX66fAXNBYangjjGwfDEf5pL3V4fNuyEdD/exec';
 
-let currentLang = localStorage.getItem('drr_lang') || 'en';
+let currentLang = resolveLang();
 /* the session timer starts at zero on every page load and counts this visit
    only: nothing is stored, nothing is restored, and it reads HH:MM:SS */
 let clockInterval = null;
@@ -319,6 +319,20 @@ function initLangSwitcher() {
   document.querySelectorAll('.lang-btn').forEach(b => {
     b.classList.toggle('active', b.getAttribute('data-lang') === currentLang);
   });
+}
+
+/* the visitor's language is decided before the first paint where the page can
+   manage it: the head script sets lang and dir, so an Arabic visitor never
+   sees the page laid out left to right (Dec 2026) */
+function resolveLang() {
+  try {
+    var stored = localStorage.getItem('drr_lang') || sessionStorage.getItem('drr_lang');
+    if (stored) return stored.toLowerCase().slice(0, 2);
+    var nav = (navigator.language || navigator.userLanguage || 'en').toLowerCase();
+    if (nav.indexOf('ar') === 0) return 'ar';
+    if (nav.indexOf('fr') === 0) return 'fr';
+  } catch (e) {}
+  return 'en';
 }
 
 function applyLanguage(lang) {
@@ -704,8 +718,10 @@ function localizeDataAttrs(lang) {
   const l = (lang || 'en').toLowerCase().slice(0, 2);
   document.querySelectorAll('[data-en]').forEach(el => {
     const tag = el.tagName;
-    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
     const v = el.getAttribute('data-' + l);
+    /* a field carries its translation as the placeholder, not as text */
+    if (tag === 'INPUT' || tag === 'TEXTAREA') { if (v !== null) el.placeholder = v; return; }
+    if (tag === 'SELECT') return;
     if (v !== null) el.textContent = v;
   });
 }

@@ -9,6 +9,18 @@
 <meta name="theme-color" content="#040d1a"/>
 <link rel="manifest" href="manifest.webmanifest"/>
 <link rel="icon" href="icons/icon-192.png"/>
+<script>
+    /* the theme is decided before anything is painted */
+    (function () {
+      try {
+        var th = localStorage.getItem('drr_theme') || 'dark';
+        if (th === 'auto' || !th) {
+          th = (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'dark';
+        }
+        if (th === 'light') document.documentElement.classList.add('theme-light');
+      } catch (e) {}
+    })();
+  </script>
 <style>
   :root { color-scheme: dark; --bg:#040d1a; --panel:#081426; --line:rgba(0,212,255,.28); --txt:#eaf2ff; --muted:#9fb3c8; }
   html, body { margin:0; min-height:100%; background:var(--bg); color:var(--txt);
@@ -29,6 +41,12 @@
   [data-lang] { display:none; }
   [data-lang].on { display:block; }
   html[dir="rtl"] body { text-align:right; }
+  /* the page follows the theme like the rest of the site (Dec 2026) */
+  html.theme-light { color-scheme: light; --bg:#f6f9fc; --panel:#ffffff; --line:rgba(15,23,42,.14); --txt:#16232f; --muted:#5b6b7c; }
+  html.theme-light .bar { background:rgba(255,255,255,.94); }
+  html.theme-light h2 { color:#0f3b5c; }
+  html.theme-light p { color:#2a3b4f; }
+  html.theme-light a.inline { color:#0b6fa4; }
 </style>
   <link rel="stylesheet" href="fonts/cairo.css"/>
 </head>

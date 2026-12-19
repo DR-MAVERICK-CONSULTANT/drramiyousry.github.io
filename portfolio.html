@@ -19,6 +19,14 @@
           window.matchMedia('(prefers-color-scheme: light)').matches);
         document.documentElement.classList.toggle('theme-light', !!light);
         document.documentElement.setAttribute('data-theme', light ? 'light' : 'dark');
+        /* the language too: an Arabic visitor is never laid out left to right
+           while the page loads (Dec 2026) */
+        var lg = localStorage.getItem('drr_lang') || sessionStorage.getItem('drr_lang') ||
+                 (navigator.language || navigator.userLanguage || 'en');
+        lg = String(lg).toLowerCase().slice(0, 2);
+        if (lg !== 'ar' && lg !== 'fr') lg = 'en';
+        document.documentElement.setAttribute('lang', lg);
+        document.documentElement.setAttribute('dir', lg === 'ar' ? 'rtl' : 'ltr');
       } catch (e) {}
     })();
   </script>
@@ -84,7 +92,7 @@
         </div>
         <div class="port-cards-grid">
           <div class="port-item-card fade-in" data-delay="0">
-            <div class="port-card-thumb">🎖️</div>
+            <div class="port-card-thumb"><svg class="port-card-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="5.2"/><path d="M8.6 13.4 7 21l5-2.6L17 21l-1.6-7.6"/><path d="M12 6.6l.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2L9.1 8.7l2-.3z"/></svg></div>
             <div class="port-card-body">
               <h4 data-en="Certified International Trainer" data-ar="مدرب دولي معتمد" data-fr="Formateur international certifié">Certified International Trainer</h4>
               <p data-en="Cambridge College of Training, UK 🇬🇧 — 2026" data-ar="كلية كامبريدج للتدريب، المملكة المتحدة 🇬🇧 — 2026" data-fr="Cambridge College of Training, Royaume-Uni 🇬🇧 — 2026">Cambridge College of Training, UK 🇬🇧 — 2026</p>
@@ -92,7 +100,7 @@
             </div>
           </div>
           <div class="port-item-card fade-in" data-delay="100">
-            <div class="port-card-thumb">🏅</div>
+            <div class="port-card-thumb"><svg class="port-card-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.2-2.9 7.6-7 9-4.1-1.4-7-4.8-7-9V6l7-3z"/><path d="M9.4 12.2l1.9 1.9 3.4-3.6"/></svg></div>
             <div class="port-card-body">
               <h4 data-en="Certified Trainer & Training Consultant" data-ar="مدرب ومستشار تدريب معتمد" data-fr="Formateur et consultant en formation certifié">Certified Trainer & Training Consultant</h4>
               <p data-en="RCTD — Regional Center for Training & Development — 2026" data-ar="RCTD — 2026" data-fr="RCTD — 2026">RCTD — Regional Center for Training & Development — 2026</p>
@@ -100,7 +108,7 @@
             </div>
           </div>
           <div class="port-item-card fade-in" data-delay="200">
-            <div class="port-card-thumb">🤖</div>
+            <div class="port-card-thumb"><svg class="port-card-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="8" width="16" height="11" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01M9.5 16.5h5"/><path d="M2.5 12v3M21.5 12v3"/></svg></div>
             <div class="port-card-body">
               <h4>AI Ambassadors Program</h4>
               <p data-en="National Telecom Institute NTI — Ministry of Communications — 2026" data-ar="المعهد القومي للاتصالات NTI — وزارة الاتصالات وتكنولوجيا المعلومات — 2026" data-fr="Institut national des télécommunications (NTI) — Ministère des Communications et des Technologies de l'information — 2026">National Telecom Institute NTI — Ministry of Communications — 2026</p>

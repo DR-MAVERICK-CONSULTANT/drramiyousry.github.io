@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <link rel="canonical" href="https://ramyyousry.com/discuss.html"/>
-  <title>ناقش الخبر — د. رامي يسري</title>
+  <title>Discuss the story — Dr. Ramy Yousry</title>
   <meta name="robots" content="noindex"/>
   <script>
     /* the theme is decided before anything is painted */
@@ -15,6 +15,14 @@
           window.matchMedia('(prefers-color-scheme: light)').matches);
         document.documentElement.classList.toggle('theme-light', !!light);
         document.documentElement.setAttribute('data-theme', light ? 'light' : 'dark');
+        /* the language too: an Arabic visitor is never laid out left to right
+           while the page loads (Dec 2026) */
+        var lg = localStorage.getItem('drr_lang') || sessionStorage.getItem('drr_lang') ||
+                 (navigator.language || navigator.userLanguage || 'en');
+        lg = String(lg).toLowerCase().slice(0, 2);
+        if (lg !== 'ar' && lg !== 'fr') lg = 'en';
+        document.documentElement.setAttribute('lang', lg);
+        document.documentElement.setAttribute('dir', lg === 'ar' ? 'rtl' : 'ltr');
       } catch (e) {}
     })();
   </script>
@@ -33,6 +41,7 @@
       .nav-logo .logo-text { font-size: .9rem; }
     }
   </style>
+<link rel="stylesheet" href="images/flags.css">
 </head>
 <body class="ltr-mode cm-page">
   <div id="particles-container"></div>
@@ -41,27 +50,27 @@
     <div class="nav-container">
       <a href="home.html" class="nav-logo" aria-label="Dr. Ramy Yousry — home"><img class="logo-icon" src="images/ry-shield.png" alt="" aria-hidden="true" width="26" height="26" decoding="async"/><span class="logo-text">Dr. Ramy Yousry</span></a>
       <ul class="nav-links" id="nav-links">
-        <li><a href="news.html">أخبار</a></li>
-        <li><a href="community.html">الكوميونيتي</a></li>
-        <li><a href="account.html">حسابي</a></li>
-        <li><a href="inbox.html">صندوق الرسايل</a></li>
+        <li><a href="news.html" data-en="News" data-ar="أخبار" data-fr="Actualités">News</a></li>
+        <li><a href="community.html" data-en="Community" data-ar="الكوميونيتي" data-fr="Communauté">Community</a></li>
+        <li><a href="account.html" data-en="My page" data-ar="حسابي" data-fr="Ma page">My page</a></li>
+        <li><a href="inbox.html" data-en="Inbox" data-ar="صندوق الرسايل" data-fr="Boîte">Inbox</a></li>
       </ul>
       <div class="nav-actions">
-        <span class="theme-wrap"><svg class="theme-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><g class="ti-moon"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></g><g class="ti-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2.5 12H5M19 12h2.5M4.2 19.8 6 18M18 6l1.8-1.8"/></g></svg><select id="theme-selector" class="theme-select" aria-label="Theme"><option value="auto">Auto</option><option value="dark">Dark</option><option value="light">Light</option></select></span>
+        <span class="theme-wrap"><svg class="theme-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><g class="ti-moon"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></g><g class="ti-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2.5 12H5M19 12h2.5M4.2 19.8 6 18M18 6l1.8-1.8"/></g></svg><select id="theme-selector" class="theme-select" aria-label="Theme"><option value="auto" data-en="Auto" data-ar="تلقائي" data-fr="Auto">Auto</option><option value="dark" data-en="Dark" data-ar="داكن" data-fr="Sombre">Dark</option><option value="light" data-en="Light" data-ar="فاتح" data-fr="Clair">Light</option></select></span>
         <button class="nav-toggle" id="nav-toggle"><span></span><span></span><span></span></button>
       </div>
     </div>
   </nav>
 
   <div class="back-nav">
-    <button class="back-btn" type="button"><span>→ رجوع</span></button>
-    <a href="home.html" class="close-btn"><span>✕ إغلاق</span></a>
+    <button class="back-btn" type="button"><span data-en="← Go Back" data-ar="→ رجوع" data-fr="← Retour">← Go Back</span></button>
+    <a href="home.html" class="close-btn"><span data-en="✕ Close" data-ar="✕ إغلاق" data-fr="✕ Fermer">✕ Close</span></a>
   </div>
 
   <main class="subpage-content cm-wrap">
     <header class="cm-hero">
-      <span class="cm-tag" data-en="Discuss" data-ar="ناقش" data-fr="Discuter">ناقش</span>
-      <h1 class="cm-title" data-en="Write your view on the story" data-ar="اكتب رأيك في الخبر" data-fr="Donnez votre avis">اكتب رأيك في الخبر</h1>
+      <span class="cm-tag" data-en="Discuss" data-ar="ناقش" data-fr="Discuter">Discuss</span>
+      <h1 class="cm-title" data-en="Write your view on the story" data-ar="اكتب رأيك في الخبر" data-fr="Donnez votre avis">Write your view on the story</h1>
       <p class="cm-sub" id="dsc-story">—</p>
     </header>
 
@@ -74,41 +83,41 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>
         </span>
         <span class="dsc-check-copy">
-          <b data-en="Write with my email" data-ar="أكتب بإيميلي" data-fr="Écrire avec mon e-mail">أكتب بإيميلي</b>
-          <small data-en="The reply reaches your account, and nobody sees your address." data-ar="الرد يوصلك على حسابك، ومحدش يشوف بريدك." data-fr="La réponse arrive sur votre compte, personne ne voit votre adresse.">الرد يوصلك على حسابك، ومحدش يشوف بريدك.</small>
+          <b data-en="Write with my email" data-ar="أكتب بإيميلي" data-fr="Écrire avec mon e-mail">Write with my email</b>
+          <small data-en="The reply reaches your account, and nobody sees your address." data-ar="الرد يوصلك على حسابك، ومحدش يشوف بريدك." data-fr="La réponse arrive sur votre compte, personne ne voit votre adresse.">The reply reaches your account, and nobody sees your address.</small>
         </span>
       </label>
 
       <div class="dsc-signin" id="dsc-signin" hidden>
-        <p class="cm-note" data-en="Writing with an email needs a sign-in. Sign in and come back, or write without one." data-ar="الكتابة بالإيميل محتاجة تسجيل دخول. سجّل الدخول وارجع، أو اكتب من غير إيميل." data-fr="Écrire avec un e-mail demande une connexion. Connectez-vous, ou écrivez sans.">الكتابة بالإيميل محتاجة تسجيل دخول. سجّل الدخول وارجع، أو اكتب من غير إيميل.</p>
-        <a class="cm-btn cm-btn-sm" href="login.html">دخول</a>
+        <p class="cm-note" data-en="Writing with an email needs a sign-in. Sign in and come back, or write without one." data-ar="الكتابة بالإيميل محتاجة تسجيل دخول. سجّل الدخول وارجع، أو اكتب من غير إيميل." data-fr="Écrire avec un e-mail demande une connexion. Connectez-vous, ou écrivez sans.">Writing with an email needs a sign-in. Sign in and come back, or write without one.</p>
+        <a class="cm-btn cm-btn-sm" href="login.html" data-en="Sign in" data-ar="دخول" data-fr="Se connecter">Sign in</a>
       </div>
 
       <!-- everyone who comments picks the name that stands beside the comment,
            signed in or not (his note, Dec 2026). Required for a guest, prefilled
            and editable for a signed-in visitor, remembered in this browser. -->
       <div class="dsc-name" id="dsc-name-wrap">
-        <label for="dsc-name" data-en="The name that will show" data-ar="اسمك اللي هيظهر" data-fr="Le nom qui s'affichera">اسمك اللي هيظهر</label>
+        <label for="dsc-name" data-en="The name that will show" data-ar="اسمك اللي هيظهر" data-fr="Le nom qui s'affichera">The name that will show</label>
         <input id="dsc-name" type="text" maxlength="60" autocomplete="nickname" placeholder="اكتب الاسم اللي هيظهر جنب تعليقك" data-en="The name that shows beside your comment" data-ar="اكتب الاسم اللي هيظهر جنب تعليقك" data-fr="Le nom affiché à côté de votre commentaire"/>
-        <p class="cm-hint dsc-name-hint" data-en="This name shows beside your comments." data-ar="الاسم ده هيظهر جنب تعليقاتك." data-fr="Ce nom s'affiche à côté de vos commentaires.">الاسم ده هيظهر جنب تعليقاتك.</p>
+        <p class="cm-hint dsc-name-hint" data-en="This name shows beside your comments." data-ar="الاسم ده هيظهر جنب تعليقاتك." data-fr="Ce nom s'affiche à côté de vos commentaires.">This name shows beside your comments.</p>
         <label class="dsc-old" id="dsc-old-wrap" hidden>
           <input type="checkbox" id="dsc-update-old"/>
-          <span data-en="Update my old comments with this name" data-ar="حدّث تعليقاتي القديمة بالاسم ده" data-fr="Mettre à jour mes anciens commentaires avec ce nom">حدّث تعليقاتي القديمة بالاسم ده</span>
+          <span data-en="Update my old comments with this name" data-ar="حدّث تعليقاتي القديمة بالاسم ده" data-fr="Mettre à jour mes anciens commentaires avec ce nom">Update my old comments with this name</span>
         </label>
       </div>
 
       <div class="dsc-body">
-        <label for="dsc-text" data-en="Your comment" data-ar="رأيك" data-fr="Votre commentaire">رأيك</label>
-        <textarea id="dsc-text" rows="5" placeholder="اكتب تعليقك على الخبر…" data-en="Write your comment on the story…" data-ar="اكتب تعليقك على الخبر…" data-fr="Écrivez votre commentaire…"></textarea>
+        <label for="dsc-text" data-en="Your comment" data-ar="رأيك" data-fr="Votre commentaire">Your comment</label>
+        <textarea id="dsc-text" rows="5" placeholder="اكتب تعليقك على الخبر…" data-en="Write your comment on the story…" data-ar="اكتب تعليقك على الخبر…" data-fr="Écrivez votre commentaire…">Write your comment on the story…</textarea>
       </div>
 
       <div class="cm-row">
-        <button class="cm-btn" type="button" id="dsc-send" data-en="Publish" data-ar="انشر" data-fr="Publier">انشر</button>
-        <a class="cm-btn cm-btn-ghost" href="news.html" data-en="Back to the news" data-ar="رجوع للأخبار" data-fr="Retour aux actualités">رجوع للأخبار</a>
+        <button class="cm-btn" type="button" id="dsc-send" data-en="Publish" data-ar="انشر" data-fr="Publier">Publish</button>
+        <a class="cm-btn cm-btn-ghost" href="news.html" data-en="Back to the news" data-ar="رجوع للأخبار" data-fr="Retour aux actualités">Back to the news</a>
       </div>
-      <h2 class="cm-h2" style="margin-top:18px" data-en="Comments" data-ar="التعليقات" data-fr="Commentaires">التعليقات</h2>
+      <h2 class="cm-h2" style="margin-top:18px" data-en="Comments" data-ar="التعليقات" data-fr="Commentaires">Comments</h2>
       <div class="dsc-list" id="dsc-list"></div>
-      <p class="cm-note" id="dsc-hint"  data-en="Without email: the name is optional and the comment publishes straight away. With email: you must be signed in, and the reply reaches your inbox." data-ar="من غير إيميل: الاسم اختياري، والتعليق بينشر على طول. بالإيميل: لازم تكون مسجّل دخول، والرد بيوصلك في صندوقك." data-fr="Sans e-mail : le nom est facultatif et le commentaire est publié aussitôt. Avec e-mail : connexion requise, la réponse arrive dans votre boîte.">من غير إيميل: الاسم اختياري، والتعليق بينشر على طول. بالإيميل: لازم تكون مسجّل دخول، والرد بيوصلك في صندوقك.</p>
+      <p class="cm-note" id="dsc-hint"  data-en="Without email: the name is optional and the comment publishes straight away. With email: you must be signed in, and the reply reaches your inbox." data-ar="من غير إيميل: الاسم اختياري، والتعليق بينشر على طول. بالإيميل: لازم تكون مسجّل دخول، والرد بيوصلك في صندوقك." data-fr="Sans e-mail : le nom est facultatif et le commentaire est publié aussitôt. Avec e-mail : connexion requise, la réponse arrive dans votre boîte.">Without email: the name is optional and the comment publishes straight away. With email: you must be signed in, and the reply reaches your inbox.</p>
     </section>
   </main>
 
@@ -116,6 +125,8 @@
   <script src="entry.js" defer></script>
   <script src="script.js"></script>
   <script src="site-data.js"></script>
+  <script src="newscard.js" defer></script>
+  <script src="owner-delete.js" defer></script>
   <script src="discuss.js" defer></script>
   <script src="dock.js" defer></script>
   <script src="assistant.js"></script>

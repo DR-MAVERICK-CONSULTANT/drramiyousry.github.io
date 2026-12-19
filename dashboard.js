@@ -550,6 +550,7 @@
         story_url: r.url || r.id,
         title: String(r.title || '').slice(0, 200),
         image: r.image || undefined,
+        country: String(r.country || '').toUpperCase() || undefined,
         summary: String(r.summary || '').slice(0, 2000) || undefined
       }
     })
