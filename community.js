@@ -66,6 +66,9 @@
       err_down: 'The community service is paused right now.',
       err_mail_disabled: 'Saved in the conversation, but the email did not go out just now.',
       err_generic: 'Something went wrong. Try again.'
+      ,err_rate: 'Too many attempts from this device. Try again in a little while.'
+      ,err_otp_cap: 'The login codes have reached today\'s limit. Try again after midnight UTC.'
+      ,err_contact_cap: 'The contact form has reached today\'s limit. Try again after midnight UTC.'
     },
     ar: {
       guest: 'إنت بتتصفح كزائر.',
@@ -121,6 +124,9 @@
       err_down: 'خدمة الكوميونيتي متوقفة مؤقتًا.',
       err_mail_disabled: 'اتحفظ في المحادثة، بس الإيميل مخرجش دلوقتي.',
       err_generic: 'حصلت مشكلة. جرّب تاني.'
+      ,err_rate: 'محاولات كتير من نفس الجهاز، جرّب بعد شوية.'
+      ,err_otp_cap: 'وصلنا حد أكواد الدخول النهاردة، جرّب بعد منتصف الليل.'
+      ,err_contact_cap: 'وصلنا حد الرسايل النهاردة، جرّب بعد منتصف الليل.'
     },
     fr: {
       guest: 'Vous êtes en visiteur.',
@@ -176,6 +182,9 @@
       err_down: 'Le service communautaire est en pause.',
       err_mail_disabled: "Enregistré dans la conversation, mais l'e-mail n'est pas parti.",
       err_generic: 'Une erreur est survenue. Réessayez.'
+      ,err_rate: 'Trop de tentatives depuis cet appareil. Réessayez dans un moment.'
+      ,err_otp_cap: 'La limite quotidienne de codes est atteinte. Réessayez après minuit UTC.'
+      ,err_contact_cap: 'La limite quotidienne du formulaire est atteinte. Réessayez après minuit UTC.'
     }
   };
   var ERR_KEY = {
@@ -184,7 +193,8 @@
     not_owner: 'err_not_owner', not_found: 'err_not_found', empty: 'err_empty',
     session_invalid: 'err_session', session_revoked: 'err_session', session_expired: 'err_session',
     user_inactive: 'err_session', private_backend_unavailable: 'err_down',
-    mail_disabled: 'err_mail_disabled', network: 'err_network'
+    mail_disabled: 'err_mail_disabled', network: 'err_network',
+    rate_limited: 'err_rate', otp_daily_cap: 'err_otp_cap', contact_daily_cap: 'err_contact_cap'
   };
 
   CM.lang = function () {

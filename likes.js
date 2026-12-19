@@ -95,6 +95,20 @@
     });
   }
 
+  /* a short line on the card itself, gone after a few seconds: never a success
+     state, never a silent no-op */
+  function noteOnCard(url, text) {
+    var card = document.querySelector('[data-story="' + url + '"]') || document.querySelector('[data-url="' + url + '"]');
+    if (!card) card = document.querySelector('.ncc, .cm-item');
+    if (!card) return;
+    var n = card.querySelector('.ncc-note');
+    if (!n) { n = document.createElement('span'); n.className = 'ncc-note'; card.appendChild(n); }
+    n.textContent = text;
+    n.hidden = false;
+    clearTimeout(n.__t);
+    n.__t = setTimeout(function () { n.hidden = true; }, 6000);
+  }
+
   function react(url, type, parts) {
     var was = mine[url] || null;
     var next = (was === type) ? null : type;
@@ -111,9 +125,29 @@
       credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ story_url: url, action: next ? 'like' : 'unlike', type: type })
-    }).then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (d) {
-        if (!d) return;
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (d) {
+        return { ok: r.ok, status: r.status, d: d || {} };
+      });
+    })
+      .then(function (res) {
+        var d = res.d;
+        if (!res.ok || d.ok === false) {
+          /* a refused reaction is not a reaction: put the control back the way
+             it was and say why (rate limit, Dec 2026) */
+          if (next && parts[next]) parts[next].count = Math.max(0, parts[next].count - 1);
+          if (was && parts[was]) parts[was].count = parts[was].count + 1;
+          if (was) mine[url] = was; else delete mine[url];
+          save();
+          paint(parts, url);
+          var code = String(d.error || '');
+          if (res.status === 429 || code === 'rate_limited') {
+            noteOnCard(url, t({ en: 'Too many reactions from this device. Try again in a little while.',
+                                ar: 'تفاعلات كتير من نفس الجهاز، جرّب بعد شوية.',
+                                fr: 'Trop de réactions depuis cet appareil. Réessayez dans un moment.' }));
+          }
+          return;
+        }
         applyCounts(parts, d);
         if (typeof d.mine === 'string' && TYPES.indexOf(d.mine) >= 0) mine[url] = d.mine;
         else if (d.mine === null) delete mine[url];

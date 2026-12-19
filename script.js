@@ -599,6 +599,24 @@ function initForm() {
       /* the thread is what the visitor is promised here; the sheet post above is
          their copy for Dr. Ramy's records and is not part of this decision */
       const accepted = !!(resp.ok && j && j.ok);
+      /* the daily cap answers 429 with a reason: say it plainly and never show
+         the success line (rate limits, Dec 2026) */
+      if (resp.status === 429) {
+        const code = (j && j.error) || '';
+        setFormState('error', say(
+          code === 'contact_daily_cap'
+            ? 'The contact form has reached today\'s limit. Try again after midnight UTC.'
+            : 'Too many messages from this device. Try again in a little while.',
+          code === 'contact_daily_cap'
+            ? 'وصلنا حد الرسايل النهاردة، جرّب بعد منتصف الليل.'
+            : 'رسايل كتير من نفس الجهاز، جرّب بعد شوية.',
+          code === 'contact_daily_cap'
+            ? 'La limite quotidienne du formulaire est atteinte. Réessayez après minuit UTC.'
+            : 'Trop de messages depuis cet appareil. Réessayez dans un moment.'));
+        if (btn) btn.disabled = false;
+        if (btnText) btnText.style.display = 'inline';
+        return;
+      }
 
       if (accepted) {
         form.reset();

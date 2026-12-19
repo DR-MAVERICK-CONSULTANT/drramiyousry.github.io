@@ -1509,3 +1509,8 @@ body.ds-page .ds-users-wrap { border-color: rgba(255, 255, 255, .16) !important;
 .ds-user-item b { font: 600 .8rem/1.5 var(--font,system-ui); color: #dbe7f3; min-width: 0; }
 .ds-user-when { margin-inline-start: auto; font: 500 .7rem/1.4 var(--font,system-ui); color: #9fb3c8; white-space: nowrap; }
 @media (max-width: 720px) { .ds-user-item { flex-direction: column; gap: 2px; } .ds-user-when { margin-inline-start: 0; } }
+
+/* a refused reaction says why, on the card, for a few seconds (Dec 2026) */
+.ncc-note { display: block; margin-top: 6px; font: 600 .72rem/1.5 var(--font,system-ui);
+  color: #f0b46a; }
+.ncc-note[hidden] { display: none !important; }

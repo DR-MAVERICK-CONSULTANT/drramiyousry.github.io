@@ -25,7 +25,7 @@
     noMsg: { en: 'The room is quiet. Say the first thing.', ar: 'الغرفة هادية. ابدأ إنت الكلام.', fr: 'La salle est calme. Lancez la discussion.' },
     empty: { en: 'Write something first.', ar: 'اكتب حاجة الأول.', fr: 'Écrivez quelque chose.' },
     tooLong: { en: 'That is too long (2000 characters).', ar: 'الكلام طويل (٢٠٠٠ حرف كحد أقصى).', fr: 'Trop long (2000 caractères).' },
-    rate: { en: 'One at a time, try again in a moment.', ar: 'واحد ورا التاني، جرّب بعد شوية.', fr: 'Un à la fois, réessayez.' },
+    rate: { en: 'Too many messages from this device. Try again in a little while.', ar: 'رسايل كتير من نفس الجهاز، جرّب بعد شوية.', fr: 'Trop de messages depuis cet appareil. Réessayez dans un moment.' },
     sent: { en: 'Sent.', ar: 'اتبعتت.', fr: 'Envoyé.' },
     failed: { en: 'It did not go through.', ar: 'مابعتنش.', fr: "Ce n'est pas parti." },
     join: { en: 'Join the room', ar: 'انضم للغرفة', fr: 'Rejoindre la salle' },

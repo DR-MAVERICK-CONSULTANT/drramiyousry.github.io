@@ -41,3 +41,21 @@
 - **canonical**: كل صفحة (٢٣) بقت `<link rel="canonical" href="https://ramyyousry.com/<page>"/>`. كانت ٧ صفحات بتشاور على `dr-maverick-consultant.github.io/drramiyousry.github.io/...`، و١٦ صفحة مكنش عندها canonical خالص.
 - **الخط self-hosted**: مجلد `fonts/` فيه `cairo.css` + ٣ ملفات woff2 (عربي ٣٥KB، لاتيني ٣٠KB، لاتيني-إكسترا ١٦KB) من نفس عائلة Cairo variable. اتشال `<link rel="preconnect">` و`<link href="fonts.googleapis.com/css2...">` من كل صفحة.
   **التحقق في المتصفح:** على index.html عدد الطلبات لـ`googleapis`/`gstatic` = **صفر**، و`cairo-1.woff2` و`cairo-2.woff2` اتحمّلوا من الموقع نفسه.
+
+## sitemap / robots / 404 / admin (جولة الأمان)
+- **sitemap.xml**: ٨ مداخل، كلها بقت `https://ramyyousry.com/...` بدل دومين github.io.
+- **robots.txt**: `Sitemap: https://ramyyousry.com/sitemap.xml`.
+- **404.html**: كان بيحمّل Cairo من Google (وأوزان ٣٠٠/٤٠٠/٦٠٠/٧٠٠/٩٠٠) → بقى `fonts/cairo.css` + canonical.
+- **admin.html**: كان بيحمّل Cairo **وOrbitron** من Google + preconnect → بقى `fonts/cairo.css` + `fonts/orbitron.css` (Orbitron self-hosted ١٢KB) + canonical.
+- **النتيجة:** ٢٥ صفحة HTML، صفر إشارة لـ`fonts.googleapis.com` أو `fonts.gstatic.com`.
+  **التحقق في المتصفح:** 404.html — `google=none` و`cairo-1.woff2` اتحمّل محليًا.
+
+## حدود المعدّل (429) — جولة أخيرة
+- **login (طلب الكود والتحقق)**: أي 429 بيوقف قبل فرع النجاح، فمفيش «تم إرسال الكود». الرسالة:
+  `rate_limited` → «محاولات كتير من نفس الجهاز، جرّب بعد شوية.»
+  `otp_daily_cap` → «وصلنا حد أكواد الدخول النهاردة، جرّب بعد منتصف الليل.»
+  **متحقق:** بـ`MOCK_429=login` الصفحة عرضت الرسالة بالعربي والإنجليزي، وخطوة الكود ماظهرتش.
+- **contact**: 429 بيرجّع رسالة مخصصة (`contact_daily_cap` → «وصلنا حد الرسايل النهاردة…»)، وبيرجّع الزرار لحالته.
+- **الغرف (room)**: `rate_limited` بقى نصه «رسايل كتير من نفس الجهاز، جرّب بعد شوية.»
+- **التفاعلات (likes)**: كانت بتفضل على الحالة المتفائلة؛ دلوقتي بترجع العدّاد والحالة زي ما كانوا + سطر على الكارت «تفاعلات كتير من نفس الجهاز…» بيختفي بعد ٦ ثواني.
+  **متحقق جزئيًا:** مفيش تفاعل اتسجّل بعد الـ429 (مفيش نجاح كاذب)، لكن الكارت في صفحة community في المحاكاة مابيرسمش أزرار تفاعل فماقدرتش أشوف السطر بنفسي.
