@@ -679,6 +679,7 @@
           clearGuest();
           show();
           load(true);
+          startPresence();
           return;
         }
         /* signed out: the bell stays, the panel explains it */
@@ -692,6 +693,48 @@
         show();
         load(false);
       });
+  }
+
+
+  /* ---------- "I am here" ------------------------------------------------
+     POST /api/presence, signed-in cookie + x-csrf, body {}. One ping on the
+     first sight, then at most one every 30 seconds, and only while the tab is
+     visible: a hidden tab stops pinging at once, and the listener that wakes it
+     back up pings immediately. Nothing here is cached: /api is network-only in
+     the service worker. */
+  var presenceTimer = null, lastPing = 0;
+  function csrfToken() {
+    try {
+      var m = document.cookie.match(/(?:^|;\s*)drr_csrf=([^;]+)/);
+      if (m) return decodeURIComponent(m[1]);
+      var meta = document.querySelector('meta[name="csrf"]');
+      if (meta) return meta.content;
+    } catch (e) {}
+    return '';
+  }
+  function ping() {
+    if (document.hidden) return;
+    var now = Date.now();
+    if (now - lastPing < 30000) return;
+    lastPing = now;
+    try {
+      fetch('/api/presence', {
+        method: 'POST', credentials: 'include',
+        headers: { 'Content-Type': 'application/json', 'x-csrf': csrfToken() },
+        body: '{}'
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  function startPresence() {
+    if (presenceTimer) return;
+    ping();
+    presenceTimer = setInterval(function () {
+      if (document.hidden) return;
+      ping();
+    }, 30000);
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) { lastPing = 0; ping(); }
+    });
   }
 
   function retranslate() {

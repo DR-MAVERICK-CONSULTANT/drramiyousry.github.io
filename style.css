@@ -3645,3 +3645,35 @@ html.theme-light .ntf-mute { color: #334155; background: rgba(15, 23, 42, 0.05);
 @media (min-width: 769px) {
   .ai-chat-btn { bottom: calc(26px + var(--nb-h, 0px) + 70px) !important; }
 }
+
+/* ===== the bell for a visitor who is not signed in (Dec 2026) ========== */
+.ntf-guest { padding: 22px 18px 18px; display: flex; flex-direction: column; gap: 14px; align-items: center; text-align: center; }
+.ntf-guest[hidden] { display: none !important; }
+.ntf-guest-line { margin: 0; font: 500 0.86rem/1.7 var(--font, system-ui); color: #cfe3f5; max-width: 34ch; }
+html.theme-light .ntf-guest-line { color: #334155; }
+.ntf-guest-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 40px; padding: 0 22px; border-radius: 11px;
+  font: 800 0.86rem/1 var(--font, system-ui); text-decoration: none;
+  color: #08131f; background: #d4a843; border: 1px solid #d4a843;
+}
+.ntf-guest-btn:hover { background: #e6bb56; }
+html.theme-light .ntf-guest-btn { color: #fff; background: #0a7fa8; border-color: #0a7fa8; }
+@media (max-width: 560px) {
+  .ntf-guest { padding: 24px 16px 20px; }
+  .ntf-guest-line { font-size: 0.9rem; }
+  .ntf-guest-btn { width: 100%; }
+}
+
+/* =====================================================================
+   ONE PAGE, ONE WIDTH (audit, Dec 2026)
+   Two pages measured wider than a phone: the room page and the account page.
+   Both come from a fixed drawer that sits off-screen to the side — it must be
+   allowed to leave the page without dragging the whole document with it.
+   ===================================================================== */
+html { overflow-x: clip; }
+@supports not (overflow: clip) { html { overflow-x: hidden; } }
+/* an inline SVG with no width/height takes the width of its box; the dashboard
+   had decorative marks drawn at the full panel width (1062px on a 1440 page) */
+svg:not([width]):not([height]) { max-width: 100%; }
+.cm-panel > svg, .ds-page svg { max-height: 96px; }

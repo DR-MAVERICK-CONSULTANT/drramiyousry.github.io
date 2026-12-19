@@ -1112,7 +1112,15 @@
         tr.appendChild(mail);
         var nm = document.createElement('td');
         nm.className = 'ds-u-name';
-        nm.textContent = u.public_name || '—';
+        /* the name opens that person's own page: their profile and their
+           logins, comments, reactions, messages and room posts */
+        var open = document.createElement('button');
+        open.type = 'button';
+        open.className = 'ds-u-open';
+        open.textContent = u.public_name || u.email || '—';
+        open.title = 'افتح نشاط المستخدم';
+        open.addEventListener('click', function () { openUser(u); });
+        nm.appendChild(open);
         tr.appendChild(nm);
         var c = document.createElement('td');
         c.textContent = arDate(u.created_at);
@@ -1178,6 +1186,221 @@
     }
   }
 
+
+  /* ---------- who is online right now ------------------------------------
+     GET /api/owner/online -> {ok,total,limit,offset,next_offset,users:[{id,
+     public_name,email,last_seen_at}]}. A visitor counts as online when their
+     own ping landed in the last 90 seconds; the page never guesses. */
+  var ONLINE = { rows: [], total: 0, next: null, loading: false, err: '' };
+
+  function paintOnline() {
+    var list = $('ds-online-list');
+    var msg = $('ds-online-msg');
+    var total = $('ds-online-total');
+    var more = $('ds-online-more-wrap');
+    if (!list) return;
+    list.textContent = '';
+    if (ONLINE.err) {
+      if (msg) { msg.hidden = false; msg.textContent = 'قايمة الموجودين مش متاحة دلوقتي: /api/owner/online مش بيرد (' + ONLINE.err + ').'; }
+      if (total) total.textContent = 'غير متاح';
+      if (more) more.hidden = true;
+      return;
+    }
+    if (msg) { msg.hidden = true; msg.textContent = ''; }
+    if (total) total.textContent = typeof ONLINE.total === 'number' ? (ONLINE.total + ' متصل') : '';
+    if (!ONLINE.rows.length) {
+      var p0 = document.createElement('p');
+      p0.className = 'cm-note';
+      p0.textContent = 'مفيش حد متصل دلوقتي.';
+      list.appendChild(p0);
+    }
+    ONLINE.rows.forEach(function (u) {
+      var row = document.createElement('div');
+      row.className = 'ds-online-row';
+      var dot = document.createElement('span');
+      dot.className = 'ds-online-dot';
+      row.appendChild(dot);
+      var nm = document.createElement('b');
+      nm.className = 'ds-online-name';
+      nm.textContent = String(u.public_name || u.email || 'زائر');
+      row.appendChild(nm);
+      var when = document.createElement('span');
+      when.className = 'ds-online-when';
+      when.textContent = u.last_seen_at ? arDate(u.last_seen_at, true) : '';
+      row.appendChild(when);
+      list.appendChild(row);
+    });
+    if (more) more.hidden = !ONLINE.next;
+  }
+
+  function loadOnline(more) {
+    if (ONLINE.loading) return Promise.resolve();
+    ONLINE.loading = true;
+    var off = more ? (ONLINE.next || 0) : 0;
+    return api('/api/owner/online?limit=50&offset=' + off).then(function (res) {
+      ONLINE.loading = false;
+      if (!res.ok || !res.data || res.data.ok === false) {
+        if (!more) { ONLINE.rows = []; ONLINE.total = 0; ONLINE.next = null; }
+        ONLINE.err = 'كود ' + res.status;
+        paintOnline();
+        return;
+      }
+      var d = res.data;
+      ONLINE.err = '';
+      ONLINE.rows = more ? ONLINE.rows.concat(d.users || []) : (d.users || []);
+      ONLINE.total = typeof d.total === 'number' ? d.total : ONLINE.rows.length;
+      ONLINE.next = (typeof d.next_offset === 'number') ? d.next_offset : null;
+      paintOnline();
+    }).catch(function (e) {
+      ONLINE.loading = false;
+      ONLINE.err = (e && e.message) || 'خطأ في الشبكة';
+      paintOnline();
+    });
+  }
+
+  function startOnline() {
+    var more = $('ds-online-more');
+    if (more && more.getAttribute('data-wired') !== '1') {
+      more.setAttribute('data-wired', '1');
+      more.addEventListener('click', function () { more.disabled = true; loadOnline(true).then(function () { more.disabled = false; }); });
+    }
+    paintOnline();
+    loadOnline(false);
+  }
+
+  /* ---------- one user, in full ------------------------------------------
+     GET /api/owner/user?id=…&section=logins|comments|reactions|messages|
+     room_posts&limit=50&offset=0. The row carries an id; the email is only a
+     fallback the backend accepts, never the thing we put in the URL. */
+  var USER = { row: null, section: 'logins', rows: [], total: 0, next: null, loading: false, err: '' };
+  /* what each section actually contains, said plainly: the login tab is kept
+     sessions only, and the reaction log is the first stored reaction per story
+     plus the current type, not every emoji switch */
+  var USER_SECTIONS = [
+    ['logins', 'الجلسات', 'الجلسات المحفوظة بس (وقت آخر ظهور، الانتهاء، الإلغاء).'],
+    ['comments', 'التعليقات', ''],
+    ['reactions', 'التفاعلات', 'أول تفاعل محفوظ على كل خبر + النوع الحالي، مش كل تغيير إيموجي.'],
+    ['messages', 'الرسايل', ''],
+    ['room_posts', 'بوستات الغرف', '']
+  ];
+
+  function paintUser() {
+    var box = $('ds-user');
+    if (!box) return;
+    if (!USER.row) { box.hidden = true; return; }
+    box.hidden = false;
+    txt('ds-user-name', String(USER.row.public_name || USER.row.email || 'مستخدم'));
+    txt('ds-user-meta', [USER.row.email, USER.row.created_at ? ('سجّل في ' + arDate(USER.row.created_at, false)) : '',
+                         USER.row.login_count != null ? (USER.row.login_count + ' دخول') : ''].filter(Boolean).join(' · '));
+    var tabs = $('ds-user-tabs');
+    if (tabs) {
+      tabs.textContent = '';
+      USER_SECTIONS.forEach(function (pair) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'ds-user-tab' + (USER.section === pair[0] ? ' is-on' : '');
+        b.textContent = pair[1];
+        b.addEventListener('click', function () {
+          if (USER.section === pair[0]) return;
+          USER.section = pair[0]; USER.rows = []; USER.next = null; USER.err = '';
+          paintUser(); loadUserSection(false);
+        });
+        tabs.appendChild(b);
+      });
+    }
+    var secNote = $('ds-user-secnote');
+    if (secNote) {
+      var cur = USER_SECTIONS.filter(function (x) { return x[0] === USER.section; })[0];
+      secNote.textContent = cur && cur[2] ? cur[2] : '';
+      secNote.hidden = !(cur && cur[2]);
+    }
+    var list = $('ds-user-list');
+    var msg = $('ds-user-msg');
+    if (list) {
+      list.textContent = '';
+      if (USER.err) {
+        if (msg) { msg.hidden = false; msg.textContent = 'القسم ده مش متاح دلوقتي (' + USER.err + ').'; }
+      } else {
+        if (msg) { msg.hidden = true; msg.textContent = ''; }
+        if (!USER.rows.length) {
+          var p0 = document.createElement('p');
+          p0.className = 'cm-note';
+          p0.textContent = 'مفيش حاجة في القسم ده.';
+          list.appendChild(p0);
+        }
+        USER.rows.forEach(function (it) {
+          var r = document.createElement('div');
+          r.className = 'ds-user-item';
+          var main = document.createElement('b');
+          var label = it.story_title || it.subject || it.title || it.body || it.what || '';
+          if (USER.section === 'reactions') {
+            label = (it.story_title || it.story_url || '') + (it.current_type ? (' · ' + it.current_type) : '');
+          } else if (USER.section === 'room_posts') {
+            label = (it.slug ? ('[' + it.slug + '] ') : '') + (it.story_title || it.body || '');
+          } else if (USER.section === 'messages') {
+            label = (it.dir === 'out' ? '→ ' : '← ') + (it.subject || '') + (it.body ? (' · ' + it.body) : '');
+          }
+          main.textContent = String(label || 'حدث').slice(0, 160);
+          r.appendChild(main);
+          var when = document.createElement('span');
+          when.className = 'ds-user-when';
+          when.textContent = it.at ? arDate(it.at, true) : (it.created_at ? arDate(it.created_at, true) : '');
+          r.appendChild(when);
+          list.appendChild(r);
+        });
+      }
+    }
+    var moreWrap = $('ds-user-more-wrap');
+    if (moreWrap) moreWrap.hidden = !USER.next;
+  }
+
+  function loadUserSection(more) {
+    if (!USER.row || USER.loading) return Promise.resolve();
+    USER.loading = true;
+    var off = more ? (USER.next || 0) : 0;
+    var key = USER.row.id ? ('id=' + encodeURIComponent(USER.row.id)) : ('email=' + encodeURIComponent(USER.row.email || ''));
+    return api('/api/owner/user?' + key + '&section=' + encodeURIComponent(USER.section) + '&limit=50&offset=' + off)
+      .then(function (res) {
+        USER.loading = false;
+        if (!res.ok || !res.data || res.data.ok === false) {
+          if (!more) { USER.rows = []; USER.next = null; }
+          USER.err = 'كود ' + res.status;
+          paintUser();
+          return;
+        }
+        var d = res.data;
+        USER.err = '';
+        USER.rows = more ? USER.rows.concat(d.items || []) : (d.items || []);
+        USER.next = (typeof d.next_offset === 'number') ? d.next_offset : null;
+        paintUser();
+      }).catch(function (e) {
+        USER.loading = false;
+        USER.err = (e && e.message) || 'خطأ في الشبكة';
+        paintUser();
+      });
+  }
+
+  function openUser(row) {
+    USER = { row: row, section: 'logins', rows: [], total: 0, next: null, loading: false, err: '' };
+    paintUser();
+    loadUserSection(false);
+    var box = $('ds-user');
+    if (box && box.scrollIntoView) box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function startUserDetail() {
+    var close = $('ds-user-close');
+    if (close && close.getAttribute('data-wired') !== '1') {
+      close.setAttribute('data-wired', '1');
+      close.addEventListener('click', function () { USER.row = null; paintUser(); });
+    }
+    var more = $('ds-user-more');
+    if (more && more.getAttribute('data-wired') !== '1') {
+      more.setAttribute('data-wired', '1');
+      more.addEventListener('click', function () { more.disabled = true; loadUserSection(true).then(function () { more.disabled = false; }); });
+    }
+  }
+
   function paintAll() {
     /* one broken section must not blank the others: each painter reports its
        own failure and the rest keep working */
@@ -1209,6 +1432,8 @@
       guard('nav', startNav);
       guard('summary', loadSummary);
       guard('requests', startRequests);
+      guard('online', startOnline);
+      guard('user detail', startUserDetail);
       data.threads = d.threads || (d.inbox && d.inbox.threads) || [];
       return Promise.all([
         api('/api/notifications').then(function (r) { return r.ok ? r.data : null; }).catch(function () { return null; }),

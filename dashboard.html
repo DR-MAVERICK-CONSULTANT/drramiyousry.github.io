@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <link rel="canonical" href="https://ramyyousry.com/dashboard.html"/>
   <title>لوحة المالك — د. رامي يسري</title>
   <meta name="robots" content="noindex, nofollow"/>
-  <link rel="preconnect" href="https://fonts.googleapis.com"/>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="fonts/cairo.css"/>
   <link rel="stylesheet" href="style.css"/>
   <link rel="stylesheet" href="community.css"/>
   <link rel="stylesheet" href="dock.css"/>
@@ -61,6 +61,7 @@
       <!-- the page is long on purpose: one nav that jumps between its sections -->
       <nav class="ds-nav" id="ds-nav" aria-label="أقسام اللوحة">
         <a href="#sec-quick" class="is-on">نظرة سريعة</a>
+        <a href="#sec-online">الموجودون الآن</a>
         <a href="#sec-requests">الاستشارات والطلبات</a>
         <a href="#sec-contact">التواصل</a>
         <a href="#sec-users">المستخدمون</a>
@@ -85,6 +86,20 @@
           <a class="ds-stat" href="#sec-publish" data-k="room_posts"><span class="ds-stat-num">—</span><span class="ds-stat-sub">—</span><span class="ds-stat-label">بوستات الغرف</span></a>
           <a class="ds-stat" href="#sec-messages" data-k="unread_inbox_messages"><span class="ds-stat-num">—</span><span class="ds-stat-sub">—</span><span class="ds-stat-label">رسايل غير مقروءة</span></a>
           <a class="ds-stat" href="#sec-messages" data-k="unread_notifications"><span class="ds-stat-num">—</span><span class="ds-stat-sub">—</span><span class="ds-stat-label">إشعارات غير مقروءة</span></a>
+        </div>
+      </section>
+
+      <!-- الموجودون الآن: signed-in visitors seen in the last 90 seconds -->
+      <section class="cm-panel" id="sec-online">
+        <div class="cm-panel-head">
+          <h2 class="cm-h2">الموجودون الآن</h2>
+          <span class="ds-online-total" id="ds-online-total"></span>
+        </div>
+        <p class="cm-note">الزوار المسجّلين اللي الصفحة عندهم مفتوحة، وشوهدوا في آخر ٩٠ ثانية. الرقم بيفضل فاضي لحد ما الزائر يبعت نبضة من تاب ظاهر.</p>
+        <p class="cm-note ds-na-line" id="ds-online-msg" hidden></p>
+        <div class="ds-online-list" id="ds-online-list"></div>
+        <div class="ds-users-more" id="ds-online-more-wrap" hidden>
+          <button class="cm-btn cm-btn-ghost" id="ds-online-more" type="button">تحميل المزيد</button>
         </div>
       </section>
 
@@ -160,6 +175,20 @@
             </thead>
             <tbody id="ds-users-body"><tr><td colspan="6" class="ds-users-skel">—</td></tr></tbody>
           </table>
+        </div>
+        <div class="ds-user" id="ds-user" hidden>
+          <div class="ds-user-head">
+            <b class="ds-user-name" id="ds-user-name"></b>
+            <button class="ds-user-close" id="ds-user-close" type="button" aria-label="إغلاق">✕</button>
+          </div>
+          <p class="ds-user-meta" id="ds-user-meta"></p>
+          <div class="ds-user-tabs" id="ds-user-tabs"></div>
+          <p class="cm-note" id="ds-user-secnote" hidden></p>
+          <div class="ds-user-list" id="ds-user-list"></div>
+          <p class="cm-note ds-na-line" id="ds-user-msg" hidden></p>
+          <div class="ds-users-more" id="ds-user-more-wrap" hidden>
+            <button class="cm-btn cm-btn-ghost" id="ds-user-more" type="button">تحميل المزيد</button>
+          </div>
         </div>
         <p class="cm-note" id="ds-users-empty" hidden>مفيش مستخدمين مطابقين.</p>
         <p class="cm-note ds-users-msg" id="ds-users-msg" hidden></p>

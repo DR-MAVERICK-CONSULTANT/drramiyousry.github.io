@@ -248,8 +248,35 @@
        replaces them when it arrives, it never decides whether the row exists */
     var urls = made.map(function (m) { return m.url; })
       .concat(extra.map(function (e) { return e.url; })).slice(0, 50);
-    fetch('/api/likes?stories=' + encodeURIComponent(urls.join(',')), { credentials: 'include' })
-      .then(function (r) { return r.ok ? r.json() : null; })
+    /* The URL travels in the query string, and a page with many stories made it
+       long enough for the edge to answer 414 URI Too Long — every count then
+       silently stayed at its painted default. Twelve stories per call keeps the
+       request short and covers a whole list in two or three round trips. */
+    /* a story key is a real address, not a paragraph: anything past 400
+       characters is a malformed key (a discuss link whose title got encoded
+       again on every paint) and asking the API about it only produces a 414 */
+    urls = urls.filter(function (u) { return u && u.length <= 400; });
+    var MAXQ = 1400;                 /* characters of encoded query per call */
+    var batches = [], cur = [], curLen = 0;
+    urls.forEach(function (u) {
+      var add = encodeURIComponent(u).length + 3;
+      if (cur.length && curLen + add > MAXQ) { batches.push(cur); cur = []; curLen = 0; }
+      cur.push(u); curLen += add;
+    });
+    if (cur.length) batches.push(cur);
+    function ask(batch) {
+      return fetch('/api/likes?stories=' + encodeURIComponent(batch.join(',')), { credentials: 'include' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .catch(function () { return null; });
+    }
+    Promise.all(batches.map(ask)).then(function (parts) {
+      var merged = { items: {} };
+      parts.forEach(function (d) {
+        if (!d || !d.items) return;
+        Object.keys(d.items).forEach(function (k) { merged.items[k] = d.items[k]; });
+      });
+      return merged;
+    })
       .then(function (d) {
         if (!d || !d.items) return;
         made.forEach(function (m) {

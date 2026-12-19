@@ -348,7 +348,23 @@
         if (!items.length) { paint(null); return; }
         /* the site's own reactions sit beside the opens: one more fetch, and
            the ranking waits for it so both counters are counted together */
-        return getJSON('/api/likes?stories=' + encodeURIComponent(items.slice(0, 60).map(function (x) { return x.u || x.id || ''; }).join(',')))
+        /* twelve per call: sixty story URLs in one query string is long enough
+           for the edge to answer 414, and then no reaction is counted at all */
+        var urls = items.slice(0, 60).map(function (x) { return x.u || x.id || ''; });
+        var batches = [], cur = [], curLen = 0;
+        urls.forEach(function (u) {
+          var add = encodeURIComponent(u).length + 3;
+          if (cur.length && curLen + add > 1400) { batches.push(cur); cur = []; curLen = 0; }
+          cur.push(u); curLen += add;
+        });
+        if (cur.length) batches.push(cur);
+        return Promise.all(batches.map(function (b) {
+          return getJSON('/api/likes?stories=' + encodeURIComponent(b.join(','))).catch(function () { return null; });
+        })).then(function (parts) {
+          var merged = { items: {} };
+          parts.forEach(function (d) { if (d && d.items) Object.keys(d.items).forEach(function (k) { merged.items[k] = d.items[k]; }); });
+          return merged;
+        })
           .catch(function () { return null; })
           .then(function (likes) {
             var byStory = (likes && likes.items) || {};

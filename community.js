@@ -1082,11 +1082,21 @@
     var msgs = document.getElementById('cm-msgs');
     var form = document.getElementById('cm-reply');
     var subjectEl = document.getElementById('cm-thread-subject');
+    /* an empty heading is a hole in the page: it only exists once a thread is
+       open (audit, Dec 2026) */
+    if (subjectEl && !subjectEl.textContent.trim()) subjectEl.hidden = true;
     var current = null;
 
     function showThread(th) {
       if (!panel || !msgs) return;
       current = th;
+      if (subjectEl) {
+        var subj = CM.readable(th.thread_subject, 'hub_activity');
+        subjectEl.textContent = subj;
+        subjectEl.hidden = !subj;
+        var panelTitle = document.getElementById('cm-thread');
+        if (panelTitle) panelTitle.hidden = false;
+      }
       /* the server owns "read": this is the call that clears the badge */
       CM.markRead(th.thread_id).then(function () {
         th.unread = 0;

@@ -1478,3 +1478,34 @@ body.ds-page .ds-users-wrap { border-color: rgba(255, 255, 255, .16) !important;
 .cm-notif svg, .cm-notif img, .ntf-item svg, .ntf-item img {
   max-width: 34px; max-height: 34px;
 }
+
+/* ===== الموجودون الآن + صفحة المستخدم (Dec 2026) ======================= */
+.ds-online-total { font: 700 .82rem/1.4 var(--font,system-ui); color: #5fe0a0; }
+.ds-online-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.ds-online-row { display: flex; align-items: center; gap: 10px; padding: 9px 12px;
+  border-radius: 10px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); }
+.ds-online-dot { width: 8px; height: 8px; border-radius: 50%; background: #34c77b; box-shadow: 0 0 8px rgba(52,199,123,.8); flex: 0 0 auto; }
+.ds-online-name { font: 700 .84rem/1.4 var(--font,system-ui); color: #eaf6ff; }
+.ds-online-when { margin-inline-start: auto; font: 500 .72rem/1.4 var(--font,system-ui); color: #9fb3c8; }
+.ds-u-open { background: none; border: 0; padding: 0; cursor: pointer; text-align: start;
+  font: 700 .82rem/1.5 var(--font,system-ui); color: #6fd3e8; text-decoration: underline; text-underline-offset: 3px; }
+.ds-u-open:hover { color: #a9e9f7; }
+.ds-user { margin-top: 14px; padding: 14px; border-radius: 14px;
+  background: rgba(0,212,255,.05); border: 1px solid rgba(0,212,255,.22); }
+.ds-user[hidden] { display: none !important; }
+.ds-user-head { display: flex; align-items: center; gap: 10px; }
+.ds-user-name { font: 800 .95rem/1.4 var(--font,system-ui); color: #eaf6ff; }
+.ds-user-close { margin-inline-start: auto; width: 30px; height: 30px; border-radius: 9px; cursor: pointer;
+  background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); color: #cfe3f5; }
+.ds-user-meta { margin: 6px 0 10px; font: 500 .76rem/1.6 var(--font,system-ui); color: #9fb3c8; }
+.ds-user-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.ds-user-tab { padding: 6px 12px; border-radius: 999px; cursor: pointer; white-space: nowrap;
+  font: 700 .76rem/1.2 var(--font,system-ui); color: #cbd5e1;
+  background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.12); }
+.ds-user-tab.is-on { color: #08131f; background: #d4a843; border-color: #d4a843; }
+.ds-user-list { display: flex; flex-direction: column; gap: 6px; }
+.ds-user-item { display: flex; align-items: baseline; gap: 10px; padding: 8px 10px;
+  border-radius: 9px; background: rgba(255,255,255,.03); }
+.ds-user-item b { font: 600 .8rem/1.5 var(--font,system-ui); color: #dbe7f3; min-width: 0; }
+.ds-user-when { margin-inline-start: auto; font: 500 .7rem/1.4 var(--font,system-ui); color: #9fb3c8; white-space: nowrap; }
+@media (max-width: 720px) { .ds-user-item { flex-direction: column; gap: 2px; } .ds-user-when { margin-inline-start: 0; } }
