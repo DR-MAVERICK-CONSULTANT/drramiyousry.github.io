@@ -350,7 +350,14 @@
     })();
   }
 
+  /* the first-visit welcome speaks before the tour: if it is on screen, the
+     tour waits for it to be dismissed and then starts exactly as it would have
+     (Dec 2026). Dismissing the welcome never cancels the tour. */
   function boot() {
+    if (window.__welcomeOpen) {
+      document.addEventListener('drr:welcome-done', function () { boot(); }, { once: true });
+      return;
+    }
     var start = 0;
     try {
       var p = localStorage.getItem(PEND);
