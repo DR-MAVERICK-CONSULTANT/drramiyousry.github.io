@@ -209,6 +209,11 @@
       pair.appendChild(row);
       if (dis) pair.appendChild(dis);
       foot.appendChild(pair);
+      /* the comment count is part of the compact card from the first paint:
+         the batch call replaces the 0 with the real number, it never decides
+         whether the control exists. A card whose count is zero shows zero and
+         still opens the discussion (Dec 2026) */
+      if (card.classList.contains('ncc')) paintComments(card, 0, url);
     } else {
       card.appendChild(row);
     }
@@ -236,30 +241,55 @@
   }
 
   function titleOf(card) {
-    var t = card.querySelector('.ncc-title, .cm-item-title, .nc-title, .nc-head-title, a[href]');
-    return String((t && t.textContent) || '').trim();
+    /* the headline first: a selector list answers with the first match in
+       document order, and on the compact card that is the card-wide link,
+       which has no text — the discussion was opened with an empty title */
+    var t = card.querySelector('.ncc-title, .cm-item-title, .nc-title, .nc-head-title');
+    if (!t) t = card.querySelector('a[href]');
+    /* a headline the two-line fit shortened keeps its whole text on data-full:
+       the discussion opens with the real title, not with the cut one */
+    var full = t && t.getAttribute && t.getAttribute('data-full');
+    return String(full || (t && t.textContent) || '').trim();
+  }
+
+  /* the noun without the number, for the compact card where the count and the
+     word are drawn separately and the word drops off a phone */
+  function commentLabel(n) {
+    var l = lang();
+    if (l === 'ar') { if (n === 1) return 'تعليق'; if (n === 2) return 'تعليقين'; return 'تعليقات'; }
+    if (l === 'fr') return n === 1 ? 'commentaire' : 'commentaires';
+    return n === 1 ? 'comment' : 'comments';
   }
 
   function paintComments(card, count, url) {
+    var compact = card.classList.contains('ncc');
     var host = card.querySelector('.ncc-rx-wrap') || card.querySelector('.cm-item-foot') ||
                card.querySelector('.nc-head') || card.querySelector('.ncc-foot');
     if (!host) return;
-    var old = host.querySelector('.ncc-cm');
-    if (!(count > 0)) { if (old) old.remove(); return; }
-    var a = old;
+    var total = Math.max(0, Number(count) || 0);
+    var a = host.querySelector('.ncc-cm');
+    /* the compact card keeps its count even at zero — the control is part of
+       the card; every other card stays clean until something is said */
+    if (!(total > 0) && !compact) { if (a) a.remove(); return; }
     if (!a) {
       a = document.createElement('a');
       a.className = 'ncc-cm';
-      host.appendChild(a);
+      a.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" '
+        + 'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + COMMENT_ICON + '</svg>'
+        + '<span class="ncc-cm-n"></span><span class="ncc-cm-w"></span>';
+      /* it sits before «ناقش» in the same group, so the two controls that lead
+         into the discussion stay together */
+      var dis = host.querySelector('.ncc-discuss');
+      if (dis && dis.parentNode === host) host.insertBefore(a, dis); else host.appendChild(a);
     }
     a.href = 'discuss.html?t=' + encodeURIComponent(titleOf(card)) + '&u=' + encodeURIComponent(url);
-    a.setAttribute('aria-label', commentWord(count));
-    a.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" '
-      + 'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + COMMENT_ICON + '</svg>';
-    var n = document.createElement('span');
-    n.className = 'ncc-cm-n';
-    n.textContent = commentWord(count);
-    a.appendChild(n);
+    a.setAttribute('aria-label', commentWord(total));
+    a.title = commentWord(total);
+    var n = a.querySelector('.ncc-cm-n');
+    if (n) n.textContent = String(total);
+    var w = a.querySelector('.ncc-cm-w');
+    if (w) w.textContent = commentLabel(total);
+    a.classList.toggle('is-zero', total === 0);
   }
 
   function scan() {

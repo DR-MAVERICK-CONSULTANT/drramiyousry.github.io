@@ -819,19 +819,36 @@ var COUNTRY_NAMES = {
         var cLang = arTitle ? 'ar' : ((document.documentElement.getAttribute('lang') || 'en').toLowerCase().slice(0, 2));
         var cFull = cNames ? (cNames[cLang] || cNames.en) : cc;
         var cShort = (cLang !== 'ar' && cNames && cNames.short) ? cNames.short : cFull;
-        var flag = el('span', 'ncc-flag');
-        flag.title = cFull;
-        if (FLAG_CODES[cc.toLowerCase()]) {
-          var fi = el('span', 'ncc-flagimg fl-' + cc.toLowerCase());
-          fi.setAttribute('role', 'img');
-          fi.setAttribute('aria-label', cFull);
-          flag.appendChild(fi);
-        }
-        flag.appendChild(el('span', 'ncc-flag-name', cShort));
-        flagBlock = flag;
+        var makeFlag = function (extra) {
+          var flag = el('span', 'ncc-flag' + (extra ? ' ' + extra : ''));
+          flag.title = cFull;
+          if (FLAG_CODES[cc.toLowerCase()]) {
+            var fi = el('span', 'ncc-flagimg fl-' + cc.toLowerCase());
+            fi.setAttribute('role', 'img');
+            fi.setAttribute('aria-label', cFull);
+            flag.appendChild(fi);
+          }
+          flag.appendChild(el('span', 'ncc-flag-name', cShort));
+          return flag;
+        };
+        /* Two places the flag can live, never both at once: on a phone it sits
+           on the card's first line just before the source (the foot has no
+           room for it beside the reactions, the count and «ناقش»), and on a
+           wider card it keeps its block at the foot with the country's name
+           beside it. One of the two is display:none at every width, so the
+           country is always on the card and never announced twice. */
+        top.appendChild(makeFlag('ncc-flag--top'));
+        flagBlock = makeFlag('');
       }
       var srcName = it.src || hostOf(it.u);
       if (srcName) top.appendChild(el('span', 'ncc-src', srcName));
+      /* the date rides with the source on the card's first line. The foot has
+         to hold the country, the three reactions, the comment count and
+         «ناقش»: on a 390px card that is one control too many for one line, and
+         the date was the control that lost every squeeze (Dec 2026) */
+      var when = it.pub || it.d;
+      var whenText = when ? (fmtPub(when) || fmtDate(when)) : '';
+      if (whenText) top.appendChild(el('span', 'ncc-date', whenText));
       body.appendChild(top);
 
       var titleEl = el('h3', 'ncc-title', cardTitle || '');
@@ -843,9 +860,6 @@ var COUNTRY_NAMES = {
          headline, the way the big card carries it: a small block with the flag
          and the name beside it, not an inline chip up beside the source */
       if (flagBlock) foot.appendChild(flagBlock);
-      var when = it.pub || it.d;
-      var whenText = when ? (fmtPub(when) || fmtDate(when)) : '';
-      if (whenText) foot.appendChild(el('span', 'ncc-date', whenText));
       var dis = el('button', 'ncc-discuss', t('Discuss', 'ناقش'));
       dis.type = 'button';
       /* «ناقش» opens this story's own discussion, with the choice of writing
@@ -860,7 +874,90 @@ var COUNTRY_NAMES = {
       card.appendChild(body);
       list.appendChild(card);
     });
+    fitTitles(list);
   }
+
+  /* ---------- a two-line headline that ends on a word, not inside one ----------
+     The compact card gives the headline two lines. CSS clamps it there, but a
+     clamp cuts wherever the second line runs out — «…until 202…» for a story
+     about 2027 — and a headline that ends inside a number reads as a bug. This
+     measures the real line height at the card's own width and keeps the
+     longest run of whole words that still fits two lines, adding the ellipsis
+     itself. It runs on the text as rendered, so it works the same for Arabic,
+     English and French, and it never touches the card's height: the clamp and
+     the two-line minimum stay exactly as they are. */
+  /* how many lines the text actually occupies. Counting the distinct tops of
+     the text's own client rects is exact in every language: a mixed Arabic
+     headline with a Latin number can give two rects on one line, but both
+     share a top, so they count once. */
+  function lineCount(el) {
+    var r = document.createRange();
+    r.selectNodeContents(el);
+    var rects = r.getClientRects();
+    if (!rects.length) return 0;
+    var tops = [];
+    for (var i = 0; i < rects.length; i++) {
+      var top = Math.round(rects[i].top);
+      if (tops.indexOf(top) < 0) tops.push(top);
+    }
+    return tops.length;
+  }
+
+  function fitTitle(el) {
+    if (!el) return;
+    var full = el.getAttribute('data-full');
+    if (full == null) { full = el.textContent || ''; el.setAttribute('data-full', full); }
+    /* measure the untruncated text: take the clamp off so every line is laid
+       out and can be counted */
+    var prevDisplay = el.style.display, prevClamp = el.style.webkitLineClamp, prevOverflow = el.style.overflow;
+    el.style.display = 'block';
+    el.style.webkitLineClamp = 'unset';
+    el.style.overflow = 'visible';
+    el.textContent = full;
+    var over = lineCount(el) > 2;
+    if (!over) {
+      el.style.display = prevDisplay;
+      el.style.webkitLineClamp = prevClamp;
+      el.style.overflow = prevOverflow;
+      return;
+    }
+    var words = full.split(/\s+/).filter(function (w) { return w; });
+    var lo = 1, hi = words.length - 1, best = '';
+    while (lo <= hi) {
+      var mid = (lo + hi) >> 1;
+      var cand = words.slice(0, mid).join(' ') + '…';
+      el.textContent = cand;
+      if (lineCount(el) <= 2) { best = cand; lo = mid + 1; } else { hi = mid - 1; }
+    }
+    el.textContent = best || (words[0] || '') + '…';
+    el.style.display = prevDisplay;
+    el.style.webkitLineClamp = prevClamp;
+    el.style.overflow = prevOverflow;
+  }
+
+  function fitTitles(list) {
+    if (!list) return;
+    var titles = list.querySelectorAll('.ncc-title');
+    for (var i = 0; i < titles.length; i++) {
+      /* only the ones the clamp actually bites: a headline that already fits
+         two lines is left exactly as the feed wrote it */
+      if (titles[i].scrollHeight > titles[i].clientHeight + 1) fitTitle(titles[i]);
+      else if (titles[i].getAttribute('data-full') == null) {
+        titles[i].setAttribute('data-full', titles[i].textContent || '');
+      }
+    }
+  }
+
+  /* a phone turned sideways, or a window dragged across the 480 and 1000
+     breakpoints, changes how many characters a line holds */
+  var fitTimer = null;
+  window.addEventListener('resize', function () {
+    if (fitTimer) clearTimeout(fitTimer);
+    fitTimer = setTimeout(function () {
+      var l = document.getElementById('news-list');
+      if (l) fitTitles(l);
+    }, 180);
+  });
 
 
   /* The big card, kept here for the day a single published post gets its own

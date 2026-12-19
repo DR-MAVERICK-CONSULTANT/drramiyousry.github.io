@@ -2820,6 +2820,12 @@ body.light-mode .theme-ic .ti-sun { display: block; }
   font-size: 0.68rem;
   color: #8fa6ba;
 }
+/* the date ends the card's first line, beside the source: it has room there,
+   and the foot is where the controls live (Dec 2026) */
+.ncc-top .ncc-date { flex: 0 0 auto; margin-inline-start: auto; }
+/* the flag's second home: it is drawn on the card's first line on a phone and
+   hidden everywhere the foot has room for the country block */
+.ncc-top .ncc-flag--top { display: none; }
 .ncc-discuss {
   position: relative;
   z-index: 2;
@@ -3898,6 +3904,46 @@ html.theme-light .own-del.is-armed { background: #b3121f; color: #ffffff; border
   .ncc-date { flex: 0 1 auto; min-width: 0 !important; }
   .ncc-discuss { flex: 0 0 auto; }
   .ncc-flag { flex: 0 1 auto; min-width: 0 !important; overflow: hidden; }
+}
+
+/* ---- the compact news card at 390 -------------------------------------
+   Measured at 390 the card's body gives the foot 218px, and the foot had to
+   carry the country, the date, three reactions and «ناقش» — 288px of
+   controls. The date was crushed to a single character and the group wrapped
+   onto a second line, which is what grew the card. The date now ends the
+   card's first line beside the source, where there is room for all of it;
+   the country shows its flag (its name stays on the flag and in the
+   accessible label); the count, the reactions and «ناقش» hold one line at
+   the height the card already had. */
+@media (max-width: 480px) {
+  .ncc-title {
+    height: auto;
+    /* the line box in rem, so the two-line minimum is exactly two lines of
+       this type — with a relative line-height the box came out 1.5px short
+       and the clamp shaved the bottom of the second line */
+    line-height: 1.4rem;
+    min-height: 2.8rem;
+    -webkit-line-clamp: 2;
+  }
+  .ncc-top { gap: 6px; }
+  .ncc-foot { flex-wrap: nowrap; gap: 4px; }
+  .ncc-foot .ncc-date { margin-inline-start: 0; }
+  /* the country chip moves to the card's first line on a phone, flag only:
+     the foot has 218px and the reactions, the count and «ناقش» need all of
+     them, but the flag he asked for stays on the card */
+  .ncc-foot .ncc-flag { display: none; }
+  .ncc-top .ncc-flag--top {
+    display: inline-flex; align-items: center;
+    flex: 0 0 auto; padding: 0; border: 0; background: none;
+  }
+  .ncc-flag--top .ncc-flag-name { display: none; }
+  .ncc-flag--top .ncc-flagimg { height: 18px; width: auto; }
+  .ncc-rx-wrap { flex-wrap: nowrap; gap: 5px; }
+  .ncc-rx { gap: 2px; }
+  .ncc-rx-b { min-height: 30px; padding: 0 4px; }
+  .ncc-cm { min-height: 30px; padding: 0 5px; gap: 3px; }
+  .ncc-cm-w { display: none; }
+  .ncc-discuss { padding: 0 8px; }
 }
 
 /* the follow sheet's segments: the checked one is a bright pill with dark

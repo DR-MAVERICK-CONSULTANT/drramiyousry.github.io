@@ -8,7 +8,7 @@
    Nothing here touches the Apps Script endpoints: those stay network-only and
    the page falls back to the last snapshot it stored itself.
    ===================================================================== */
-var VERSION = 'drr-v31';
+var VERSION = 'drr-v34';
 var SHELL = VERSION + '-shell';
 
 var PRECACHE = [
@@ -23,7 +23,7 @@ var PRECACHE = [
   './entry.js', './notify.js', './suggest.js', './theme.js', './likes.js', './room.js',
   './community.html', './discuss.html', './room.html',
   './books-data.js', './hero-net.js', './about-reels.js', './tour.js', './pwa.js', './sw.js',
-  './topnews.html', './topnews.js', './newscard.js', './owner-publish.js', './owner-delete.js', './welcome.js', './assistant.js', './community.css',
+  './topnews.html', './topnews.js', './assistant.js', './community.css',
   './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png'
 ];
