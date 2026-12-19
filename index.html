@@ -388,6 +388,21 @@
     color: var(--primary);
   }
 
+  /* the door without the portrait: the shield, the name and a button, sized so
+     the panel reads as a door rather than as space where a photo used to be */
+  .entry-door { gap: 16px; padding: 34px 24px; justify-content: center; }
+  .entry-shield {
+    width: 96px; height: auto; display: block;
+    filter: drop-shadow(0 10px 26px rgba(0, 212, 255, .35));
+  }
+  .entry-enter-pill {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 46px; padding: 0 26px; border-radius: 999px;
+    background: linear-gradient(135deg, #00d4ff, #4ea8ff); color: #04101d;
+    font-weight: 800; letter-spacing: .08em;
+    box-shadow: 0 10px 26px rgba(0, 212, 255, .28);
+  }
+  body.light-mode .entry-enter-pill { color: #04121c; }
   @keyframes entry-breathe {
     0%, 100% { box-shadow: 0 26px 60px rgba(0,0,0,.5), 0 0 0 rgba(0,212,255,0); }
     50%      { box-shadow: 0 26px 66px rgba(0,0,0,.55), 0 0 56px rgba(0,212,255,.22); }
@@ -523,12 +538,14 @@
       </a>
     </div>
 
-    <!-- right: his photo, which opens the site -->
-    <a class="entry-photo" href="home.html" aria-label="Enter the site">
+    <!-- right: the way into the site. His portrait is off this page (his call,
+         Dec 2026); the door stays, with the shield, the name and the button, so
+         the hero keeps its two halves instead of leaving a hole. -->
+    <a class="entry-photo entry-door" href="home.html" aria-label="Enter the site">
       <span class="beam-light" aria-hidden="true"></span><span class="beam-glow" aria-hidden="true"></span>
-      <span class="entry-ring"><img src="images/photo-clean.jpg" width="268" height="268" fetchpriority="high" decoding="async" alt="Dr. Ramy Yousry"/></span>
+      <img class="entry-shield" src="images/ry-shield.png" width="96" height="84" alt="" aria-hidden="true" decoding="async"/>
       <h1 class="entry-name">Dr. Ramy Yousry</h1>
-      <span class="entry-enter" data-en="Enter the site" data-ar="ادخل الموقع" data-fr="Entrer sur le site">Enter the site</span>
+      <span class="entry-enter entry-enter-pill" data-en="Enter the site" data-ar="ادخل الموقع" data-fr="Entrer sur le site">Enter the site</span>
     </a>
   </main>
 

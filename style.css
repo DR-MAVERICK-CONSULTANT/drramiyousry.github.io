@@ -2362,7 +2362,18 @@ html[dir="rtl"] .hero .hero-name { max-width: none; }
   /* the clock and the globe give up their line on a phone: the strip keeps one
      line, and the language pills, the theme control, the way in and the bell all
      fit inside the screen instead of the last one falling off it */
-  .top-bar-left { display: none !important; }
+  /* the clock, the globe and the offset give up their line, but the box stays:
+     the bell is mounted inside it (notify.js), so hiding the box would take the
+     bell with it */
+  .top-bar-left > .top-bar-icon,
+  .top-bar-left > .top-time-label,
+  .top-bar-left > .top-clock,
+  .top-bar-left > .top-timezone,
+  .top-bar-left > .top-country { display: none !important; }
+  /* the date text goes too, so the bell keeps its place on the line: the
+     controls that matter on a phone are the language, the theme, the way in
+     and the bell, and those four fit */
+  .top-date { display: none !important; }
   .top-bar-right { flex: 0 1 auto; min-width: 0 !important; }
   .top-clock { font-size: 0.7rem; letter-spacing: 0; }
   /* on a phone the clock already reads the visitor's own time, so the offset
