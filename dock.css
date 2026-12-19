@@ -1,16 +1,16 @@
 /* =====================================================================
-   THE DOCK, THE NEWS BAR AND THE WAY HOME
-   One file for every page, home and inner alike, so the three buttons
-   are the same everywhere. Load it after style.css (and after feeds.css
-   on the home page, which it overrides where the two overlap).
+ THE DOCK, THE NEWS BAR AND THE WAY HOME
+ One file for every page, home and inner alike, so the three buttons
+ are the same everywhere. Load it after style.css (and after feeds.css
+ on the home page, which it overrides where the two overlap).
 
-   1. the assistant button carries the Orion face
-   2. one full-width news line pinned along the bottom, every item in the
-      colour of its sector, from the same three the LIVE INTELLIGENCE
-      rows use at the top
-   3. the dock lifted above that bar, and a quiet way back home
-   4. the rings fire once about every 60 seconds, not continuously
-   ===================================================================== */
+ 1. the assistant button carries the Orion face
+ 2. one full-width news line pinned along the bottom, every item in the
+ colour of its sector, from the same three the LIVE INTELLIGENCE
+ rows use at the top
+ 3. the dock lifted above that bar, and a quiet way back home
+ 4. the rings fire once about every 60 seconds, not continuously
+ ===================================================================== */
 :root { --nb-h: env(safe-area-inset-bottom, 0px); --dock-h: 63px; }
 body.has-news-bar { --nb-h: calc(46px + env(safe-area-inset-bottom, 0px)); }
 
@@ -18,36 +18,36 @@ body.has-news-bar { --nb-h: calc(46px + env(safe-area-inset-bottom, 0px)); }
 /* the pill and the menu, on a page that does not load feeds.css */
 .news-fab { position: fixed; right: 94px; bottom: calc(26px + var(--nb-h)); z-index: 999; }
 .news-float {
-  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  height: 56px; padding: 0 18px; border-radius: 28px; border: none; cursor: pointer;
-  background: linear-gradient(135deg, #ff2d3f, #ff7a3d); color: #fff;
-  font-family: var(--font-main); font-weight: 800; font-size: 0.95rem;
-  box-shadow: 0 4px 25px rgba(255,45,63,0.45);
-  transition: var(--transition);
+ display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+ height: 56px; padding: 0 18px; border-radius: 28px; border: none; cursor: pointer;
+ background: linear-gradient(135deg, #ff2d3f, #ff7a3d); color: #fff;
+ font-family: var(--font-main); font-weight: 800; font-size: 0.95rem;
+ box-shadow: 0 4px 25px rgba(255,45,63,0.45);
+ transition: var(--transition);
 }
 .news-float:hover { transform: translateY(-2px); box-shadow: 0 10px 34px rgba(255,45,63,0.6); }
 .news-float .nf-svg { width: 20px; height: 20px; flex: 0 0 auto; }
 .news-menu {
-  position: absolute; right: 0; bottom: calc(100% + 10px);
-  width: 232px; padding: 8px; z-index: 1300;
-  background: #081321; border: 1px solid var(--border); border-radius: 14px;
-  box-shadow: 0 18px 44px rgba(0,0,0,0.6);
+ position: absolute; right: 0; bottom: calc(100% + 10px);
+ width: 232px; padding: 8px; z-index: 1300;
+ background: #081321; border: 1px solid var(--border); border-radius: 14px;
+ box-shadow: 0 18px 44px rgba(0,0,0,0.6);
 }
 .news-menu[hidden] { display: none; }
 .news-menu-head { display: flex; align-items: center; justify-content: space-between; padding: 0 4px 8px 6px; }
 .news-menu-title { font-family: var(--font-tech); font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted); }
 .news-menu-close {
-  display: inline-flex; align-items: center; justify-content: center;
-  width: 38px; height: 38px; border-radius: 50%; cursor: pointer;
-  border: 1px solid var(--border); background: rgba(4,13,26,0.9);
-  color: var(--text-primary); font-size: 1.05rem; line-height: 1;
+ display: inline-flex; align-items: center; justify-content: center;
+ width: 38px; height: 38px; border-radius: 50%; cursor: pointer;
+ border: 1px solid var(--border); background: rgba(4,13,26,0.9);
+ color: var(--text-primary); font-size: 1.05rem; line-height: 1;
 }
 body.light-mode .news-menu { background: #ffffff; }
 body.light-mode .news-menu-close { background: #eef2f7; }
 .news-menu-item {
-  display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 0 12px;
-  border-radius: 10px; text-decoration: none; font-weight: 700; font-size: 0.95rem;
-  color: var(--text-primary);
+ display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 0 12px;
+ border-radius: 10px; text-decoration: none; font-weight: 700; font-size: 0.95rem;
+ color: var(--text-primary);
 }
 .news-menu-item + .news-menu-item { margin-top: 4px; }
 .nm-dot { width: 10px; height: 10px; border-radius: 50%; flex: 0 0 auto; }
@@ -62,67 +62,67 @@ body.light-mode .news-menu-close { background: #eef2f7; }
 .whatsapp-float { bottom: calc(26px + var(--nb-h)); }
 .ai-chat-btn { bottom: calc(88px + var(--nb-h)); }
 .ai-chat-btn .ai-icon {
-  width: 100%; height: 100%; border-radius: 50%; object-fit: cover; object-position: center;
-  display: block; background: #0a1320;
+ width: 100%; height: 100%; border-radius: 50%; object-fit: cover; object-position: center;
+ display: block; background: #0a1320;
 }
 .chat-avatar img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; object-position: center; display: block; }
 /* a thin light rim, so the dark glass still reads as a disc on the white page */
 body.light-mode .ai-chat-btn::before {
-  content: ''; position: absolute; inset: 0; border-radius: 50%;
-  border: 1.5px solid rgba(255, 255, 255, 0.95);
-  box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.14);
-  pointer-events: none; z-index: 3;
+ content: ''; position: absolute; inset: 0; border-radius: 50%;
+ border: 1.5px solid rgba(255, 255, 255, 0.95);
+ box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.14);
+ pointer-events: none; z-index: 3;
 }
 .ai-chat-btn.has-mark::after {
-  content: ''; position: absolute; inset: -7px; border-radius: 50%;
-  border: 1.5px solid rgba(0, 212, 255, 0.35);
-  box-shadow: 0 0 20px rgba(0, 212, 255, 0.28);
-  pointer-events: none;
+ content: ''; position: absolute; inset: -7px; border-radius: 50%;
+ border: 1.5px solid rgba(0, 212, 255, 0.35);
+ box-shadow: 0 0 20px rgba(0, 212, 255, 0.28);
+ pointer-events: none;
 }
 
 /* ---------- 2. the news bar ---------- */
 .news-bar {
-  position: fixed; left: 0; right: 0; bottom: 0; z-index: 950;
-  height: var(--nb-h);
-  display: flex; align-items: center;
-  background: #040d1a;
-  border-top: 1px solid var(--border);
+ position: fixed; left: 0; right: 0; bottom: 0; z-index: 950;
+ height: var(--nb-h);
+ display: flex; align-items: center;
+ background: #040d1a;
+ border-top: 1px solid var(--border);
 }
 .news-bar[hidden] { display: none; }
 body.light-mode .news-bar { background: #f8fafc; }
 .nb-strip {
-  position: relative; flex: 1 1 auto; height: 100%; overflow: hidden;
-  /* LTR inside, like the tickers: the track starts at the left edge and a
-     negative translateX scrolls it, on the Arabic page too */
-  direction: ltr;
-  /* wide fade, so a headline is never cut mid-word at either end */
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 56px, #000 calc(100% - 56px), transparent);
-          mask-image: linear-gradient(90deg, transparent, #000 56px, #000 calc(100% - 56px), transparent);
+ position: relative; flex: 1 1 auto; height: 100%; overflow: hidden;
+ /* LTR inside, like the tickers: the track starts at the left edge and a
+ negative translateX scrolls it, on the Arabic page too */
+ direction: ltr;
+ /* wide fade, so a headline is never cut mid-word at either end */
+ -webkit-mask-image: linear-gradient(90deg, transparent, #000 56px, #000 calc(100% - 56px), transparent);
+ mask-image: linear-gradient(90deg, transparent, #000 56px, #000 calc(100% - 56px), transparent);
 }
 .nb-track { display: inline-flex; align-items: center; height: 100%; white-space: nowrap; }
 /* The bar reads as the same component as the LIVE INTELLIGENCE rows: same
-   pastel pill, same sector badge, same sizes. It used to be plain text with a
-   small pale chip, which is the mismatch he flagged. */
+ pastel pill, same sector badge, same sizes. It used to be plain text with a
+ small pale chip, which is the mismatch he flagged. */
 .nb-item {
-  display: inline-flex; align-items: center; gap: 10px;
-  height: calc(var(--nb-h) - 12px); margin: 0 5px; padding: 0 14px;
-  font-size: 13.5px; text-decoration: none; color: var(--text-secondary);
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: 12px;
+ display: inline-flex; align-items: center; gap: 10px;
+ height: calc(var(--nb-h) - 12px); margin: 0 5px; padding: 0 14px;
+ font-size: 13.5px; text-decoration: none; color: var(--text-secondary);
+ background: var(--bg-card);
+ border: 1px solid var(--border);
+ border-radius: 12px;
 }
 .nb-item + .nb-item { border-left: 1px solid var(--border); }
 .nb-item:hover .nb-title { color: var(--primary); }
 .nb-item:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
 .nb-chip {
-  flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-  height: calc(var(--nb-h) - 12px); min-height: 0; padding: 0 13px; border-radius: 7px;
-  font-family: var(--font-tech); font-size: 11px; font-weight: 700; letter-spacing: 1.5px;
+ flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+ height: calc(var(--nb-h) - 12px); min-height: 0; padding: 0 13px; border-radius: 7px;
+ font-family: var(--font-tech); font-size: 11px; font-weight: 700; letter-spacing: 1.5px;
 }
 /* the three sector colours, read out of the LIVE INTELLIGENCE labels */
-.nb-chip.nb-ai    { background: linear-gradient(135deg, #00d4ff, #4ea8ff); color: #040d1a; }
+.nb-chip.nb-ai { background: linear-gradient(135deg, #00d4ff, #4ea8ff); color: #040d1a; }
 .nb-chip.nb-cyber { background: linear-gradient(135deg, #7b2fff, #b46bff); color: #f4f0ff; }
-.nb-chip.nb-tech  { background: linear-gradient(135deg, #ffb020, #ffd700); color: #1a1200; }
+.nb-chip.nb-tech { background: linear-gradient(135deg, #ffb020, #ffd700); color: #1a1200; }
 .nb-title { color: var(--text-primary); font-weight: 600; }
 .nb-src { color: var(--text-muted); font-size: 11.5px; }
 
@@ -131,12 +131,12 @@ body.has-news-bar { padding-bottom: var(--nb-h); }
 
 /* ---------- 3. a quiet way home ---------- */
 .home-float {
-  position: fixed; left: 26px; bottom: calc(26px + var(--nb-h)); z-index: 999;
-  width: 44px; height: 44px; border-radius: 50%;
-  display: inline-flex; align-items: center; justify-content: center;
-  background: var(--bg-glass); border: 1px solid var(--border);
-  color: var(--text-secondary);
-  transition: var(--transition);
+ position: fixed; left: 26px; bottom: calc(26px + var(--nb-h)); z-index: 999;
+ width: 44px; height: 44px; border-radius: 50%;
+ display: inline-flex; align-items: center; justify-content: center;
+ background: var(--bg-glass); border: 1px solid var(--border);
+ color: var(--text-secondary);
+ transition: var(--transition);
 }
 .home-float svg { width: 19px; height: 19px; }
 .home-float:hover { color: var(--primary); border-color: var(--border-glow); transform: translateY(-1px); }
@@ -146,16 +146,16 @@ body.light-mode .home-float:hover { color: #00708c; border-color: rgba(0,112,140
 
 /* ---------- 4. the rings: one clean expansion a minute ---------- */
 @keyframes dock-ring-once {
-  0%   { transform: scale(1);   opacity: 0; }
-  2%   { transform: scale(1);   opacity: 0.85; }
-  16%  { transform: scale(1.55); opacity: 0; }
-  100% { transform: scale(1.55); opacity: 0; }
+ 0% { transform: scale(1); opacity: 0; }
+ 2% { transform: scale(1); opacity: 0.85; }
+ 16% { transform: scale(1.55); opacity: 0; }
+ 100% { transform: scale(1.55); opacity: 0; }
 }
 @keyframes dock-halo-once {
-  0%   { transform: scale(0.94); opacity: 0; }
-  2%   { transform: scale(0.94); opacity: 0.8; }
-  18%  { transform: scale(1.16); opacity: 0; }
-  100% { transform: scale(1.16); opacity: 0; }
+ 0% { transform: scale(0.94); opacity: 0; }
+ 2% { transform: scale(0.94); opacity: 0.8; }
+ 18% { transform: scale(1.16); opacity: 0; }
+ 100% { transform: scale(1.16); opacity: 0; }
 }
 .wa-pulse, .ai-pulse { animation: dock-ring-once 60s ease-out infinite; }
 .ai-chat-btn.has-mark .ai-pulse { display: none; }
@@ -163,57 +163,57 @@ body.light-mode .home-float:hover { color: #00708c; border-color: rgba(0,112,140
 
 /* ---------- the phone: one docked bar ---------- */
 @media (max-width: 768px), (max-height: 560px) {
-  body.has-news-bar { --nb-h: calc(46px + env(safe-area-inset-bottom, 0px)); }
-  .float-dock {
-    display: flex; position: fixed; left: 0; right: 0; bottom: var(--nb-h); z-index: 1200;
-    align-items: center; justify-content: flex-end; gap: 12px; padding: 8px 14px;
-    background: rgba(4,13,26,0.97); border-top: 1px solid var(--border);
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
-  }
-  body.light-mode .float-dock { background: rgba(248,250,252,0.98); }
-  .float-dock .whatsapp-float, .float-dock .ai-chat-btn {
-    position: static; width: 46px; height: 46px; margin: 0;
-    bottom: auto; right: auto; box-shadow: none;
-  }
-  .float-dock .home-float {
-    position: static; left: auto; bottom: auto; margin-right: auto;
-    width: 40px; height: 40px; box-shadow: none;
-  }
-  .float-dock .news-fab { position: relative; right: auto; bottom: auto; }
-  .float-dock .news-float { height: 46px; padding: 0 14px; font-size: 0.85rem; box-shadow: none; }
-  .float-dock .news-float .nf-svg { width: 18px; height: 18px; }
-  .news-menu { width: min(240px, calc(100vw - 28px)); }
-  .news-menu-close { width: 44px; height: 44px; }
-  body { padding-bottom: calc(72px + var(--nb-h)); }
-  .ai-chat-modal, .ai-chat-modal.has-mark {
-    bottom: calc(var(--dock-h) + 9px + var(--nb-h) + env(safe-area-inset-bottom, 0px));
-    max-height: calc(100svh - var(--dock-h) - 40px - var(--nb-h));
-  }
-  /* phone sizes follow the in-page ticker's phone sizes, not a second scale */
-  .nb-item { padding: 0 12px; font-size: 12.5px; gap: 8px; }
-  .nb-chip { height: calc(var(--nb-h) - 12px); padding: 0 10px; font-size: 10.5px; }
-  .nb-src { display: none; }
+ body.has-news-bar { --nb-h: calc(46px + env(safe-area-inset-bottom, 0px)); }
+ .float-dock {
+ display: flex; position: fixed; left: 0; right: 0; bottom: var(--nb-h); z-index: 1200;
+ align-items: center; justify-content: flex-end; gap: 12px; padding: 8px 14px;
+ background: rgba(4,13,26,0.97); border-top: 1px solid var(--border);
+ -webkit-backdrop-filter: blur(10px);
+ backdrop-filter: blur(10px);
+ }
+ body.light-mode .float-dock { background: rgba(248,250,252,0.98); }
+ .float-dock .whatsapp-float, .float-dock .ai-chat-btn {
+ position: static; width: 46px; height: 46px; margin: 0;
+ bottom: auto; right: auto; box-shadow: none;
+ }
+ .float-dock .home-float {
+ position: static; left: auto; bottom: auto; margin-right: auto;
+ width: 40px; height: 40px; box-shadow: none;
+ }
+ .float-dock .news-fab { position: relative; right: auto; bottom: auto; }
+ .float-dock .news-float { height: 46px; padding: 0 14px; font-size: 0.85rem; box-shadow: none; }
+ .float-dock .news-float .nf-svg { width: 18px; height: 18px; }
+ .news-menu { width: min(240px, calc(100vw - 28px)); }
+ .news-menu-close { width: 44px; height: 44px; }
+ body { padding-bottom: calc(72px + var(--nb-h)); }
+ .ai-chat-modal, .ai-chat-modal.has-mark {
+ bottom: calc(var(--dock-h) + 9px + var(--nb-h) + env(safe-area-inset-bottom, 0px));
+ max-height: calc(100svh - var(--dock-h) - 40px - var(--nb-h));
+ }
+ /* phone sizes follow the in-page ticker's phone sizes, not a second scale */
+ .nb-item { padding: 0 12px; font-size: 12.5px; gap: 8px; }
+ .nb-chip { height: calc(var(--nb-h) - 12px); padding: 0 10px; font-size: 10.5px; }
+ .nb-src { display: none; }
 }
 @media (min-width: 769px) {
-  .float-dock { display: contents; }
+ .float-dock { display: contents; }
 }
 /* feeds.css pins the two circles at right:108 for the old mascot layout; the
-   row is Top News beside WhatsApp with the assistant above it, so both go
-   back to the right edge and the pill clears them by 12px */
+ row is Top News beside WhatsApp with the assistant above it, so both go
+ back to the right edge and the pill clears them by 12px */
 @media (min-width: 769px) {
-  .float-dock .whatsapp-float { right: 26px; bottom: calc(26px + var(--nb-h)); }
-  .float-dock .ai-chat-btn { right: 26px; bottom: calc(88px + var(--nb-h)); }
-  .float-dock .news-fab { right: 94px; bottom: calc(26px + var(--nb-h)); }
+ .float-dock .whatsapp-float { right: 26px; bottom: calc(26px + var(--nb-h)); }
+ .float-dock .ai-chat-btn { right: 26px; bottom: calc(88px + var(--nb-h)); }
+ .float-dock .news-fab { right: 94px; bottom: calc(26px + var(--nb-h)); }
 }
 
 /* ---------- 4. the Contact door, beside the way home ---------- */
 .contact-float {
-  position: fixed; left: 80px; bottom: calc(26px + var(--nb-h)); z-index: 999;
-  width: 44px; height: 44px; border-radius: 50%;
-  display: inline-flex; align-items: center; justify-content: center;
-  background: var(--bg-glass); border: 1px solid var(--border);
-  color: var(--text-secondary); transition: var(--transition);
+ position: fixed; left: 80px; bottom: calc(26px + var(--nb-h)); z-index: 999;
+ width: 44px; height: 44px; border-radius: 50%;
+ display: inline-flex; align-items: center; justify-content: center;
+ background: var(--bg-glass); border: 1px solid var(--border);
+ color: var(--text-secondary); transition: var(--transition);
 }
 .contact-float svg { width: 19px; height: 19px; }
 .contact-float:hover { color: var(--primary); border-color: var(--border-glow); transform: translateY(-1px); }
@@ -221,57 +221,58 @@ body.light-mode .home-float:hover { color: #00708c; border-color: rgba(0,112,140
 body.light-mode .contact-float { background: rgba(255, 255, 255, .9); border-color: rgba(15, 23, 42, .14); color: #334155; }
 body.light-mode .contact-float:hover { color: #00708c; border-color: rgba(0, 112, 140, .4); }
 @media (max-width: 768px) {
-  .float-dock .contact-float { position: static; left: auto; bottom: auto;
-    width: 40px; height: 40px; box-shadow: none; }
+ .float-dock .contact-float { position: static; left: auto; bottom: auto;
+ width: 40px; height: 40px; box-shadow: none; }
 }
 
 /* ---------- 9. phone: the assistant stands above Top News, in the same dock stack ----------
-   His call (Dec 12): on a phone the assistant belongs directly above the Top News button on
-   every page, in both languages, as a stable position - not one that drifts with scroll or
-   with the content height. The dock is fixed and the button is absolutely positioned inside
-   it, so the button is pinned to the dock: it cannot move with the page, and it does not
-   depend on how tall the page content is. inset-inline-end mirrors the pair for Arabic,
-   where the whole dock flips and the pill moves to the left edge.
-   The dock itself now holds the button, so nothing floats over the page. */
+ His call (Dec 12): on a phone the assistant belongs directly above the Top News button on
+ every page, in both languages, as a stable position - not one that drifts with scroll or
+ with the content height. The dock is fixed and the button is absolutely positioned inside
+ it, so the button is pinned to the dock: it cannot move with the page, and it does not
+ depend on how tall the page content is. inset-inline-end mirrors the pair for Arabic,
+ where the whole dock flips and the pill moves to the left edge.
+ The dock itself now holds the button, so nothing floats over the page. */
 @media (max-width: 768px), (max-height: 560px) {
-  /* The dock grows to hold the assistant instead of the assistant floating over
-     the page. He asked for it standing above Top News, not hovering over the
-     hero, and a circle that floats will always be covering something. Height is
-     the row (46) plus the button (46) plus one 8px gap and the dock's own 8px
-     padding top and bottom: 114px, nothing spare. */
-  body { --dock-h: 111px; }
-  .float-dock { overflow: visible; padding: 58px 14px 6px; }
-  .float-dock .ai-chat-btn {
-    position: absolute; right: auto; left: auto; top: 6px;
-    inset-inline-end: 14px; bottom: auto;
-    margin: 0; width: 44px; height: 44px;
-  }
-  /* the Top News menu opens in that same spot above the pill; while it is open the
-     assistant steps aside so the two never stack on top of each other */
-  .float-dock:has(.news-menu:not([hidden])) .ai-chat-btn { opacity: 0; pointer-events: none; }
-  /* the menu was pinned right:0 inside the pill; in Arabic that put it off-screen at
-     x=-119, so it follows the inline edge like the rest of the dock */
-  .news-menu { right: auto; left: auto; inset-inline-end: 0; }
-  /* the page reserves the whole dock plus a breath, so the last line of content
-     never ends up under it. `body.has-news-bar` is spelled out because that
-     class rule above is more specific than a bare `body` and was quietly
-     winning, which left the page padded for the ticker alone. */
-  body, body.has-news-bar { padding-bottom: calc(var(--dock-h) + var(--nb-h) + 8px); }
+ /* The dock grows to hold the assistant instead of the assistant floating over
+ the page. He asked for it standing above Top News, not hovering over the
+ hero, and a circle that floats will always be covering something. Height is
+ the row (46) plus the button (46) plus one 8px gap and the dock's own 8px
+ padding top and bottom: 114px, nothing spare. */
+ body { --dock-h: 111px; }
+ .float-dock { overflow: visible; padding: 58px 14px 6px; }
+ .float-dock .ai-chat-btn {
+ position: absolute; right: auto; left: auto; top: 6px;
+ inset-inline-end: 14px; bottom: auto;
+ margin: 0; width: 44px; height: 44px;
+ }
+ /* the Top News menu opens in that same spot above the pill; while it is open the
+ assistant steps aside so the two never stack on top of each other */
+ .float-dock:has(.news-menu:not([hidden])) .ai-chat-btn { opacity: 0; pointer-events: none; }
+ /* the menu was pinned right:0 inside the pill; in Arabic that put it off-screen at
+ x=-119, so it follows the inline edge like the rest of the dock */
+ .news-menu { right: auto; left: auto; inset-inline-end: 0; }
+ /* the page reserves the whole dock plus a breath, so the last line of content
+ never ends up under it. `body.has-news-bar` is spelled out because that
+ class rule above is more specific than a bare `body` and was quietly
+ winning, which left the page padded for the ticker alone. */
+ body, body.has-news-bar { padding-bottom: calc(var(--dock-h) + var(--nb-h) + 28px); }
 }
 
 /* ---------- 5. the way back to the entry page (home only) ---------- */
 .entry-float {
-  position: fixed; left: 134px; bottom: calc(26px + var(--nb-h)); z-index: 999;
-  width: 44px; height: 44px; border-radius: 50%;
-  display: inline-flex; align-items: center; justify-content: center;
-  background: var(--bg-glass); border: 1px solid var(--border); color: var(--text-secondary);
-  font-size: 1.05rem; line-height: 1; text-decoration: none;
-  transition: var(--transition);
+ position: fixed; left: 134px; bottom: calc(26px + var(--nb-h)); z-index: 999;
+ width: 44px; height: 44px; border-radius: 50%;
+ display: inline-flex; align-items: center; justify-content: center;
+ background: var(--bg-glass); border: 1px solid var(--border); color: var(--text-secondary);
+ font-size: 1.05rem; line-height: 1; text-decoration: none;
+ transition: var(--transition);
 }
 .entry-float:hover { color: var(--primary); border-color: var(--border-glow); transform: translateY(-1px); }
 .entry-float:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 body.light-mode .entry-float { background: rgba(255,255,255,.9); border-color: rgba(15,23,42,.14); color: #334155; }
 @media (max-width: 768px), (max-height: 560px) {
-  .float-dock .entry-float { position: static; left: auto; bottom: auto; width: 40px; height: 40px;
-    margin: 0; box-shadow: none; }
+ .float-dock .entry-float { position: static; left: auto; bottom: auto; width: 40px; height: 40px;
+ margin: 0; box-shadow: none; }
 }
+

@@ -246,7 +246,13 @@
       }
       var story = m.story && typeof m.story === 'object' ? m.story : null;
       if (story && story.url) row.appendChild(storyCard(story));
-      if (String(m.body || '').trim()) row.appendChild(el('p', 'rm-msg-body', String(m.body || '')));
+      if (String(m.body || '').trim()) {
+        /* the message follows its own direction, so an English sentence in an
+           Arabic room keeps its full stop at the end of the line */
+        var bodyP = el('p', 'rm-msg-body', String(m.body || ''));
+        bodyP.setAttribute('dir', 'auto');
+        row.appendChild(bodyP);
+      }
       return row;
     }
 

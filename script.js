@@ -736,6 +736,14 @@ function initAIChat() {
 
   if (!modal) return;
 
+  /* This runs twice on most pages: once at DOMContentLoaded, and again when
+     assistant.js says its markup is ready. The second run used to append the
+     four opening questions a second time (eight chips) and to bind every
+     handler on the panel a second time, so one tap could act twice. The panel
+     is set up once; a later call is a no-op. */
+  if (modal.getAttribute('data-ai-ready') === '1') return;
+  modal.setAttribute('data-ai-ready', '1');
+
   /* the opening message's four questions, built from CHAT_SUGGESTIONS above.
      data-en / data-ar / data-fr let the site's own localiser rewrite them when
      the visitor switches language, and the tap sends whatever is on the button

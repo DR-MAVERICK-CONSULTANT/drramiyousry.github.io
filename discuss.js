@@ -174,6 +174,9 @@
             }));
           }
           var body = document.createElement('p');
+          /* an English sentence inside an Arabic page keeps its own direction,
+             so its full stop stays at its end instead of jumping to the front */
+          body.setAttribute('dir', 'auto');
           body.textContent = c.body || '';
           item.appendChild(head); item.appendChild(body);
           listEl.appendChild(item);

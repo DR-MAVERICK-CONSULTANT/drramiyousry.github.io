@@ -2359,7 +2359,11 @@ html[dir="rtl"] .hero .hero-name { max-width: none; }
      language pills, the theme control and the bell have to sit in 344px. */
   .top-bar { padding: var(--safe-top) 8px 0; gap: 0; }
   .top-bar-inner { padding: 0; gap: 6px; justify-content: space-between; }
-  .top-bar-left, .top-bar-right { gap: 5px; flex: 0 1 auto; min-width: 0; }
+  /* the clock and the globe give up their line on a phone: the strip keeps one
+     line, and the language pills, the theme control, the way in and the bell all
+     fit inside the screen instead of the last one falling off it */
+  .top-bar-left { display: none !important; }
+  .top-bar-right { flex: 0 1 auto; min-width: 0 !important; }
   .top-clock { font-size: 0.7rem; letter-spacing: 0; }
   /* on a phone the clock already reads the visitor's own time, so the offset
      chip is noise next to it, and it was what squeezed the clock into the edge */
@@ -3809,4 +3813,89 @@ html.theme-light .own-del.is-armed { background: #b3121f; color: #ffffff; border
     bottom: calc(84px + env(safe-area-inset-bottom, 0px));
     max-height: calc(100svh - 170px);
   }
+}
+
+/* ===== PHONE PASS (Dec 19, 2026) =====================================
+   A real 390px pass on a phone found three families of trouble, all of
+   them fixed here, in style.css because every page loads it:
+
+   1. controls smaller than a finger: every button, pill, toggle and chip
+      is at least 44x44 now, and the row keeps its air between them;
+   2. text under 11px (the ticker chips, the date, the notification
+      subtitles): nothing reads below 11px on a phone any more;
+   3. the top bar on one line, the theme control inside the screen, and
+      the bell's badge clear of the icon.
+   ===================================================================== */
+@media (max-width: 768px) {
+  /* ---- 1. tap targets ---- */
+  .lang-btn, .theme-seg-btn, .ntf-btn, .entry-in-btn, .nav-toggle,
+  .home-float, .contact-float, .entry-float, .news-fab, .ai-chat-btn,
+  .chat-send, .chat-mic, .chat-close, .chat-contact-link, .chat-suggest-btn,
+  .drr-welcome-x, .drr-welcome-ok, .drr-welcome-skip,
+  .paper-open, .paper-download, .exp-link, .sg-link, .nav-logo,
+  .back-btn, .close-btn, .ncc-discuss, .nb-item {
+    min-width: 44px !important;
+    min-height: 44px !important;
+  }
+  .lang-btn, .theme-seg-btn, .ntf-btn, .chat-send, .chat-mic,
+  .home-float, .contact-float, .entry-float, .news-fab, .ai-chat-btn,
+  .paper-open, .paper-download, .exp-link, .sg-link, .nav-logo,
+  .drr-welcome-x, .back-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .lang-btn { padding: 0 11px; }
+  .nav-actions { gap: 10px; }
+  /* the row wraps instead of overlapping: three 44px language pills, the theme
+     control and the menu do not fit one 390px line */
+  .nav-container { flex-wrap: wrap; row-gap: 6px; }
+  .nav-links a { min-height: 44px !important; display: flex; align-items: center; }
+  #chat-input { min-height: 44px !important; }
+  .chat-suggest-btn { padding-top: 10px; padding-bottom: 10px; }
+
+  /* ---- 2. nothing reads below 11px ---- */
+  .nb-chip, .top-date, .top-timezone, .top-bar-icon.pulse-green,
+  .cm-badge, .cm-tag, .cm-notif-sub, .cm-notif-when { font-size: 11px !important; }
+
+  /* ---- 3. the top bar on one line, and the theme control inside it ---- */
+  .top-bar { height: 44px; padding-block: 0; }
+  .top-bar-inner {
+    flex-wrap: nowrap; gap: 8px; padding-inline: 10px;
+    align-items: center;
+  }
+  .top-bar-left, .top-bar-right { flex: 0 1 auto; min-width: 0 !important; }
+  .top-bar-center { display: none; }
+  .top-country, .top-timezone, .top-time-label { display: none; }
+  .top-clock { font-size: 11px !important; white-space: nowrap; }
+  .lang-switcher { gap: 4px; flex: 0 0 auto; }
+  .entry-theme { flex: 0 0 auto; min-width: 44px !important; min-height: 44px !important; }
+
+  /* the bell's badge sits on the ring, not over the icon */
+  .ntf-btn { overflow: visible; }
+  .ntf-dot {
+    top: -5px; inset-inline-end: -5px;
+    width: 10px; height: 10px;
+    box-shadow: 0 0 0 2px rgba(6, 16, 28, 0.92), 0 0 8px 2px rgba(255, 45, 63, 0.75);
+  }
+
+  /* ---- 4. the compact news card keeps its shape ---- */
+  .ncc-title {
+    height: calc(2 * 1.55 * 0.94rem);
+    -webkit-line-clamp: 2;
+    unicode-bidi: plaintext;
+  }
+  .ncc-foot { flex-wrap: nowrap; gap: 8px; }
+  .ncc-date { flex: 0 1 auto; min-width: 0 !important; }
+  .ncc-discuss { flex: 0 0 auto; }
+  .ncc-flag { flex: 0 1 auto; min-width: 0 !important; overflow: hidden; }
+}
+
+/* the follow sheet's segments: the checked one is a bright pill with dark
+   text, the rest are the card's own text colour — never dark on dark */
+.follow-card .fp-seg span { color: #cfe3f5; }
+.follow-card .fp-seg input:checked + span { background: var(--gradient-primary); color: #04101f; }
+body.light-mode .follow-card .fp-seg span,
+html.theme-light .follow-card .fp-seg span { color: var(--text-secondary); }
+body.light-mode .follow-card .fp-seg input:checked + span,
+html.theme-light .follow-card .fp-seg input:checked + span {
+  background: var(--gradient-primary); color: #04101f;
 }
