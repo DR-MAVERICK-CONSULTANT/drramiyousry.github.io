@@ -512,8 +512,12 @@
       dx, dy, dw, dh);
 
     if (hit) {
-      var sx = parseFloat(stage.style.left) || 0, sy = parseFloat(stage.style.top) || 0;
-      var hx = Math.round(dx + sx), hy = Math.round(dy + sy), hw = Math.round(dw), hh = Math.round(dh);
+      /* the box is position:fixed, so it needs the canvas's place ON SCREEN.
+         It used to add the stage's own style offset (a relative value such as
+         -16px), which parked the tap box at the top of the page while the
+         character walked along the dock - so a tap on him hit nothing. */
+      var cr = cv.getBoundingClientRect();
+      var hx = Math.round(cr.left + dx), hy = Math.round(cr.top + dy), hw = Math.round(dw), hh = Math.round(dh);
       if (hx !== hit._x || hy !== hit._y || hw !== hit._w || hh !== hit._h) {
         hit._x = hx; hit._y = hy; hit._w = hw; hit._h = hh;
         hit.style.left = hx + 'px';

@@ -3956,3 +3956,109 @@ body.light-mode .follow-card .fp-seg input:checked + span,
 html.theme-light .follow-card .fp-seg input:checked + span {
   background: var(--gradient-primary); color: #04101f;
 }
+
+
+/* ===== v35 mobile fix ===== */
+/* ==========================================================================
+   MOBILE LAYOUT — v35 (Dec 2026)
+   From his phone: the nav floated 42px below the strip, page text ran through
+   the gap, the sector chips ran off the right edge, two robots stood side by
+   side and the dock sat on top of the content.
+   One rule set, phones and small tablets only.
+   ========================================================================== */
+@media (max-width: 768px), (pointer: coarse) and (max-height: 560px) {
+
+  /* ---- 1. strip + nav are ONE block: the nav starts where the strip ends.
+     The strip is 44px tall on a phone (the 768 query forces that height), but
+     --top-bar-height still resolved to 38px + the 48px safe inset = 86px, so
+     the nav was pushed 42px down and content showed through the gap. ---- */
+  :root {
+    /* the strip is its own row plus the phone's real top inset: Android draws
+       the page under the status bar and reports zero, so --safe-top already
+       carries the 48px floor set at style.css:2554. The height, the padding
+       and the nav's top all read the same value, so the two bars cannot part. */
+    --top-bar-height: calc(44px + var(--safe-top));
+    --nav-height: 56px;
+  }
+  .top-bar { height: calc(44px + var(--safe-top)); padding-top: var(--safe-top); padding-bottom: 0; }
+  .navbar {
+    top: calc(44px + var(--safe-top)); height: 56px; min-height: 56px;
+    padding: 0;
+    background: var(--nav-solid, rgba(4,13,26,0.97));
+    border-bottom: 1px solid var(--border);
+  }
+  body.light-mode .navbar,
+  html.theme-light .navbar { background: rgba(248,250,252,0.97); }
+  .navbar .nav-container {
+    height: 56px; min-height: 56px; padding: 0 10px; gap: 6px;
+    flex-wrap: nowrap; align-items: center;
+  }
+  .navbar .nav-logo { flex: 0 0 auto; }
+  .navbar .nav-logo .logo-text { display: none; }
+  .navbar .nav-actions { flex: 0 0 auto; gap: 4px; margin-inline-start: auto; }
+  .navbar .lang-switcher { flex: 0 0 auto; gap: 2px; padding: 2px; }
+  .navbar .lang-btn { min-width: 0 !important; width: auto; padding: 3px 5px; font-size: 0.63rem; line-height: 1.1; letter-spacing: 0; }
+  .navbar .theme-wrap { flex: 0 0 auto; }
+  .navbar .theme-seg { flex: 0 0 auto; }
+  .navbar .theme-seg-btn { width: 22px !important; min-width: 0 !important; height: 24px !important; padding: 0 !important; }
+  .navbar .theme-seg-btn svg { width: 12px; height: 12px; }
+  .navbar .theme-select { max-width: 54px; min-width: 0; font-size: 0.62rem; padding-inline: 3px; }
+  .navbar .theme-wrap { max-width: 68px; overflow: hidden; }
+  .navbar .nav-toggle { flex: 0 0 auto; margin-inline-start: 0; width: 34px; height: 34px; padding: 0; }
+  .navbar .nav-logo { width: 32px; overflow: hidden; }
+  .navbar .nav-logo .logo-icon { width: 26px; height: 26px; }
+  .navbar .nav-follow { min-height: 34px; padding: 4px 8px; font-size: 0.7rem; gap: 4px; white-space: nowrap; }
+
+  /* ---- 2. every page starts BELOW the header, never behind it ---- */
+  .hero {
+    padding-top: calc(var(--top-bar-height) + var(--nav-height) + 14px) !important;
+  }
+  .subpage-hero, .page-hero {
+    padding-top: calc(var(--top-bar-height) + var(--nav-height) + 12px) !important;
+  }
+  /* the first block on a page that has no hero wrapper */
+  body > main:first-of-type:not(.entry):not(.sl-page),
+  .cm-wrap { padding-top: calc(var(--top-bar-height) + var(--nav-height) + 12px) !important; }
+
+  /* ---- 3. the sector chips wrap instead of running off the right edge ---- */
+  .news-filters {
+    flex-wrap: wrap !important;
+    overflow: visible !important;
+    row-gap: 6px;
+  }
+  .news-filters .news-chip { flex: 0 1 auto !important; }
+  .fp-chips, .cm-tabs, .cm-filters { flex-wrap: wrap !important; }
+
+  /* ---- 4. one robot, not two. The mascot IS the assistant button: it walks
+     in the dock and its tap opens the chat, so the Orion face that stood
+     beside it is hidden while the mascot is on the page. ---- */
+  body:has(.mascot-stage) #ai-chat-btn,
+  body:has(.mascot-stage) .ai-chat-btn,
+  body:has(.mascot-stage) .assistant-fab { display: none !important; }
+
+  /* ---- 5. the dock keeps to its row, and nothing sits under it ---- */
+  body { --dock-h: 66px; }
+  .float-dock {
+    padding: 8px 14px 8px !important;
+    min-height: 0;
+    overflow: visible;
+  }
+  .float-dock .ai-chat-btn { display: none !important; }
+  body { padding-bottom: calc(66px + var(--nb-h, 0px) + 18px); }
+
+  @media (max-width: 430px) {
+    .navbar .theme-seg-btn { width: 20px !important; height: 22px !important; }
+    .navbar .lang-btn { padding: 3px 4px; font-size: 0.6rem; }
+    .navbar .nav-follow { padding: 4px 6px; font-size: 0.66rem; }
+    .navbar .nav-logo { width: 28px; }
+    .navbar .nav-toggle { width: 30px; }
+  }
+
+  /* ---- 5b. every inner page carried two buttons that both go home ----
+     «← Go Back» and «✕ Close» sat side by side and took a whole row.
+     On a phone one of them is enough: the labelled one stays. ---- */
+  .back-nav .close-btn, .subpage-hero .close-btn { display: none !important; }
+
+  /* ---- 6. the first-visit card clears the dock and the mascot ---- */
+  .drr-welcome { bottom: calc(66px + var(--nb-h, 0px) + 14px); }
+}
