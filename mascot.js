@@ -1173,3 +1173,144 @@
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', init);
   else init();
 })();
+
+/* ==========================================================================
+   v35 — the phone header's two dropdowns (Dec 2026)
+   On a phone the language switcher and the theme switcher leave the bar:
+   each gets its own trigger and its own panel, so neither takes inline width.
+   This never runs on a desktop, and it touches nothing on a desktop: the
+   media query is checked first and the DOM is left alone if it does not match.
+   ========================================================================== */
+(function () {
+  try {
+    var MQ = '(max-width: 768px), (pointer: coarse) and (max-height: 560px)';
+    if (!window.matchMedia || !window.matchMedia(MQ).matches) return;
+
+    function build() {
+      var actions = document.querySelector('.nav-actions');
+      var lang = document.getElementById('lang-switcher');
+      var theme = document.querySelector('.theme-wrap');
+      if (!actions || !lang || !theme) return;
+      if (actions.querySelector('.hdr-lang')) return;
+
+      var lb = document.createElement('button');
+      lb.type = 'button';
+      lb.className = 'hdr-trig hdr-lang';
+      lb.setAttribute('aria-haspopup', 'true');
+      lb.setAttribute('aria-expanded', 'false');
+      lb.setAttribute('aria-label', 'Language');
+      lb.innerHTML = '<span class="hdr-trig-txt">EN</span>';
+
+      var tb = document.createElement('button');
+      tb.type = 'button';
+      tb.className = 'hdr-trig hdr-theme';
+      tb.setAttribute('aria-haspopup', 'true');
+      tb.setAttribute('aria-expanded', 'false');
+      tb.setAttribute('aria-label', 'Theme');
+      tb.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" ' +
+        'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<g class="hdr-ic-moon"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></g>' +
+        '<g class="hdr-ic-sun" style="display:none"><circle cx="12" cy="12" r="4"/>' +
+        '<path d="M12 2.5v2.5M12 19v2.5M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2.5 12H5M19 12h2.5M4.2 19.8 6 18M18 6l1.8-1.8"/></g>' +
+        '</svg>';
+
+      var lp = document.createElement('div');
+      lp.className = 'hdr-panel hdr-lang-panel';
+      var tp = document.createElement('div');
+      tp.className = 'hdr-panel hdr-theme-panel';
+
+      actions.insertBefore(tb, actions.firstChild);
+      actions.insertBefore(lb, tb);
+      actions.appendChild(lp);
+      actions.appendChild(tp);
+      lp.appendChild(lang);
+      tp.appendChild(theme);
+
+      /* the bell and the way in stop short of these three: measure them rather
+         than guess, so a wider hamburger can never slide under the Sign in pill */
+      function reserve() {
+        var edge = null;
+        [lb, tb, actions.querySelector('.nav-toggle')].forEach(function (n) {
+          if (!n) return;
+          var r = n.getBoundingClientRect();
+          if (!r.width) return;
+          edge = (edge === null) ? r.left : Math.min(edge, r.left);
+        });
+        if (edge === null) return;
+        var pad = Math.max(0, Math.round(window.innerWidth - edge) + 8);
+        document.documentElement.style.setProperty('--hdr-reserve', pad + 'px');
+      }
+      reserve();
+      window.addEventListener('resize', reserve);
+      window.addEventListener('orientationchange', function () { setTimeout(reserve, 250); });
+      setTimeout(reserve, 600);
+
+      function close() {
+        actions.classList.remove('hdr-open-lang', 'hdr-open-theme');
+        lb.setAttribute('aria-expanded', 'false');
+        tb.setAttribute('aria-expanded', 'false');
+      }
+      function toggle(which) {
+        var open = actions.classList.contains('hdr-open-' + which);
+        close();
+        if (!open) {
+          actions.classList.add('hdr-open-' + which);
+          (which === 'lang' ? lb : tb).setAttribute('aria-expanded', 'true');
+        }
+      }
+      lb.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); toggle('lang'); });
+      tb.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); toggle('theme'); });
+      lp.addEventListener('click', function (e) {
+        if (e.target && e.target.closest && e.target.closest('.lang-btn')) setTimeout(close, 80);
+      });
+      tp.addEventListener('click', function (e) {
+        if (e.target && e.target.closest && e.target.closest('.theme-seg-btn')) setTimeout(close, 80);
+      });
+      document.addEventListener('click', function (e) { if (!actions.contains(e.target)) close(); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+
+      function paintLang() {
+        var t = lb.querySelector('.hdr-trig-txt');
+        var code = (document.documentElement.getAttribute('lang') || 'en').slice(0, 2).toUpperCase();
+        if (t && t.textContent !== code) t.textContent = code;
+        labelSeg();
+      }
+      try { new MutationObserver(paintLang).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] }); } catch (e) {}
+      paintLang();
+
+      /* the two options carry their word, not only their glyph */
+      var LAB = { en: { dark: 'Dark', light: 'Light' }, ar: { dark: 'داكن', light: 'فاتح' }, fr: { dark: 'Sombre', light: 'Clair' } };
+      function labelSeg() {
+        var code = (document.documentElement.getAttribute('lang') || 'en').slice(0, 2);
+        var L = (LAB && LAB[code]) || { dark: 'Dark', light: 'Light' };
+        var btns = theme.querySelectorAll('.theme-seg-btn');
+        for (var i = 0; i < btns.length; i++) {
+          var m = btns[i].getAttribute('data-mode');
+          if (m !== 'dark' && m !== 'light') continue;
+          var sp = btns[i].querySelector('.hdr-seg-lbl');
+          if (!sp) { sp = document.createElement('span'); sp.className = 'hdr-seg-lbl'; btns[i].appendChild(sp); }
+          if (sp.textContent !== L[m]) sp.textContent = L[m];
+        }
+      }
+      labelSeg();
+      /* theme.js builds its segmented control asynchronously: label it whenever
+         it lands, and again if the page language changes */
+      try { new MutationObserver(labelSeg).observe(theme, { childList: true, subtree: true }); } catch (e) {}
+      setTimeout(labelSeg, 800);
+
+      function paintTheme() {
+        var light = document.body.classList.contains('light-mode') ||
+          document.documentElement.classList.contains('theme-light');
+        var moon = tb.querySelector('.hdr-ic-moon');
+        var sun = tb.querySelector('.hdr-ic-sun');
+        if (moon) moon.style.display = light ? 'none' : '';
+        if (sun) sun.style.display = light ? '' : 'none';
+      }
+      try { new MutationObserver(paintTheme).observe(document.body, { attributes: true, attributeFilter: ['class'] }); } catch (e) {}
+      paintTheme();
+    }
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build);
+    else build();
+  } catch (e) {}
+})();

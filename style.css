@@ -3964,26 +3964,56 @@ html.theme-light .follow-card .fp-seg input:checked + span {
    From his phone: the nav floated 42px below the strip, page text ran through
    the gap, the sector chips ran off the right edge, two robots stood side by
    side and the dock sat on top of the content.
-   One rule set, phones and small tablets only.
+   Then, from his voice note: ONE bar, not two. The bell and the way in move
+   into the nav bar itself; language and theme each leave the bar for their
+   own dropdown; the WhatsApp button stops being the biggest thing on screen.
+   One rule set, phones and small tablets only. Desktop is untouched.
    ========================================================================== */
 @media (max-width: 768px), (pointer: coarse) and (max-height: 560px) {
 
-  /* ---- 1. strip + nav are ONE block: the nav starts where the strip ends.
-     The strip is 44px tall on a phone (the 768 query forces that height), but
-     --top-bar-height still resolved to 38px + the 48px safe inset = 86px, so
-     the nav was pushed 42px down and content showed through the gap. ---- */
+  /* ---- 1. ONE header bar. The strip stops being a row of its own: it turns
+     into a transparent layer over the bar that carries only the bell and the
+     way in, at the right end. --top-bar-height now means the whole header, so
+     every offset that already reads it (hero, subpages, back button, the
+     notification panel) lands in the right place without being touched. ---- */
   :root {
-    /* the strip is its own row plus the phone's real top inset: Android draws
-       the page under the status bar and reports zero, so --safe-top already
-       carries the 48px floor set at style.css:2554. The height, the padding
-       and the nav's top all read the same value, so the two bars cannot part. */
-    --top-bar-height: calc(44px + var(--safe-top));
-    --nav-height: 56px;
+    --top-bar-height: calc(56px + var(--safe-top));
+    --nav-height: 0px;
+    /* what the two dropdown triggers and the hamburger take at the right end,
+       so the bell and the way in stop short of them */
+    --hdr-reserve: 120px;
   }
-  .top-bar { height: calc(44px + var(--safe-top)); padding-top: var(--safe-top); padding-bottom: 0; }
+
+  .top-bar {
+    height: var(--top-bar-height);
+    padding: var(--safe-top) 0 0;
+    background: transparent !important;
+    border: 0 !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    box-shadow: none !important;
+    pointer-events: none;
+  }
+  .top-bar-inner {
+    height: 56px; max-width: none;
+    padding: 0 10px; padding-inline-end: var(--hdr-reserve);
+    display: flex; align-items: center; justify-content: flex-end; gap: 6px;
+  }
+  .top-bar-left, .top-bar-right {
+    display: flex; align-items: center; gap: 6px;
+    flex: 0 0 auto; min-width: 0; pointer-events: auto;
+  }
+  .top-bar-left > *:not(.ntf) { display: none !important; }
+  .top-bar-center { display: none !important; }
+  .top-bar-right > .top-bar-icon { display: none !important; }
+  .ntf-btn { width: 32px !important; height: 32px !important; min-width: 0 !important; padding: 0 !important; }
+  .ntf-btn svg { width: 18px; height: 18px; }
+  .ntf-panel { top: calc(56px + var(--safe-top)); inset-inline-start: 10px; }
+  .top-bar-right .entry-in-btn { height: 32px; padding: 0 9px; font-size: 0.68rem; white-space: nowrap; }
+
   .navbar {
-    top: calc(44px + var(--safe-top)); height: 56px; min-height: 56px;
-    padding: 0;
+    top: 0; height: var(--top-bar-height); min-height: var(--top-bar-height);
+    padding: var(--safe-top) 0 0;
     background: var(--nav-solid, rgba(4,13,26,0.97));
     border-bottom: 1px solid var(--border);
   }
@@ -3993,21 +4023,55 @@ html.theme-light .follow-card .fp-seg input:checked + span {
     height: 56px; min-height: 56px; padding: 0 10px; gap: 6px;
     flex-wrap: nowrap; align-items: center;
   }
-  .navbar .nav-logo { flex: 0 0 auto; }
+  .navbar .nav-logo { flex: 0 0 auto; width: 32px; overflow: hidden; }
   .navbar .nav-logo .logo-text { display: none; }
-  .navbar .nav-actions { flex: 0 0 auto; gap: 4px; margin-inline-start: auto; }
-  .navbar .lang-switcher { flex: 0 0 auto; gap: 2px; padding: 2px; }
-  .navbar .lang-btn { min-width: 0 !important; width: auto; padding: 3px 5px; font-size: 0.63rem; line-height: 1.1; letter-spacing: 0; }
-  .navbar .theme-wrap { flex: 0 0 auto; }
-  .navbar .theme-seg { flex: 0 0 auto; }
-  .navbar .theme-seg-btn { width: 22px !important; min-width: 0 !important; height: 24px !important; padding: 0 !important; }
-  .navbar .theme-seg-btn svg { width: 12px; height: 12px; }
-  .navbar .theme-select { max-width: 54px; min-width: 0; font-size: 0.62rem; padding-inline: 3px; }
-  .navbar .theme-wrap { max-width: 68px; overflow: hidden; }
-  .navbar .nav-toggle { flex: 0 0 auto; margin-inline-start: 0; width: 34px; height: 34px; padding: 0; }
-  .navbar .nav-logo { width: 32px; overflow: hidden; }
   .navbar .nav-logo .logo-icon { width: 26px; height: 26px; }
-  .navbar .nav-follow { min-height: 34px; padding: 4px 8px; font-size: 0.7rem; gap: 4px; white-space: nowrap; }
+  .navbar .nav-actions { flex: 0 0 auto; gap: 4px; margin-inline-start: auto; position: relative; }
+  .navbar .nav-toggle { flex: 0 0 auto; margin-inline-start: 0; width: 32px !important; height: 32px !important; min-width: 0 !important; padding: 0 !important; }
+  .navbar .nav-follow { min-height: 32px; padding: 4px 8px; font-size: 0.7rem; gap: 4px; white-space: nowrap; }
+
+  /* ---- 1b. language and theme: two separate dropdowns, each with its own
+     trigger. Neither keeps any inline width in the bar. ---- */
+  .hdr-trig {
+    flex: 0 0 auto; width: 32px; height: 32px; min-width: 32px; padding: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+    border-radius: 9px; border: 1px solid var(--border, rgba(0,212,255,0.28));
+    background: rgba(255,255,255,0.05); color: var(--text-primary, #e6f1ff);
+    font-weight: 700; font-size: 0.62rem; line-height: 1; cursor: pointer;
+  }
+  .hdr-trig svg { width: 16px; height: 16px; }
+  body.light-mode .hdr-trig, html.theme-light .hdr-trig { background: rgba(2,132,199,0.06); color: #0f172a; }
+  .hdr-panel {
+    display: none; position: absolute; top: calc(100% + 8px); z-index: 1202;
+    min-width: 150px; padding: 8px; border-radius: 14px;
+    background: rgba(6,16,28,0.99); border: 1px solid rgba(0,212,255,0.32);
+    box-shadow: 0 18px 44px rgba(0,0,0,0.55);
+    flex-direction: column; gap: 6px;
+  }
+  body.light-mode .hdr-panel, html.theme-light .hdr-panel {
+    background: #f8fafc; border-color: rgba(2,132,199,0.28);
+  }
+  .hdr-lang-panel { right: 72px; }
+  .hdr-theme-panel { right: 36px; }
+  .nav-actions.hdr-open-lang .hdr-lang-panel,
+  .nav-actions.hdr-open-theme .hdr-theme-panel { display: flex; }
+  .hdr-panel .lang-switcher {
+    display: flex; width: 100%; gap: 6px; padding: 0;
+    background: none; border: 0; box-shadow: none;
+  }
+  .hdr-panel .lang-btn {
+    flex: 1 1 0; min-width: 0 !important; width: auto;
+    height: 38px; padding: 0; font-size: 0.8rem; border-radius: 9px;
+  }
+  .hdr-panel .theme-wrap { display: flex; width: 100%; max-width: none; overflow: visible; }
+  .hdr-panel .theme-seg { display: flex; width: 100%; gap: 6px; }
+  .hdr-panel .theme-seg-btn {
+    flex: 1 1 0; width: auto !important; min-width: 0 !important; height: 38px !important;
+  }
+  .hdr-panel .theme-seg-btn { gap: 6px; }
+  .hdr-panel .theme-seg-btn svg { width: 16px; height: 16px; flex: 0 0 auto; }
+  .hdr-seg-lbl { font-size: 0.78rem; font-weight: 600; letter-spacing: 0; }
+  .hdr-panel .theme-seg-btn[data-mode="auto"] { display: none !important; }
 
   /* ---- 2. every page starts BELOW the header, never behind it ---- */
   .hero {
@@ -4046,12 +4110,23 @@ html.theme-light .follow-card .fp-seg input:checked + span {
   .float-dock .ai-chat-btn { display: none !important; }
   body { padding-bottom: calc(66px + var(--nb-h, 0px) + 18px); }
 
+  /* ---- 7. the WhatsApp button was 56px next to 40px neighbours ---- */
+  .whatsapp-float {
+    width: 42px !important; height: 42px !important;
+    min-width: 42px !important; min-height: 42px !important;
+    max-width: 42px !important; max-height: 42px !important;
+  }
+  .whatsapp-float svg { width: 20px !important; height: 20px !important; max-width: 20px !important; max-height: 20px !important; }
+  .wa-pulse { inset: -3px; }
+
   @media (max-width: 430px) {
-    .navbar .theme-seg-btn { width: 20px !important; height: 22px !important; }
-    .navbar .lang-btn { padding: 3px 4px; font-size: 0.6rem; }
     .navbar .nav-follow { padding: 4px 6px; font-size: 0.66rem; }
     .navbar .nav-logo { width: 28px; }
-    .navbar .nav-toggle { width: 30px; }
+    .navbar .nav-toggle { width: 30px !important; height: 30px !important; }
+    .hdr-trig { width: 30px; height: 30px; min-width: 30px; }
+    :root { --hdr-reserve: 112px; }
+    .hdr-lang-panel { right: 66px; }
+    .hdr-theme-panel { right: 34px; }
   }
 
   /* ---- 5b. every inner page carried two buttons that both go home ----
