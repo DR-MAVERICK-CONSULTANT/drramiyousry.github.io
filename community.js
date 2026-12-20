@@ -1318,10 +1318,44 @@
       return v;
     }
 
+    /* who just signed in decides the page, and the server says who that is.
+       The owner's own email opens the dashboard; every other email goes to the
+       page it asked for. There is no owner choice on screen to get wrong. */
+    function withTimeout(p, ms, fallback) {
+      return new Promise(function (resolve) {
+        var done = false;
+        var t = setTimeout(function () { if (!done) { done = true; resolve(fallback); } }, ms);
+        p.then(function (v) { if (!done) { done = true; clearTimeout(t); resolve(v); } },
+               function () { if (!done) { done = true; clearTimeout(t); resolve(fallback); } });
+      });
+    }
+
+    function ownerNow() {
+      /* the owner route answers 200 for the owner only: the second, independent
+         answer when the session route is not answering at all */
+      function probe() {
+        return fetch('/api/owner/summary', { credentials: 'include', cache: 'no-store', headers: { accept: 'application/json' } })
+          .then(function (r) { return r.status === 200; })
+          .catch(function () { return false; });
+      }
+      var ask = fetch('/api/inbox', { credentials: 'include', cache: 'no-store', headers: { accept: 'application/json' } })
+        .then(function (r) {
+          if (r.status !== 200) return probe();
+          return r.json().catch(function () { return null; }).then(function (d) {
+            if (!d) return probe();
+            return d.is_owner === true;
+          });
+        })
+        .catch(function () { return false; });
+      return withTimeout(ask, 5000, false);
+    }
+
     function go() {
       var next = new URLSearchParams(location.search).get('next') || 'inbox.html';
       if (!/^[a-z0-9._-]+\.html(\?.*)?$/i.test(next)) next = 'inbox.html';
-      location.href = next;
+      ownerNow().then(function (owner) {
+        location.href = owner ? 'dashboard.html' : next;
+      });
     }
 
     stepEmail.addEventListener('submit', function (e) {

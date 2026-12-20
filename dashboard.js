@@ -1413,50 +1413,82 @@
     guard('community', paintCommunity);
   }
 
+  /* ---------- the way in: the server names the owner, or the page stays shut --
+     The body is hidden in the markup, so nothing renders before this check. The
+     session route carries is_owner; when that route is not answering at all, the
+     owner route is the second, independent answer (200 = the owner, nothing
+     else). No /api/owner/* data call is made for anyone the server does not
+     name, so a typed address lands on one plain line and an empty page. */
+  var SHUT = 'الصفحة دي مش متاحة.';
+
+  function locked(text) {
+    if (bodyEl) bodyEl.hidden = true;
+    if (lockedEl) {
+      lockedEl.hidden = false;
+      var p = lockedEl.querySelector('p');
+      if (p && text) p.textContent = text;
+    }
+    /* the page header goes with the body: what is left is the plain line */
+    var hero = document.querySelector('.cm-hero');
+    if (hero) hero.hidden = true;
+    setState('');
+  }
+
+  function start(d) {
+    isOwner = true;
+    bodyEl.hidden = false;
+    guard('activity', startActivity);
+    guard('users', startUsers);
+    guard('nav', startNav);
+    guard('summary', loadSummary);
+    guard('requests', startRequests);
+    guard('online', startOnline);
+    guard('user detail', startUserDetail);
+    data.threads = d.threads || (d.inbox && d.inbox.threads) || [];
+    return Promise.all([
+      api('/api/notifications').then(function (r) { return r.ok ? r.data : null; }).catch(function () { return null; }),
+      api('/api/featured').then(function (r) { return (r.ok && (r.data.items || [])) || []; }).catch(function () { return []; }),
+      api('/api/engagement').then(function (r) {
+        if (!r.ok) return {};
+        var rows = (r.data && (r.data.items || r.data.rows)) || [];
+        var map = {};
+        rows.forEach(function (x) { if (x && x.id) map[String(x.id)] = x; });
+        return map;
+      }).catch(function () { return {}; }),
+      feed(60).catch(function () { return []; })
+    ]).then(function (out) {
+      data.notifs = out[0];
+      data.featured = out[1];
+      data.eng = out[2] || {};
+      data.feed = out[3];
+      setState('');
+      paintAll();
+      guard('followers', paintFollowers);
+    });
+  }
+
   function load() {
-    setState('بنجيب بيانات المالك…');
+    setState('بنتأكد من صلاحية الدخول…');
     api('/api/inbox').then(function (res) {
-      if (!res.ok) {
-        if (res.status === 401 || res.status === 403) {
-          lockedEl.hidden = false; setState(''); return;
-        }
-        throw new Error('http_' + res.status);
+      if (res.status === 200) {
+        var d = res.data || {};
+        /* the session route answered: its word is the answer, yes or no */
+        if (d.is_owner === true) return start(d);
+        locked(SHUT);
+        return null;
       }
-      var d = res.data || {};
-      if (d.is_owner !== true) {
-        lockedEl.hidden = false; setState(''); return;
-      }
-      isOwner = true;
-      bodyEl.hidden = false;
-      guard('activity', startActivity);
-      guard('users', startUsers);
-      guard('nav', startNav);
-      guard('summary', loadSummary);
-      guard('requests', startRequests);
-      guard('online', startOnline);
-      guard('user detail', startUserDetail);
-      data.threads = d.threads || (d.inbox && d.inbox.threads) || [];
-      return Promise.all([
-        api('/api/notifications').then(function (r) { return r.ok ? r.data : null; }).catch(function () { return null; }),
-        api('/api/featured').then(function (r) { return (r.ok && (r.data.items || [])) || []; }).catch(function () { return []; }),
-        api('/api/engagement').then(function (r) {
-          if (!r.ok) return {};
-          var rows = (r.data && (r.data.items || r.data.rows)) || [];
-          var map = {};
-          rows.forEach(function (x) { if (x && x.id) map[String(x.id)] = x; });
-          return map;
-        }).catch(function () { return {}; }),
-        feed(60).catch(function () { return []; })
-      ]).then(function (out) {
-        data.notifs = out[0];
-        data.featured = out[1];
-        data.eng = out[2] || {};
-        data.feed = out[3];
-        setState('');
-        paintAll();
-        guard('followers', paintFollowers);
+      if (res.status === 401 || res.status === 403) { locked(SHUT); return null; }
+      /* the session route is down: ask the owner route, which is 200 for the
+         owner only, and start nothing when it does not say yes */
+      return api('/api/owner/summary').then(function (r) {
+        if (r.ok && !(r.data && r.data.ok === false)) return start({});
+        locked(SHUT);
+        return null;
       });
     }).catch(function (e) {
+      /* already past the door and something later failed: keep the dashboard and
+         say what broke. Never reached the door: the page stays shut. */
+      if (!isOwner) { locked(SHUT); return; }
       /* say what actually failed: a status, a code, or the stage name — never a
          bare TypeError from a missing element */
       var why = '';

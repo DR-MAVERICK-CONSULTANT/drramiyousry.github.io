@@ -6,8 +6,10 @@
    follows the page language live: switching language re-reads the attributes
    without a reload.
 
-   Three paths: owner sign-in, visitor sign-in, or browsing without an email.
-   The dashboard is only ever offered when the API says is_owner.
+   Two paths: visitor sign-in, or browsing without an email. There is no owner
+   row on screen (Dec 2026 — the row itself was the hole): the sign-in page asks
+   the API who this is, and the dashboard is only ever offered to a session the
+   API names the owner.
    ===================================================================== */
 (function () {
   'use strict';
@@ -22,8 +24,6 @@
     user: { en: 'My page', ar: 'حسابي', fr: 'Ma page' },
     guest: { en: 'Guest', ar: 'زائر', fr: 'Invité' },
     title: { en: 'Sign in', ar: 'الدخول', fr: 'Connexion' },
-    ownerPath: { en: 'Owner sign-in', ar: 'دخول المالك', fr: 'Connexion propriétaire' },
-    ownerSub: { en: 'Your email and code, then the dashboard', ar: 'بريدك وكود التحقق، وبعدها لوحة التحكم', fr: 'Votre e-mail et code, puis le tableau de bord' },
     userPath: { en: 'Sign in with email', ar: 'دخول بإيميلي', fr: 'Connexion par e-mail' },
     userSub: { en: 'Your email and code, your inbox and notifications', ar: 'بريدك وكود التحقق، وصندوقك وإشعاراتك', fr: 'Votre e-mail et code, votre boîte et vos notifications' },
     guestPath: { en: 'Use without email', ar: 'استخدام من غير إيميل', fr: 'Sans e-mail' },
@@ -153,7 +153,8 @@
       panel.appendChild(out);
       return;
     }
-    panel.appendChild(pathEl('ownerPath', 'ownerSub'));
+    /* one way in for a visitor: the email. Who owns the site is decided by the
+       server after the code, never by a row someone can tap (Dec 2026) */
     panel.appendChild(pathEl('userPath', 'userSub'));
     if (state.guest) {
       var leave = el('button', 'entry-in-path');
@@ -289,9 +290,9 @@
         if (!d) { return ownerProbe(); }
         state.signedIn = d.ok !== false;
         state.owner = d.is_owner === true;
-        /* the inbox route is the first answer, not the only one: an owner whose
-           inbox call fails must still find the dashboard in this menu */
-        if (!state.owner) ownerProbe();
+        /* the session route answered, so its word stands, yes or no: the owner
+           route is only the second answer when this call did not answer at all.
+           Asking it again after a clear «no» is how a second door appears. */
         /* the chosen public name first: it is what the site shows everywhere
            (his note, Dec 2026), then the older fields */
         state.name = (d.user && (d.user.public_name || d.user.name || d.user.display_name || d.user.suggested_name)) || d.name || '';
