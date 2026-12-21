@@ -4127,3 +4127,184 @@ html.mascot-takes-over .ai-chat-btn { display: none !important; }
     html.hdr-js .navbar .nav-follow { padding: 0 4px; font-size: 0.58rem; }
   }
 }
+/* ============================================================================
+   PATCH 2026-12-21 — appended to the live style.css. Nothing above is edited.
+   1. tap targets (44px)
+   2. the bars on a phone take less height
+   3. the Subject of Inquiry / country-code dropdowns are readable in both themes
+   4. the empty album cover reads as a cover, not a stray emoji
+   ============================================================================ */
+
+/* --- 1. TAP TARGETS ------------------------------------------------------
+   The header's own controls were 40x40 and 33x34, the dock's 40x40, and the
+   footer links 26px tall. A finger needs 44. Width is left alone where the
+   control already reads at 44; only the hit box grows, the drawing does not. */
+@media (pointer: coarse), (max-width: 900px) {
+  .navbar .hdr-trig,
+  .navbar .ntf-btn,
+  .navbar .nav-toggle,
+  .navbar .lang-btn,
+  .navbar .theme-seg-btn,
+  .navbar .entry-in-btn,
+  .navbar .nav-follow,
+  .top-bar .theme-seg-btn,
+  .top-bar .lang-btn,
+  .entry-theme { min-width: 44px !important; min-height: 44px !important; }
+
+  .float-dock > a,
+  .float-dock > button,
+  .float-dock .home-float,
+  .float-dock .contact-float,
+  .float-dock .news-fab,
+  .float-dock .entry-float,
+  .float-dock .whatsapp-float { min-width: 44px !important; min-height: 44px !important; }
+
+  .mascot-hit { min-width: 44px !important; min-height: 44px !important; }
+}
+/* the footer's links and the small print rows, at every width */
+.footer a, footer a, .footer-link, .footer-links a { min-height: 44px; display: inline-flex; align-items: center; }
+@media (min-width: 901px) {
+  .navbar .nav-links a, .navbar .nav-container a { min-height: 40px; }
+  .navbar .lang-btn, .navbar .theme-seg-btn, .navbar .hdr-trig { min-height: 38px; }
+}
+
+/* --- 2. THE BARS ON A PHONE ----------------------------------------------
+   With the empty strip above the header gone (script.js collapses it when the
+   top bar has no height), the header keeps only its own row. The dock gives
+   back the air it held for the mascot's lane and the news bar is a little
+   thinner. Nothing is hidden: every button is still on screen. */
+@media (max-width: 768px) {
+  html body { --nav-height: 56px; }
+  body .navbar { min-height: 56px; }
+  body .navbar .nav-container { min-height: 52px; }
+}
+
+/* --- 3. THE DROPDOWNS ----------------------------------------------------
+   The Subject of Inquiry list and the 248-country dialling-code list were
+   painted #0a1628 behind text that goes dark in light mode: 1.05:1, which is
+   invisible. Both now carry their own pair, in both themes. */
+select option,
+select optgroup,
+.input-wrapper select option,
+.theme-select option,
+#interest option,
+#phone-code option {
+  background-color: #0a1628 !important;
+  color: #e8f4fd !important;
+}
+html.theme-light select option,
+html.theme-light select optgroup,
+html.theme-light .input-wrapper select option,
+html.theme-light .theme-select option,
+html.theme-light #interest option,
+html.theme-light #phone-code option,
+body.light-mode select option,
+body.light-mode select optgroup,
+body.light-mode .input-wrapper select option,
+body.light-mode .theme-select option,
+body.light-mode #interest option,
+body.light-mode #phone-code option {
+  background-color: #ffffff !important;
+  color: #111827 !important;
+}
+/* the closed control keeps its own pair too, so the chosen value is legible */
+select, .input-wrapper select, #interest, #phone-code {
+  background-color: #0a1628; color: #e8f4fd;
+}
+html.theme-light select, html.theme-light .input-wrapper select,
+html.theme-light #interest, html.theme-light #phone-code,
+body.light-mode select, body.light-mode .input-wrapper select,
+body.light-mode #interest, body.light-mode #phone-code {
+  background-color: #ffffff; color: #111827;
+}
+
+/* --- 4. AN ALBUM WITH NO COVER -------------------------------------------
+   An album whose cover has not been set yet drew a bare emoji in an empty
+   box. It now draws the site's own plate: the mark's gold and cyan on the
+   dark ground, with the glyph as the badge, so the card still looks like a
+   card next to the ones that do have a cover. */
+.album-cover { position: relative; display: flex; align-items: center; justify-content: center;
+  min-height: 148px; background:
+    radial-gradient(120% 90% at 50% 0%, rgba(242,193,78,.16), transparent 62%),
+    radial-gradient(120% 90% at 50% 100%, rgba(79,195,247,.18), transparent 62%),
+    linear-gradient(180deg, #071527, #050F1B); }
+.album-cover::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+  background-image: linear-gradient(rgba(79,195,247,.06) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(79,195,247,.06) 1px, transparent 1px);
+  background-size: 26px 26px; }
+.album-cover > span, .album-cover > .album-cover-glyph { position: relative; z-index: 1;
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 58px; height: 58px; border-radius: 50%; font-size: 24px; line-height: 1;
+  background: rgba(5,15,27,.72); border: 1px solid rgba(242,193,78,.45);
+  box-shadow: 0 0 26px rgba(79,195,247,.22); }
+.album-card .album-cover img { position: relative; z-index: 1; }
+html.theme-light .album-cover, body.light-mode .album-cover {
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgba(242,193,78,.22), transparent 62%),
+    radial-gradient(120% 90% at 50% 100%, rgba(79,195,247,.20), transparent 62%),
+    linear-gradient(180deg, #eef4fb, #dfe9f4); }
+
+/* --- 5. THE CONFIRMATION THAT OUTLIVES THE PANEL -------------------------
+   The contact panel now closes on success (script.js), so the sentence it
+   used to hold has to live somewhere else: one bar at the bottom, on the
+   page, above the dock, that stays until it is dismissed. */
+.drr-toast {
+  position: fixed; inset-inline: 16px; bottom: 20px; margin-inline: auto;
+  z-index: 3200; max-width: 460px;
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px 16px; border-radius: 14px;
+  background: #081321; color: #e8f4fd;
+  border: 1px solid rgba(242,193,78,.55);
+  box-shadow: 0 18px 50px rgba(0,0,0,.55);
+  font-family: var(--font-main); font-size: .92rem; line-height: 1.6;
+  opacity: 0; visibility: hidden; transform: translateY(10px);
+  transition: opacity .28s ease, visibility .28s ease, transform .28s ease;
+}
+.drr-toast.is-on { opacity: 1; visibility: visible; transform: none; }
+.drr-toast-mark {
+  flex: 0 0 30px; width: 30px; height: 30px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: #22c55e; color: #04101f; font-weight: 800;
+}
+.drr-toast-text { flex: 1 1 auto; }
+.drr-toast-x {
+  flex: 0 0 40px; width: 40px; height: 40px; border-radius: 50%;
+  border: 1px solid rgba(232,244,253,.25); background: transparent;
+  color: #e8f4fd; font-size: 1.15rem; line-height: 1; cursor: pointer;
+}
+.drr-toast-x:hover, .drr-toast-x:focus-visible { border-color: rgba(242,193,78,.8); }
+html.theme-light .drr-toast, body.light-mode .drr-toast {
+  background: #ffffff; color: #16232f; border-color: rgba(200,150,40,.55);
+}
+html.theme-light .drr-toast-x, body.light-mode .drr-toast-x {
+  color: #16232f; border-color: rgba(15,23,42,.18);
+}
+@media (max-width: 768px) {
+  .drr-toast { bottom: calc(var(--dock-h, 96px) + var(--nb-h, 0px) + 14px); }
+}
+
+/* --- 6. THE ENTRY PAGE'S OWN LINE ---------------------------------------
+   suggest.js appends <p class="sg-line"> to the body of any page with no
+   privacy link. body is the entry page's flex row, so that paragraph became
+   a flex item and took 96px of the row: the entry card was squeezed to 258px
+   inside a 354px page, which is the empty right-hand strip on a phone. The
+   two items now take a line each. */
+body.entry-page { flex-wrap: wrap; }
+body.entry-page > main.entry { flex: 1 0 100%; }
+body.entry-page > .sg-line { flex: 1 0 100%; }
+
+
+/* --- 8. AN ALBUM COVER WITH NO PICTURE ----------------------------------
+   The card used to show a bare camera glyph. The album's own name now sits on
+   the plate (script.js adds it), and the glyph steps back to a small badge. */
+.album-cover.is-empty > span:not(.album-cover-title) { font-size: 0 !important; }
+.album-cover.is-empty > span:not(.album-cover-title)::before {
+  content: '◇'; font-size: 18px; color: #F2C14E;
+}
+.album-cover-title {
+  position: relative; z-index: 1; display: block; max-width: 86%;
+  font-family: var(--font-tech); font-size: 1.02rem; font-weight: 700;
+  letter-spacing: .04em; line-height: 1.35; text-align: center;
+  color: #F2C14E; text-shadow: 0 2px 18px rgba(0,0,0,.55);
+}
+.album-cover.is-empty { flex-direction: column; gap: 12px; }

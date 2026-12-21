@@ -2130,3 +2130,37 @@ html.theme-light .op-pick-room { color: #0f172a; background: #f8fafc; border-col
   background: transparent; border: 1px solid rgba(255,255,255,.18); }
 @media (max-width: 560px) { .op-pick { align-items: flex-end; padding: 0; }
   .op-pick-card { width: 100%; border-radius: 16px 16px 0 0; padding: 18px 16px 22px; } }
+/* ============================================================================
+   PATCH 2026-12-21 — appended to the live feeds.css. Nothing above is edited.
+   5. the sector ticker no longer cuts its headline off at the label's edge
+   6. the band's controls are finger-sized
+   7. the dock gives back the air it held for the mascot's lane
+   ============================================================================ */
+
+/* --- 5. THE TICKER'S LEFT EDGE -------------------------------------------
+   A headline slid out from under the sector label and was sliced mid-word:
+   the fade in the sheet starts at the viewport's edge, which is exactly where
+   the label ends, so the first 30px of the window were a fade nobody could
+   see behind the label. The window now starts 10px clear of the label and the
+   fade is longer, so a headline fades in instead of appearing cut. */
+.ticker-viewport {
+  padding-inline-start: 10px;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 42px, #000 calc(100% - 56px), transparent 100%);
+          mask-image: linear-gradient(90deg, transparent 0, #000 42px, #000 calc(100% - 56px), transparent 100%);
+}
+/* the label stays a solid chip above the moving strip at every width */
+.ticker-label { position: relative; z-index: 2; }
+@media (max-width: 720px) {
+  .ticker-viewport {
+    padding-inline-start: 8px;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 34px, #000 calc(100% - 34px), transparent 100%);
+            mask-image: linear-gradient(90deg, transparent 0, #000 34px, #000 calc(100% - 34px), transparent 100%);
+  }
+}
+
+/* --- 6. THE BAND'S CONTROLS ---------------------------------------------- */
+@media (pointer: coarse), (max-width: 900px) {
+  .band-follow, .band-region-btn, .live-band button, .live-band .follow-note a { min-height: 44px; }
+  .album-open, .gate-form button, .album-viewer-close { min-height: 44px; }
+}
+

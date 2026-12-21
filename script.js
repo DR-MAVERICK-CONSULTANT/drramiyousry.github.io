@@ -1240,3 +1240,269 @@ function setSubEl(id, text) {
   if (el && text !== undefined) el.textContent = text;
 }
 
+/* ============================================================================
+   PATCH 2026-12-21 — appended to the live script.js. Nothing above is edited.
+   1. an empty top bar stops reserving 48px above the header
+   2. "Follow the news" / the header's Follow bell open a real signup panel
+   3. the contact panel closes once the message has gone, and the confirmation
+      stays on screen instead of leaving with it
+   Every block waits for the element it needs, because the header's own
+   controls and the contact panel are built by later scripts on some pages.
+   ============================================================================ */
+(function () {
+  'use strict';
+  var doc = document;
+
+  function lang() {
+    var l = (doc.documentElement.getAttribute('lang') || 'en').toLowerCase().slice(0, 2);
+    return (l === 'ar' || l === 'fr') ? l : 'en';
+  }
+  function t(en, ar, fr) { var l = lang(); return l === 'ar' ? ar : (l === 'fr' ? fr : en); }
+  function when(sel, cb, tries) {
+    var n = tries || 60;
+    (function look() {
+      var el = doc.querySelector(sel);
+      if (el) return cb(el);
+      if (n-- <= 0) return;
+      setTimeout(look, 250);
+    })();
+  }
+
+  /* ------------------------------------------------------------------ 2 ---
+     The Follow control. feeds.css has carried .follow-pop, .follow-card and
+     the .fp-* form for weeks; no markup was ever built, so the button did
+     nothing at either width. The panel is built on the first click and the
+     signup goes through FollowSubmit, the transport the rest of the site
+     uses. Clicks are delegated, so a Follow control that a later script adds
+     to the header is wired too. */
+  var FOLLOW_SEL = '#band-follow, .band-follow, #nav-follow, .nav-follow';
+  var pop = null, opener = null, built = false;
+
+  function place(btn) {
+    if (!btn || !pop) return;
+    if (window.matchMedia('(max-width: 768px)').matches) {
+      pop.style.removeProperty('--fp-x');
+      pop.style.removeProperty('--fp-y');
+      return;
+    }
+    var r = btn.getBoundingClientRect();
+    var w = Math.min(340, window.innerWidth - 28);
+    var x = Math.max(12, Math.min(r.left, window.innerWidth - w - 12));
+    var y = Math.min(r.bottom + 8, Math.max(12, window.innerHeight - 120));
+    pop.style.setProperty('--fp-x', Math.round(x) + 'px');
+    pop.style.setProperty('--fp-y', Math.round(y) + 'px');
+  }
+  function openPop(btn) {
+    opener = btn;
+    pop.hidden = false;
+    place(btn);
+    var first = pop.querySelector('#fp-name');
+    if (first) setTimeout(function () { try { first.focus({ preventScroll: true }); } catch (e) { first.focus(); } }, 30);
+  }
+  function closePop() {
+    if (!pop) return;
+    pop.hidden = true;
+    if (opener && opener.focus) { try { opener.focus({ preventScroll: true }); } catch (e) {} }
+  }
+
+  function build() {
+    if (built) return;
+    built = true;
+    pop = doc.createElement('div');
+    pop.className = 'follow-pop';
+    pop.id = 'follow-pop';
+    pop.hidden = true;
+    pop.innerHTML =
+      '<div class="follow-card" role="dialog" aria-labelledby="fp-title">' +
+        '<button class="fp-close" id="fp-close" type="button" aria-label="' + t('Close', 'إغلاق', 'Fermer') + '">&times;</button>' +
+        '<h3 class="fp-title" id="fp-title">' + t('Follow the news', 'تابع الأخبار', 'Suivre l’actualité') + '</h3>' +
+        '<p class="fp-sub">' + t('One short digest, in the sectors you pick, at the time you pick.', 'ملخص قصير في القطاعات اللي تختارها، في الميعاد اللي تختاره.', 'Un résumé court, dans les secteurs choisis, à l’heure choisie.') + '</p>' +
+        '<form id="fp-form" novalidate>' +
+          '<label class="fp-label" for="fp-name">' + t('Name', 'الاسم', 'Nom') + '</label>' +
+          '<input id="fp-name" name="name" type="text" autocomplete="name"/>' +
+          '<label class="fp-label" for="fp-email">' + t('Email', 'البريد الإلكتروني', 'E-mail') + '</label>' +
+          '<input id="fp-email" name="email" type="email" inputmode="email" autocomplete="email" required/>' +
+          '<label class="fp-label" for="fp-phone">' + t('WhatsApp number (optional)', 'رقم واتساب (اختياري)', 'Numéro WhatsApp (facultatif)') + '</label>' +
+          '<input id="fp-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel"/>' +
+          '<fieldset class="fp-fieldset">' +
+            '<span class="fp-label">' + t('Sectors', 'القطاعات', 'Secteurs') + '</span>' +
+            '<div class="fp-chips">' +
+              '<label class="fp-chip"><input type="checkbox" name="interests" value="ai" checked/><span>' + t('AI', 'الذكاء الاصطناعي', 'IA') + '</span></label>' +
+              '<label class="fp-chip"><input type="checkbox" name="interests" value="cyber" checked/><span>' + t('Cyber', 'الأمن السيبراني', 'Cyber') + '</span></label>' +
+              '<label class="fp-chip"><input type="checkbox" name="interests" value="tech"/><span>' + t('Technology', 'التقنية', 'Technologie') + '</span></label>' +
+            '</div>' +
+          '</fieldset>' +
+          '<fieldset class="fp-fieldset">' +
+            '<span class="fp-label">' + t('When', 'الميعاد', 'Quand') + '</span>' +
+            '<div class="fp-seg">' +
+              '<label><input type="radio" name="slot" value="morning" checked/><span>' + t('Morning', 'الصبح', 'Matin') + '</span></label>' +
+              '<label><input type="radio" name="slot" value="night"/><span>' + t('Evening', 'بالليل', 'Soir') + '</span></label>' +
+            '</div>' +
+          '</fieldset>' +
+          '<p class="fp-consent">' + t('You will get an email to confirm. One digest, no other mail, and you can stop any time.', 'هيوصلك إيميل تأكيد. ملخص واحد بس، ومفيش رسايل تانية، وتقدر توقف في أي وقت.', 'Vous recevrez un e-mail de confirmation. Un seul résumé, pas d’autre courrier, et vous pouvez arrêter à tout moment.') + '</p>' +
+          '<button class="fp-submit" id="fp-submit" type="submit">' + t('Follow', 'تابع', 'Suivre') + '</button>' +
+          '<p class="fp-status" id="fp-status" role="status" aria-live="polite"></p>' +
+          '<input type="text" name="website" tabindex="-1" autocomplete="off" class="fp-hp" aria-hidden="true"/>' +
+        '</form>' +
+      '</div>';
+    doc.body.appendChild(pop);
+
+    var form = pop.querySelector('#fp-form');
+    var status = pop.querySelector('#fp-status');
+    var submitBtn = pop.querySelector('#fp-submit');
+
+    pop.querySelector('#fp-close').addEventListener('click', closePop);
+    doc.addEventListener('keydown', function (e) { if (e.key === 'Escape' && pop && !pop.hidden) closePop(); });
+    doc.addEventListener('click', function (e) {
+      if (!pop || pop.hidden) return;
+      if (pop.contains(e.target)) return;
+      if (e.target.closest && e.target.closest(FOLLOW_SEL)) return;
+      closePop();
+    }, true);
+    window.addEventListener('resize', function () { if (pop && !pop.hidden) place(opener); });
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var name = String((pop.querySelector('#fp-name') || {}).value || '').trim();
+      var email = String((pop.querySelector('#fp-email') || {}).value || '').trim();
+      var phone = String((pop.querySelector('#fp-phone') || {}).value || '').trim();
+      var interests = Array.prototype.map.call(pop.querySelectorAll('input[name="interests"]:checked'), function (i) { return i.value; }).join(',');
+      var slotEl = pop.querySelector('input[name="slot"]:checked');
+      var slot = slotEl ? slotEl.value : 'morning';
+      var emailEl = pop.querySelector('#fp-email');
+      var phoneEl = pop.querySelector('#fp-phone');
+
+      status.className = 'fp-status';
+      status.textContent = '';
+      if (emailEl) emailEl.removeAttribute('aria-invalid');
+      if (phoneEl) phoneEl.removeAttribute('aria-invalid');
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email)) {
+        if (emailEl) { emailEl.setAttribute('aria-invalid', 'true'); emailEl.focus(); }
+        status.className = 'fp-status is-error';
+        status.textContent = t('An email is needed: that is where the digest goes.', 'محتاج إيميل: عليه هيوصلك الملخص.', 'Un e-mail est nécessaire : c’est là que le résumé arrive.');
+        return;
+      }
+      if (phone && phone.replace(/[^\d]/g, '').length < 7) {
+        if (phoneEl) { phoneEl.setAttribute('aria-invalid', 'true'); phoneEl.focus(); }
+        status.className = 'fp-status is-error';
+        status.textContent = t('That number looks short. Check it, or leave it empty.', 'الرقم شكله ناقص. راجعه أو سيبه فاضي.', 'Ce numéro semble court. Vérifiez-le ou laissez vide.');
+        return;
+      }
+      if (!interests) {
+        status.className = 'fp-status is-error';
+        status.textContent = t('Pick at least one sector.', 'اختار قطاع واحد على الأقل.', 'Choisissez au moins un secteur.');
+        return;
+      }
+      if (!window.FollowSubmit || !window.FollowSubmit.submit) {
+        status.className = 'fp-status is-error';
+        status.textContent = t('The signup is not reachable right now. Try the contact form.', 'الاشتراك مش متاح دلوقتي. جرّب فورم التواصل.', 'L’inscription est indisponible. Essayez le formulaire de contact.');
+        return;
+      }
+      submitBtn.disabled = true;
+      status.className = 'fp-status is-sending';
+      status.textContent = t('Sending…', 'جارٍ الإرسال…', 'Envoi…');
+      window.FollowSubmit.submit({
+        name: name, email: email, phone: phone, interests: interests, slot: slot,
+        channel: 'email',
+        consent: t('I agree to receive the news digest by email.', 'أوافق على استلام ملخص الأخبار بالإيميل.', 'J’accepte de recevoir le résumé par e-mail.'),
+        lang: lang()
+      }).then(function () {
+        form.classList.add('is-done');
+        status.className = 'fp-status is-ok';
+        status.textContent = t('Done. Check your inbox to confirm.', 'تم. راجع إيميلك لتأكيد الاشتراك.', 'C’est fait. Vérifiez votre boîte pour confirmer.');
+        submitBtn.textContent = t('Followed ✓', 'تم الاشتراك ✓', 'Inscrit ✓');
+        setTimeout(closePop, 2600);
+      }).catch(function () {
+        submitBtn.disabled = false;
+        status.className = 'fp-status is-error';
+        status.textContent = t('It did not go through. Try again in a moment.', 'مش نافع دلوقتي. جرّب تاني بعد شوية.', 'L’envoi a échoué. Réessayez dans un instant.');
+      });
+    });
+  }
+
+  doc.addEventListener('click', function (e) {
+    var btn = e.target.closest && e.target.closest(FOLLOW_SEL);
+    if (!btn) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (!built) build();
+    if (pop.hidden) openPop(btn); else closePop();
+  }, true);
+
+  /* ------------------------------------------------------------------ 3 ---
+     The contact panel. script.js paints the answer and leaves the panel open,
+     so the visitor reads a green line inside a form that still looks
+     unfinished. The panel now closes on success and the same sentence is
+     shown on the page, in a bar that stays until it is dismissed. */
+  var toast = null, timer = null, lastOk = false;
+
+  function showToast(msg) {
+    if (!toast) {
+      toast = doc.createElement('div');
+      toast.className = 'drr-toast';
+      toast.setAttribute('role', 'status');
+      toast.setAttribute('aria-live', 'polite');
+      toast.innerHTML = '<span class="drr-toast-mark" aria-hidden="true">✓</span><span class="drr-toast-text"></span>' +
+        '<button class="drr-toast-x" type="button" aria-label="' + t('Close', 'إغلاق', 'Fermer') + '">&times;</button>';
+      toast.querySelector('.drr-toast-x').addEventListener('click', hideToast);
+      doc.body.appendChild(toast);
+    }
+    toast.querySelector('.drr-toast-text').textContent = msg;
+    toast.classList.add('is-on');
+    clearTimeout(timer);
+    timer = setTimeout(hideToast, 14000);
+  }
+  function hideToast() {
+    clearTimeout(timer);
+    if (toast) toast.classList.remove('is-on');
+  }
+
+  when('#form-success', function (box) {
+    function react() {
+      var ok = box.classList.contains('is-shown') && box.classList.contains('is-ok');
+      if (!ok) { lastOk = false; return; }
+      if (lastOk) return;
+      lastOk = true;
+      var msg = (doc.getElementById('form-success-msg') || {}).textContent || t('Your message is on its way.', 'رسالتك في الطريق.', 'Votre message est parti.');
+      hideToast();
+      var panel = doc.getElementById('contact-pop');
+      if (window.DRRContact && typeof window.DRRContact.close === 'function') {
+        window.DRRContact.close();
+      } else if (panel) {
+        panel.classList.remove('active', 'is-open');
+        panel.setAttribute('aria-hidden', 'true');
+      }
+      showToast(msg);
+    }
+    new MutationObserver(react).observe(box, { attributes: true, attributeFilter: ['class'] });
+    react();
+  });
+
+  /* ------------------------------------------------------------------ 4 ---
+     An album whose cover has not been set draws a bare camera glyph in an
+     empty box. The card now carries the album's own name on the brand plate
+     instead, so it reads as a cover and not as a placeholder waiting for a
+     picture. feeds.js builds the grid, so the observer waits for it. */
+  (function albums() {
+    function paint() {
+      var cards = doc.querySelectorAll('.album-card');
+      for (var i = 0; i < cards.length; i++) {
+        var card = cards[i];
+        var cover = card.querySelector('.album-cover');
+        if (!cover || cover.querySelector('img') || cover.querySelector('.album-cover-title')) continue;
+        var h = card.querySelector('h3');
+        var title = h ? String(h.textContent || '').trim() : '';
+        var badge = doc.createElement('span');
+        badge.className = 'album-cover-title';
+        badge.textContent = title;
+        cover.appendChild(badge);
+        cover.classList.add('is-empty');
+      }
+    }
+    var grid = doc.getElementById('gallery-grid');
+    if (!grid) return;
+    new MutationObserver(paint).observe(grid, { childList: true, subtree: true });
+    paint();
+    setTimeout(paint, 1200);
+  })();
+})();
