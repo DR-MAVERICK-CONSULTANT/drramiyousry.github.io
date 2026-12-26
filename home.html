@@ -148,7 +148,7 @@
       <div class="nav-actions">
         <div class="nav-search" id="nav-search" role="search">
           <svg class="ns-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/></svg>
-          <input class="ns-input" id="nav-q" type="search" autocomplete="off" spellcheck="false" aria-label="Search" placeholder="Search…" data-ph-en="Search…" data-ph-ar="ابحث…" data-ph-fr="Rechercher…"/>
+          <input class="ns-input" id="nav-q" type="search" autocomplete="off" spellcheck="false" aria-label="Search" placeholder="Search…" data-en="Search…" data-ar="ابحث…" data-fr="Rechercher…"/>
         </div>
         <div class="lang-switcher" id="lang-switcher">
           <button class="lang-btn active" data-lang="en">EN</button>
@@ -182,7 +182,7 @@
         <div class="hero-photo-ring"></div>
         <div class="hero-photo-ring ring-2"></div>
         <img src="images/profile-sm.jpg" data-full="images/share-card.jpg" width="190" height="190" fetchpriority="high" decoding="async" alt="Dr. Ramy Yousry" class="hero-photo" id="hero-photo-img" role="button" tabindex="0" aria-label="Open the AI assistant"/>
-        <div class="hero-photo-badge">PhD</div>
+        <div class="hero-photo-badge" data-en="PhD" data-ar="دكتوراه" data-fr="Doctorat">PhD</div>
       </div>
       <h1 class="hero-name" id="hero-name">Dr. Ramy Yousry M. A. Hashem</h1>
       <p class="hero-title" id="hero-title">AI Governance and Cybersecurity
@@ -246,7 +246,7 @@ Training and Institutional Advisory</p>
       <div class="inside-grid">
         <a class="inside-tile inside-tile-books" href="books.html">
           <span class="inside-media">
-            <img src="images/books/legal-structure-digital-state-cover.jpg" alt="" width="585" height="795" loading="lazy" decoding="async"/>
+            <img id="inside-books-cover" src="images/books/legal-structure-digital-state-cover-en.jpg" data-cover-en="images/books/legal-structure-digital-state-cover-en.jpg" data-cover-ar="images/books/legal-structure-digital-state-cover.jpg" alt="" width="585" height="795" loading="lazy" decoding="async"/>
           </span>
           <span class="inside-text">
             <span class="inside-kicker" data-en="Books" data-ar="المؤلفات" data-fr="Livres">Books</span>
@@ -474,7 +474,7 @@ Training and Institutional Advisory</p>
             </button>
             <div class="form-success" id="form-success" role="status" aria-live="polite">
               <span class="fs-mark" aria-hidden="true">✅</span>
-              <span class="fs-text" id="form-success-msg">Successfully sent! Dr. Ramy will contact you soon.</span>
+              <span class="fs-text" id="form-success-msg" data-en="Successfully sent! Dr. Ramy will contact you soon." data-ar="تم الإرسال بنجاح! سيتواصل معك د. رامي قريباً." data-fr="Message envoyé ! Dr Ramy vous contactera bientôt.">Successfully sent! Dr. Ramy will contact you soon.</span>
               <button type="button" class="fs-close" id="form-success-close" aria-label="Dismiss">×</button>
             </div>
           </form>
@@ -611,6 +611,25 @@ Training and Institutional Advisory</p>
   }
 })();
 </script>
+  <script>
+  /* the books tile shows the edition in the page's language: the site's own
+     language switch changes <html lang> in place, so this follows that too */
+  (function () {
+    var img = document.getElementById('inside-books-cover');
+    if (!img) return;
+    function paint() {
+      var l = (document.documentElement.getAttribute('lang') || 'en').toLowerCase().slice(0, 2);
+      var src = img.getAttribute('data-cover-' + (l === 'ar' ? 'ar' : 'en')) ||
+                img.getAttribute('data-cover-en');
+      if (src && img.getAttribute('src') !== src) img.setAttribute('src', src);
+    }
+    paint();
+    if (window.MutationObserver) {
+      new MutationObserver(paint).observe(document.documentElement,
+        { attributes: true, attributeFilter: ['lang'] });
+    }
+  })();
+  </script>
   <script src="assistant.js"></script>
   <script src="likes.js"></script>
   <script src="mascot.js" defer></script>
