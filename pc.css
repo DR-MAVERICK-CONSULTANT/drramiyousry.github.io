@@ -87,13 +87,15 @@ body.pc-bar-on .gallery-wrap { padding-top: calc(var(--pc-bar-h, 52px) + 6px); }
    a few px of air. The bar grew to 106px to hold it, so --nav-height grows with
    it or the page content would slide under the fixed header. Footer keeps its
    own mark size; this block is the navbar only. */
-@media (min-width: 769px) and (min-height: 561px) {
-  body:has(.nav-logo .pc-mark) { --nav-height: 106px; }
-  body:has(.nav-logo .pc-mark) .navbar { padding: 6px 0; }
-  .nav-logo:has(.pc-mark) { flex-direction: column; align-items: flex-start; gap: 3px; }
-  .nav-logo:has(.pc-mark) .logo-text { font-size: 1rem; line-height: 1.1; }
+@media (min-width: 769px) {
+  body:has(.nav-logo .pc-mark) { --nav-height: 88px; }
+  body:has(.nav-logo .pc-mark) .navbar { padding: 8px 0 6px; overflow: visible; z-index: 1150; }
+  .nav-logo:has(.pc-mark) { flex-direction: column; align-items: flex-start; gap: 2px; }
+  .nav-logo:has(.pc-mark) .logo-text { font-size: 1.15rem; line-height: 1.1; }
+  body:has(.nav-logo .pc-mark) .top-bar-left { padding-left: 96px; }
+  .nav-logo .logo-icon.pc-mark { margin: -36px 0 0; }
 }
-.nav-logo .logo-icon.pc-mark { width: 72px; height: 72px; margin: 0; }
+.nav-logo .logo-icon.pc-mark { width: 76px; height: 76px; margin: 0; }
 @media (max-width: 768px), (pointer: coarse) and (max-height: 560px) {
   .nav-logo .logo-icon.pc-mark { width: 44px; height: 44px; }
   html.hdr-js .navbar .nav-logo:has(.pc-mark) { width: 44px; }

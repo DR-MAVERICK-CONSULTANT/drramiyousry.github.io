@@ -480,6 +480,7 @@
     text-transform: uppercase; color: rgba(255,255,255,.62);
     opacity: 0; transition: opacity .5s ease, transform .5s ease; pointer-events: none;
   }
+  .splash.is-stalled .splash-hint,
   .splash.is-held .splash-hint {
     opacity: .75; transform: translateX(-50%) translateY(0);
     animation: splash-hint-pulse 2.6s ease-in-out infinite;
@@ -525,6 +526,9 @@
         if (!v) return;
         var upright = window.matchMedia('(max-width: 700px) and (orientation: portrait)').matches;
         v.src = upright ? 'splash-portrait.mp4' : 'splash-earth.mp4';
+        /* the composed last frame is the still behind the clip: a phone app that
+           will not autoplay shows the mark and both lines instead of black */
+        v.poster = upright ? 'images/splash-poster-portrait.jpg' : 'images/splash-poster.jpg';
       })();
     </script>
     <p class="splash-hint" data-en="Tap to enter" data-ar="اضغط للدخول" data-fr="Touchez pour entrer">Tap to enter</p>
@@ -702,33 +706,69 @@
   var el = document.getElementById('splash');
   if (!el) return;
   var v = document.getElementById('splash-video');
-  var done = false, ready = false;
+  var done = false, ready = false, playing = false;
   /* both lines are fully up by ten seconds in; before that a tap is ignored,
      so the opening cannot be skipped by accident or by a stray click */
   var READY_AT = 10;
+
+  /* the opening runs once per visit: coming back to this page from an inner
+     page shows the landing page, never the clip again (Dec 2026) */
+  var seen = false;
+  try { seen = sessionStorage.getItem('drr_splash_seen') === '1'; } catch (e) {}
+  /* a page of this same site sent them here, so this is a way back, not a way
+     in: the splash is for arrivals only (Dec 2026) */
+  try {
+    if (!seen && document.referrer && location.origin !== 'null' &&
+        document.referrer.indexOf(location.origin) === 0) seen = true;
+  } catch (e) {}
+
   function close() {
     if (done) return; done = true;
+    try { sessionStorage.setItem('drr_splash_seen', '1'); } catch (e) {}
     el.classList.add('is-gone');
     document.documentElement.classList.remove('splash-open');
     try { v.pause(); } catch (e) {}
     setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 650);
   }
   function arm() { ready = true; }
-  function enter(e) {
+  function stall() { if (!playing) el.classList.add('is-stalled'); }
+  /* an app webview often refuses to start a clip on its own. Nothing is skipped:
+     the composed still stays up, and the first tap starts the clip, which then
+     runs to its held last frame as usual. */
+  function start() {
+    if (!v || playing) return;
+    try {
+      v.muted = true; v.defaultMuted = true; v.controls = false;
+      v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', '');
+    } catch (e) {}
+    var p = null;
+    try { p = v.play(); } catch (e) { stall(); return; }
+    if (p && p.then) {
+      p.then(function () { playing = true; el.classList.remove('is-stalled'); })
+       .catch(function () { stall(); });
+    } else { playing = true; }
+  }
+  function tap(e) {
+    if (!playing) { if (e && e.preventDefault) e.preventDefault(); start(); return; }
     if (!ready) { if (e && e.preventDefault) e.preventDefault(); return; }
     close();
   }
+
+  if (seen) { if (el.parentNode) el.parentNode.removeChild(el); return; }
   document.documentElement.classList.add('splash-open');
-  el.addEventListener('pointerdown', enter);
-  el.addEventListener('click', enter);
-  window.addEventListener('keydown', function (e) { if (ready) close(); });
+  el.addEventListener('pointerdown', tap);
+  el.addEventListener('click', tap);
+  window.addEventListener('keydown', function () { if (ready) close(); });
   if (v) {
     v.addEventListener('timeupdate', function () { if (!ready && v.currentTime >= READY_AT) arm(); });
     /* the clip ends on its composed frame: the page holds it, with the mark
        and both lines still up, until the visitor taps */
     v.addEventListener('ended', function () { arm(); el.classList.add('is-held'); });
     v.addEventListener('error', function () { ready = true; close(); });
-    var p = v.play(); if (p && p.catch) p.catch(function () { ready = true; close(); });
+    v.addEventListener('canplay', function () { if (!playing) start(); });
+    v.addEventListener('playing', function () { playing = true; el.classList.remove('is-stalled'); });
+    document.addEventListener('visibilitychange', function () { if (!document.hidden && !playing) start(); });
+    start();
   } else {
     ready = true; close();
   }
