@@ -202,9 +202,15 @@ body.light-mode .home-float:hover { color: #00708c; border-color: rgba(0,112,140
  row is Top News beside WhatsApp with the assistant above it, so both go
  back to the right edge and the pill clears them by 12px */
 @media (min-width: 769px) {
- .float-dock .whatsapp-float { right: 26px; bottom: calc(26px + var(--nb-h)); }
- .float-dock .ai-chat-btn { right: 26px; bottom: calc(88px + var(--nb-h)); }
+ .float-dock .whatsapp-float {
+ position: fixed; right: 26px; bottom: calc(26px + var(--nb-h));
+ width: 44px; height: 44px; min-width: 44px; min-height: 44px;
+ max-width: 44px; max-height: 44px;
+ }
+ .float-dock .whatsapp-float svg { width: 20px; height: 20px; max-width: 20px; max-height: 20px; }
+ .float-dock .ai-chat-btn { right: 26px; bottom: calc(84px + var(--nb-h)); }
  .float-dock .news-fab { right: 94px; bottom: calc(26px + var(--nb-h)); }
+ .float-dock .news-float { height: 44px; }
 }
 
 /* ---------- 4. the Contact door, beside the way home ---------- */

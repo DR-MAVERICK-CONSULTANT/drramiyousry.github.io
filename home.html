@@ -17,7 +17,7 @@
   <meta name="apple-mobile-web-app-title" content="Dr. Ramy"/>
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png"/>
   <meta property="og:type" content="website"/>
-  <meta property="og:site_name" content="Dr. Ramy Yousry"/>
+  <meta property="og:site_name" content="PulseCompass — Dr. Ramy Yousry"/>
   <meta property="og:title" content="Dr. Ramy Yousry | International Consultant in Information Technology, AI Governance &amp; Cybersecurity"/>
   <meta property="og:description" content="International consultant in AI governance and cybersecurity, Cambridge certified trainer, 25+ years and 3000+ trainees."/>
   <meta property="og:url" content="https://dr-maverick-consultant.github.io/drramiyousry.github.io/"/>
@@ -91,6 +91,10 @@
       } catch (e) {}
     })();
   </script>
+  <link rel="stylesheet" href="pc.css"/>
+  <link rel="icon" href="favicon.ico"/>
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png"/>
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png"/>
 </head>
 <body class="ltr-mode" data-no-news>
   <script>
@@ -132,21 +136,20 @@
   <nav class="navbar" id="navbar">
     <div class="nav-container">
       <a href="home.html" class="nav-logo" aria-label="Dr. Ramy Yousry — home"><img class="logo-icon" src="images/ry-shield.png" alt="" aria-hidden="true" width="26" height="26" decoding="async"/><span class="logo-text">Dr. Ramy Yousry</span></a>
-      <ul class="nav-links" id="nav-links">
-        <li><a href="#about" id="nav-about">About</a></li>
-        <li><a href="expertise.html" id="nav-expertise">Expertise</a></li>
-        <li><a href="experience.html" id="nav-experience">Career</a></li>
-        <li><a href="certifications.html" id="nav-certifications">Certifications</a></li>
-        <li><a href="conferences.html" id="nav-conferences">Conferences</a></li>
-        <li><a href="portfolio.html" id="nav-portfolio" class="nav-highlight">Portfolio</a></li>
+            <ul class="nav-links" id="nav-links">
+        <li><a href="home.html" id="nav-home" data-en="Home" data-ar="الرئيسية" data-fr="Accueil">Home</a></li>
+        <li><a href="accreditations.html" id="nav-accreditations" data-en="Accreditations" data-ar="الاعتمادات" data-fr="Accréditations">Accreditations</a></li>
+        <li><a href="portfolio.html" id="nav-portfolio" class="nav-highlight" data-en="Portfolio" data-ar="البورتفوليو" data-fr="Réalisations">Portfolio</a></li>
+        <li><a href="books.html" id="nav-books" data-en="Books &amp; Articles" data-ar="المؤلفات والمقالات" data-fr="Livres &amp; articles">Books &amp; Articles</a></li>
         <li><a href="gallery.html" id="nav-gallery" data-en="Gallery" data-ar="المعرض" data-fr="Galerie">Gallery</a></li>
-        <li><a href="books.html" id="nav-books" data-en="Books" data-ar="المؤلفات" data-fr="Livres">Books</a></li>
-        <li><a href="articles.html" id="nav-articles" data-en="Articles" data-ar="المقالات والمشاركات" data-fr="Articles">Articles</a></li>
-        <li><a href="research.html" id="nav-research"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3.4 2.4 8.2 12 13l9.6-4.8L12 3.4Z"/><path d="M6.1 10.7v4.5c0 1.7 2.6 3 5.9 3s5.9-1.3 5.9-3v-4.5"/><path d="M21.6 8.2v5.2"/></svg><span class="nav-ico-lbl" data-en="Research" data-ar="أبحاث" data-fr="Recherche">Research</span></a></li>
         <li><a href="community.html" id="nav-community" data-en="Community" data-ar="الكوميونيتي" data-fr="Communauté">Community</a></li>
-        <li><a href="#contact" id="nav-contact" data-en="Contact" data-ar="تواصل" data-fr="Contact">Contact</a></li>
+        <li><a href="news.html" id="nav-news" data-en="News" data-ar="الأخبار" data-fr="Actualités">News</a></li>
       </ul>
       <div class="nav-actions">
+        <div class="nav-search" id="nav-search" role="search">
+          <svg class="ns-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/></svg>
+          <input class="ns-input" id="nav-q" type="search" autocomplete="off" spellcheck="false" aria-label="Search" placeholder="Search…" data-ph-en="Search…" data-ph-ar="ابحث…" data-ph-fr="Rechercher…"/>
+        </div>
         <div class="lang-switcher" id="lang-switcher">
           <button class="lang-btn active" data-lang="en">EN</button>
           <button class="lang-btn" data-lang="ar">AR</button>
@@ -508,7 +511,7 @@ Training and Institutional Advisory</p>
         </div>
       </div>
       <div class="footer-bottom">
-        <p>© 2026 Dr. Ramy Yousry M. A. Hashem — <span id="footer-rights">All Rights Reserved</span></p>
+        <p>© 2026 <span>PulseCompass</span> — Dr. Ramy Yousry M. A. Hashem — <span id="footer-rights">All Rights Reserved</span></p>
         <p class="footer-built" id="footer-built">Doctor Consultant</p>
       </div>
     </div>
@@ -615,6 +618,8 @@ Training and Institutional Advisory</p>
   <script src="tour.js" defer></script>
   <script src="pwa.js" defer></script>
   <p style="text-align:center;padding:18px 0 26px;font-size:.78rem"><a href="privacy.html" style="color:var(--text-muted);text-decoration:none" data-en="Privacy" data-ar="الخصوصية" data-fr="Confidentialité">Privacy</a></p>
+  <script src="prefill.js" defer></script>
+  <script src="search.js" defer></script>
 </body>
 </html>
 

@@ -3664,9 +3664,11 @@ html.theme-light .ntf-mute { color: #334155; background: rgba(15, 23, 42, 0.05);
    take no events now, and the two circles keep a real gap.
    ===================================================================== */
 .wa-pulse, .wa-tooltip, .ai-pulse { pointer-events: none !important; }
-.float-dock .whatsapp-float { position: relative !important; }
+@media (max-width: 768px), (max-height: 560px) {
+  .float-dock .whatsapp-float { position: relative !important; }
+}
 @media (min-width: 769px) {
-  .ai-chat-btn { bottom: calc(26px + var(--nb-h, 0px) + 70px) !important; }
+  .ai-chat-btn { bottom: calc(26px + var(--nb-h, 0px) + 58px) !important; }
 }
 
 /* ===== the bell for a visitor who is not signed in (Dec 2026) ========== */

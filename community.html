@@ -4,7 +4,7 @@
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <link rel="canonical" href="https://ramyyousry.com/community.html"/>
-  <title>Community — Dr. Ramy Yousry</title>
+  <title>Community — PulseCompass</title>
   <meta name="robots" content="noindex"/>
   <link rel="stylesheet" href="fonts/cairo.css"/>
   <link rel="stylesheet" href="style.css"/>
@@ -33,6 +33,10 @@
       } catch (e) {}
     })();
   </script>
+  <link rel="stylesheet" href="pc.css"/>
+  <link rel="icon" href="favicon.ico"/>
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png"/>
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png"/>
 </head>
 <body class="ltr-mode cm-page" data-title-en="Community — Dr. Ramy Yousry" data-title-ar="الكوميونيتي — د. رامي يسري" data-title-fr="Communauté — Dr. Ramy Yousry">
   <div id="particles-container"></div>
@@ -53,15 +57,21 @@
 
   <nav class="navbar scrolled" id="navbar">
     <div class="nav-container">
-      <a href="home.html" class="nav-logo" aria-label="Dr. Ramy Yousry — home"><img class="logo-icon" src="images/ry-shield.png" alt="" aria-hidden="true" width="26" height="26" decoding="async"/><span class="logo-text">Dr. Ramy Yousry</span></a>
-      <ul class="nav-links" id="nav-links">
-        <li><a href="home.html#about" data-en="About" data-ar="نبذة" data-fr="À propos">About</a></li>
-        <li><a href="news.html" data-en="News" data-ar="أخبار" data-fr="Actualités">News</a></li>
-        <li><a href="community.html" class="nav-highlight" data-en="Community" data-ar="الكوميونيتي" data-fr="Communauté">Community</a></li>
-        <li><a href="account.html" data-en="My page" data-ar="حسابي" data-fr="Ma page">My page</a></li>
-        <li><a href="inbox.html" data-en="Inbox" data-ar="صندوق الرسايل" data-fr="Boîte">Inbox</a></li>
+      <a href="home.html" class="nav-logo" aria-label="Dr. Ramy Yousry — home"><img class="logo-icon pc-mark" src="images/pulsecompass-mark-white-72.png" alt="" aria-hidden="true" width="26" height="26" decoding="async"/><span class="logo-text">PulseCompass</span></a>
+            <ul class="nav-links" id="nav-links">
+        <li><a href="home.html" id="nav-home" data-en="Home" data-ar="الرئيسية" data-fr="Accueil">Home</a></li>
+        <li><a href="accreditations.html" id="nav-accreditations" data-en="Accreditations" data-ar="الاعتمادات" data-fr="Accréditations">Accreditations</a></li>
+        <li><a href="portfolio.html" id="nav-portfolio" class="nav-highlight" data-en="Portfolio" data-ar="البورتفوليو" data-fr="Réalisations">Portfolio</a></li>
+        <li><a href="books.html" id="nav-books" data-en="Books &amp; Articles" data-ar="المؤلفات والمقالات" data-fr="Livres &amp; articles">Books &amp; Articles</a></li>
+        <li><a href="gallery.html" id="nav-gallery" data-en="Gallery" data-ar="المعرض" data-fr="Galerie">Gallery</a></li>
+        <li><a href="community.html" id="nav-community" data-en="Community" data-ar="الكوميونيتي" data-fr="Communauté">Community</a></li>
+        <li><a href="news.html" id="nav-news" data-en="News" data-ar="الأخبار" data-fr="Actualités">News</a></li>
       </ul>
       <div class="nav-actions">
+        <div class="nav-search" id="nav-search" role="search">
+          <svg class="ns-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/></svg>
+          <input class="ns-input" id="nav-q" type="search" autocomplete="off" spellcheck="false" aria-label="Search" placeholder="Search…" data-ph-en="Search…" data-ph-ar="ابحث…" data-ph-fr="Rechercher…"/>
+        </div>
         <div class="lang-switcher" id="lang-switcher">
           <button class="lang-btn" data-lang="en">EN</button>
           <button class="lang-btn" data-lang="ar">AR</button>
@@ -85,6 +95,14 @@
       <p class="cm-sub" data-en="Three rooms for AI, cybersecurity and technology. The news in each room is public; a conversation with Dr. Yousry is private, in your inbox." data-ar="تلات غرف: الذكاء الاصطناعي، الأمن السيبراني، والتكنولوجي. الأخبار في كل غرفة متاحة للكل، والمحادثة مع د. رامي خاصة في صندوقك." data-fr="Trois salles : IA, cybersécurité et technologie. Les actualités sont publiques ; la conversation avec le Dr Yousry est privée, dans votre boîte.">Three rooms for AI, cybersecurity and technology.</p>
     </header>
 
+    <div class="cm-tabs cm-tabs-main" id="cm-main-tabs" role="tablist">
+      <a class="cm-tab is-on" role="tab" aria-selected="true" data-tab="rooms" href="community.html?tab=rooms"><span data-en="Rooms" data-ar="الغرف" data-fr="Salles">Rooms</span></a>
+      <a class="cm-tab" role="tab" aria-selected="false" data-tab="messages" href="community.html?tab=messages"><span data-en="Messages" data-ar="الرسايل" data-fr="Messages">Messages</span></a>
+      <a class="cm-tab" role="tab" aria-selected="false" data-tab="notifs" href="community.html?tab=notifs"><span data-en="Notifications" data-ar="الإشعارات" data-fr="Notifications">Notifications</span><span class="cm-tab-n" data-unread-badge hidden></span></a>
+      <a class="cm-tab" role="tab" aria-selected="false" data-tab="me" href="community.html?tab=me"><span data-en="My page" data-ar="صفحتي" data-fr="Ma page">My page</span></a>
+    </div>
+
+    <section class="cm-tabpanel" id="tab-rooms" data-panel="rooms" role="tabpanel">
     <div class="cm-state" id="cm-session" hidden></div>
 
     <section class="cm-rooms" aria-label="Rooms">
@@ -150,10 +168,15 @@
       <h2 class="cm-h2" data-en="Your conversation" data-ar="محادثتك" data-fr="Votre conversation">Your conversation</h2>
       <p class="cm-note" data-en="Conversations start from the contact form. When Dr. Yousry answers, the reply appears in your inbox, and only you can open it." data-ar="المحادثات بتبدأ من نموذج التواصل. لما د. رامي يرد، الرد بيظهر في صندوقك، وإنت بس اللي تقدر تفتحه." data-fr="Les conversations commencent par le formulaire de contact. Quand le Dr Yousry répond, la réponse apparaît dans votre boîte, et vous seul pouvez l'ouvrir.">Conversations start from the contact form.</p>
       <div class="cm-row">
-        <a class="cm-btn" href="inbox.html" data-en="Open my inbox" data-ar="افتح صندوقي" data-fr="Ouvrir ma boîte">Open my inbox</a>
+        <a class="cm-btn" href="community.html?tab=messages" data-en="Open my inbox" data-ar="افتح صندوقي" data-fr="Ouvrir ma boîte">Open my inbox</a>
         <a class="cm-btn cm-btn-ghost" href="login.html" data-en="Sign in" data-ar="دخول" data-fr="Se connecter">Sign in</a>
       </div>
     </section>
+    </section>
+
+    <section class="cm-tabpanel" id="tab-messages" data-panel="messages" role="tabpanel" hidden></section>
+    <section class="cm-tabpanel" id="tab-notifs" data-panel="notifs" role="tabpanel" hidden></section>
+    <section class="cm-tabpanel" id="tab-me" data-panel="me" role="tabpanel" hidden></section>
   </main>
 
   <p style="text-align:center;padding:18px 0 26px;font-size:.78rem"><a href="privacy.html" style="color:var(--text-muted);text-decoration:none" data-en="Privacy" data-ar="الخصوصية" data-fr="Confidentialité">Privacy</a></p>
@@ -163,6 +186,7 @@
   <script src="site-data.js"></script>
   <script src="newscard.js" defer></script>
   <script src="community.js" defer></script>
+  <script src="community-tabs.js" defer></script>
   <script src="room.js" defer></script>
   <script src="dock.js" defer></script>
   <script src="assistant.js"></script>
@@ -192,5 +216,7 @@
   },900);
 })();
 </script>
+  <p class="pc-foot">PulseCompass — Dr. Ramy Yousry <span>© 2026</span></p>
+  <script src="search.js" defer></script>
 </body>
 </html>

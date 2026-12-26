@@ -1,6 +1,6 @@
 {
-  "name": "Dr. Ramy Yousry",
-  "short_name": "Dr. Ramy",
+  "name": "PulseCompass",
+  "short_name": "PulseCompass",
   "description": "International Consultant in Information Technology, AI Governance and Cybersecurity.",
   "lang": "en",
   "start_url": "./",
@@ -26,6 +26,12 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
+    },
+    {
+      "src": "icons/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
     }
   ],
   "id": "./",

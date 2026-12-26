@@ -1212,6 +1212,13 @@ a.ticker-label:focus-visible { outline: 2px solid var(--primary); outline-offset
 .follow-pop[hidden] { display: none; }
 .follow-card {
   position: relative; width: min(340px, calc(100vw - 28px));
+  /* the panel was taller than a laptop window: it opened below the Follow
+     button and its submit button fell past the bottom edge, so it read as
+     stuck to the bottom of the page. It now never grows past the screen and
+     scrolls inside itself instead. */
+  max-height: calc(100vh - 24px);
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto; overscroll-behavior: contain;
   padding: 18px 18px 16px; border-radius: 18px;
   background: linear-gradient(180deg, #081426, #050e1c);
   border: 1px solid rgba(79, 195, 247, 0.28);
@@ -1252,7 +1259,8 @@ a.ticker-label:focus-visible { outline: 2px solid var(--primary); outline-offset
 #fp-form.is-done .fp-submit { background: linear-gradient(135deg, #00e08a, #4FC3F7); }
 @media (max-width: 768px) {
   .follow-pop { left: 0; right: 0; top: auto; bottom: 0; }
-  .follow-card { width: 100%; border-radius: 20px 20px 0 0; padding: 18px 16px 22px; }
+  .follow-card { width: 100%; border-radius: 20px 20px 0 0; padding: 18px 16px 22px;
+    max-height: 92vh; max-height: 92dvh; }
 }
 
 /* --- interests: compact chips, multi-select is the default --- */

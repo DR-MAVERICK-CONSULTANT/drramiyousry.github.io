@@ -983,7 +983,7 @@
           if (who) who.hidden = true;
           if (nameEl && me.name) nameEl.value = me.name;
           if (mailEl && me.email) mailEl.value = me.email;
-          if (nameEl && me.email && !me.name) nameEl.value = String(me.email).split('@')[0];
+          if (nameEl && !nameEl.value && me.email && !me.name) nameEl.value = String(me.email).split('@')[0];
           if (mailEl && me.email) mailEl.value = me.email;
           CM.state(sess, CM.t('signed_in'), 'ok');
           threads = (s.data && s.data.threads) || [];
@@ -1351,8 +1351,8 @@
     }
 
     function go() {
-      var next = new URLSearchParams(location.search).get('next') || 'inbox.html';
-      if (!/^[a-z0-9._-]+\.html(\?.*)?$/i.test(next)) next = 'inbox.html';
+      var next = new URLSearchParams(location.search).get('next') || 'community.html?tab=messages';
+      if (!/^[a-z0-9._-]+\.html(\?.*)?$/i.test(next)) next = 'community.html?tab=messages';
       ownerNow().then(function (owner) {
         location.href = owner ? 'dashboard.html' : next;
       });

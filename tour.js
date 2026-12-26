@@ -61,8 +61,6 @@
       en: 'The gallery.', ar: 'المعرض.', fr: 'La galerie.' },
     { page: 'articles.html', sel: '.subpage-title',
       en: 'Articles and writing.', ar: 'المقالات والكتابة.', fr: 'Articles et écrits.' },
-    { page: 'social-listening.html', sel: '.sl-h',
-      en: 'Social listening, still coming.', ar: 'الاستماع الاجتماعي، لسه جاي.', fr: 'L\'écoute sociale, à venir.' },
     /* news */
     { page: 'news.html', sel: '.band-region-btn', dwell: 3600, wait: 6000,
       ready: function () { return !!document.querySelector('.ticker-item') || document.querySelectorAll('#news-list .nc').length > 0; },

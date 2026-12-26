@@ -1477,6 +1477,15 @@ html:not(.theme-light) body.ds-page .ds-users-wrap { border-color: rgba(255, 255
 .cm-notif svg, .cm-notif img, .ntf-item svg, .ntf-item img {
   max-width: 34px; max-height: 34px;
 }
+/* the story-card controls keep their own icon size: the cap above was written
+   for empty-state graphics, and on room/community cards it also caught the
+   reaction and comment icons and shrank them to nothing (Dec 2026) */
+.cm-list .ncc-rx-b svg, .cm-list .ncc-cm svg {
+  width: 15px; height: 15px; max-width: none; max-height: none;
+}
+@media (max-width: 480px) {
+  .cm-list .ncc-rx-b svg { width: 14px; height: 14px; }
+}
 
 /* ===== الموجودون الآن + صفحة المستخدم (Dec 2026) ======================= */
 .ds-online-total { font: 700 .82rem/1.4 var(--font,system-ui); color: #5fe0a0; }
@@ -1593,3 +1602,8 @@ html.theme-light body.ds-page .ds-nav a { color: #33475e; }
 html.theme-light body.ds-page .ds-nav a:hover { color: #16232f; background: rgba(15, 23, 42, 0.05); }
 html.theme-light body.ds-page .ds-nav a.is-on { color: #08131f; background: #D0A643; border-color: #D0A643; }
 html.theme-light body.ds-page .cm-tabs { background: transparent; }
+
+/* لوحة المالك: شريط البحث الثابت (والشريط العلوي على التابلت) كان بيغطي بوكس
+   «الصفحة دي مش متاحة» على الشاشات الصغيرة. المسافة دي للبوكس ده بس. */
+@media (max-width: 900px) { #ds-locked { margin-top: 112px; } }
+@media (max-width: 768px) { #ds-locked { margin-top: 60px; } }

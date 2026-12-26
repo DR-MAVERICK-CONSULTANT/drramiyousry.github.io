@@ -1354,6 +1354,19 @@ var COUNTRY_NAMES = {
   }
 
   function openAlbum(album) {
+    /* an approval-only album is not opened from here: the visitor asks for it,
+       and the request card at the foot of the page takes the name and email */
+    if (album && album.public === false) {
+      var gate = document.querySelector('.gate-box');
+      if (gate) {
+        gate.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        var f = gate.querySelector('input[name="name"]');
+        if (f) setTimeout(function () { try { f.focus({ preventScroll: true }); } catch (e) { f.focus(); } }, 380);
+        gate.classList.add('is-asked');
+        setTimeout(function () { gate.classList.remove('is-asked'); }, 1600);
+        return;
+      }
+    }
     var viewer = document.getElementById('album-viewer');
     if (!viewer) return;
     var title = document.getElementById('album-viewer-title');

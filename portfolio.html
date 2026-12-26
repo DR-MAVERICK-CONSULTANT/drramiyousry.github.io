@@ -30,6 +30,10 @@
       } catch (e) {}
     })();
   </script>
+  <link rel="stylesheet" href="pc.css"/>
+  <link rel="icon" href="favicon.ico"/>
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png"/>
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png"/>
 </head>
 <body class="ltr-mode portfolio-bg">
   <div id="particles-container"></div>
@@ -45,21 +49,20 @@
   <nav class="navbar scrolled" id="navbar">
     <div class="nav-container">
       <a href="home.html" class="nav-logo" aria-label="Dr. Ramy Yousry — home"><img class="logo-icon" src="images/ry-shield.png" alt="" aria-hidden="true" width="26" height="26" decoding="async"/><span class="logo-text">Dr. Ramy Yousry</span></a>
-      <ul class="nav-links" id="nav-links">
-        <li><a href="home.html#about" id="nav-about">About</a></li>
-        <li><a href="expertise.html" id="nav-expertise">Expertise</a></li>
-        <li><a href="experience.html" id="nav-experience">Career</a></li>
-        <li><a href="certifications.html" id="nav-certifications">Certifications</a></li>
-        <li><a href="conferences.html" id="nav-conferences">Conferences</a></li>
-        <li><a href="portfolio.html" id="nav-portfolio" class="nav-highlight active">Portfolio</a></li>
-        <li><a href="news.html" id="nav-news" data-en="News" data-ar="أخبار" data-fr="Actualités">News</a></li>
-        <li><a href="books.html" id="nav-books" data-en="Books" data-ar="المؤلفات" data-fr="Livres">Books</a></li>
-        <li><a href="articles.html" id="nav-articles" data-en="Articles" data-ar="المقالات والمشاركات" data-fr="Articles">Articles</a></li>
-        <li><a href="research.html" id="nav-research"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3.4 2.4 8.2 12 13l9.6-4.8L12 3.4Z"/><path d="M6.1 10.7v4.5c0 1.7 2.6 3 5.9 3s5.9-1.3 5.9-3v-4.5"/><path d="M21.6 8.2v5.2"/></svg><span class="nav-ico-lbl" data-en="Research" data-ar="أبحاث" data-fr="Recherche">Research</span></a></li>
+            <ul class="nav-links" id="nav-links">
+        <li><a href="home.html" id="nav-home" data-en="Home" data-ar="الرئيسية" data-fr="Accueil">Home</a></li>
+        <li><a href="accreditations.html" id="nav-accreditations" data-en="Accreditations" data-ar="الاعتمادات" data-fr="Accréditations">Accreditations</a></li>
+        <li><a href="portfolio.html" id="nav-portfolio" class="nav-highlight" data-en="Portfolio" data-ar="البورتفوليو" data-fr="Réalisations">Portfolio</a></li>
+        <li><a href="books.html" id="nav-books" data-en="Books &amp; Articles" data-ar="المؤلفات والمقالات" data-fr="Livres &amp; articles">Books &amp; Articles</a></li>
+        <li><a href="gallery.html" id="nav-gallery" data-en="Gallery" data-ar="المعرض" data-fr="Galerie">Gallery</a></li>
         <li><a href="community.html" id="nav-community" data-en="Community" data-ar="الكوميونيتي" data-fr="Communauté">Community</a></li>
-        <li><a href="home.html#contact" id="nav-contact" data-en="Contact" data-ar="تواصل" data-fr="Contact">Contact</a></li>
+        <li><a href="news.html" id="nav-news" data-en="News" data-ar="الأخبار" data-fr="Actualités">News</a></li>
       </ul>
       <div class="nav-actions">
+        <div class="nav-search" id="nav-search" role="search">
+          <svg class="ns-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/></svg>
+          <input class="ns-input" id="nav-q" type="search" autocomplete="off" spellcheck="false" aria-label="Search" placeholder="Search…" data-ph-en="Search…" data-ph-ar="ابحث…" data-ph-fr="Rechercher…"/>
+        </div>
         <div class="lang-switcher"><button class="lang-btn" data-lang="en">EN</button><button class="lang-btn" data-lang="ar">AR</button><button class="lang-btn" data-lang="fr">FR</button></div>
         <span class="theme-wrap"><svg class="theme-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><g class="ti-moon"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></g><g class="ti-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2.5 12H5M19 12h2.5M4.2 19.8 6 18M18 6l1.8-1.8"/></g></svg><select id="theme-selector" class="theme-select" aria-label="Theme"><option value="auto" data-en="Auto" data-ar="تلقائي" data-fr="Auto">Auto</option><option value="dark" data-en="Dark" data-ar="داكن" data-fr="Sombre">Dark</option><option value="light" data-en="Light" data-ar="فاتح" data-fr="Clair">Light</option></select></span>
         <button class="nav-toggle" id="nav-toggle"><span></span><span></span><span></span></button>
@@ -81,94 +84,11 @@
 
     <div class="port-sections">
 
-      <!-- CERTIFICATES -->
-      <div id="certificates">
-        <div class="port-section-header fade-in">
-          <span class="port-section-icon">🏆</span>
-          <div>
-            <h2 id="port-sec1-title">Certificates & Awards</h2>
-            <span id="port-sec1-tag" data-en="Official Credentials" data-ar="اعتمادات رسمية" data-fr="Accréditations officielles">Official Credentials</span>
-          </div>
-        </div>
-        <div class="port-cards-grid">
-          <div class="port-item-card fade-in" data-delay="0">
-            <div class="port-card-thumb"><svg class="port-card-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="5.2"/><path d="M8.6 13.4 7 21l5-2.6L17 21l-1.6-7.6"/><path d="M12 6.6l.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2L9.1 8.7l2-.3z"/></svg></div>
-            <div class="port-card-body">
-              <h4 data-en="Certified International Trainer" data-ar="مدرب دولي معتمد" data-fr="Formateur international certifié">Certified International Trainer</h4>
-              <p data-en="Cambridge College of Training, UK 🇬🇧 — 2026" data-ar="كلية كامبريدج للتدريب، المملكة المتحدة 🇬🇧 — 2026" data-fr="Cambridge College of Training, Royaume-Uni 🇬🇧 — 2026">Cambridge College of Training, UK 🇬🇧 — 2026</p>
-              <a href="https://drive.google.com/drive/folders/1-XeiYtOV07gzVsQddErY1we0h6-1MS_B" target="_blank" class="port-card-action" data-en="📁 View →" data-ar="📁 عرض ←" data-fr="📁 Voir →">📁 View →</a>
-            </div>
-          </div>
-          <div class="port-item-card fade-in" data-delay="100">
-            <div class="port-card-thumb"><svg class="port-card-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.2-2.9 7.6-7 9-4.1-1.4-7-4.8-7-9V6l7-3z"/><path d="M9.4 12.2l1.9 1.9 3.4-3.6"/></svg></div>
-            <div class="port-card-body">
-              <h4 data-en="Certified Trainer & Training Consultant" data-ar="مدرب ومستشار تدريب معتمد" data-fr="Formateur et consultant en formation certifié">Certified Trainer & Training Consultant</h4>
-              <p data-en="RCTD — Regional Center for Training & Development — 2026" data-ar="RCTD — 2026" data-fr="RCTD — 2026">RCTD — Regional Center for Training & Development — 2026</p>
-              <a href="https://drive.google.com/drive/folders/1-XeiYtOV07gzVsQddErY1we0h6-1MS_B" target="_blank" class="port-card-action" data-en="📁 View →" data-ar="📁 عرض ←" data-fr="📁 Voir →">📁 View →</a>
-            </div>
-          </div>
-          <div class="port-item-card fade-in" data-delay="200">
-            <div class="port-card-thumb"><svg class="port-card-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="8" width="16" height="11" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01M9.5 16.5h5"/><path d="M2.5 12v3M21.5 12v3"/></svg></div>
-            <div class="port-card-body">
-              <h4>AI Ambassadors Program</h4>
-              <p data-en="National Telecom Institute NTI — Ministry of Communications — 2026" data-ar="المعهد القومي للاتصالات NTI — وزارة الاتصالات وتكنولوجيا المعلومات — 2026" data-fr="Institut national des télécommunications (NTI) — Ministère des Communications et des Technologies de l'information — 2026">National Telecom Institute NTI — Ministry of Communications — 2026</p>
-              <a href="https://drive.google.com/drive/folders/1-XeiYtOV07gzVsQddErY1we0h6-1MS_B" target="_blank" class="port-card-action" data-en="📁 View →" data-ar="📁 عرض ←" data-fr="📁 Voir →">📁 View →</a>
-            </div>
-          </div>
-          <div class="port-item-card fade-in" data-delay="300">
-            <div class="port-card-thumb">🚀</div>
-            <div class="port-card-body">
-              <h4>Advanced AI Ambassadors Program</h4>
-              <p data-en="Ministry of Communications & IT — 2026" data-ar="وزارة الاتصالات وتكنولوجيا المعلومات — 2026" data-fr="Ministère des Communications et des Technologies de l'information — 2026">Ministry of Communications & IT — 2026</p>
-              <a href="https://drive.google.com/drive/folders/1-XeiYtOV07gzVsQddErY1we0h6-1MS_B" target="_blank" class="port-card-action" data-en="📁 View →" data-ar="📁 عرض ←" data-fr="📁 Voir →">📁 View →</a>
-            </div>
-          </div>
-          <div class="port-item-card fade-in" data-delay="400">
-            <div class="port-card-thumb">💡</div>
-            <div class="port-card-body">
-              <h4>E4AI — AI for Everyone</h4>
-              <p data-en="IT Institute, Ministry of Communications — 2026" data-ar="معهد تكنولوجيا المعلومات — وزارة الاتصالات وتكنولوجيا المعلومات — 2026" data-fr="Institut de technologie de l'information — Ministère des Communications — 2026">IT Institute, Ministry of Communications — 2026</p>
-              <a href="https://drive.google.com/drive/folders/1-XeiYtOV07gzVsQddErY1we0h6-1MS_B" target="_blank" class="port-card-action" data-en="📁 View →" data-ar="📁 عرض ←" data-fr="📁 Voir →">📁 View →</a>
-            </div>
-          </div>
-          <div class="port-item-card fade-in" data-delay="500">
-            <div class="port-card-thumb">📊</div>
-            <div class="port-card-body">
-              <h4>Mini MBA</h4>
-              <p data-en="IGLA Training Center — 2014" data-ar="IGLA — 2014" data-fr="IGLA — 2014">IGLA Training Center — 2014</p>
-              <a href="https://drive.google.com/drive/folders/1-XeiYtOV07gzVsQddErY1we0h6-1MS_B" target="_blank" class="port-card-action" data-en="📁 View →" data-ar="📁 عرض ←" data-fr="📁 Voir →">📁 View →</a>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- PHOTOS -->
-      <div id="photos">
-        <div class="port-section-header fade-in">
-          <span class="port-section-icon">📸</span>
-          <div>
-            <h2 id="port-sec2-title">Professional Journey Photos</h2>
-            <span id="port-sec2-tag" data-en="Conferences, Lectures & Events" data-ar="مؤتمرات ومحاضرات وفعاليات" data-fr="Conférences, cours et événements">Conferences, Lectures & Events</span>
-          </div>
-        </div>
-        <div class="port-cards-grid">
-          <div class="port-item-card fade-in" data-delay="0">
-            <div class="port-card-thumb" style="background:linear-gradient(135deg,rgba(255,107,53,0.15),rgba(255,215,0,0.15))">📸</div>
-            <div class="port-card-body">
-              <h4 data-en="Photo Gallery" data-ar="معرض الصور" data-fr="Galerie photos">Photo Gallery</h4>
-              <p data-en="Conferences, lectures and training sessions — Mobile World Congress, the Riyadh AI Summit and the 3000+ trainees programme since 2009." data-ar="مؤتمرات ومحاضرات وجلسات تدريبية — مؤتمر الجوال العالمي، قمة الرياض للذكاء الاصطناعي، وبرنامج تدريب أكثر من 3000 متدرب منذ 2009." data-fr="Conférences, cours et sessions de formation — Mobile World Congress, le sommet IA de Riyad et le programme de plus de 3000 stagiaires depuis 2009.">Conferences, lectures and training sessions — Mobile World Congress, the Riyadh AI Summit and the 3000+ trainees programme since 2009.</p>
-              <a href="gallery.html" class="port-card-action" data-en="📸 Open the gallery →" data-ar="📸 افتح المعرض ←" data-fr="📸 Ouvrir la galerie →">📸 Open the gallery →</a>
-            </div>
-          </div>
-          <div class="port-item-card fade-in" data-delay="300">
-            <div class="port-card-thumb" style="background:linear-gradient(135deg,rgba(255,215,0,0.1),rgba(255,107,53,0.1))">🏛️</div>
-            <div class="port-card-body">
-              <h4 data-en="Official Lectures & Seminars" data-ar="محاضرات وندوات رسمية" data-fr="Conférences et séminaires officiels">Official Lectures & Seminars</h4>
-              <p data-en="Government Programs, Institutional Training &amp; Academic Partnerships" data-ar="برامج حكومية وتدريب مؤسسي وشراكات أكاديمية" data-fr="Programmes gouvernementaux, formation institutionnelle et partenariats académiques">Government Programs, Institutional Training &amp; Academic Partnerships</p>
-              <a href="home.html#contact" class="port-card-action" data-en="📩 Request Access →" data-ar="📩 طلب الوصول ←" data-fr="📩 Demander l'accès →">📩 Request Access →</a>
-            </div>
-          </div>
-        </div>
+      <!-- the certificates and awards live on the accreditations page now,
+           and the photos in the gallery; this page keeps the academic material -->
+      <div class="port-links fade-in">
+        <a class="port-link" href="accreditations.html" data-en="🏅 Certificates, awards and courses →" data-ar="🏅 الشهادات والجوائز والدورات ←" data-fr="🏅 Certifications, distinctions et cours →">🏅 Certificates, awards and courses →</a>
+        <a class="port-link" href="gallery.html" data-en="📸 Photos and albums →" data-ar="📸 الصور والألبومات ←" data-fr="📸 Photos et albums →">📸 Photos and albums →</a>
       </div>
 
       <!-- SCIENTIFIC MATERIALS -->
@@ -350,5 +270,6 @@
   <script src="welcome.js" defer></script>
   <script src="tour.js" defer></script>
   <script src="pwa.js" defer></script>
+  <script src="search.js" defer></script>
 </body>
 </html>

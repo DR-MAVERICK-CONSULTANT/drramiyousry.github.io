@@ -4,7 +4,7 @@
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <link rel="canonical" href="https://ramyyousry.com/inbox.html"/>
-  <title>Inbox — Dr. Ramy Yousry</title>
+  <title>Inbox — PulseCompass</title>
   <meta name="robots" content="noindex"/>
   <link rel="stylesheet" href="fonts/cairo.css"/>
   <link rel="stylesheet" href="style.css"/>
@@ -33,6 +33,10 @@
       } catch (e) {}
     })();
   </script>
+  <link rel="stylesheet" href="pc.css"/>
+  <link rel="icon" href="favicon.ico"/>
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png"/>
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png"/>
 </head>
 <body class="ltr-mode cm-page" data-title-en="Inbox — Dr. Ramy Yousry" data-title-ar="صندوق الرسايل — د. رامي يسري" data-title-fr="Boîte — Dr. Ramy Yousry">
   <div id="particles-container"></div>
@@ -53,15 +57,21 @@
 
   <nav class="navbar scrolled" id="navbar">
     <div class="nav-container">
-      <a href="home.html" class="nav-logo" aria-label="Dr. Ramy Yousry — home"><img class="logo-icon" src="images/ry-shield.png" alt="" aria-hidden="true" width="26" height="26" decoding="async"/><span class="logo-text">Dr. Ramy Yousry</span></a>
-      <ul class="nav-links" id="nav-links">
-        <li><a href="home.html#about" data-en="About" data-ar="نبذة" data-fr="À propos">About</a></li>
-        <li><a href="news.html" data-en="News" data-ar="أخبار" data-fr="Actualités">News</a></li>
-        <li><a href="community.html" class="nav-highlight" data-en="Community" data-ar="الكوميونيتي" data-fr="Communauté">Community</a></li>
-        <li><a href="account.html" data-en="My page" data-ar="حسابي" data-fr="Ma page">My page</a></li>
-        <li><a href="inbox.html" data-en="Inbox" data-ar="صندوق الرسايل" data-fr="Boîte">Inbox</a></li>
+      <a href="home.html" class="nav-logo" aria-label="Dr. Ramy Yousry — home"><img class="logo-icon pc-mark" src="images/pulsecompass-mark-white-72.png" alt="" aria-hidden="true" width="26" height="26" decoding="async"/><span class="logo-text">PulseCompass</span></a>
+            <ul class="nav-links" id="nav-links">
+        <li><a href="home.html" id="nav-home" data-en="Home" data-ar="الرئيسية" data-fr="Accueil">Home</a></li>
+        <li><a href="accreditations.html" id="nav-accreditations" data-en="Accreditations" data-ar="الاعتمادات" data-fr="Accréditations">Accreditations</a></li>
+        <li><a href="portfolio.html" id="nav-portfolio" class="nav-highlight" data-en="Portfolio" data-ar="البورتفوليو" data-fr="Réalisations">Portfolio</a></li>
+        <li><a href="books.html" id="nav-books" data-en="Books &amp; Articles" data-ar="المؤلفات والمقالات" data-fr="Livres &amp; articles">Books &amp; Articles</a></li>
+        <li><a href="gallery.html" id="nav-gallery" data-en="Gallery" data-ar="المعرض" data-fr="Galerie">Gallery</a></li>
+        <li><a href="community.html" id="nav-community" data-en="Community" data-ar="الكوميونيتي" data-fr="Communauté">Community</a></li>
+        <li><a href="news.html" id="nav-news" data-en="News" data-ar="الأخبار" data-fr="Actualités">News</a></li>
       </ul>
       <div class="nav-actions">
+        <div class="nav-search" id="nav-search" role="search">
+          <svg class="ns-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/></svg>
+          <input class="ns-input" id="nav-q" type="search" autocomplete="off" spellcheck="false" aria-label="Search" placeholder="Search…" data-ph-en="Search…" data-ph-ar="ابحث…" data-ph-fr="Rechercher…"/>
+        </div>
         <div class="lang-switcher" id="lang-switcher">
           <button class="lang-btn" data-lang="en">EN</button>
           <button class="lang-btn" data-lang="ar">AR</button>
@@ -127,5 +137,7 @@
       if (t) document.title = t;
     });
   </script>
+  <p class="pc-foot">PulseCompass — Dr. Ramy Yousry <span>© 2026</span></p>
+  <script src="search.js" defer></script>
 </body>
 </html>

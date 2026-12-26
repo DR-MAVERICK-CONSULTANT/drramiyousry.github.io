@@ -1288,7 +1288,12 @@ function setSubEl(id, text) {
     var r = btn.getBoundingClientRect();
     var w = Math.min(340, window.innerWidth - 28);
     var x = Math.max(12, Math.min(r.left, window.innerWidth - w - 12));
-    var y = Math.min(r.bottom + 8, Math.max(12, window.innerHeight - 120));
+    /* keep the whole card on screen: the old clamp only reserved 120px, so a
+       500px card opened below the button ran off the bottom and its Follow
+       button was unreachable. Measure the card and lift it until it fits. */
+    var h = pop.getBoundingClientRect().height || 0;
+    var y = Math.min(r.bottom + 8, window.innerHeight - h - 12);
+    y = Math.max(12, y);
     pop.style.setProperty('--fp-x', Math.round(x) + 'px');
     pop.style.setProperty('--fp-y', Math.round(y) + 'px');
   }
@@ -1298,6 +1303,8 @@ function setSubEl(id, text) {
     place(btn);
     var first = pop.querySelector('#fp-name');
     if (first) setTimeout(function () { try { first.focus({ preventScroll: true }); } catch (e) { first.focus(); } }, 30);
+    /* a signed-in visitor already told us their name and email */
+    if (window.PCPrefill) { try { window.PCPrefill.apply(pop.querySelector('#fp-form')); } catch (e) {} }
   }
   function closePop() {
     if (!pop) return;

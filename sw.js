@@ -8,13 +8,14 @@
    Nothing here touches the Apps Script endpoints: those stay network-only and
    the page falls back to the last snapshot it stored itself.
    ===================================================================== */
-var VERSION = 'drr-v35';
+var VERSION = 'drr-v36';
 var SHELL = VERSION + '-shell';
 
 var PRECACHE = [
   './', './index.html', './home.html', './news.html', './expertise.html',
   './experience.html', './portfolio.html', './certifications.html',
   './conferences.html', './books.html', './gallery.html', './articles.html',
+  './accreditations.html', './pc.css', './search.js', './search-index.js', './community-tabs.js',
   './social-listening.html', './offline.html', './privacy.html',
   './style.css', './feeds.css', './mascot.css', './dock.css', './images/flags.css',
   './script.js', './feeds.js', './dock.js', './mascot.js', './follow-nav.js',
@@ -24,8 +25,10 @@ var PRECACHE = [
   './community.html', './discuss.html', './room.html',
   './books-data.js', './hero-net.js', './about-reels.js', './tour.js', './pwa.js', './sw.js',
   './topnews.html', './topnews.js', './assistant.js', './community.css',
-  './manifest.webmanifest',
-  './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png'
+  './manifest.webmanifest', './favicon.ico',
+  './images/pulsecompass-mark-72.png', './images/pulsecompass-mark-white-72.png',
+  './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png',
+  './prefill.js', './icons/icon-16.png', './icons/icon-32.png', './icons/icon-48.png'
 ];
 
 self.addEventListener('install', function (e) {

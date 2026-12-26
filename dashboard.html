@@ -4,7 +4,7 @@
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <link rel="canonical" href="https://ramyyousry.com/dashboard.html"/>
-  <title>لوحة المالك — د. رامي يسري</title>
+  <title>لوحة المالك — PulseCompass</title>
   <meta name="robots" content="noindex, nofollow"/>
   <link rel="stylesheet" href="fonts/cairo.css"/>
   <link rel="stylesheet" href="style.css"/>
@@ -32,20 +32,31 @@
       } catch (e) {}
     })();
   </script>
+  <link rel="stylesheet" href="pc.css"/>
+  <link rel="icon" href="favicon.ico"/>
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png"/>
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png"/>
 </head>
 <body class="ltr-mode cm-page ds-page">
   <div id="particles-container"></div>
 
   <nav class="navbar scrolled" id="navbar">
     <div class="nav-container">
-      <a href="home.html" class="nav-logo" aria-label="Dr. Ramy Yousry — home"><img class="logo-icon" src="images/ry-shield.png" alt="" aria-hidden="true" width="26" height="26" decoding="async"/><span class="logo-text">Dr. Ramy Yousry</span></a>
-      <ul class="nav-links" id="nav-links">
-        <li><a href="news.html">أخبار</a></li>
-        <li><a href="community.html">الكوميونيتي</a></li>
-        <li><a href="account.html">حسابي</a></li>
-        <li><a href="inbox.html">صندوق الرسايل</a></li>
+      <a href="home.html" class="nav-logo" aria-label="Dr. Ramy Yousry — home"><img class="logo-icon pc-mark" src="images/pulsecompass-mark-white-72.png" alt="" aria-hidden="true" width="26" height="26" decoding="async"/><span class="logo-text">PulseCompass</span></a>
+            <ul class="nav-links" id="nav-links">
+        <li><a href="home.html" id="nav-home" data-en="Home" data-ar="الرئيسية" data-fr="Accueil">Home</a></li>
+        <li><a href="accreditations.html" id="nav-accreditations" data-en="Accreditations" data-ar="الاعتمادات" data-fr="Accréditations">Accreditations</a></li>
+        <li><a href="portfolio.html" id="nav-portfolio" class="nav-highlight" data-en="Portfolio" data-ar="البورتفوليو" data-fr="Réalisations">Portfolio</a></li>
+        <li><a href="books.html" id="nav-books" data-en="Books &amp; Articles" data-ar="المؤلفات والمقالات" data-fr="Livres &amp; articles">Books &amp; Articles</a></li>
+        <li><a href="gallery.html" id="nav-gallery" data-en="Gallery" data-ar="المعرض" data-fr="Galerie">Gallery</a></li>
+        <li><a href="community.html" id="nav-community" data-en="Community" data-ar="الكوميونيتي" data-fr="Communauté">Community</a></li>
+        <li><a href="news.html" id="nav-news" data-en="News" data-ar="الأخبار" data-fr="Actualités">News</a></li>
       </ul>
       <div class="nav-actions">
+        <div class="nav-search" id="nav-search" role="search">
+          <svg class="ns-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/></svg>
+          <input class="ns-input" id="nav-q" type="search" autocomplete="off" spellcheck="false" aria-label="Search" placeholder="Search…" data-ph-en="Search…" data-ph-ar="ابحث…" data-ph-fr="Rechercher…"/>
+        </div>
         <button class="nav-toggle" id="nav-toggle"><span></span><span></span><span></span></button>
       </div>
     </div>
@@ -62,7 +73,8 @@
 
     <section class="cm-panel" id="ds-locked" hidden>
       <p class="cm-note">الصفحة دي مش متاحة.</p>
-      <div class="cm-row"><a class="cm-btn" href="home.html">الرئيسية</a></div>
+      <p class="cm-note">الصفحة دي للدكتور رامي فقط. سجّل الدخول بحسابه لعرضها.</p>
+      <div class="cm-row"><a class="cm-btn" href="login.html?next=dashboard.html">سجّل الدخول</a> <a class="cm-btn" href="home.html">الرئيسية</a></div>
     </section>
 
     <div id="ds-body" hidden>
@@ -143,6 +155,20 @@
 
       <!-- the numbers behind التواصل, kept apart from the request list so the
            shape of the demand is visible at a glance -->
+      <section class="cm-panel" id="sec-sheet">
+        <div class="cm-panel-head">
+          <h2 class="cm-h2">الاستفسارات — لوحة الشيت</h2>
+        </div>
+        <p class="cm-note">الاستفسارات اللي بتوصل على شيت الـApps Script. نفس اللوحة القديمة (admin.html) بقت جوّه لوحة المالك، مش صفحة تانية.</p>
+        <div class="cm-row">
+          <button class="cm-btn" type="button" id="ds-sheet-open">افتح لوحة الشيت</button>
+          <a class="cm-btn cm-btn-ghost" href="admin.html" target="_blank" rel="noopener">افتحها في تاب لوحدها</a>
+        </div>
+        <div id="ds-sheet-wrap" hidden style="margin-top:14px">
+          <iframe id="ds-sheet-frame" title="الاستفسارات" style="width:100%;height:72vh;border:1px solid var(--border);border-radius:12px;background:#fff" loading="lazy"></iframe>
+        </div>
+      </section>
+
       <section class="cm-panel" id="sec-contact">
         <h2 class="cm-h2">التواصل</h2>
         <p class="cm-note">كام واحد كلّمك، وكام واحد طلب خدمة، وكام واحد متابع.</p>
@@ -266,5 +292,18 @@
   <script src="assistant.js"></script>
   <script src="likes.js"></script>
   <script src="mascot.js" defer></script>
+  <p class="pc-foot">PulseCompass — Dr. Ramy Yousry <span>© 2026</span></p>
+  <script src="search.js" defer></script>
+<script>
+(function(){
+  var b=document.getElementById('ds-sheet-open'), w=document.getElementById('ds-sheet-wrap'), f=document.getElementById('ds-sheet-frame');
+  if(!b||!w||!f) return;
+  b.addEventListener('click', function(){
+    if(!f.getAttribute('src')) f.setAttribute('src','admin.html');
+    w.hidden = !w.hidden;
+    b.textContent = w.hidden ? 'افتح لوحة الشيت' : 'اقفل لوحة الشيت';
+  });
+})();
+</script>
 </body>
 </html>
