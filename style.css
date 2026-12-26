@@ -3984,7 +3984,7 @@ html.mascot-takes-over .ai-chat-btn { display: none !important; }
    ========================================================================== */
 @media (max-width: 768px), (pointer: coarse) and (max-height: 560px) {
 
-  html.hdr-js { --top-bar-height: calc(48px + var(--safe-top)); }
+  html.hdr-js { --top-bar-height: calc(42px + var(--safe-top)); }
   html.hdr-js .top-bar { display: none !important; }
   html.hdr-js .navbar {
     top: 0; height: var(--top-bar-height); min-height: var(--top-bar-height);
@@ -3995,7 +3995,7 @@ html.mascot-takes-over .ai-chat-btn { display: none !important; }
   html.hdr-js body.light-mode .navbar,
   body.light-mode html.hdr-js .navbar { background: rgba(248,250,252,0.97); }
   html.hdr-js .navbar .nav-container {
-    height: 48px; min-height: 48px; padding: 0 6px; gap: 4px;
+    height: 42px; min-height: 42px; padding: 0 5px; gap: 4px;
     flex-wrap: nowrap; align-items: center;
   }
   html.hdr-js .navbar .nav-logo { width: 26px; }
@@ -4004,22 +4004,22 @@ html.mascot-takes-over .ai-chat-btn { display: none !important; }
   html.hdr-js .navbar .nav-actions { gap: 2px; margin-inline-start: auto; position: relative; }
   html.hdr-js .navbar .nav-actions .ntf { display: inline-flex; align-items: center; flex: 0 0 auto; }
   html.hdr-js .navbar .nav-actions .ntf-btn {
-    width: 40px !important; height: 40px !important; min-width: 0 !important; padding: 0 !important;
+    width: 34px !important; height: 34px !important; min-width: 0 !important; padding: 0 !important;
   }
   html.hdr-js .navbar .nav-actions .ntf-btn svg { width: 15px; height: 15px; }
   html.hdr-js .navbar .nav-actions .entry-in { flex: 0 0 auto; }
   html.hdr-js .navbar .nav-actions .entry-in-btn {
-    height: 40px; padding: 0 7px; font-size: 0.6rem; white-space: nowrap;
+    height: 34px; padding: 0 6px; font-size: 0.55rem; white-space: nowrap;
   }
   html.hdr-js .navbar .nav-toggle {
-    width: 40px !important; height: 40px !important; min-width: 0 !important; padding: 0 !important;
+    width: 34px !important; height: 34px !important; min-width: 0 !important; padding: 0 !important;
   }
   /* the bell's panel opens under the bar, not inside it */
-  html.hdr-js .ntf-panel { top: calc(48px + var(--safe-top)); }
+  html.hdr-js .ntf-panel { top: calc(42px + var(--safe-top)); }
 
   /* the two dropdown triggers and their panels */
   .hdr-trig {
-    flex: 0 0 auto; width: 40px; height: 40px; min-width: 40px; padding: 0;
+    flex: 0 0 auto; width: 34px; height: 34px; min-width: 34px; padding: 0;
     display: inline-flex; align-items: center; justify-content: center;
     border-radius: 9px; border: 1px solid var(--border, rgba(79, 195, 247,0.28));
     background: rgba(255,255,255,0.05); color: var(--text-primary, #e6f1ff);

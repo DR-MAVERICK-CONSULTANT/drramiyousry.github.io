@@ -141,9 +141,10 @@ body.light-mode .entry-contact-a { color: #0b3a4a; border-color: rgba(11,58,74,.
 
 /* ---------- 7. nothing sits on the back/close row on a phone ---------- */
 @media (max-width: 900px) {
-  /* the welcome line floats in the top strip; the back/close row moves below it
-     so the two never sit on top of each other */
-  .back-nav { position: relative; z-index: 1700; margin-top: 52px; }
+  /* the welcome line floats in the top strip; the back/close row keeps clear of
+     it. It used to drop 52px to make room for a permanent search bar under the
+     header: that bar is now a button, so the row comes back up (Dec 2026). */
+  .back-nav { position: relative; z-index: 1700; margin-top: 10px; }
   /* while the search panel is open nothing of the page sits over it */
   body.pcs-open .back-nav, body.pcs-open .mascot-stage, body.pcs-open .mascot-bubble { opacity: 0; pointer-events: none; }
   /* the mascot's line never covers the search field or any control on a phone */
@@ -181,3 +182,68 @@ html.theme-light body.entry-page .entry-contact-a {
 }
 html.theme-light body.entry-page .entry-who-line { color: #1d3346 !important; }
 html.theme-light body.entry-page .entry-who-line-2 { color: #0b6c84 !important; }
+
+/* ---------- 7. phone search: a button, not a permanent bar ----------
+   The field used to sit in a fixed bar under the header on every page, which
+   cost a whole row of content and, on iOS, slid around when Safari collapsed
+   its toolbar after load. On a phone the header now carries a small button and
+   the bar opens on tap, over the page, and closes itself. Desktop is
+   untouched: the field stays in the header where it has room. */
+.nav-search-btn { display: none; }
+.pc-searchbar-x { display: none; }
+
+@media (max-width: 900px) {
+  .nav-search-btn {
+    display: grid; place-items: center;
+    width: 34px; height: 34px; padding: 0; flex: 0 0 auto;
+    border: 1px solid var(--border); border-radius: 10px;
+    background: var(--bg-glass); color: var(--text-primary);
+    cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+  .nav-search-btn svg { width: 17px; height: 17px; }
+  .nav-search-btn[aria-expanded="true"],
+  body.pc-search-open .nav-search-btn { border-color: var(--border-glow); color: #22d3ee; }
+
+  .pc-searchbar { display: none; align-items: center; gap: 8px; }
+  body.pc-search-open .pc-searchbar { display: flex; }
+  .pc-searchbar .nav-search { flex: 1 1 auto; }
+  .pc-searchbar-x {
+    display: grid; place-items: center; flex: 0 0 auto;
+    width: 34px; height: 34px; padding: 0;
+    border: 1px solid var(--border); border-radius: 10px;
+    background: transparent; color: var(--text-secondary);
+    font-size: 1rem; line-height: 1; cursor: pointer;
+  }
+}
+
+/* ---------- 8. phone header: smaller controls, the logo keeps its size ----------
+   Seven controls across 390px made each one large and the row crowded, which
+   pushed the page down. The mark on the left stays as it is; everything beside
+   it shrinks onto one 32px row (Dec 2026). */
+@media (max-width: 520px) {
+  .navbar .nav-container { gap: 6px; }
+  .navbar .nav-actions { gap: 5px; }
+  .navbar .lang-switcher { gap: 2px; }
+  .navbar .lang-btn { min-height: 30px; padding: 0 6px; font-size: .6rem; border-radius: 8px; }
+  .navbar .theme-wrap { min-height: 30px; }
+  .navbar .theme-ic { width: 14px; height: 14px; }
+  .navbar .theme-select { min-height: 30px; font-size: .6rem; }
+  .navbar .ntf-btn, .navbar .nav-toggle { width: 32px; height: 32px; min-height: 32px; padding: 0; }
+  .navbar .ntf-btn svg { width: 15px; height: 15px; }
+  .navbar .entry-in-btn { min-height: 30px; padding: 0 9px; font-size: .62rem; }
+  .navbar .nav-search-btn { width: 32px; height: 32px; }
+  .navbar .nav-search-btn svg { width: 15px; height: 15px; }
+  .navbar .nav-logo .logo-icon { width: 30px; height: 30px; }
+}
+
+/* ---------- 9. the top of a phone page comes back up ----------
+   Every inner page reserved 148px under the back/close row for a search bar
+   that is no longer there, and a flat 80px on the other pages. With the bar
+   gone the content starts where it should: one short gap under the header and
+   under the back row (Dec 2026). */
+@media (max-width: 900px) {
+  body.cm-page .cm-wrap,
+  body.cm-page .subpage-content.cm-wrap { padding-top: 14px; }
+  .subpage-content { padding-top: calc(var(--top-bar-height, 42px) + 44px); padding-bottom: 96px; }
+  .back-nav { margin-top: 8px; }
+}

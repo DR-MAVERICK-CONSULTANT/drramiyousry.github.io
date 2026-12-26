@@ -244,35 +244,80 @@
     resBox = panel.querySelector('.pcs-results');
     panel.querySelector('.pcs-close').addEventListener('click', function () { closePanel(); input.blur(); });
 
-    /* on a phone the field sits in its own bar under the header: the header is
-       a fixed bar with its own controls, and squeezing the field into it at
-       390px overlapped the language pills */
+    /* on a phone the field is not a permanent bar: the header keeps a small
+       search button and the bar opens only when it is tapped. A bar that was
+       always on took a whole row from every page, and on iOS it jumped when
+       Safari collapsed its own toolbar a second after load (Dec 2026). */
     var homeParent = box.parentNode, homeNext = box.nextSibling;
     var bar = document.createElement('div');
     bar.className = 'pc-searchbar';
     bar.hidden = true;
     document.body.appendChild(bar);
+
+    var toggleBtn = document.createElement('button');
+    toggleBtn.type = 'button';
+    toggleBtn.className = 'nav-search-btn';
+    toggleBtn.setAttribute('aria-label', t('Search', 'بحث', 'Rechercher'));
+    toggleBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/></svg>';
+    var actions = document.querySelector('.nav-actions');
+    var navToggle = document.getElementById('nav-toggle');
+    if (actions) {
+      if (navToggle && navToggle.parentNode === actions) actions.insertBefore(toggleBtn, navToggle);
+      else actions.appendChild(toggleBtn);
+    }
+
+    var barX = document.createElement('button');
+    barX.type = 'button';
+    barX.className = 'pc-searchbar-x';
+    barX.setAttribute('aria-label', t('Close', 'إغلاق', 'Fermer'));
+    barX.textContent = '\u2715';
+    bar.appendChild(barX);
+
+    function narrow() { return window.matchMedia('(max-width: 900px)').matches; }
+    function placeBar() {
+      var ref = document.querySelector('.navbar') || document.querySelector('.top-bar');
+      var top = ref ? Math.round(ref.getBoundingClientRect().bottom) : 8;
+      bar.style.top = top + 'px';
+      panel.style.top = (top + 52) + 'px';
+    }
+    function openBar() {
+      document.body.classList.add('pc-search-open');
+      bar.hidden = false;
+      placeBar();
+      setTimeout(function () { try { input.focus(); } catch (e) {} }, 30);
+    }
+    function closeBar() {
+      document.body.classList.remove('pc-search-open');
+      bar.hidden = true;
+      closePanel();
+      input.value = '';
+      try { input.blur(); } catch (e) {}
+    }
     function layout() {
-      var narrow = window.matchMedia('(max-width: 900px)').matches;
-      if (narrow) {
-        if (box.parentNode !== bar) bar.appendChild(box);
-        bar.hidden = false;
-        var ref = document.querySelector('.navbar') || document.querySelector('.top-bar');
-        var top = ref ? Math.round(ref.getBoundingClientRect().bottom) : 8;
-        bar.style.top = top + 'px';
-        panel.style.top = (top + 52) + 'px';
-        document.body.classList.add('pc-bar-on');
-        document.documentElement.style.setProperty('--pc-bar-h', '52px');
+      if (narrow()) {
+        if (box.parentNode !== bar) bar.insertBefore(box, barX);
+        bar.hidden = !document.body.classList.contains('pc-search-open');
+        placeBar();
       } else {
         if (box.parentNode === bar) homeParent.insertBefore(box, homeNext);
         bar.hidden = true;
         panel.style.top = '';
-        document.body.classList.remove('pc-bar-on');
-        document.documentElement.style.setProperty('--pc-bar-h', '0px');
+        document.body.classList.remove('pc-search-open');
       }
+      document.body.classList.remove('pc-bar-on');
+      document.documentElement.style.setProperty('--pc-bar-h', '0px');
     }
+    toggleBtn.addEventListener('click', function (e) {
+      e.preventDefault(); e.stopPropagation();
+      if (document.body.classList.contains('pc-search-open')) closeBar(); else openBar();
+    });
+    barX.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); closeBar(); });
     window.addEventListener('resize', layout);
     window.addEventListener('orientationchange', function () { setTimeout(layout, 120); });
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', function () { if (!bar.hidden) placeBar(); });
+      window.visualViewport.addEventListener('scroll', function () { if (!bar.hidden) placeBar(); });
+    }
     layout();
 
     var timer = null;
@@ -287,6 +332,7 @@
       if (e.key === 'Enter') { e.preventDefault(); bump(input.value); paint(); }
     });
     document.addEventListener('click', function (e) {
+      if (narrow() && !bar.hidden && !bar.contains(e.target) && !toggleBtn.contains(e.target)) closeBar();
       if (!open) return;
       if (panel.contains(e.target) || box.contains(e.target)) return;
       closePanel();

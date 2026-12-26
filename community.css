@@ -292,7 +292,10 @@ html[dir="rtl"] .cm-room-go { /* text comes from data-ar, already with the right
   .cm-page .back-nav {
     position: static; top: auto; left: auto; right: auto;
     display: flex; justify-content: flex-end; gap: 8px;
-    padding: calc(var(--top-bar-height, 44px) + var(--nav-height, 64px) + 8px) 14px 0;
+    /* the header is one merged bar on a phone, so its own height is the whole
+       offset: adding --nav-height again left 70px of dead space above the row
+       (Dec 2026) */
+    padding: calc(var(--top-bar-height, 42px) + 6px) 14px 0;
   }
   .cm-page .back-nav .back-btn,
   .cm-page .back-nav .close-btn { min-height: 44px; padding: 0 16px; }

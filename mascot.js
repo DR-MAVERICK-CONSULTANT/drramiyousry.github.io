@@ -147,13 +147,21 @@
   /* Where he settles: beside the assistant's own face and above the Top News
      label, on a phone and on a desktop alike. His feet stay clear of the pill
      below him and his box stays clear of the assistant button beside him. */
+  /* Where he stands. The news pill is the authority: he belongs just above the
+     Top News button, in the bottom bar, and nowhere near the reading area. The
+     assistant's face is only a fallback for a page that carries no pill, and
+     its position is never allowed to lift him up the page (Dec 2026: on a
+     phone he was standing on the assistant button and floated over the text). */
   function restPoint(vw) {
-    var ai = box(el('#ai-chat-btn'));
-    if (!ai || !ai.width) return null;
     var pill = box(el('#news-float'));
-    var y = ai.bottom - 2;
-    if (pill && pill.width) y = Math.min(y, pill.top - 6);
-    return { x: ai.left - (vw <= 768 ? 22 : 50), y: y };
+    var ai = box(el('#ai-chat-btn'));
+    var y = null;
+    if (pill && pill.width) y = pill.top - 6;
+    else if (ai && ai.width) y = ai.bottom - 2;
+    if (y === null) return null;
+    var x = (ai && ai.width) ? ai.left - (vw <= 768 ? 22 : 50)
+                             : (pill.right - (vw <= 768 ? 22 : 50));
+    return { x: x, y: y };
   }
 
   /* --------------------------------------------------------------- layout */
@@ -343,6 +351,19 @@
     var restX = Math.max(24, rest.x);
     var restY = rest.y + feetShift;
     var outX = Math.max(24, restX - (g.small ? 90 : 170));
+
+    /* On a phone his lane is the bottom row itself: he walks between the Top
+       News button and the WhatsApp button at one fixed height and never rises
+       into the page, so he cannot cover a heading or a line of text while the
+       visitor reads (Dec 2026). */
+    if (g.small && g.pill && g.pill.top) {
+      var laneRight = (g.pill.left ? g.pill.left - 10 : restX);
+      var laneLeft = (g.wa && g.wa.right ? g.wa.right + 10 : Math.max(24, laneRight - 220));
+      if (laneLeft > laneRight - 60) laneLeft = Math.max(24, laneRight - 160);
+      restX = Math.max(24, laneRight);
+      outX = Math.max(24, laneLeft);
+      restY = (g.pill.top - 6) + feetShift;
+    }
     var inFrom = g.vw + 60;
 
     var segs = [

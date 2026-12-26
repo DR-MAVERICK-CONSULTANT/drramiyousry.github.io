@@ -447,7 +447,45 @@
              row-gap: 16px; min-height: 0; }
     .entry-left { justify-content: flex-start; gap: 12px; }
   }
-  </style>
+    /* =====================================================================
+     THE SPLASH — the PulseCompass opening clip, before the entry page.
+     The clip carries the mark, both lines and the credit; the page adds no
+     text of its own. It plays through, holds on its last frame with the mark
+     and the words still up, and the first tap after the words appear is what
+     opens the site. A tap before that is ignored, so nothing on the page can
+     skip the opening (Dec 2026).
+     ===================================================================== */
+  .splash {
+    position: fixed; inset: 0; z-index: 9999; background: #000;
+    display: grid; place-items: center; cursor: pointer;
+    opacity: 1; transition: opacity .55s ease;
+  }
+  .splash.is-gone { opacity: 0; pointer-events: none; }
+  .splash video {
+    width: 100%; height: 100%; object-fit: contain; display: block;
+    background: #000;
+  }
+  /* the upright cut is shown whole, never cropped: a phone is narrower than
+     9:16, so filling the screen would cut the first and last letters off both
+     lines. The clip's own edges are black space, so the frame it leaves above
+     and below is invisible, and nothing reaches the notch or the status bar. */
+  @media (max-width: 700px) and (orientation: portrait) {
+    .splash video { object-fit: contain; }
+  }
+  html.splash-open, html.splash-open body { overflow: hidden; }
+  .splash-hint {
+    position: absolute; left: 50%; bottom: 24px; margin: 0;
+    transform: translateX(-50%) translateY(6px);
+    font-family: var(--font-main); font-size: .74rem; letter-spacing: .14em;
+    text-transform: uppercase; color: rgba(255,255,255,.62);
+    opacity: 0; transition: opacity .5s ease, transform .5s ease; pointer-events: none;
+  }
+  .splash.is-held .splash-hint {
+    opacity: .75; transform: translateX(-50%) translateY(0);
+    animation: splash-hint-pulse 2.6s ease-in-out infinite;
+  }
+  @keyframes splash-hint-pulse { 0%, 100% { opacity: .45 } 50% { opacity: .85 } }
+</style>
   <script>
     (function () {
       try {
@@ -475,6 +513,22 @@
 <body class="entry-page">
 
   <!-- ===== TOP INFO BAR: the same strip the inner pages carry ===== -->
+  <div class="splash" id="splash" aria-hidden="true">
+    <video id="splash-video" autoplay muted playsinline preload="auto"></video>
+    <script>
+      /* a phone gets the upright cut of the same opening: the wide one would be
+         a thin strip across the middle of a tall screen, with the words too
+         small to read. Chosen here rather than with <source media>, which the
+         browser resolves only once and not reliably (Dec 2026). */
+      (function () {
+        var v = document.getElementById('splash-video');
+        if (!v) return;
+        var upright = window.matchMedia('(max-width: 700px) and (orientation: portrait)').matches;
+        v.src = upright ? 'splash-portrait.mp4' : 'splash-earth.mp4';
+      })();
+    </script>
+    <p class="splash-hint" data-en="Tap to enter" data-ar="اضغط للدخول" data-fr="Touchez pour entrer">Tap to enter</p>
+  </div>
   <div class="top-bar" id="top-bar">
     <div class="top-bar-inner">
       <div class="top-bar-left">
@@ -519,6 +573,16 @@
         <span class="entry-live" aria-hidden="true"><span class="entry-live-dot"></span>LIVE</span>
         <span class="entry-chev" aria-hidden="true">&#8250;</span>
       </a>
+      <a class="entry-row sl" href="social-listening.html">
+        <span class="beam-light" aria-hidden="true"></span><span class="beam-glow" aria-hidden="true"></span>
+        <span class="entry-row-ico sl-ico" aria-hidden="true">SL</span>
+        <span class="entry-row-copy">
+          <span class="entry-row-k"><span data-en="Social Listening" data-ar="الاستماع الاجتماعي" data-fr="Écoute sociale">Social Listening</span><span class="entry-row-tag" data-en="coming" data-ar="قريباً" data-fr="bientôt">coming</span></span>
+          <span class="entry-row-s" data-en="Not ready yet" data-ar="لسه مش جاهز" data-fr="Pas encore disponible">Not ready yet</span>
+        </span>
+        <span class="entry-live sl-live" aria-hidden="true"><span class="entry-live-dot"></span>LIVE</span>
+        <span class="entry-chev" aria-hidden="true">&#8250;</span>
+      </a>
       <a class="entry-row cm" href="community.html">
         <span class="beam-light" aria-hidden="true"></span><span class="beam-glow" aria-hidden="true"></span>
         <span class="entry-row-ico" aria-hidden="true">
@@ -550,7 +614,7 @@
       <span class="entry-enter entry-enter-pill" data-en="Enter the site" data-ar="ادخل الموقع" data-fr="Entrer sur le site">Enter the site</span>
     </a>
     <p class="entry-contact">
-      <a class="entry-contact-a" href="tel:+201143150888" dir="ltr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.4-1.2a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg><span>+20 114 315 0888</span></a>
+      <a class="entry-contact-a" href="tel:+14489958107" dir="ltr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.4-1.2a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg><span>+1 448 995 8107</span></a>
       <a class="entry-contact-a" href="https://www.linkedin.com/in/ramy-yousry" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zm1.78 13.02H3.55V9h3.57v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg><span>LinkedIn</span></a>
     </p>
   </main>
@@ -633,5 +697,42 @@
   <script src="tour.js" defer></script>
   <script src="pwa.js" defer></script>
   <script src="search.js" defer></script>
+<script>
+(function () {
+  var el = document.getElementById('splash');
+  if (!el) return;
+  var v = document.getElementById('splash-video');
+  var done = false, ready = false;
+  /* both lines are fully up by ten seconds in; before that a tap is ignored,
+     so the opening cannot be skipped by accident or by a stray click */
+  var READY_AT = 10;
+  function close() {
+    if (done) return; done = true;
+    el.classList.add('is-gone');
+    document.documentElement.classList.remove('splash-open');
+    try { v.pause(); } catch (e) {}
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 650);
+  }
+  function arm() { ready = true; }
+  function enter(e) {
+    if (!ready) { if (e && e.preventDefault) e.preventDefault(); return; }
+    close();
+  }
+  document.documentElement.classList.add('splash-open');
+  el.addEventListener('pointerdown', enter);
+  el.addEventListener('click', enter);
+  window.addEventListener('keydown', function (e) { if (ready) close(); });
+  if (v) {
+    v.addEventListener('timeupdate', function () { if (!ready && v.currentTime >= READY_AT) arm(); });
+    /* the clip ends on its composed frame: the page holds it, with the mark
+       and both lines still up, until the visitor taps */
+    v.addEventListener('ended', function () { arm(); el.classList.add('is-held'); });
+    v.addEventListener('error', function () { ready = true; close(); });
+    var p = v.play(); if (p && p.catch) p.catch(function () { ready = true; close(); });
+  } else {
+    ready = true; close();
+  }
+})();
+</script>
 </body>
 </html>
