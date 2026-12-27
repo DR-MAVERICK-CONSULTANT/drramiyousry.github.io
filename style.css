@@ -3878,7 +3878,12 @@ html.theme-light .own-del.is-armed { background: #C72431; color: #ffffff; border
   .cm-badge, .cm-tag, .cm-notif-sub, .cm-notif-when { font-size: 11px !important; }
 
   /* ---- 3. the top bar on one line, and the theme control inside it ---- */
-  .top-bar { height: 44px; padding-block: 0; }
+  /* the strip must clear the phone's status bar: Android reports a zero top
+     inset, so --safe-top carries a 48px floor on touch devices, and the
+     height has to grow with it or the row is drawn under the clock (his
+     report, 27 Dec 2026: the bell sat under the status bar and never
+     opened, and the entry page ran into the notch) */
+  .top-bar { height: calc(44px + var(--safe-top)); padding-block: var(--safe-top) 0; }
   .top-bar-inner {
     flex-wrap: nowrap; gap: 8px; padding-inline: 10px;
     align-items: center;

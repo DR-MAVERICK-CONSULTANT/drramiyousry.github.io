@@ -211,7 +211,20 @@ window.SITE_ALBUMS = [
     descFr: "Bourse de la faculté de communication, Université du Caire — 23 décembre 2026.",
     folder: "1vkb8o3CB8ye4uAVFraZ8L2ohTBQJwtVY",
     public: true,
-    cover: "https://drive.google.com/thumbnail?id=1SjicB3VjAYWskX-LJwM4YMdyHrEP_6bY&sz=w1200",
+    cover: "images/gallery/fellowship-cover.jpg",
     icon: "🎓"
+  },
+  {
+    id: "security-institute-cyber-lecture",
+    title: "Cybersecurity Lecture — Security Institute",
+    titleAr: "محاضرة الأمن السيبراني — المعهد الأمني (13 ديسمبر 2026)",
+    titleFr: "Conférence cybersécurité — Institut de sécurité",
+    desc: "Cyber-security lecture at the Security Institute, 13 December 2026 — lecture reel and slides.",
+    descAr: "محاضرة أمن سيبراني بالمعهد الأمني، 13 ديسمبر 2026 — ريل المحاضرة والسلايدات.",
+    descFr: "Conférence de cybersécurité — 13 décembre 2026.",
+    folder: "1bb8TDDU1MHxokR7ZCYwRBptulzsYfpVt",
+    public: true,
+    cover: "https://drive.google.com/thumbnail?id=1k7gs1TEQpWDE_rQnI_SO3orENuT5X339&sz=w1200",
+    icon: "🛡️"
   }
 ];

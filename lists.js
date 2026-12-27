@@ -38,29 +38,36 @@
   }
 
   function coverPair(item, l) {
-    /* one cover: the one that speaks the page's language, with its title
-       underneath in that same language. A language with no cover of its own
-       (French) falls back to the English cover, so the reader still gets a
-       cover and the title stays in their language. */
+    /* both covers, each with the title underneath in the language of that
+       cover. The order follows the page's language, so the cover that speaks
+       the reader's language comes first. */
     var row = el('div', 'book-covers');
-    var code = (item.covers && item.covers[l]) ? l : 'en';
-    var src = item.covers && item.covers[code];
-    if (!src) return null;
-    var fig = document.createElement('figure');
-    fig.className = 'book-cover';
-    fig.setAttribute('lang', l);
-    fig.setAttribute('dir', l === 'ar' ? 'rtl' : 'ltr');
-    var img = document.createElement('img');
-    img.src = src;
-    img.alt = pick(item.title, l);
-    img.loading = 'lazy';
-    img.decoding = 'async';
-    fig.appendChild(img);
-    var cap = document.createElement('figcaption');
-    cap.appendChild(el('h3', null, pick(item.title, l)));
-    fig.appendChild(cap);
-    row.appendChild(fig);
-    return row;
+    var order = (l === 'ar') ? ['ar', 'en'] : ['en', 'ar'];
+    order.forEach(function (code) {
+      var src = item.covers && item.covers[code];
+      if (!src) return;
+      var fig = document.createElement('figure');
+      fig.className = 'book-cover';
+      fig.setAttribute('lang', code);
+      fig.setAttribute('dir', code === 'ar' ? 'rtl' : 'ltr');
+      var img = document.createElement('img');
+      img.src = src;
+      img.alt = pick(item.title, code);
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      fig.appendChild(img);
+      var cap = document.createElement('figcaption');
+      /* the reader's own language carries the card's heading, so the title is
+         not printed twice under the same pair of covers */
+      if (code === l) {
+        cap.appendChild(el('h3', null, pick(item.title, code)));
+      } else {
+        cap.textContent = pick(item.title, code);
+      }
+      fig.appendChild(cap);
+      row.appendChild(fig);
+    });
+    return row.children.length ? row : null;
   }
 
   function bookCard(item) {
