@@ -249,3 +249,20 @@ html.theme-light body.entry-page .entry-who-line-2 { color: #0b6c84 !important; 
   .subpage-content { padding-top: calc(var(--top-bar-height, 42px) + 44px); padding-bottom: 96px; }
   .back-nav { margin-top: 8px; }
 }
+
+
+/* ---------- 10. each recorded course shows its own photos (Dec 2026) ----------
+   He asked for the photos to sit under the course they belong to, so every
+   course card carries two stills from that course's album and one link to the
+   whole gallery. Nothing else on the card changes. */
+.port-photos { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+.port-photos a { line-height: 0; }
+.port-photos img {
+  width: 74px; height: 56px; object-fit: cover; border-radius: 8px;
+  border: 1px solid var(--border); background: var(--bg-glass);
+}
+.port-photos .port-photos-all {
+  line-height: 1.2; font-size: .72rem; text-decoration: none;
+  color: var(--text-secondary); margin-inline-start: auto;
+}
+.port-photos .port-photos-all:hover { color: var(--text-primary); }

@@ -1172,6 +1172,18 @@ function drrGoBack(e) {
   location.href = 'home.html';
 }
 
+/* A click handler somewhere on the page can stop a click on its way up, and
+   then Back and Close never hear it (his report, Dec 2026: neither button
+   closed the gallery). These two answer in the capture phase, before anything
+   else can swallow the tap, so they always work. */
+document.addEventListener('click', function (e) {
+  var t = e.target;
+  if (!t || !t.closest) return;
+  var hit = t.closest('.back-btn, .close-btn');
+  if (!hit) return;
+  drrGoBack(e);
+}, true);
+
 function updateGoBackBtn() {
   ['.back-btn', '.close-btn'].forEach(sel => {
     document.querySelectorAll(sel).forEach(b => {

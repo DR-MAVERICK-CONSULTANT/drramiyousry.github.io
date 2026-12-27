@@ -1323,6 +1323,7 @@ var COUNTRY_NAMES = {
 
   function albumCard(album) {
     var card = el('div', 'album-card');
+    card.setAttribute('data-album', (album && album.id) || '');
     var cover = el('div', 'album-cover');
     if (album.cover) {
       var img = document.createElement('img');
@@ -1346,7 +1347,7 @@ var COUNTRY_NAMES = {
 
     var btn = el('button', 'album-open', t3('View album →', 'افتح الألبوم ←', 'Ouvrir l’album →'));
     btn.type = 'button';
-    btn.addEventListener('click', function () { openAlbum(album); });
+    btn.setAttribute('data-album', album.id || '');
     foot.appendChild(btn);
     body.appendChild(foot);
     card.appendChild(body);
@@ -1367,21 +1368,45 @@ var COUNTRY_NAMES = {
         return;
       }
     }
-    var viewer = document.getElementById('album-viewer');
-    if (!viewer) return;
-    var title = document.getElementById('album-viewer-title');
-    var frame = document.getElementById('album-viewer-frame');
-    if (title) title.textContent = albTitle(album);
-    if (frame) {
-      frame.src = album.folder
-        ? 'https://drive.google.com/embeddedfolderview?id=' + album.folder + '#grid'
-        : '';
-    }
-    viewer.classList.add('open');
-    document.body.style.overflow = 'hidden';
+    /* The album opens in Google Drive itself, in a new tab. The in-page iframe
+       that used to hold drive's embedded folder view came up blank on phones
+       and its close button left a white panel behind (his report, Dec 2026),
+       so the page hands the album to Drive and keeps nothing on top of it. */
+    if (!album || !album.folder) return;
+    var url = 'https://drive.google.com/drive/folders/' + album.folder;
+    var w = window.open(url, '_blank', 'noopener');
+    if (w) { try { w.opener = null; } catch (e) {} }
+  }
+
+  /* One click handler for every album button, on the document, so a redraw or
+     a language change can never leave a card with a dead button (his report,
+     Dec 2026: pressing a card did nothing and left a white panel behind). */
+  function wireAlbumClicks() {
+    if (window.__drrAlbumClicks) return;
+    window.__drrAlbumClicks = true;
+    document.addEventListener('click', function (e) {
+      var t = e.target;
+      if (!t || !t.closest) return;
+      /* the whole card answers: the cover, the "Open" tag and the button all
+         open the album (his note, Dec 2026) */
+      var hit = t.closest('.album-card') || t.closest('.album-open');
+      if (!hit) return;
+      var id = hit.getAttribute('data-album');
+      if (!id) {
+        var b = t.closest('.album-open');
+        id = b ? b.getAttribute('data-album') : '';
+      }
+      var list = window.SITE_ALBUMS || [];
+      var found = null;
+      for (var i = 0; i < list.length; i++) { if (String(list[i].id) === String(id)) { found = list[i]; break; } }
+      if (!found && list.length) found = list[0];
+      e.preventDefault();
+      openAlbum(found);
+    }, true);
   }
 
   function initGallery() {
+    wireAlbumClicks();
     var grid = document.getElementById('gallery-grid');
     if (!grid) return;
 

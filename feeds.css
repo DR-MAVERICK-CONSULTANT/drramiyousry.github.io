@@ -419,6 +419,7 @@ html[dir="rtl"] .news-region { direction: rtl; }
   overflow: hidden;
   background: var(--bg-card);
   transition: var(--transition);
+  cursor: pointer; /* the whole card opens the album (Dec 2026) */
   display: flex;
   flex-direction: column;
 }

@@ -163,32 +163,6 @@ window.SITE_ALBUMS = [
     icon: "📚"
   },
   {
-    id: "event-feb-2026",
-    title: "Event — 25 Feb 2026",
-    titleAr: "فعالية — 25 فبراير 2026",
-    titleFr: "Événement — 25 février 2026",
-    desc: "Event — 25 February 2026.",
-    descAr: "فعالية — 25 فبراير 2026.",
-    descFr: "Événement — 25 février 2026.",
-    folder: "17BWd4pjaXOnrRjOFeaXOCD0H2V3CGg6B",
-    public: true,
-    cover: "https://drive.google.com/thumbnail?id=1IlfC9TxMCU5KAWswfvafjpOelMB4dppN&sz=w1200",
-    icon: "🗓️"
-  },
-  {
-    id: "official-portrait-2025",
-    title: "Official Portrait — July 2025",
-    titleAr: "صورة شخصية رسمية — يوليو 2025",
-    titleFr: "Portrait officiel — juillet 2025",
-    desc: "Official portrait — July 2025.",
-    descAr: "صورة شخصية رسمية — يوليو 2025.",
-    descFr: "Portrait officiel — juillet 2025.",
-    folder: "1JNCUPFruYCOqJT_sRQ9odbWnGELnFxBK",
-    public: true,
-    cover: "https://drive.google.com/thumbnail?id=1YBloKU8z2ld3rsDTgUyUWHoJ3m8NLGju&sz=w1200",
-    icon: "👤"
-  },
-  {
     id: "office-night",
     title: "Late-Night Desk Session",
     titleAr: "صور مكتب — ليلاً",
