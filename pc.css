@@ -82,20 +82,22 @@ body.pc-bar-on .gallery-wrap { padding-top: calc(var(--pc-bar-h, 52px) + 6px); }
 
 /* ---------- 2. the mark in the navbar ---------- */
 .logo-icon.pc-mark { width: 26px; height: 26px; object-fit: contain; }
-/* Stacked lockup (Dec 2026): the mark sits above the wordmark, both at the
-   start of the bar, and the pair fills the left column from top to bottom with
-   a few px of air. The bar grew to 106px to hold it, so --nav-height grows with
-   it or the page content would slide under the fixed header. Footer keeps its
-   own mark size; this block is the navbar only. */
+/* Straddling lockup (Dec 2026 v2): the mark is large and sits on the seam
+   between the top strip and the navbar, half in each, while the bar keeps its
+   normal height. Negative block margins keep the 72px mark out of the row
+   height, so --nav-height stays at its default 70px and nothing below shifts;
+   translateY lifts the mark's centre onto the seam. The strip is 38px and the
+   bar 70px, so the centre lands 2px below the seam and the mark keeps a little
+   air at the top of the page instead of touching it. */
 @media (min-width: 769px) {
-  body:has(.nav-logo .pc-mark) { --nav-height: 88px; }
-  body:has(.nav-logo .pc-mark) .navbar { padding: 8px 0 6px; overflow: visible; z-index: 1150; }
-  .nav-logo:has(.pc-mark) { flex-direction: column; align-items: flex-start; gap: 2px; }
+  body:has(.nav-logo .pc-mark) { --nav-height: 70px; }
+  body:has(.nav-logo .pc-mark) .navbar { padding: 12px 0; overflow: visible; z-index: 1150; }
+  .nav-logo:has(.pc-mark) { flex-direction: row; align-items: center; gap: 12px; }
   .nav-logo:has(.pc-mark) .logo-text { font-size: 1.15rem; line-height: 1.1; }
   body:has(.nav-logo .pc-mark) .top-bar-left { padding-left: 96px; }
-  .nav-logo .logo-icon.pc-mark { margin: -36px 0 0; }
+  .nav-logo .logo-icon.pc-mark { margin-block: -36px; transform: translateY(-33px); }
 }
-.nav-logo .logo-icon.pc-mark { width: 76px; height: 76px; margin: 0; }
+.nav-logo .logo-icon.pc-mark { width: 72px; height: 72px; }
 @media (max-width: 768px), (pointer: coarse) and (max-height: 560px) {
   .nav-logo .logo-icon.pc-mark { width: 44px; height: 44px; }
   html.hdr-js .navbar .nav-logo:has(.pc-mark) { width: 44px; }

@@ -198,7 +198,7 @@ window.SITE_ALBUMS = [
     descFr: "Formation en cybersécurité — septembre–octobre 2025.",
     folder: "1eWHozrAmdrdbt41Xo0xFccuodGAUeaQL",
     public: true,
-    cover: "https://drive.google.com/thumbnail?id=1kG-OmAQFnT3gZLOvd7JGhZnlNiManv3o&sz=w1200",
+    cover: "https://drive.google.com/thumbnail?id=1ogsB0VSKXCKMHd-eStta0K6i1KA43a39&sz=w1200",
     icon: "🛡️"
   },
   {
@@ -211,7 +211,7 @@ window.SITE_ALBUMS = [
     descFr: "Bourse de la faculté de communication, Université du Caire — 23 décembre 2026.",
     folder: "1vkb8o3CB8ye4uAVFraZ8L2ohTBQJwtVY",
     public: true,
-    cover: "images/gallery/fellowship-cover.jpg",
+    cover: "images/gallery/fellowship-cover.jpg?v=2",
     icon: "🎓"
   },
   {
@@ -226,5 +226,83 @@ window.SITE_ALBUMS = [
     public: true,
     cover: "https://drive.google.com/thumbnail?id=1k7gs1TEQpWDE_rQnI_SO3orENuT5X339&sz=w1200",
     icon: "🛡️"
+  },
+  {
+    id: "unodc-trafficking-feb-2022",
+    title: "UNODC Course — Trafficking in Persons and Migrant Smuggling",
+    titleAr: "دورة UNODC — الاتجار بالأشخاص وتهريب المهاجرين — فبراير 2022",
+    titleFr: "Cours UNODC — traite des personnes et trafic de migrants",
+    desc: "UNODC and EU course on dismantling criminal networks, February 2022.",
+    descAr: "دورة UNODC والاتحاد الأوروبي عن تفكيك الشبكات الإجرامية — فبراير 2022.",
+    descFr: "Cours UNODC et UE sur le démantèlement des réseaux criminels — février 2022.",
+    folder: "1GOyjX7of7-Dn9eScZr5slrGwqPet8ngr",
+    public: true,
+    cover: "https://drive.google.com/thumbnail?id=1FNIV9KkYbDtiwxKCTWepptRPSP9kEFV3&sz=w1200",
+    icon: "🎬"
+  },
+  {
+    id: "agreement-signing-feb-2020",
+    title: "Agreement Signing — 20 Feb 2020",
+    titleAr: "توقيع اتفاقية — 20 فبراير 2020",
+    titleFr: "Signature d'accord — 20 février 2020",
+    desc: "Signing ceremony, 20 February 2020.",
+    descAr: "مراسم توقيع الاتفاقية — 20 فبراير 2020.",
+    descFr: "Cérémonie de signature — 20 février 2020.",
+    folder: "1UrZwcReH0prI8sPs25YslDzfyLMiQWhh",
+    public: true,
+    cover: "https://drive.google.com/thumbnail?id=17fEltd56e4_94tgQH6dmh2WJzmKvQhyR&sz=w1200",
+    icon: "✍️"
+  },
+  {
+    id: "training-room-feb-2020",
+    title: "Training Room — 25 Feb 2020",
+    titleAr: "قاعة تدريب — 25 فبراير 2020",
+    titleFr: "Salle de formation — 25 février 2020",
+    desc: "Training session, 25 February 2020.",
+    descAr: "جلسة تدريبية — 25 فبراير 2020.",
+    descFr: "Session de formation — 25 février 2020.",
+    folder: "1dXR88hxWWdLQU65zpj-kCG9rXpll9Ifc",
+    public: true,
+    cover: "https://drive.google.com/thumbnail?id=1KKkvgVGttd1cIuVRsMC9e1d2PUaJPEBD&sz=w1200",
+    icon: "🏫"
+  },
+  {
+    id: "certificates-mar-2020",
+    title: "Certificate Handover — 26 Mar 2020",
+    titleAr: "تسليم شهادات — 26 مارس 2020",
+    titleFr: "Remise des certificats — 26 mars 2020",
+    desc: "Certificate handover, 26 March 2020.",
+    descAr: "تسليم الشهادات — 26 مارس 2020.",
+    descFr: "Remise des certificats — 26 mars 2020.",
+    folder: "1OopwjLRLpXSLAWyarw-T457zX8-rP5Wm",
+    public: true,
+    cover: "https://drive.google.com/thumbnail?id=1wDYPvhHx1XdO4pHxc_ksRqXF5GD3P7HG&sz=w1200",
+    icon: "🎖️"
+  },
+  {
+    id: "official-portrait-jul-2025",
+    title: "Official Portrait — July 2025",
+    titleAr: "صورة شخصية رسمية — يوليو 2025",
+    titleFr: "Portrait officiel — juillet 2025",
+    desc: "Official portrait, July 2025.",
+    descAr: "صورة شخصية رسمية — يوليو 2025.",
+    descFr: "Portrait officiel — juillet 2025.",
+    folder: "1JNCUPFruYCOqJT_sRQ9odbWnGELnFxBK",
+    public: true,
+    cover: "https://drive.google.com/thumbnail?id=1YBloKU8z2ld3rsDTgUyUWHoJ3m8NLGju&sz=w1200",
+    icon: "👤"
+  },
+  {
+    id: "hult-prize-feb-2026",
+    title: "Hult Prize 2026 — 25 Feb 2026",
+    titleAr: "فعالية Hult Prize — 25 فبراير 2026",
+    titleFr: "Hult Prize 2026 — 25 février 2026",
+    desc: "Hult Prize 2026 event, 25 February 2026.",
+    descAr: "فعالية Hult Prize 2026 — 25 فبراير 2026.",
+    descFr: "Événement Hult Prize 2026 — 25 février 2026.",
+    folder: "17BWd4pjaXOnrRjOFeaXOCD0H2V3CGg6B",
+    public: true,
+    cover: "https://drive.google.com/thumbnail?id=1IlfC9TxMCU5KAWswfvafjpOelMB4dppN&sz=w1200",
+    icon: "🏆"
   }
 ];
