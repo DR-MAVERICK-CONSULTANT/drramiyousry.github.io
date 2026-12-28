@@ -3628,7 +3628,7 @@ html.theme-light .ntf-foot { border-top-color: rgba(15, 23, 42, 0.1); }
 @media (max-width: 560px) {
   .ntf-panel {
     left: 0 !important; right: 0 !important; width: 100% !important;
-    top: auto !important; border-radius: 0 0 18px 18px;
+    border-radius: 0 0 18px 18px;
     max-height: 72vh;
   }
   .ntf-item { padding: 12px 14px; min-height: 64px; }
