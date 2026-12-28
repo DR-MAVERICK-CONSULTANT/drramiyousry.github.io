@@ -130,19 +130,43 @@ body.light-mode .news-bar { background: #f8fafc; }
 body.has-news-bar { padding-bottom: var(--nb-h); }
 
 /* ---------- 3. a quiet way home ---------- */
-.home-float {
+.home-float, #home-float {
  position: fixed; left: 26px; bottom: calc(26px + var(--nb-h)); z-index: 999;
  width: 44px; height: 44px; border-radius: 50%;
  display: inline-flex; align-items: center; justify-content: center;
- background: var(--bg-glass); border: 1px solid var(--border);
- color: var(--text-secondary);
+ /* his pick (Dec 2026, option 4): a dark disc with a cyan ring and a soft
+    glow. The shape, the size, the icon and the place do not change - only the
+    surface, so the button reads as a button instead of another grey disc. */
+ background: #0b1a27;
+ border: 2px solid #4FC3F7;
+ color: #4FC3F7;
+ box-shadow: 0 0 0 3px rgba(79, 195, 247, 0.12), 0 4px 14px rgba(0, 0, 0, 0.4);
  transition: var(--transition);
 }
 .home-float svg { width: 19px; height: 19px; }
-.home-float:hover { color: var(--primary); border-color: var(--border-glow); transform: translateY(-1px); }
-.home-float:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
-body.light-mode .home-float { background: rgba(255,255,255,0.9); border-color: rgba(15,23,42,0.14); color: #334155; }
-body.light-mode .home-float:hover { color: #00708c; border-color: rgba(0,112,140,0.4); }
+.home-float:hover, #home-float:hover { color: #9fe4ff; border-color: #9fe4ff;
+ box-shadow: 0 0 0 3px rgba(79, 195, 247, 0.22), 0 6px 18px rgba(79, 195, 247, 0.35);
+ transform: translateY(-1px); }
+.home-float:focus-visible, #home-float:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+/* Light mode: the same idea on a light surface. Not an inversion - the disc
+ stays light, the ring keeps its 2px and its halo, and both go a step deeper
+ (#00a6c9 ring, #00708c icon) so they read on the page's #eef5fa background. */
+body.light-mode .home-float,
+body.light-mode .float-dock .home-float,
+body.light-mode #home-float,
+body.light-mode .float-dock #home-float {
+ background: linear-gradient(160deg, #ffffff, #e4f3fb);
+ /* style.css pins the light-mode border of #home-float with !important;
+    the ring has to answer in kind or it stays the old grey line */
+ border: 2px solid #00a6c9 !important;
+ color: #00708c;
+ box-shadow: 0 0 0 3px rgba(0, 166, 201, 0.14), 0 4px 12px rgba(0, 112, 140, 0.18); }
+body.light-mode .home-float:hover,
+body.light-mode .float-dock .home-float:hover,
+body.light-mode #home-float:hover,
+body.light-mode .float-dock #home-float:hover {
+ color: #005f77; border-color: #0089a8 !important;
+ box-shadow: 0 0 0 3px rgba(0, 166, 201, 0.24), 0 6px 16px rgba(0, 112, 140, 0.26); }
 
 /* ---------- 4. the rings: one clean expansion a minute ---------- */
 @keyframes dock-ring-once {
@@ -176,9 +200,12 @@ body.light-mode .home-float:hover { color: #00708c; border-color: rgba(0,112,140
  position: static; width: 46px; height: 46px; margin: 0;
  bottom: auto; right: auto; box-shadow: none;
  }
- .float-dock .home-float {
+ .float-dock .home-float, .float-dock #home-float {
  position: static; left: auto; bottom: auto; margin-right: auto;
- width: 40px; height: 40px; box-shadow: none;
+ width: 40px; height: 40px;
+ /* the row clears the shadows of the circles that sit on the bar; the home
+ ring is the button itself, so it stays (light mode overrides it below) */
+ box-shadow: 0 0 0 3px rgba(79, 195, 247, 0.12);
  }
  .float-dock .news-fab { position: relative; right: auto; bottom: auto; }
  .float-dock .news-float { height: 46px; padding: 0 14px; font-size: 0.85rem; box-shadow: none; }
@@ -265,18 +292,50 @@ body.light-mode .contact-float:hover { color: #00708c; border-color: rgba(0, 112
  body, body.has-news-bar { padding-bottom: calc(var(--dock-h) + var(--nb-h) + 28px); }
 }
 
+/* ---------- short phones: the hero keeps clear of the dock ----------
+   The hero is taller than the space above the fixed dock. On a 375x667 screen
+   the dock was landing on the stats block and on the two buttons under it, so
+   the numbers were half hidden. Nothing is hidden or removed here: the first
+   screen is tightened so the numbers and the buttons sit above the dock, and
+   the last row (the social icons) is reached by scrolling as before.
+   Taller phones - 390x844 and up - keep exactly the layout they have. */
+@media (max-width: 768px) and (max-height: 780px) {
+ .hero { padding-top: calc(var(--top-bar-height, 44px) + var(--nav-height, 64px) - 46px) !important; }
+ .hero-badge { font-size: 0.56rem !important; padding: 3px 8px !important; margin-bottom: 2px !important; }
+ .hero .hero-photo-wrapper { width: 52px !important; height: 52px !important; margin: 0 auto 4px !important; }
+ .hero .hero-photo { width: 52px !important; height: 52px !important; }
+ .hero .hero-name { font-size: clamp(1rem, 4.8vw, 1.3rem) !important; }
+ .hero .hero-title { font-size: 0.74rem !important; }
+ .hero .hero-subtitle { font-size: 0.72rem !important; }
+ .hero-ask { margin-top: 4px !important; }
+ .hero-stats { margin: 4px auto !important; padding: 2px 8px !important; }
+ .hero-cta .btn-primary, .hero-cta .btn-secondary { padding: 7px 14px !important; }
+}
+
 /* ---------- 5. the way back to the entry page (home only) ---------- */
 .entry-float {
  position: fixed; left: 134px; bottom: calc(26px + var(--nb-h)); z-index: 999;
  width: 44px; height: 44px; border-radius: 50%;
  display: inline-flex; align-items: center; justify-content: center;
- background: var(--bg-glass); border: 1px solid var(--border); color: var(--text-secondary);
+ background: var(--bg-glass); border: 1px solid var(--border); color: var(--primary);
  font-size: 1.05rem; line-height: 1; text-decoration: none;
  transition: var(--transition);
+ --back-glow: rgba(79, 195, 247, 0.38);
+ --back-ring: rgba(79, 195, 247, 0.16);
+ /* his call (Dec 2026): a slow, quiet ring so the arrow reads as "back",
+    not as decoration. One breath every 3.4s, nothing that pulls the eye. */
+ animation: back-glow 3.4s ease-in-out infinite;
+}
+@keyframes back-glow {
+ 0%, 100% { box-shadow: 0 0 0 0 rgba(0, 0, 0, 0); border-color: var(--border); }
+ 50% { box-shadow: 0 0 0 4px var(--back-ring), 0 0 14px var(--back-glow);
+ border-color: rgba(79, 195, 247, 0.55); }
 }
 .entry-float:hover { color: var(--primary); border-color: var(--border-glow); transform: translateY(-1px); }
 .entry-float:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
-body.light-mode .entry-float { background: rgba(255,255,255,.9); border-color: rgba(15,23,42,.14); color: #334155; }
+body.light-mode .entry-float { background: rgba(255,255,255,.9); border-color: rgba(15,23,42,.14); color: #00708c;
+ --back-glow: rgba(0, 140, 190, 0.34); --back-ring: rgba(0, 140, 190, 0.15); }
+@media (prefers-reduced-motion: reduce) { .entry-float { animation: none; } }
 @media (max-width: 768px), (max-height: 560px) {
  .float-dock .entry-float { position: static; left: auto; bottom: auto; width: 40px; height: 40px;
  margin: 0; box-shadow: none; }
