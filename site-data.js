@@ -29,7 +29,7 @@ window.SITE_ALBUMS = [
     descFr: "Salon et conférence — Le Caire.",
     folder: "1GNvNpnVRexbwUxk7LX5sTcvNMm6V149R",
     public: true,
-    cover: "https://drive.google.com/thumbnail?id=1ElcLC_iNgsh9UN51SxmwgRKIHIiZ00s0&sz=w1200",
+    cover: "https://media.ramyyousry.com/gallery/cairo-ict-2026/cover.jpg",
     icon: "🖥️"
   },
   {
@@ -42,7 +42,7 @@ window.SITE_ALBUMS = [
     descFr: "Mobile World Congress 2026 — Barcelone, 4 mars 2026.",
     folder: "1v-RMPLhkrSW__w7IwU3Whh2RgZpL4xEO",
     public: true,
-    cover: "https://drive.google.com/thumbnail?id=1KqJHzQncjyDwg11htsXmVfqObK446WR7&sz=w1200",
+    cover: "https://media.ramyyousry.com/gallery/mwc26-barcelona/cover.jpg",
     icon: "📱"
   },
   {
@@ -55,7 +55,7 @@ window.SITE_ALBUMS = [
     descFr: "Salon de cybersécurité CAISEC 2026 — Le Caire.",
     folder: "19_F4VVyX1z5njTz09OyFPr4Qp_rUcdwn",
     public: true,
-    cover: "https://drive.google.com/thumbnail?id=1CAHux5lBNE_clOrSLM8rf_x40r4O9TMR&sz=w1200",
+    cover: "https://media.ramyyousry.com/gallery/caisec-2026/cover.jpg",
     icon: "🔐"
   },
   {
@@ -68,7 +68,7 @@ window.SITE_ALBUMS = [
     descFr: "Cérémonie de remise des prix à l'Institut national des télécommunications.",
     folder: "18VkMSi506nU3fy0Sm9AD7CFHQgSHtopg",
     public: true,
-    cover: "https://drive.google.com/thumbnail?id=1DUl8rZ_ZFVshshtRbgOM8MVdBh8P-khd&sz=w1200",
+    cover: "https://media.ramyyousry.com/gallery/nti-ai-ambassadors/cover.jpg",
     icon: "🏅"
   },
   {
@@ -81,7 +81,7 @@ window.SITE_ALBUMS = [
     descFr: "Cérémonie de remise des diplômes.",
     folder: "12jDfQtqh6Wae3ELGgIOuupHxWHrbKkZR",
     public: true,
-    cover: "https://drive.google.com/thumbnail?id=1YkFcM-rcOKz7cO7UH6NLVp8eVqA8BKhB&sz=w1200",
+    cover: "https://media.ramyyousry.com/gallery/graduation-academic/cover.jpg",
     icon: "🎓"
   },
   {
@@ -94,7 +94,7 @@ window.SITE_ALBUMS = [
     descFr: "Remise de certificat au ministère des Communications — 31 janvier 2026.",
     folder: "1Xl2bXzPcXpFhHHL9uTv0WMtTxyeKfloW",
     public: true,
-    cover: "https://drive.google.com/thumbnail?id=1c_YrW6WNtPZ6LmOloRBQQPJrZBw-OFsf&sz=w1200",
+    cover: "https://media.ramyyousry.com/gallery/mcit-award-jan-2026/cover.jpg",
     icon: "🏛️"
   },
   {
@@ -107,7 +107,7 @@ window.SITE_ALBUMS = [
     descFr: "Visite de délégation — 18 mai 2026.",
     folder: "1eSIGv2eRnCdjFxKeSr2eduvqL4QFtRky",
     public: true,
-    cover: "https://drive.google.com/thumbnail?id=1XUUWQXEx9HxGBtqbAVb-kNWXu1hLVjlI&sz=w1200",
+    cover: "https://media.ramyyousry.com/gallery/delegation-visit-may-2026/cover.jpg",
     icon: "🤝"
   },
   {
@@ -120,7 +120,7 @@ window.SITE_ALBUMS = [
     descFr: "Atelier — 6 décembre 2025.",
     folder: "1nEnF0a0F18C-4bUUfqMDA9h5fBz-E8KJ",
     public: true,
-    cover: "https://drive.google.com/thumbnail?id=1EWo7Qjz7ErvfQV-NTPlTGvedcSZIMASM&sz=w1200",
+    cover: "https://media.ramyyousry.com/gallery/workshop-dec-2025/cover.jpg",
     icon: "🧑‍🏫"
   },
   {
@@ -133,7 +133,7 @@ window.SITE_ALBUMS = [
     descFr: "Atelier — 28 août 2025.",
     folder: "1xVN6wyCYtFgSv_86IjijFEgRvVQ-gkrK",
     public: true,
-    cover: "https://drive.google.com/thumbnail?id=1p6gFO5e1h80Zdwj-sgboHzaMyv_PLW9o&sz=w1200",
+    cover: "https://media.ramyyousry.com/gallery/workshop-aug-2025/cover.jpg",
     icon: "🧑‍🏫"
   },
   {
@@ -146,7 +146,7 @@ window.SITE_ALBUMS = [
     descFr: "Conférence TIC — 23 août 2025.",
     folder: "1QKJRUGNsvudz_zCifX4U8N2kTxUZUJg0",
     public: true,
-    cover: "https://drive.google.com/thumbnail?id=1MG4SNkidspAPqJbVHWLgHcNgYD70viIy&sz=w1200",
+    cover: "https://media.ramyyousry.com/gallery/ict-conference-aug-2025/cover.jpg",
     icon: "💡"
   },
   {
@@ -159,7 +159,7 @@ window.SITE_ALBUMS = [
     descFr: "Session de formation — 21 octobre 2026.",
     folder: "1f5wqd58xVJGMM-ejmbjSFsNYzxYyB7xP",
     public: true,
-    cover: "https://drive.google.com/thumbnail?id=1t40nxpnkQALbS0mCpIS6rHHPm3wPOOc-&sz=w1200",
+    cover: "https://media.ramyyousry.com/gallery/training-meet-oct-2026/cover.jpg",
     icon: "📚"
   },
   {
@@ -172,7 +172,7 @@ window.SITE_ALBUMS = [
     descFr: "Séance de travail nocturne.",
     folder: "1Ab4ZD3dsFgK6llHV8ewrxTFrJZpsRyyF",
     public: true,
-    cover: "https://drive.google.com/thumbnail?id=1pvLqWLkzt0uvTlQgOvCCtznsgQNYWoAn&sz=w1200",
+    cover: "https://media.ramyyousry.com/gallery/office-night/cover.jpg",
     icon: "🌃"
   },
   {
@@ -185,7 +185,7 @@ window.SITE_ALBUMS = [
     descFr: "Atelier de formation — salle « Air limits ».",
     folder: "1FuhZ1D5C8urCTH-HreAE2xbqVYUBGlPm",
     public: true,
-    cover: "https://drive.google.com/thumbnail?id=1jaiYdFkhAmsB1QILzFD_FHosL4hMVEaN&sz=w1200",
+    cover: "https://media.ramyyousry.com/gallery/air-limits-workshop/cover.jpg",
     icon: "🖊️"
   },
   {
@@ -198,7 +198,7 @@ window.SITE_ALBUMS = [
     descFr: "Formation en cybersécurité — septembre–octobre 2025.",
     folder: "1eWHozrAmdrdbt41Xo0xFccuodGAUeaQL",
     public: true,
-    cover: "https://drive.google.com/thumbnail?id=1ogsB0VSKXCKMHd-eStta0K6i1KA43a39&sz=w1200",
+    cover: "https://media.ramyyousry.com/gallery/cybersecurity-training-2025/cover.jpg",
     icon: "🛡️"
   },
   {
@@ -224,7 +224,7 @@ window.SITE_ALBUMS = [
     descFr: "Conférence de cybersécurité — 13 décembre 2026.",
     folder: "1bb8TDDU1MHxokR7ZCYwRBptulzsYfpVt",
     public: true,
-    cover: "https://drive.google.com/thumbnail?id=1k7gs1TEQpWDE_rQnI_SO3orENuT5X339&sz=w1200",
+    cover: "https://media.ramyyousry.com/gallery/security-institute-cyber-lecture/cover.jpg",
     icon: "🛡️"
   },
   {
@@ -237,7 +237,7 @@ window.SITE_ALBUMS = [
     descFr: "Cours UNODC et UE sur le démantèlement des réseaux criminels — février 2022.",
     folder: "1GOyjX7of7-Dn9eScZr5slrGwqPet8ngr",
     public: true,
-    cover: "https://drive.google.com/thumbnail?id=1FNIV9KkYbDtiwxKCTWepptRPSP9kEFV3&sz=w1200",
+    cover: "https://media.ramyyousry.com/gallery/unodc-trafficking-feb-2022/cover.jpg",
     icon: "🎬"
   },
   {
@@ -250,7 +250,7 @@ window.SITE_ALBUMS = [
     descFr: "Cérémonie de signature — 20 février 2020.",
     folder: "1UrZwcReH0prI8sPs25YslDzfyLMiQWhh",
     public: true,
-    cover: "https://drive.google.com/thumbnail?id=17fEltd56e4_94tgQH6dmh2WJzmKvQhyR&sz=w1200",
+    cover: "https://media.ramyyousry.com/gallery/agreement-signing-feb-2020/cover.jpg",
     icon: "✍️"
   },
   {
@@ -263,7 +263,7 @@ window.SITE_ALBUMS = [
     descFr: "Session de formation — 25 février 2020.",
     folder: "1dXR88hxWWdLQU65zpj-kCG9rXpll9Ifc",
     public: true,
-    cover: "https://drive.google.com/thumbnail?id=1KKkvgVGttd1cIuVRsMC9e1d2PUaJPEBD&sz=w1200",
+    cover: "https://media.ramyyousry.com/gallery/training-room-feb-2020/cover.jpg",
     icon: "🏫"
   },
   {
@@ -276,7 +276,7 @@ window.SITE_ALBUMS = [
     descFr: "Remise des certificats — 26 mars 2020.",
     folder: "1OopwjLRLpXSLAWyarw-T457zX8-rP5Wm",
     public: true,
-    cover: "https://drive.google.com/thumbnail?id=1wDYPvhHx1XdO4pHxc_ksRqXF5GD3P7HG&sz=w1200",
+    cover: "https://media.ramyyousry.com/gallery/certificates-mar-2020/cover.jpg",
     icon: "🎖️"
   },
   {
@@ -289,7 +289,7 @@ window.SITE_ALBUMS = [
     descFr: "Portrait officiel — juillet 2025.",
     folder: "1JNCUPFruYCOqJT_sRQ9odbWnGELnFxBK",
     public: true,
-    cover: "https://drive.google.com/thumbnail?id=1YBloKU8z2ld3rsDTgUyUWHoJ3m8NLGju&sz=w1200",
+    cover: "https://media.ramyyousry.com/gallery/official-portrait-jul-2025/cover.jpg",
     icon: "👤"
   },
   {
@@ -302,7 +302,51 @@ window.SITE_ALBUMS = [
     descFr: "Événement Hult Prize 2026 — 25 février 2026.",
     folder: "17BWd4pjaXOnrRjOFeaXOCD0H2V3CGg6B",
     public: true,
-    cover: "https://drive.google.com/thumbnail?id=1IlfC9TxMCU5KAWswfvafjpOelMB4dppN&sz=w1200",
+    cover: "https://media.ramyyousry.com/gallery/hult-prize-feb-2026/cover.jpg",
     icon: "🏆"
   }
 ];
+
+/* ---- image shield (his request, 28 Dec 2026) -------------------------------
+   The normal save routes are closed: right-click, drag, and the mobile
+   long-press sheet. The photo itself is not a hit target, so the browser
+   targets the element around it instead. None of this stops a screenshot,
+   and nothing on the web can; the burned-in PulseCompass mark is the real
+   protection. Text fields keep their normal right-click menu. */
+(function () {
+  var css = document.createElement('style');
+  css.textContent =
+    'img{-webkit-touch-callout:none!important;-webkit-user-drag:none!important;' +
+    'user-drag:none!important;-khtml-user-drag:none!important;-moz-user-drag:none!important;' +
+    'user-select:none!important;-webkit-user-select:none!important;pointer-events:none!important}' +
+    'video{-webkit-touch-callout:none!important}' +
+    'a img{pointer-events:none!important}';
+  (document.head || document.documentElement).appendChild(css);
+
+  document.addEventListener('contextmenu', function (e) {
+    var t = e.target;
+    if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+    e.preventDefault();
+  }, true);
+
+  document.addEventListener('dragstart', function (e) { e.preventDefault(); }, true);
+
+  document.addEventListener('selectstart', function (e) {
+    var t = e.target;
+    if (t && (t.tagName === 'IMG' || t.tagName === 'VIDEO')) e.preventDefault();
+  }, true);
+
+  function harden() {
+    var v = document.querySelectorAll('video');
+    for (var i = 0; i < v.length; i++) {
+      try {
+        v[i].setAttribute('controlsList', 'nodownload noplaybackrate');
+        v[i].disablePictureInPicture = true;
+        v[i].addEventListener('contextmenu', function (e) { e.preventDefault(); });
+      } catch (err) {}
+    }
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', harden);
+  } else { harden(); }
+})();
