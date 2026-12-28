@@ -1,0 +1,57 @@
+/* ---- sector colour code -------------------------------------------------
+   Each card wears the colour its session already wears across the platform.
+   Source: the LIVE NEWS sector palette he set on 11 Dec (feeds.css
+   .ticker-row[data-sector] label gradients), built on the site's root tokens
+   in style.css:
+     AI          --primary   #4FC3F7  (news AI       #4FC3F7 -> #4ea8ff)
+     Cyber       --secondary #7b2fff  (news Cyber    #7b2fff -> #b46bff)
+     DT          --gold      #ffd700  (news Technology #ffb020 -> #ffd700)
+     Workshop / meetings --success #00ff88 (platform green; no news sector
+                 claims it, so it stays free for events)
+   Light theme takes the darker version of each, the way community.css does
+   for the room accents, so every chip stays legible on white. */
+.pc-video-card{--k:#9aa4b2;--k2:#c3ccd8;--k-ink:#0b1220;--k-edge:rgba(127,127,127,.30);--k-soft:rgba(127,127,127,.10)}
+.pc-video-card[data-kind="ai"]{--k:#4FC3F7;--k2:#4ea8ff;--k-ink:#04121c;--k-edge:rgba(79,195,247,.58);--k-soft:rgba(79,195,247,.15)}
+.pc-video-card[data-kind="cyber"]{--k:#7b2fff;--k2:#b46bff;--k-ink:#f6f1ff;--k-edge:rgba(123,47,255,.62);--k-soft:rgba(123,47,255,.17)}
+.pc-video-card[data-kind="dt"]{--k:#ffd700;--k2:#ffb020;--k-ink:#1a1200;--k-edge:rgba(255,215,0,.58);--k-soft:rgba(255,215,0,.14)}
+.pc-video-card[data-kind="event"]{--k:#00ff88;--k2:#34d399;--k-ink:#04140c;--k-edge:rgba(0,255,136,.55);--k-soft:rgba(0,255,136,.13)}
+html.theme-light .pc-video-card[data-kind="ai"],body.light-mode .pc-video-card[data-kind="ai"]{--k:#0284c7;--k2:#0ea5e9;--k-ink:#fff;--k-edge:rgba(2,132,199,.55);--k-soft:rgba(2,132,199,.10)}
+html.theme-light .pc-video-card[data-kind="cyber"],body.light-mode .pc-video-card[data-kind="cyber"]{--k:#6d28d9;--k2:#8b5cf6;--k-ink:#fff;--k-edge:rgba(109,40,217,.55);--k-soft:rgba(109,40,217,.10)}
+html.theme-light .pc-video-card[data-kind="dt"],body.light-mode .pc-video-card[data-kind="dt"]{--k:#b45309;--k2:#d97706;--k-ink:#fff;--k-edge:rgba(180,83,9,.55);--k-soft:rgba(180,83,9,.10)}
+html.theme-light .pc-video-card[data-kind="event"],body.light-mode .pc-video-card[data-kind="event"]{--k:#15803d;--k2:#16a34a;--k-ink:#fff;--k-edge:rgba(21,128,61,.55);--k-soft:rgba(21,128,61,.10)}
+
+/* Reels section — the gallery's card language, vertical 9:16 */
+.pc-videos{margin-top:26px}
+.pc-videos-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:14px}
+.pc-videos-head h2{margin:0;font-size:clamp(20px,2.4vw,28px)}
+.pc-videos-head p{margin:0;font-size:13px;opacity:.7}
+.pc-videos-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.pc-video-card{position:relative;display:block;padding:0;border:1px solid var(--k-edge);
+  border-radius:14px;overflow:hidden;background:rgba(127,127,127,.10);cursor:pointer;aspect-ratio:9/16;
+  transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease}
+.pc-video-card:hover{transform:translateY(-3px);border-color:var(--k);box-shadow:0 8px 22px -10px var(--k-edge)}
+.pc-video-card img{display:block;width:100%;height:100%;object-fit:cover}
+.pc-video-dur{position:absolute;top:8px;inset-inline-end:8px;background:rgba(0,0,0,.62);color:#fff;
+  font-size:11px;line-height:1;padding:4px 6px;border-radius:6px;letter-spacing:.02em}
+.pc-video-play{position:absolute;inset:0;margin:auto;width:52px;height:52px;border-radius:50%;
+  background:rgba(0,0,0,.45);backdrop-filter:blur(2px);border:2px solid var(--k)}
+.pc-video-play::after{content:'';position:absolute;inset:0;margin:auto;width:0;height:0;
+  border-left:15px solid #fff;border-top:9px solid transparent;border-bottom:9px solid transparent;
+  transform:translateX(2px)}
+.pc-video-meta{position:absolute;inset:auto 0 0 0;display:flex;flex-direction:column;gap:4px;
+  padding:34px 10px 10px;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.55) 45%,rgba(0,0,0,.92));text-align:start}
+.pc-video-tag{align-self:flex-start;font-size:10px;letter-spacing:.10em;text-transform:uppercase;font-weight:800;
+  color:var(--k-ink);background:linear-gradient(135deg,var(--k),var(--k2));padding:3px 7px;border-radius:999px;line-height:1.1}
+.pc-video-title{font-size:12.5px;line-height:1.35;color:#fff}
+html[lang="ar"] .pc-v-en{display:none}
+html:not([lang="ar"]) .pc-v-ar{display:none}
+.pc-video-lb{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;
+  background:rgba(0,0,0,.82);padding:18px}
+.pc-video-lb.is-open{display:flex}
+.pc-video-lb-inner{position:relative;max-height:100%;max-width:min(92vw,520px)}
+.pc-video-lb video{display:block;width:100%;max-height:86vh;border-radius:14px;background:#000}
+.pc-video-close{position:absolute;top:-14px;inset-inline-end:-14px;width:34px;height:34px;border-radius:50%;
+  border:0;background:#fff;color:#111;font-size:20px;line-height:1;cursor:pointer}
+body.pc-video-lock{overflow:hidden}
+@media(max-width:640px){.pc-videos-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .pc-video-title{font-size:11.5px}.pc-video-play{width:44px;height:44px}}

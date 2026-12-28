@@ -352,6 +352,22 @@
      tour waits for it to be dismissed and then starts exactly as it would have
      (Dec 2026). Dismissing the welcome never cancels the tour. */
   function boot() {
+    /* the intro owns the screen until it clears: a card drawn under it is
+       invisible and still takes a tap, and Next there walks the tour on
+       without the visitor ever seeing it (Dec 2026). The event comes from the
+       splash's own handover; the timer is the safety net if the page is an
+       older index.html that never sends it. */
+    if (document.getElementById('splash') || document.documentElement.classList.contains('splash-open')) {
+      var go = false;
+      var once = function () {
+        if (go) return; go = true;
+        try { clearTimeout(net); } catch (e) {}
+        boot();
+      };
+      var net = setTimeout(once, 3000);
+      document.addEventListener('drr:splash-done', once, { once: true });
+      return;
+    }
     if (window.__welcomeOpen) {
       document.addEventListener('drr:welcome-done', function () { boot(); }, { once: true });
       return;

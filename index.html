@@ -460,7 +460,10 @@
     display: grid; place-items: center; cursor: pointer;
     opacity: 1; transition: opacity .55s ease;
   }
-  .splash.is-gone { opacity: 0; pointer-events: none; }
+  /* the black lifts, but the intro keeps the input until it is gone: dropping
+     pointer-events here let a tap fall through to the page while the screen was
+     still covered, and that is how a tap opened something invisible (Dec 2026) */
+  .splash.is-gone { opacity: 0; }
   .splash video {
     width: 100%; height: 100%; object-fit: contain; display: block;
     background: #000;
@@ -473,6 +476,13 @@
     .splash video { object-fit: contain; }
   }
   html.splash-open, html.splash-open body { overflow: hidden; }
+  /* while the intro owns the screen, nothing under it is a tap target. The
+     welcome sheet and the tour card are built before the clip is over, so
+     without this a tap during the handover landed on their buttons */
+  html.splash-open body > :not(#splash) { pointer-events: none; }
+  html.splash-open .drr-welcome,
+  html.splash-open .tour-veil,
+  html.splash-open .tour-card { visibility: hidden; }
   .splash-hint {
     position: absolute; left: 50%; bottom: 24px; margin: 0;
     transform: translateX(-50%) translateY(6px);
@@ -722,13 +732,23 @@
         document.referrer.indexOf(location.origin) === 0) seen = true;
   } catch (e) {}
 
+  /* the handover (Dec 2026): the black lifts over 550ms, then the page waits
+     another 400ms before it takes a single tap. He was tapping during the fade
+     and the tap landed on whatever sat under his thumb at that instant - the
+     welcome sheet's Register button, or the tour's Next, both of them under the
+     black and invisible. Nothing is handed over until the screen is clear. */
+  var FADE_MS = 550;
+  var PAUSE_MS = 400;
   function close() {
     if (done) return; done = true;
     try { sessionStorage.setItem('drr_splash_seen', '1'); } catch (e) {}
     el.classList.add('is-gone');
-    document.documentElement.classList.remove('splash-open');
     try { v.pause(); } catch (e) {}
-    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 650);
+    setTimeout(function () {
+      if (el.parentNode) el.parentNode.removeChild(el);
+      document.documentElement.classList.remove('splash-open');
+      try { document.dispatchEvent(new CustomEvent('drr:splash-done')); } catch (e) {}
+    }, FADE_MS + PAUSE_MS);
   }
   function arm() { ready = true; }
   function stall() { if (!playing) el.classList.add('is-stalled'); }
