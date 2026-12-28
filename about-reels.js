@@ -10,11 +10,26 @@
   var reduce = false; /* the reels always rotate: no motion gate */
   var i = 0, timer = null;
 
+  /* the caption under the clip names whatever is on screen: it is painted from
+     the clip's own data-cap-* attributes, so the label always matches the frame
+     and follows the visitor's language like the rest of the page */
+  function paintCap(v) {
+    var cap = document.getElementById('about-cap');
+    if (!cap || !v) return;
+    var l = (document.documentElement.getAttribute('lang') || 'en').toLowerCase().slice(0, 2);
+    if (l !== 'ar' && l !== 'fr') l = 'en';
+    cap.setAttribute('data-en', v.getAttribute('data-cap-en') || '');
+    cap.setAttribute('data-ar', v.getAttribute('data-cap-ar') || '');
+    cap.setAttribute('data-fr', v.getAttribute('data-cap-fr') || '');
+    cap.textContent = v.getAttribute('data-cap-' + l) || v.getAttribute('data-cap-en') || '';
+  }
+
   function show(n, play) {
     vids.forEach(function (v, k) {
       v.classList.toggle('is-on', k === n);
       if (k !== n) { try { v.pause(); } catch (e) {} }
     });
+    paintCap(vids[n]);
     if (play) {
       var v = vids[n];
       if (v.preload === 'none') v.preload = 'auto';
@@ -37,6 +52,7 @@
     vids.forEach(function (v) { try { v.pause(); } catch (e) {} });
   }
 
+  paintCap(vids[i]);   /* the first frame is named before the reel starts */
   if (reduce) { show(0, false); return; }
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(function (entries) {

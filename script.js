@@ -409,7 +409,7 @@ function applyLanguage(lang) {
 
   document.querySelectorAll('.card-explore').forEach(el => { el.textContent = t.explore || 'Explore →'; });
 
-  const tags = document.querySelectorAll('.floating-tag span:last-child');
+  const tags = document.querySelectorAll('.floating-tag > span:last-child');
   const tagTexts = lang === 'ar'
     ? ['أمن سيبراني', 'ذكاء اصطناعي', 'مدرب دولي']
     : lang === 'fr'

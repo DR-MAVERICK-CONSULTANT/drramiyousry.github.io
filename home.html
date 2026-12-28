@@ -95,6 +95,21 @@
   <link rel="icon" href="favicon.ico"/>
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png"/>
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png"/>
+  <style>
+    /* the home page carries three competencies now: one row on a wide screen */
+    @media (min-width: 900px) { #expertise .expertise-grid { grid-template-columns: repeat(3, 1fr); } }
+  </style>
+  <style>
+    /* the caption names the clip that is on screen, and changes with it */
+    .about-cap { position: absolute; top: 10px; inset-inline-start: 10px; z-index: 3;
+      max-width: calc(100% - 20px); padding: 4px 9px; border-radius: 8px;
+      font-size: 0.7rem; line-height: 1.45; font-weight: 600;
+      color: #eaf6ff; background: rgba(4, 16, 31, 0.78);
+      border: 1px solid rgba(79, 195, 247, 0.28);
+      -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+      pointer-events: none; }
+    @media (max-width: 560px) { .about-cap { top: 8px; inset-inline-start: 8px; font-size: 0.66rem; padding: 3px 8px; } }
+  </style>
 </head>
 <body class="ltr-mode" data-no-news>
   <script>
@@ -301,10 +316,11 @@ Training and Institutional Advisory</p>
         <div class="about-visual fade-in">
           <div class="about-card-3d" id="about-card">
             <div class="about-media">
-              <video class="about-video is-on" data-poster="images/poster-artificial-intelligence.jpg" muted playsinline preload="none" width="960" height="540" aria-label="Artificial Intelligence"><source src="https://media.ramyyousry.com/video/title-artificial-intelligence.mp4" type="video/mp4"/></video>
-              <video class="about-video" data-poster="images/poster-cybersecurity.jpg" muted playsinline preload="none" width="960" height="540" aria-label="Cybersecurity"><source src="https://media.ramyyousry.com/video/title-cybersecurity.mp4" type="video/mp4"/></video>
-              <video class="about-video" data-poster="images/poster-digital-transformation.jpg" muted playsinline preload="none" width="960" height="540" aria-label="Digital Transformation"><source src="https://media.ramyyousry.com/video/title-digital-transformation.mp4" type="video/mp4"/></video>
-              <video class="about-video" data-poster="images/poster-information-technology.jpg" muted playsinline preload="none" width="960" height="540" aria-label="Information Technology"><source src="https://media.ramyyousry.com/video/title-information-technology.mp4" type="video/mp4"/></video>
+              <video class="about-video is-on" data-cap-en="Artificial Intelligence — governance, policy and responsible adoption." data-cap-ar="الذكاء الاصطناعي — حوكمة وسياسات وتبنٍّ مسؤول." data-cap-fr="Intelligence artificielle — gouvernance, politiques et adoption responsable." data-poster="images/poster-artificial-intelligence.jpg" muted playsinline preload="none" width="960" height="540" aria-label="Artificial Intelligence"><source src="https://media.ramyyousry.com/video/title-artificial-intelligence.mp4" type="video/mp4"/></video>
+              <video class="about-video" data-cap-en="Cybersecurity — threat analysis, defence and resilience." data-cap-ar="الأمن السيبراني — تحليل التهديدات والدفاع والمرونة." data-cap-fr="Cybersécurité — analyse des menaces, défense et résilience." data-poster="images/poster-cybersecurity.jpg" muted playsinline preload="none" width="960" height="540" aria-label="Cybersecurity"><source src="https://media.ramyyousry.com/video/title-cybersecurity.mp4" type="video/mp4"/></video>
+              <video class="about-video" data-cap-en="Digital Transformation — strategy, institutions and public services." data-cap-ar="التحول الرقمي — استراتيجية ومؤسسات وخدمات حكومية." data-cap-fr="Transformation numérique — stratégie, institutions et services publics." data-poster="images/poster-digital-transformation.jpg" muted playsinline preload="none" width="960" height="540" aria-label="Digital Transformation"><source src="https://media.ramyyousry.com/video/title-digital-transformation.mp4" type="video/mp4"/></video>
+              <video class="about-video" data-cap-en="Information Technology — systems, curricula and capability building." data-cap-ar="تكنولوجيا المعلومات — أنظمة ومناهج وبناء القدرات." data-cap-fr="Technologies de l'information — systèmes, curricula et renforcement des capacités." data-poster="images/poster-information-technology.jpg" muted playsinline preload="none" width="960" height="540" aria-label="Information Technology"><source src="https://media.ramyyousry.com/video/title-information-technology.mp4" type="video/mp4"/></video>
+              <div class="about-cap" id="about-cap" aria-live="polite"></div>
             </div>
             <div class="floating-tag tag-1"><span>🛡️</span><span>Cybersecurity</span></div>
             <div class="floating-tag tag-2"><span>🤖</span><span data-en="AI Governance" data-ar="حوكمة الذكاء الاصطناعي" data-fr="Gouvernance IA">AI Governance</span></div>
@@ -324,37 +340,19 @@ Training and Institutional Advisory</p>
         <div class="section-line"></div>
       </div>
       <div class="expertise-grid">
-        <a href="expertise.html" class="expertise-card fade-in" data-delay="0">
+        <a href="expertise.html#comp-ai" class="expertise-card fade-in" data-delay="0">
           <div class="expertise-icon-wrap"><div class="expertise-icon">🤖</div></div>
           <h3 id="exp1-title">Digital Transformation & AI Governance</h3>
           <p id="exp1-body">Designing digital transformation strategies and AI governance frameworks.</p>
           <span class="card-explore" id="explore-btn">Explore →</span>
         </a>
-        <a href="expertise.html" class="expertise-card fade-in" data-delay="100">
-          <div class="expertise-icon-wrap"><div class="expertise-icon">⚡</div></div>
-          <h3 id="exp2-title">Prompt Engineering & AI Agents</h3>
-          <p id="exp2-body">Designing and operating AI agents with advanced techniques.</p>
-          <span class="card-explore">Explore →</span>
-        </a>
-        <a href="expertise.html" class="expertise-card fade-in" data-delay="200">
+        <a href="expertise.html#comp-cyber" class="expertise-card fade-in" data-delay="200">
           <div class="expertise-icon-wrap"><div class="expertise-icon">🛡️</div></div>
           <h3 id="exp3-title">Cybersecurity & Digital Threats</h3>
           <p id="exp3-body">Analyzing cyber threats and designing cyber defenses.</p>
           <span class="card-explore">Explore →</span>
         </a>
-        <a href="expertise.html" class="expertise-card fade-in" data-delay="300">
-          <div class="expertise-icon-wrap"><div class="expertise-icon">🔍</div></div>
-          <h3 id="exp4-title">Digital Forensics</h3>
-          <p id="exp4-body">Investigating cybercrimes and collecting digital evidence.</p>
-          <span class="card-explore">Explore →</span>
-        </a>
-        <a href="expertise.html" class="expertise-card fade-in" data-delay="400">
-          <div class="expertise-icon-wrap"><div class="expertise-icon">🏗️</div></div>
-          <h3 id="exp5-title">Critical Infrastructure Protection</h3>
-          <p id="exp5-body">Designing and implementing infrastructure protection systems.</p>
-          <span class="card-explore">Explore →</span>
-        </a>
-        <a href="expertise.html" class="expertise-card fade-in" data-delay="500">
+        <a href="expertise.html#comp-training" class="expertise-card fade-in" data-delay="500">
           <div class="expertise-icon-wrap"><div class="expertise-icon">📚</div></div>
           <h3 id="exp6-title">Training & Curriculum Development</h3>
           <p id="exp6-body">Designing specialized training programs and curricula.</p>
