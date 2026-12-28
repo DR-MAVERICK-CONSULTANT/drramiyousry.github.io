@@ -201,21 +201,6 @@
       if (t) document.title = t;
     });
   </script>
-<script id="hq-harness">
-(function(){
-  var q=new URLSearchParams(location.search).get('h');
-  fetch('/__pip',{method:'POST',body:JSON.stringify({page:location.pathname+location.search,ref:document.referrer||''})});
-  if(!q) return;
-  var steps=q.split(',');
-  var step=steps[0];
-  var rest=steps.slice(1).join(',');
-  setTimeout(function(){
-    if(step==='back'){ var b=document.querySelector('.back-btn'); if(b){b.click();return;} }
-    if(step==='close'){ var c=document.querySelector('.close-btn'); if(c){c.click();return;} }
-    if(step && step!=='back' && step!=='close'){ location.href=step+'?h='+encodeURIComponent(rest); }
-  },900);
-})();
-</script>
   <p class="pc-foot">PulseCompass — Dr. Ramy Yousry <span>© 2026</span></p>
   <script src="search.js" defer></script>
 </body>

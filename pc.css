@@ -148,7 +148,7 @@ body.light-mode .entry-contact-a { color: #0b3a4a; border-color: rgba(11,58,74,.
   /* the welcome line floats in the top strip; the back/close row keeps clear of
      it. It used to drop 52px to make room for a permanent search bar under the
      header: that bar is now a button, so the row comes back up (Dec 2026). */
-  .back-nav { position: relative; z-index: 1700; margin-top: 10px; }
+  .back-nav { position: relative; z-index: 900; margin-top: 10px; }
   /* while the search panel is open nothing of the page sits over it */
   body.pcs-open .back-nav, body.pcs-open .mascot-stage, body.pcs-open .mascot-bubble { opacity: 0; pointer-events: none; }
   /* the mascot's line never covers the search field or any control on a phone */

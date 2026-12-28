@@ -433,7 +433,7 @@ function applyLanguage(lang) {
   /* a page can name itself: news.html sets data-title-fr so the tab reads French
      there too instead of falling back to the home page's title */
   const pageTitle = document.body.getAttribute('data-title-' + lang);
-  document.title = pageTitle || titles[lang] || titles.en;
+  document.title = pageTitle || document.title || titles[lang] || titles.en;
 }
 
 function setPlaceholder(id, text) {

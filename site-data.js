@@ -42,7 +42,7 @@ window.SITE_ALBUMS = [
     descFr: "Mobile World Congress 2026 — Barcelone, 4 mars 2026.",
     folder: "1v-RMPLhkrSW__w7IwU3Whh2RgZpL4xEO",
     public: true,
-    cover: "https://drive.google.com/thumbnail?id=1oosZ6kxwJSNbu_iCurRYytz8eJBFsW4n&sz=w1200",
+    cover: "https://drive.google.com/thumbnail?id=1KqJHzQncjyDwg11htsXmVfqObK446WR7&sz=w1200",
     icon: "📱"
   },
   {
