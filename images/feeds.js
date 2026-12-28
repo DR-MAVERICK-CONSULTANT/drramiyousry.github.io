@@ -907,8 +907,11 @@ var COUNTRY_NAMES = {
     var frame = document.getElementById('album-viewer-frame');
     if (title) title.textContent = album.title || '';
     if (frame) {
-      frame.src = album.folder
-        ? 'https://drive.google.com/embeddedfolderview?id=' + album.folder + '#grid'
+      /* the album's photos live on this site now (album.html, served from
+         media.ramyyousry.com), so the panel opens that page instead of the
+         Drive folder view it used to embed */
+      frame.src = album.id
+        ? 'album.html?album=' + encodeURIComponent(album.id)
         : '';
     }
     viewer.classList.add('open');
