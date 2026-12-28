@@ -2,7 +2,7 @@
 # Upload list v9, 2026-12-09
 
 Supersedes `/downloads/v8-upload-2026-12-08/`. Nothing here has been uploaded or deployed.
-Drive site folder: https://drive.google.com/drive/folders/11GHN1dV2NO1NjxkbnTHF7NAzl4qqrOz_
+Site media is served from https://media.ramyyousry.com/ (the Drive folder link was removed 28 Dec 2026).
 
 ## Files in this batch
 
