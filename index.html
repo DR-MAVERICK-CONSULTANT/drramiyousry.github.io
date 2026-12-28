@@ -525,7 +525,7 @@
         var v = document.getElementById('splash-video');
         if (!v) return;
         var upright = window.matchMedia('(max-width: 700px) and (orientation: portrait)').matches;
-        v.src = upright ? 'splash-portrait.mp4' : 'splash-earth.mp4';
+        v.src = upright ? 'https://media.ramyyousry.com/video/splash-portrait.mp4' : 'https://media.ramyyousry.com/video/splash-earth.mp4';
         /* the composed last frame is the still behind the clip: a phone app that
            will not autoplay shows the mark and both lines instead of black */
         v.poster = upright ? 'images/splash-poster-portrait.jpg' : 'images/splash-poster.jpg';
