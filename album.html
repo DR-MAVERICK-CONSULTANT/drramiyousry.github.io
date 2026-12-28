@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Album — PulseCompass</title>
+  <meta name="description" content="Photos from conferences, lectures and training programmes by Dr. Ramy Yousry."/>
+  <link rel="canonical" href="https://ramyyousry.com/album.html"/>
+  <meta property="og:type" content="website"/>
+  <meta property="og:title" content="Gallery — Dr. Ramy Yousry"/>
+  <meta property="og:description" content="Conference, lecture and training photos."/>
+  <link rel="stylesheet" href="fonts/cairo.css"/>
+  <link rel="stylesheet" href="style.css"/>
+  <link rel="stylesheet" href="feeds.css"/>
+  <link rel="stylesheet" href="images/flags.css"/>
+  <link rel="stylesheet" href="dock.css"/>
+  <link rel="stylesheet" href="mascot.css"/>
+  <script>
+    /* the theme is decided before anything is painted: no flash of the wrong
+       colours, on any page, whichever page the visitor came from */
+    (function () {
+      try {
+        var t = localStorage.getItem('drr_theme') || 'auto';
+        var light = t === 'light' || (t === 'auto' && window.matchMedia &&
+          window.matchMedia('(prefers-color-scheme: light)').matches);
+        document.documentElement.classList.toggle('theme-light', !!light);
+        document.documentElement.setAttribute('data-theme', light ? 'light' : 'dark');
+        /* the language too: an Arabic visitor is never laid out left to right
+           while the page loads (Dec 2026) */
+        var lg = localStorage.getItem('drr_lang') || sessionStorage.getItem('drr_lang') ||
+                 (navigator.language || navigator.userLanguage || 'en');
+        lg = String(lg).toLowerCase().slice(0, 2);
+        if (lg !== 'ar' && lg !== 'fr') lg = 'en';
+        document.documentElement.setAttribute('lang', lg);
+        document.documentElement.setAttribute('dir', lg === 'ar' ? 'rtl' : 'ltr');
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="pc.css"/>
+  <link rel="icon" href="favicon.ico"/>
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png"/>
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png"/>
+<style>
+/* album page — photo grid. Reuses the site's own cards, tokens and type. */
+.album-photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-top:22px}
+.album-photo{margin:0;position:relative;border-radius:14px;overflow:hidden;background:rgba(127,127,127,.10);
+  border:1px solid var(--border-color,rgba(127,127,127,.22));content-visibility:auto;contain-intrinsic-size:230px 172px}
+.album-photo img{display:block;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .35s ease}
+.album-photo.is-loaded img{opacity:1}
+.album-photo.is-failed{display:none}
+.album-photo::before{content:'';position:absolute;inset:0;
+  background:linear-gradient(100deg,rgba(127,127,127,.06),rgba(127,127,127,.16),rgba(127,127,127,.06));
+  background-size:200% 100%;animation:albumShimmer 1.4s linear infinite}
+.album-photo.is-loaded::before,.album-photo.is-failed::before{display:none}
+@keyframes albumShimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.album-note{margin-top:16px;font-size:13px;opacity:.75}
+.album-back{display:inline-flex;align-items:center;gap:6px;margin-bottom:14px;font-size:14px;opacity:.85}
+@media(max-width:640px){.album-photos{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+@media(prefers-reduced-motion:reduce){.album-photo::before{animation:none}}
+</style>
+</head><body class="ltr-mode feeds-page" data-title-en="Album — Dr. Ramy Yousry" data-title-ar="ألبوم — د. رامي يسري" data-title-fr="Album — Dr. Ramy Yousry">
+  <div id="particles-container"></div>
+  <canvas class="neural-canvas" id="neural-canvas"></canvas>
+
+  <!-- TOP BAR -->
+  <div class="top-bar" id="top-bar">
+    <div class="top-bar-inner">
+      <div class="top-bar-left">
+        <span class="top-bar-icon">🌍</span>
+        <span class="top-time-label" id="tb-your-time">Your Time</span>
+        <span class="top-clock" id="top-clock">--:--:--</span>
+        <span class="top-timezone" id="top-timezone"></span>
+      </div>
+      <div class="top-bar-center"><span class="top-bar-icon pulse-green">●</span><span id="tb-available">Available for collaboration</span></div>
+      <div class="top-bar-right">
+        <span class="top-bar-icon" aria-hidden="true">⏱</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- NAVBAR -->
+  <nav class="navbar scrolled" id="navbar">
+    <div class="nav-container">
+      <a href="home.html" class="nav-logo" aria-label="Dr. Ramy Yousry — home">
+        <img class="logo-icon pc-mark" src="images/pulsecompass-mark-white-72.png" alt="" aria-hidden="true" width="26" height="26" decoding="async"/>
+        <span class="logo-text">PulseCompass</span>
+      </a>
+            <ul class="nav-links" id="nav-links">
+        <li><a href="home.html" id="nav-home" data-en="Home" data-ar="الرئيسية" data-fr="Accueil">Home</a></li>
+        <li><a href="accreditations.html" id="nav-accreditations" data-en="Accreditations" data-ar="الاعتمادات" data-fr="Accréditations">Accreditations</a></li>
+        <li><a href="portfolio.html" id="nav-portfolio" class="nav-highlight" data-en="Portfolio" data-ar="البورتفوليو" data-fr="Réalisations">Portfolio</a></li>
+        <li><a href="books.html" id="nav-books" data-en="Books &amp; Articles" data-ar="المؤلفات والمقالات" data-fr="Livres &amp; articles">Books &amp; Articles</a></li>
+        <li><a href="gallery.html" id="nav-gallery" data-en="Gallery" data-ar="المعرض" data-fr="Galerie">Gallery</a></li>
+        <li><a href="community.html" id="nav-community" data-en="Community" data-ar="الكوميونيتي" data-fr="Communauté">Community</a></li>
+        <li><a href="news.html" id="nav-news" data-en="News" data-ar="الأخبار" data-fr="Actualités">News</a></li>
+      </ul>
+      <div class="nav-actions">
+        <div class="nav-search" id="nav-search" role="search">
+          <svg class="ns-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/></svg>
+          <input class="ns-input" id="nav-q" type="search" autocomplete="off" spellcheck="false" aria-label="Search" placeholder="Search…" data-ph-en="Search…" data-ph-ar="ابحث…" data-ph-fr="Rechercher…"/>
+        </div>
+        <div class="lang-switcher" id="lang-switcher">
+          <button class="lang-btn" data-lang="en">EN</button>
+          <button class="lang-btn" data-lang="ar">AR</button>
+          <button class="lang-btn" data-lang="fr">FR</button>
+        </div>
+        <span class="theme-wrap"><svg class="theme-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><g class="ti-moon"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></g><g class="ti-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2.5 12H5M19 12h2.5M4.2 19.8 6 18M18 6l1.8-1.8"/></g></svg><select id="theme-selector" class="theme-select" aria-label="Theme"><option value="auto" data-en="Auto" data-ar="تلقائي" data-fr="Auto">Auto</option><option value="dark" data-en="Dark" data-ar="داكن" data-fr="Sombre">Dark</option><option value="light" data-en="Light" data-ar="فاتح" data-fr="Clair">Light</option></select></span>
+        <button class="nav-toggle" id="nav-toggle"><span></span><span></span><span></span></button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- BACK NAV -->
+  <div class="back-nav">
+    <button class="back-btn"><span>← Go Back</span></button>
+    <a href="home.html" class="close-btn"><span>✕ Close</span></a>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="subpage-content gallery-wrap">
+    <div class="subpage-hero fade-in">
+      <a href="gallery.html" class="album-back" data-en="← Back to the gallery" data-ar="← رجوع للمعرض" data-fr="← Retour à la galerie">← Back to the gallery</a>
+      <span class="subpage-tag" data-en="Album" data-ar="ألبوم" data-fr="Album">Album</span>
+      <h1 class="subpage-title" id="album-title"></h1>
+      <p class="subpage-subtitle" id="album-desc"></p>
+    </div>
+    <div class="album-photos" id="album-photos"></div>
+    <div class="album-note" id="album-note"></div>
+  </div>
+
+  <!-- AI assistant: the same button and panel the other pages carry, so the
+       dock's third button has something to open here too -->
+  <div class="ai-chat-modal" id="ai-chat-modal">
+    <div class="chat-header">
+      <div class="chat-avatar"><img src="images/orion-84.png" alt="" width="42" height="42" loading="lazy" decoding="async" onerror="this.style.display='none'"/></div>
+      <div class="chat-info">
+        <h4 id="ai-title">AI Assistant — Dr. Ramy</h4>
+        <span class="chat-status" id="ai-status">Online Now</span>
+      </div>
+      <button class="chat-close" id="chat-close" type="button" aria-label="Close the assistant"><span class="chat-close-x" aria-hidden="true">✕</span><span class="chat-close-txt" data-en="Close" data-ar="إغلاق" data-fr="Fermer">Close</span></button>
+    </div>
+    <div class="chat-messages" id="chat-messages">
+      <div class="chat-msg bot"><div class="msg-bubble" id="ai-welcome">Hello! I'm Dr. Ramy Yousry's AI Assistant. How can I help you today? 👋</div></div>
+      <div class="chat-msg bot"><div class="msg-bubble coming-soon" id="ai-coming">🚧 This feature is under development. Coming soon with advanced AI!</div></div>
+      <div class="chat-msg bot" id="ai-suggest-msg">
+        <div class="chat-suggest" id="ai-suggest"></div>
+      </div>
+    </div>
+    <p class="chat-contact-hint">
+      <span data-en="For anything that needs Dr. Yousry himself," data-ar="لأي أمر يحتاج د. رامي نفسه،" data-fr="Pour toute demande qui concerne le Dr Yousry lui-même,">For anything that needs Dr. Yousry himself,</span>
+      <button type="button" class="chat-contact-link" data-contact-open data-en="use Contact" data-ar="استخدم «تواصل»" data-fr="utilisez « Contact »">use Contact</button>
+    </p>
+    <div class="chat-input-area">
+      <input type="text" id="chat-input" placeholder="Write your message here..." disabled/>
+      <button class="chat-mic" id="chat-mic" type="button" aria-label="Speak your message" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="17" height="17" aria-hidden="true"><path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z"/><path d="M5 11a7 7 0 0 0 14 0"/><line x1="12" y1="18" x2="12" y2="21"/></svg>
+      </button>
+      <button class="chat-send" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <script src="icons.js" defer></script>
+  <script src="i18n.js"></script>
+  <script src="entry.js" defer></script>
+  <script src="script.js"></script>
+  <script src="site-data.js"></script>
+  <script src="feeds.js"></script>
+  <script src="album.js"></script>
+  <script src="follow-submit.js"></script>
+  <script src="follow-nav.js"></script>
+  <script>
+    /* the tab carries the page's own name in the visitor's language */
+    function applyPageLang(lang) {
+      var t = document.body.getAttribute('data-title-' + (lang || 'en').toLowerCase().slice(0, 2));
+      if (t) document.title = t;
+    }
+    document.addEventListener('DOMContentLoaded', function () {
+      initSubPage();
+      applyPageLang(document.documentElement.lang || 'en');
+    });
+  </script>
+  <script src="dock.js" defer></script>
+  <script src="assistant.js"></script>
+  <script src="likes.js"></script>
+  <script src="mascot.js" defer></script>
+  <script src="welcome.js" defer></script>
+  <script src="tour.js" defer></script>
+  <script src="pwa.js" defer></script>
+  <p class="pc-foot">PulseCompass — Dr. Ramy Yousry <span>© 2026</span></p>
+  <script src="prefill.js" defer></script>
+  <script src="search.js" defer></script>
+</body>
+</html>

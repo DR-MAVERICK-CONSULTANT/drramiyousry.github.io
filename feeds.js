@@ -1368,14 +1368,11 @@ var COUNTRY_NAMES = {
         return;
       }
     }
-    /* The album opens in Google Drive itself, in a new tab. The in-page iframe
-       that used to hold drive's embedded folder view came up blank on phones
-       and its close button left a white panel behind (his report, Dec 2026),
-       so the page hands the album to Drive and keeps nothing on top of it. */
-    if (!album || !album.folder) return;
-    var url = 'https://drive.google.com/drive/folders/' + album.folder;
-    var w = window.open(url, '_blank', 'noopener');
-    if (w) { try { w.opener = null; } catch (e) {} }
+    /* The album opens on this site now, on album.html, with the photos served
+       from media.ramyyousry.com. The Drive folder it used to open is no longer
+       the album's home: the photos were moved to R2 (Dec 2026). */
+    if (!album || !album.id) return;
+    location.href = 'album.html?album=' + encodeURIComponent(album.id);
   }
 
   /* One click handler for every album button, on the document, so a redraw or
