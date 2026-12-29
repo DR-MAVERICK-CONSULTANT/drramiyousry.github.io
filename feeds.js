@@ -1614,17 +1614,31 @@ var COUNTRY_NAMES = {
         var email = form.querySelector('[name="email"]').value.trim();
         if (!name || !email) return;
 
-        if (!API) {
-          msg.className = 'gate-msg err';
-          msg.textContent = t3('This form is not connected yet.', 'لم يُربط هذا النموذج بعد.', 'Ce formulaire n’est pas encore relié.');
-          return;
-        }
         msg.className = 'gate-msg';
         msg.textContent = t3('Sending…', 'بيتبعت…', 'Envoi…');
-        fetch(API, {
+        /* the request lands in his dashboard, in the same list as the contact
+           form and the follow requests; the sheet still gets its own copy.
+           The dashboard request is what decides the answer below, so the form
+           works even when the sheet's endpoint is not configured. */
+        if (API) {
+          try {
+            fetch(API, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({ action: 'gate', name: name, email: email })
+            }).catch(function () {});
+          } catch (e) {}
+        }
+        fetch('/api/gate', {
           method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'gate', name: name, email: email })
+          headers: { 'Content-Type': 'application/json', accept: 'application/json' },
+          body: JSON.stringify({
+            name: name,
+            email: email,
+            album: '',
+            page: location.pathname,
+            hp: ''
+          })
         }).then(function (r) { return r.json(); }).then(function (res) {
           if (res && res.ok) {
             msg.className = 'gate-msg ok';

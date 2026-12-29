@@ -20,7 +20,10 @@
     if (cache) return Promise.resolve(cache);
     /* entry.js asks the same route on every page; reuse its call instead of
        sending a second identical request (Dec 2026) */
-    var call = window.__drrInbox || (window.__drrInbox = fetch('/api/inbox', { credentials: 'include', cache: 'no-store', headers: { accept: 'application/json' } })
+    /* /api/inbox answers who is signed in but never the address; the visitor's
+       own export is the one route that hands back their email, and it is their
+       own record, read with their own session. */
+    var call = window.__drrMe || (window.__drrMe = fetch('/api/me/export', { credentials: 'include', cache: 'no-store', headers: { accept: 'application/json' } })
       .then(function (r) { if (!r.ok) return null; return r.json(); })
       .catch(function () { return null; }));
     return call
@@ -45,37 +48,20 @@
     input.hidden = true;
   }
 
-  /* الإيميل: مليان من الجلسة ومقفول، وجنبه اختيار صريح بين إيميل الحساب وإيميل تاني */
+  /* الإيميل: مليان من الجلسة، ومفتوح للتعديل — يقدر يبعت من عنوان تاني لو حب */
   function emailChoice(form, mail, accountEmail) {
-    if (form.querySelector('.pc-choice')) return;
+    mail.value = accountEmail;
+    mail.removeAttribute('readonly');
+    mail.classList.remove('pc-locked');
+    mail.setAttribute('title', t('Your account email — you can change it', 'إيميل حسابك — تقدر تغيّره', 'L’e-mail de votre compte — modifiable'));
     var host = (mail.closest && mail.closest('.form-group')) || mail;
-    var box = document.createElement('div');
-    box.className = 'pc-choice';
-    box.innerHTML =
-      '<label class="pc-opt"><input type="radio" name="pc-mail" value="session" checked/>' +
-        '<span>' + t('Send to this email', 'أرسل على الإيميل ده', 'Envoyer à cet e-mail') + '</span></label>' +
-      '<label class="pc-opt"><input type="radio" name="pc-mail" value="other"/>' +
-        '<span>' + t('A different email', 'إيميل تاني', 'Un autre e-mail') + '</span></label>';
-    host.insertAdjacentElement('afterend', box);
-
-    function lock() {
-      mail.value = accountEmail;
-      mail.setAttribute('readonly', 'readonly');
-      mail.classList.add('pc-locked');
-      mail.setAttribute('title', t('Your account email', 'إيميل حسابك', 'E-mail de votre compte'));
-    }
-    function unlock() {
-      mail.value = '';
-      mail.removeAttribute('readonly');
-      mail.classList.remove('pc-locked');
-      mail.setAttribute('title', t('Type the email you want to use', 'اكتب الإيميل اللي تحبه', 'Saisissez l’e-mail à utiliser'));
-      mail.focus();
-    }
-    box.addEventListener('change', function (e) {
-      if (!e.target || e.target.name !== 'pc-mail') return;
-      if (e.target.value === 'other') unlock(); else lock();
-    });
-    lock();
+    if (form.querySelector('.pc-hint')) return;
+    var hint = document.createElement('span');
+    hint.className = 'pc-hint';
+    hint.textContent = t('Filled in from your account. Change it to send from another address.',
+      'متعبّي من حسابك. غيّره لو عايز تبعت من عنوان تاني.',
+      'Rempli depuis votre compte. Modifiez-le pour envoyer depuis une autre adresse.');
+    host.insertAdjacentElement('afterend', hint);
   }
 
   function apply(form) {

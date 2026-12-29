@@ -1468,10 +1468,21 @@ function setSubEl(id, text) {
         status.textContent = t('Done. Check your inbox to confirm.', 'تم. راجع إيميلك لتأكيد الاشتراك.', 'C’est fait. Vérifiez votre boîte pour confirmer.');
         submitBtn.textContent = t('Followed ✓', 'تم الاشتراك ✓', 'Inscrit ✓');
         setTimeout(closePop, 2600);
-      }).catch(function () {
+      }).catch(function (err) {
         submitBtn.disabled = false;
         status.className = 'fp-status is-error';
-        status.textContent = t('It did not go through. Try again in a moment.', 'مش نافع دلوقتي. جرّب تاني بعد شوية.', 'L’envoi a échoué. Réessayez dans un instant.');
+        var code = (err && err.code) || '';
+        if (code === 'already_following') {
+          status.textContent = t('This email already follows the news. You do not need to follow again.',
+            'الإيميل ده متابع الأخبار بالفعل. مش محتاج تسجّل تاني.',
+            'Cet e-mail suit déjà l’actualité. Inutile de s’inscrire à nouveau.');
+        } else if (code === 'follow_ip_hour' || code === 'follow_account_hour' || code === 'follow_network_ip_hour' || code === 'contact_daily_cap' || code === 'contact_daily') {
+          status.textContent = t('Too many signups from here just now. Try again a little later.',
+            'طلبات كتير من هنا دلوقتي. جرّب بعد شوية.',
+            'Trop d’inscriptions d’ici pour le moment. Réessayez plus tard.');
+        } else {
+          status.textContent = t('It did not go through. Try again in a moment.', 'مش نافع دلوقتي. جرّب تاني بعد شوية.', 'L’envoi a échoué. Réessayez dans un instant.');
+        }
       });
     });
   }

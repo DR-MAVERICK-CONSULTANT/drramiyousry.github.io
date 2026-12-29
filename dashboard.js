@@ -177,19 +177,24 @@
 
   var SUMMARY_ERR = '';
 
-  function loadSummary() {
+  /* quiet: this is a live refresh, not the first load. A round that fails
+     leaves the last good numbers where they are instead of turning every tile
+     back into «غير متاح» for ten seconds and back again. */
+  function loadSummary(quiet) {
     return api('/api/owner/summary').then(function (res) {
       if (res.ok && res.data && res.data.ok) {
         SUMMARY = res.data;
         SUMMARY_ERR = '';
       } else {
-        SUMMARY = null;
+        if (!(quiet && SUMMARY)) SUMMARY = null;
         SUMMARY_ERR = 'كود ' + res.status;
+        if (quiet) liveFailed();
       }
       paintSummary();
     }).catch(function (e) {
-      SUMMARY = null;
+      if (!(quiet && SUMMARY)) SUMMARY = null;
       SUMMARY_ERR = (e && e.message) || 'خطأ في الشبكة';
+      if (quiet) liveFailed();
       paintSummary();
     });
   }
@@ -204,9 +209,12 @@
     return { text: 'غير معروف', cls: '' };
   }
 
-  function reqKind(k) {
-    var s = String(k || '').toLowerCase();
+  function reqKind(r) {
+    var s = String((r && r.kind) || '').toLowerCase();
+    var subj = String((r && r.subject) || '');
     if (s === 'consultation') return 'استشارة';
+    if (s === 'follow' || subj.indexOf('متابعة الأخبار') === 0) return 'متابعة الأخبار';
+    if (s === 'material' || subj.indexOf('طلب دخول ألبوم') === 0) return 'طلب ألبوم';
     if (s === 'contact') return 'رسالة';
     return 'غير محدد';
   }
@@ -277,7 +285,7 @@
 
       var tdKind = document.createElement('td');
       tdKind.className = 'ds-req-kind';
-      tdKind.textContent = reqKind(r.kind);
+      tdKind.textContent = reqKind(r);
       tr.appendChild(tdKind);
 
       var tdDate = document.createElement('td');
@@ -326,13 +334,14 @@
     if (id) window.location.href = 'inbox.html?thread=' + encodeURIComponent(id);
   }
 
-  function loadRequests(more) {
+  function loadRequests(more, quiet) {
     if (REQ.loading) return Promise.resolve();
     REQ.loading = true;
     var off = more ? (REQ.next || 0) : 0;
     return api('/api/owner/requests?limit=50&offset=' + off).then(function (res) {
       REQ.loading = false;
       if (!res.ok || !res.data || !res.data.ok) {
+        if (quiet && REQ.rows.length) { liveFailed(); return; }
         if (!more) { REQ.rows = []; REQ.total = 0; REQ.next = null; }
         REQ.err = 'كود ' + res.status;
         REQ.loaded = true;
@@ -348,6 +357,7 @@
       paintRequests();
     }).catch(function (e) {
       REQ.loading = false;
+      if (quiet && REQ.rows.length) { liveFailed(); return; }
       if (!more) { REQ.rows = []; REQ.total = 0; REQ.next = null; }
       REQ.err = (e && e.message) || 'خطأ في الشبكة';
       REQ.loaded = true;
@@ -1004,14 +1014,15 @@
     p.textContent = text;
   }
 
-  function loadActivity() {
+  function loadActivity(quiet) {
     paintActivity();                 /* drawn first, the answer only fills it */
     api('/api/owner/activity').then(function (res) {
       if (!res.ok) {
+        if (quiet) { liveFailed(); return; }
         if (res.status === 401 || res.status === 403) {
           actLine('النشاط بيظهر لحساب المالك بس.');
         } else {
-          actLine('تعذّر تحديث النشاط دلوقتي. هنجرّب تاني بعد دقيقة.');
+          actLine('تعذّر تحديث النشاط دلوقتي — هيجرّب تاني لوحده.');
         }
         return;
       }
@@ -1021,7 +1032,8 @@
       ACT.data = d;
       paintActivity();
     }).catch(function () {
-      actLine('تعذّر تحديث النشاط دلوقتي. هنجرّب تاني بعد دقيقة.');
+      if (quiet) { liveFailed(); return; }
+      actLine('تعذّر تحديث النشاط دلوقتي — هيجرّب تاني لوحده.');
     });
   }
 
@@ -1052,7 +1064,7 @@
     el.setAttribute('data-kind', kind || '');
   }
 
-  function loadUsers(more) {
+  function loadUsers(more, quiet) {
     if (USERS.loading) return;
     USERS.loading = true;
     var offset = more ? (USERS.next || 0) : 0;
@@ -1076,6 +1088,7 @@
         var m = 'قائمة المستخدمين ماوصلتش.';
         if (e.message === 'session_invalid') m = 'الجلسة انتهت، سجّل الدخول تاني.';
         else if (e.message === 'not_owner') m = 'الجلسة مش جلسة المالك.';
+        if (quiet) { liveFailed(); return; }
         usersMsg(m, 'error');
         paintUsers();
       })
@@ -1591,10 +1604,9 @@
 
   function startActivity() {
     loadActivity();
-    if (ACT.timer) clearInterval(ACT.timer);
-    ACT.timer = setInterval(function () {
-      if (document.visibilityState === 'visible') loadActivity();
-    }, 60000);
+    /* its refresh clock lives in the live loop further down (every 30s while
+       the tab is on screen): one clock for the whole page, not two */
+    if (ACT.timer) { clearInterval(ACT.timer); ACT.timer = 0; }
     var tabs = $('ds-act-tabs');
     if (tabs && !tabs.getAttribute('data-wired')) {
       tabs.setAttribute('data-wired', '1');
@@ -1659,13 +1671,14 @@
     if (more) more.hidden = !ONLINE.next;
   }
 
-  function loadOnline(more) {
+  function loadOnline(more, quiet) {
     if (ONLINE.loading) return Promise.resolve();
     ONLINE.loading = true;
     var off = more ? (ONLINE.next || 0) : 0;
     return api('/api/owner/online?limit=50&offset=' + off).then(function (res) {
       ONLINE.loading = false;
       if (!res.ok || !res.data || res.data.ok === false) {
+        if (quiet && ONLINE.rows.length) { liveFailed(); return; }
         if (!more) { ONLINE.rows = []; ONLINE.total = 0; ONLINE.next = null; }
         ONLINE.err = 'كود ' + res.status;
         paintOnline();
@@ -1679,6 +1692,7 @@
       paintOnline();
     }).catch(function (e) {
       ONLINE.loading = false;
+      if (quiet && ONLINE.rows.length) { liveFailed(); return; }
       ONLINE.err = (e && e.message) || 'خطأ في الشبكة';
       paintOnline();
     });
@@ -1827,6 +1841,106 @@
     }
   }
 
+  /* ---------- the page keeps itself current ------------------------------
+     He watched a visitor land and still had to reload the page to see them
+     (Dec 2026). While the tab is on screen the dashboard asks the same routes
+     again every ten seconds and paints the answer where it stands: who is on
+     the site, the numbers at the top, the requests table. Every third round
+     it also brings the users list and the activity, which move slower.
+     Nothing reloads, nothing scrolls: the painters only rewrite their own
+     boxes. A list he paged through keeps its pages (a refresh of the first
+     page would throw them away), a search he typed stays applied, and the
+     activity tab he picked stays picked. A hidden tab stops the clock, and
+     coming back to it refreshes at once instead of waiting out the interval. */
+  var LIVE = { timer: 0, every: 10000, busy: false, at: 0, ticks: 0, el: null, wired: false, fail: false };
+
+  /* a round where a route did not answer: the stamp keeps the last time the
+     page really was current instead of claiming a refresh that never landed */
+  function liveFailed() { LIVE.fail = true; }
+
+  function liveStamp() {
+    try {
+      if (!LIVE.el) {
+        var total = $('ds-online-total');
+        if (!total || !total.parentNode) return;
+        LIVE.el = document.createElement('span');
+        LIVE.el.id = 'ds-live-at';
+        LIVE.el.className = 'ds-src ds-live';
+        LIVE.el.title = 'الصفحة بتسأل السيرفر كل ١٠ ثواني وهي مفتوحة قدامك، وبتقف لما التاب يتخبّى.';
+        total.parentNode.insertBefore(LIVE.el, total);   /* the count keeps the far edge */
+      }
+      var t = LIVE.at ? new Date(LIVE.at) : null;
+      var clock = '';
+      if (t) {
+        try {
+          clock = t.toLocaleTimeString('ar-EG-u-nu-latn', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+        } catch (e) { clock = String(t.getHours()) + ':' + ('0' + t.getMinutes()).slice(-2); }
+      }
+      /* a phone head has room for one short line: the long wording is for the
+         screens that can hold it, the time itself is on both */
+      var wide = (window.innerWidth || 900) >= 560;
+      LIVE.el.textContent = !t ? 'بيتحدّث لوحده'
+        : (wide ? ('بيتحدّث لوحده · آخر تحديث ' + clock) : ('آخر تحديث ' + clock.slice(0, 5)));
+    } catch (e) {}
+  }
+
+  function liveTick() {
+    if (!isOwner || LIVE.busy) return;
+    if (document.visibilityState === 'hidden') return;
+    LIVE.busy = true;
+    LIVE.fail = false;
+    LIVE.ticks += 1;
+    /* a request that never answers must not jam the clock: the next round
+       starts anyway, and the one in flight is simply ignored when it lands */
+    var watch = setTimeout(function () { LIVE.busy = false; }, 20000);
+    var slow = LIVE.ticks % 3 === 1;      /* the first round and every 30s */
+    var jobs = [
+      function () { return ONLINE.rows.length <= 50 ? loadOnline(false, true) : null; },
+      function () { return loadSummary(true); },
+      function () { return REQ.rows.length <= 50 ? loadRequests(false, true) : null; }
+    ];
+    if (slow) {
+      jobs.push(function () { return (USERS.loaded && USERS.rows.length <= 50) ? loadUsers(false, true) : null; });
+      jobs.push(function () { return loadActivity(true); });
+    }
+    var running = jobs.map(function (job) {
+      try { return Promise.resolve(job()); }
+      catch (e) { return Promise.resolve(null); }
+    });
+    Promise.all(running).then(function () {
+      clearTimeout(watch);
+      LIVE.busy = false;
+      if (!LIVE.fail) { LIVE.at = Date.now(); liveStamp(); }
+    }, function () {
+      clearTimeout(watch);
+      LIVE.busy = false;
+    });
+  }
+
+  function liveStop() {
+    if (LIVE.timer) { clearInterval(LIVE.timer); LIVE.timer = 0; }
+  }
+
+  function liveStart() {
+    liveStop();
+    if (!isOwner) return;
+    LIVE.timer = setInterval(liveTick, LIVE.every);
+    if (LIVE.wired) return;
+    LIVE.wired = true;
+    document.addEventListener('visibilitychange', function () {
+      if (!isOwner) return;
+      if (document.visibilityState === 'hidden') { liveStop(); return; }
+      liveStart();
+      liveTick();                        /* back on screen: current at once */
+    });
+  }
+
+  function startLive() {
+    LIVE.at = Date.now();                /* the first loads have just landed */
+    liveStamp();
+    liveStart();
+  }
+
   function paintAll() {
     /* one broken section must not blank the others: each painter reports its
        own failure and the rest keep working */
@@ -1872,6 +1986,7 @@
     guard('site stats', startSiteStats);
     guard('news queue', startNewsQueue);
     guard('user detail', startUserDetail);
+    guard('live', startLive);
     data.threads = d.threads || (d.inbox && d.inbox.threads) || [];
     return Promise.all([
       api('/api/notifications').then(function (r) { return r.ok ? r.data : null; }).catch(function () { return null; }),
