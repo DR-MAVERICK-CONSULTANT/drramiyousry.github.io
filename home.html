@@ -109,6 +109,81 @@
       -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
       pointer-events: none; }
     @media (max-width: 560px) { .about-cap { top: 8px; inset-inline-start: 8px; font-size: 0.66rem; padding: 3px 8px; } }
+  <style>
+    /* ===== PORTFOLIO COVER — the approved design, sitting after the gallery
+       band and before "Who I Am". Self-contained: it brings its own navy
+       panel and photo wall, so it reads the same in the light and dark theme,
+       and every rule is scoped to .pf-cover. ===== */
+    .pf-cover { position:relative; isolation:isolate; overflow:hidden; background:#050F1B; color:#e8f4fd; }
+    #portfolio-cover { position:relative !important; background:#050F1B !important; }
+    .pf-cover-wall { position:absolute; inset:0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); grid-template-rows:repeat(2,minmax(0,1fr)); gap:5px; }
+    .pf-cover-wall img { width:100%; height:100%; min-height:0; object-fit:cover; filter:saturate(1.06) brightness(1.04); }
+    .pf-cover-wall img.pf-wall-m { display:none; }
+    .pf-cover-scrim { position:absolute; inset:0; pointer-events:none;
+      background:linear-gradient(270deg, rgba(5,15,27,.98) 0%, rgba(5,15,27,.94) 34%, rgba(5,15,27,.62) 58%, rgba(5,15,27,.18) 82%, rgba(5,15,27,.05) 100%),
+                 linear-gradient(0deg, rgba(5,15,27,.85) 0%, rgba(5,15,27,0) 45%); }
+    html[dir="ltr"] .pf-cover-scrim {
+      background:linear-gradient(90deg, rgba(5,15,27,.98) 0%, rgba(5,15,27,.94) 34%, rgba(5,15,27,.62) 58%, rgba(5,15,27,.18) 82%, rgba(5,15,27,.05) 100%),
+                 linear-gradient(0deg, rgba(5,15,27,.85) 0%, rgba(5,15,27,0) 45%); }
+    .pf-cover-inner { position:relative; z-index:2; max-width:1440px; margin:0 auto; min-height:720px;
+      display:flex; align-items:center; justify-content:flex-start; }
+    .pf-cover-card { width:660px; max-width:100%; padding-block:56px; padding-inline:84px 0; }
+    .pf-cover-kicker { display:inline-block; font-size:14px; font-weight:700; color:#a78bff; letter-spacing:.6px;
+      border-bottom:2px solid #7b2fff; padding-bottom:6px; }
+    .pf-cover-title { margin-top:24px; font-size:80px; line-height:1.04; font-weight:800; color:#fff; letter-spacing:-.5px; }
+    html[dir="ltr"] .pf-cover-title { font-size:60px; line-height:1.08; letter-spacing:-.8px; }
+    .pf-cover-t2 { background:linear-gradient(120deg,#4FC3F7,#a78bff 55%,#ffd700); -webkit-background-clip:text; background-clip:text; color:transparent; }
+    .pf-cover-index { display:block; margin-top:26px; }
+    .pf-row { display:flex; align-items:center; gap:18px; padding:15px 0; text-decoration:none;
+      border-top:1px solid rgba(232,244,253,.16); border-radius:8px;
+      transition:background .18s ease, box-shadow .18s ease; }
+    .pf-row:last-child { border-bottom:1px solid rgba(232,244,253,.16); }
+    .pf-row:hover { background:linear-gradient(90deg, rgba(79,195,247,0) 0%, rgba(79,195,247,.10) 55%, rgba(123,47,255,.16) 100%); }
+    .pf-row:focus-visible { outline:2px solid #4FC3F7; outline-offset:4px; background:rgba(79,195,247,.10); }
+    .pf-num { width:34px; flex:0 0 auto; font-size:16px; font-weight:800; color:rgba(232,244,253,.62);
+      font-variant-numeric:tabular-nums; transition:color .18s ease; }
+    .pf-row-t { font-size:20px; font-weight:700; color:#fff; }
+    .pf-row-c { font-size:14.5px; font-weight:500; color:rgba(232,244,253,.55); margin-inline-start:auto;
+      transition:color .18s ease; }
+    .pf-row-a { flex:0 0 auto; width:20px; font-size:20px; font-weight:700; line-height:1; color:#a78bff;
+      transition:transform .18s ease, color .18s ease; }
+    .pf-row-a::before { content:'\2190'; }
+    html[dir="ltr"] .pf-row-a::before { content:'\2192'; }
+    .pf-row:hover .pf-num, .pf-row:focus-visible .pf-num { color:#ffd700; }
+    .pf-row:hover .pf-row-c { color:rgba(232,244,253,.82); }
+    .pf-row:hover .pf-row-a, .pf-row:focus-visible .pf-row-a { color:#ffd700; transform:translateX(-7px); }
+    html[dir="ltr"] .pf-row:hover .pf-row-a, html[dir="ltr"] .pf-row:focus-visible .pf-row-a { transform:translateX(7px); }
+    .pf-cover-strip { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:26px; }
+    .pf-cover-strip img { width:100%; height:104px; object-fit:cover; border-radius:12px;
+      border:1px solid rgba(232,244,253,.18); box-shadow:0 14px 30px rgba(0,0,0,.42); }
+
+    @media (max-width:1100px) {
+      .pf-cover-title { font-size:62px; }
+      html[dir="ltr"] .pf-cover-title { font-size:52px; }
+      .pf-cover-inner { min-height:620px; }
+      .pf-cover-card { width:560px; }
+    }
+    /* phone first: he judges the site on a 375-wide screen */
+    @media (max-width:760px) {
+      .pf-cover-inner { display:block; min-height:0; padding:0 20px 40px; }
+      .pf-cover-wall { position:relative; inset:auto; height:240px; grid-template-columns:repeat(3,minmax(0,1fr)); grid-template-rows:minmax(0,1fr); gap:4px; }
+      .pf-cover-wall img.pf-wall-d { display:none; }
+      .pf-cover-wall img.pf-wall-m { display:block; }
+      .pf-cover-scrim { inset:0 0 auto 0; height:240px;
+        background:linear-gradient(180deg, rgba(5,15,27,.10) 0%, rgba(5,15,27,.45) 62%, #050F1B 100%); }
+      .pf-cover-card { width:auto; padding:26px 0 0; }
+      .pf-cover-kicker { font-size:12px; padding-bottom:5px; }
+      .pf-cover-title { font-size:42px; margin-top:14px; }
+      html[dir="ltr"] .pf-cover-title { font-size:34px; }
+      .pf-cover-index { margin-top:18px; }
+      .pf-row { gap:12px; padding:12px 0; }
+      .pf-num { width:26px; font-size:13px; }
+      .pf-row-t { font-size:16.5px; }
+      .pf-row-c { font-size:12.5px; }
+      .pf-row-a { width:16px; font-size:17px; }
+      .pf-cover-strip { gap:8px; margin-top:18px; }
+      .pf-cover-strip img { height:78px; border-radius:10px; }
+    }
   </style>
 </head>
 <body class="ltr-mode" data-no-news>
@@ -290,6 +365,59 @@ Training and Institutional Advisory</p>
             <span class="inside-go" data-en="Open the gallery" data-ar="افتح المعرض" data-fr="Ouvrir la galerie">Open the gallery</span>
           </span>
         </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== PORTFOLIO COVER ===== -->
+  <section class="pf-cover" id="portfolio-cover" aria-labelledby="pf-cover-title">
+    <div class="pf-cover-wall" aria-hidden="true">
+      <img class="pf-wall-d" src="https://media.ramyyousry.com/gallery/delegation-visit-may-2026/02.jpeg" alt="" width="600" height="400" loading="lazy" decoding="async"/>
+      <img class="pf-wall-d" src="https://media.ramyyousry.com/gallery/cybersecurity-training-2025/01.jpg" alt="" width="600" height="400" loading="lazy" decoding="async"/>
+      <img class="pf-wall-d" src="https://media.ramyyousry.com/gallery/workshop-dec-2025/03.jpg" alt="" width="600" height="400" loading="lazy" decoding="async"/>
+      <img class="pf-wall-d" src="https://media.ramyyousry.com/gallery/mcit-award-jan-2026/03.jpg" alt="" width="600" height="400" loading="lazy" decoding="async"/>
+      <img class="pf-wall-d" src="https://media.ramyyousry.com/gallery/cairo-ict-2026/01.jpg" alt="" width="600" height="400" loading="lazy" decoding="async"/>
+      <img class="pf-wall-d" src="https://ramyyousry.com/images/gallery/fellowship-cover.jpg" alt="" width="1200" height="750" loading="lazy" decoding="async"/>
+      <img class="pf-wall-m" src="https://media.ramyyousry.com/gallery/cairo-ict-2026/02.jpg" alt="" width="600" height="400" loading="lazy" decoding="async"/>
+      <img class="pf-wall-m" src="https://media.ramyyousry.com/gallery/mcit-award-jan-2026/01.jpg" alt="" width="600" height="400" loading="lazy" decoding="async"/>
+      <img class="pf-wall-m" src="https://media.ramyyousry.com/gallery/official-portrait-jul-2025/01.jpg" alt="" width="600" height="400" loading="lazy" decoding="async"/>
+    </div>
+    <span class="pf-cover-scrim" aria-hidden="true"></span>
+    <div class="pf-cover-inner">
+      <div class="pf-cover-card">
+        <span class="pf-cover-kicker" data-en="Portfolio" data-ar="البورتفوليو" data-fr="Réalisations">Portfolio</span>
+        <h2 class="pf-cover-title" id="pf-cover-title"><span class="pf-cover-t1" data-en="Works" data-ar="أعمال" data-fr="Travaux">Works</span> <span class="pf-cover-t2" data-en="&amp; resources" data-ar="وموارد" data-fr="et ressources">&amp; resources</span></h2>
+        <nav class="pf-cover-index" aria-labelledby="pf-cover-title">
+          <a class="pf-row" href="portfolio.html#pc-videos-title">
+            <span class="pf-num" data-en="01" data-ar="٠١" data-fr="01">01</span>
+            <span class="pf-row-t" data-en="Lectures &amp; events" data-ar="محاضرات وفعاليات" data-fr="Conférences et événements">Lectures &amp; events</span>
+            <span class="pf-row-c" data-en="9 reels" data-ar="٩ ريلز" data-fr="9 reels">9 reels</span>
+            <span class="pf-row-a" aria-hidden="true"></span>
+          </a>
+          <a class="pf-row" href="portfolio.html#materials">
+            <span class="pf-num" data-en="02" data-ar="٠٢" data-fr="02">02</span>
+            <span class="pf-row-t" data-en="Scientific materials" data-ar="مواد علمية" data-fr="Ressources scientifiques">Scientific materials</span>
+            <span class="pf-row-c" data-en="8 items" data-ar="٨ مواد" data-fr="8 ressources">8 items</span>
+            <span class="pf-row-a" aria-hidden="true"></span>
+          </a>
+          <a class="pf-row" href="gallery.html">
+            <span class="pf-num" data-en="03" data-ar="٠٣" data-fr="03">03</span>
+            <span class="pf-row-t" data-en="Photos &amp; albums" data-ar="صور وألبومات" data-fr="Photos et albums">Photos &amp; albums</span>
+            <span class="pf-row-c" data-en="22 albums" data-ar="٢٢ ألبوم" data-fr="22 albums">22 albums</span>
+            <span class="pf-row-a" aria-hidden="true"></span>
+          </a>
+          <a class="pf-row" href="accreditations.html">
+            <span class="pf-num" data-en="04" data-ar="٠٤" data-fr="04">04</span>
+            <span class="pf-row-t" data-en="Certificates &amp; awards" data-ar="شهادات وجوائز" data-fr="Certificats et distinctions">Certificates &amp; awards</span>
+            <span class="pf-row-c" data-en="9 certificates" data-ar="٩ شهادات" data-fr="9 certificats">9 certificates</span>
+            <span class="pf-row-a" aria-hidden="true"></span>
+          </a>
+        </nav>
+        <div class="pf-cover-strip" aria-hidden="true">
+          <img src="https://media.ramyyousry.com/gallery/workshop-dec-2025/03.jpg" alt="" width="600" height="400" loading="lazy" decoding="async"/>
+          <img src="https://media.ramyyousry.com/gallery/mcit-award-jan-2026/03.jpg" alt="" width="600" height="400" loading="lazy" decoding="async"/>
+          <img src="https://media.ramyyousry.com/gallery/cairo-ict-2026/01.jpg" alt="" width="600" height="400" loading="lazy" decoding="async"/>
+        </div>
       </div>
     </div>
   </section>
@@ -644,7 +772,7 @@ Training and Institutional Advisory</p>
   <script src="tour.js" defer></script>
   <script src="logos.js" defer></script>
   <script src="pwa.js" defer></script>
-  <p style="text-align:center;padding:18px 0 26px;font-size:.78rem"><a href="privacy.html" style="color:var(--text-muted);text-decoration:none" data-en="Privacy" data-ar="الخصوصية" data-fr="Confidentialité">Privacy</a></p>
+  <p style="text-align:center;padding:18px 0 26px;font-size:.78rem"><a href="privacy.html" style="color:var(--text-muted);text-decoration:none" data-en="Privacy" data-ar="الخصوصية" data-fr="Confidentialité">Privacy</a> · <a href="terms.html" style="color:var(--text-muted);text-decoration:none" data-en="Terms" data-ar="الشروط" data-fr="Conditions">Terms</a></p>
   <script src="prefill.js" defer></script>
   <script src="search.js" defer></script>
 </body>
