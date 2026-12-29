@@ -1576,9 +1576,12 @@ var COUNTRY_NAMES = {
 
     var close = document.getElementById('album-viewer-close');
     var viewer = document.getElementById('album-viewer');
-    if (close) close.addEventListener('click', function () {
+    if (close && viewer) close.addEventListener('click', function () {
       viewer.classList.remove('open');
-      document.getElementById('album-viewer-frame').src = '';
+      /* the frame is optional: a page that carries the button but not the
+         viewer used to throw here (Dec 2026) */
+      var frame = document.getElementById('album-viewer-frame');
+      if (frame) frame.src = '';
       document.body.style.overflow = '';
     });
 

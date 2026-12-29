@@ -284,8 +284,13 @@
   }
 
   function who() {
-    fetch('/api/inbox', { credentials: 'include' })
+    /* One session call per page load: prefill.js asks the same route, and two
+       identical requests went out on every visit. Whichever file runs first
+       starts the call, the other reuses it (Dec 2026). */
+    var call = window.__drrInbox || (window.__drrInbox = fetch('/api/inbox', { credentials: 'include' })
       .then(function (r) { return r.ok ? r.json() : null; })
+      .catch(function () { return null; }));
+    call
       .then(function (d) {
         if (!d) { return ownerProbe(); }
         state.signedIn = d.ok !== false;

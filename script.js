@@ -746,7 +746,20 @@ function localizeDataAttrs(lang) {
     /* a field carries its translation as the placeholder, not as text */
     if (tag === 'INPUT' || tag === 'TEXTAREA') { if (v !== null) el.placeholder = v; return; }
     if (tag === 'SELECT') return;
-    if (v !== null) el.textContent = v;
+    /* Translate the element's own text, never its children: the unread badge
+       and the counters live inside a heading that also carries the translation
+       attributes, and wiping textContent deleted them on every language switch
+       (account.html:228, inbox.html:94, notifications.html:94 — Dec 2026). */
+    if (v !== null) {
+      var lead = el.firstChild;
+      if (lead && lead.nodeType === 3) {
+        lead.nodeValue = v + (/[ \u00a0]$/.test(lead.nodeValue) ? ' ' : '');
+      } else if (el.firstElementChild) {
+        el.insertBefore(document.createTextNode(v), el.firstChild);
+      } else {
+        el.textContent = v;
+      }
+    }
   });
 }
 

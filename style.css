@@ -1147,10 +1147,13 @@ body.rtl-mode .ai-chat-modal { right: auto; left: 26px; }
   overflow-x: hidden;
 }
 
-/* Back button */
+/* Back button — it gets its own band under the fixed header.
+   It used to start 14px under the top bar, which is inside the 70px navbar
+   band: the pills were drawn over the PulseCompass logo and, when the navbar
+   had no background yet, the logo's link took the click (Dec 2026). */
 .back-nav {
   position: fixed;
-  top: calc(var(--top-bar-height) + 14px);
+  top: calc(var(--top-bar-height) + var(--nav-height) + 12px);
   left: 24px;
   z-index: 1001;
   display: flex;
@@ -1183,7 +1186,9 @@ body.rtl-mode .back-nav { left: auto; right: 24px; }
 .close-btn:hover { border-color: var(--accent); background: rgba(255,107,53,0.1); }
 
 .subpage-content {
-  padding: calc(var(--top-bar-height) + 80px) 24px 80px;
+  /* clears the fixed top bar, the navbar and the back/close row that sits
+     under them, then leaves the hero its own air */
+  padding: calc(var(--top-bar-height) + var(--nav-height) + 76px) 24px 80px;
   max-width: 1200px;
   margin: 0 auto;
 }

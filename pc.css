@@ -268,3 +268,49 @@ html.theme-light body.entry-page .entry-who-line-2 { color: #0b6c84 !important; 
   color: var(--text-secondary); margin-inline-start: auto;
 }
 .port-photos .port-photos-all:hover { color: var(--text-primary); }
+
+
+/* ---------- 11. the back/close row: one band under the header, everywhere ----------
+   The row is fixed, so it needs a band of its own: 12px under the navbar, with
+   the page starting 20px under it. The news, gallery, books, articles and
+   community pages set their own placement in feeds.css and community.css; this
+   file loads last, so it settles all of them on the same band and every
+   subpage's content starts below the row instead of under it. Scoped to pages
+   that have the site navbar: social-listening.html has none and keeps its
+   single Close button where it is. The phone rules above stay in charge below
+   769px. */
+@media (min-width: 769px) {
+  body:has(.navbar) .back-nav,
+  body:has(.navbar).feeds-page .back-nav,
+  body:has(.navbar).cm-page .back-nav,
+  body:has(.navbar).rtl-mode .back-nav,
+  html[dir="rtl"] body:has(.navbar) .back-nav {
+    position: fixed;
+    top: calc(var(--top-bar-height, 44px) + var(--nav-height, 70px) + 12px);
+    /* the physical resets come FIRST: a later `right:auto` would cancel the
+       logical inset-inline-start and the row would sit flush at x=0 */
+    left: auto;
+    right: auto;
+    inset-inline-start: 24px;
+    inset-inline-end: auto;
+    margin-top: 0;
+    z-index: 1001;
+    display: flex;
+  }
+  body:has(.navbar) .subpage-content {
+    padding-top: calc(var(--top-bar-height, 44px) + var(--nav-height, 70px) + 76px);
+  }
+}
+
+/* a page with no header band (social-listening.html) has no navbar to clear,
+   so its single Close button keeps the offset it always had */
+body:not(:has(.navbar)) .back-nav { top: calc(var(--top-bar-height, 44px) + 14px); }
+
+/* Below 769px the row is in the flow, so it carries the offset the fixed rule
+   used to give it: clear of the header and above the hero instead of on it.
+   The news, gallery, books, articles and community pages place their own row
+   with top:auto, so they are left alone. Kept out of the 901px block above:
+   between 769 and 900 the row is fixed and must take the desktop offset. */
+@media (max-width: 768px) {
+  body:not(.feeds-page):not(.cm-page) .back-nav { top: calc(var(--top-bar-height, 44px) + 14px); }
+}

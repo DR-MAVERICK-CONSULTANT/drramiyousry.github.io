@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+  <link rel="canonical" href="https://ramyyousry.com/terms.html"/>
+  <title>Terms and conditions — PulseCompass</title>
+<meta name="description" content="The terms and conditions for using this site: accounts, acceptable use, content and copyright, moderation, liability, and the law that applies."/>
+<meta name="theme-color" content="#040d1a"/>
+<link rel="manifest" href="manifest.webmanifest"/>
+<link rel="icon" href="icons/icon-192.png"/>
+<script>
+    /* the theme is decided before anything is painted */
+    (function () {
+      try {
+        var th = localStorage.getItem('drr_theme') || 'dark';
+        if (th === 'auto' || !th) {
+          th = (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'dark';
+        }
+        if (th === 'light') document.documentElement.classList.add('theme-light');
+      } catch (e) {}
+    })();
+  </script>
+<script>
+    /* the language too, before the first paint: Arabic first, like the rest of the site */
+    (function () {
+      try {
+        var lg = localStorage.getItem('drr_lang') || sessionStorage.getItem('drr_lang') ||
+                 (navigator.language || navigator.userLanguage || 'ar');
+        lg = String(lg).toLowerCase().slice(0, 2);
+        if (lg !== 'ar' && lg !== 'fr') lg = 'en';
+        document.documentElement.setAttribute('lang', lg);
+        document.documentElement.setAttribute('dir', lg === 'ar' ? 'rtl' : 'ltr');
+      } catch (e) {}
+    })();
+  </script>
+<style>
+  :root { color-scheme: dark; --bg:#040d1a; --panel:#081426; --line:rgba(0,212,255,.28); --txt:#eaf2ff; --muted:#9fb3c8; }
+  html, body { margin:0; min-height:100%; background:var(--bg); color:var(--txt);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif; line-height:1.65; }
+  .bar { position:sticky; top:0; display:flex; align-items:center; gap:12px;
+    padding:12px 16px; background:rgba(4,13,26,.92); border-bottom:1px solid var(--line); }
+  .bar a { color:var(--muted); text-decoration:none; font-size:.86rem; }
+  .bar a:hover { color:var(--txt); }
+  .bar .sp { margin-inline-start:auto; }
+  main { max-width:720px; margin:0 auto; padding:26px 20px 60px; }
+  h1 { font-size:1.5rem; margin:0 0 6px; }
+  .stamp { color:var(--muted); font-size:.8rem; margin:0 0 24px; }
+  h2 { font-size:1rem; margin:26px 0 6px; color:#cfe6ff; }
+  p { margin:0 0 10px; color:#d7e4f3; font-size:.94rem; }
+  .box { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px 16px; margin:0 0 14px; }
+  footer { margin-top:34px; padding-top:16px; border-top:1px solid var(--line); color:var(--muted); font-size:.8rem; }
+  a.inline { color:#6cd8ff; }
+  ul { margin:0 0 12px; padding-inline-start:22px; color:#d7e4f3; font-size:.94rem; }
+  li { margin:0 0 6px; }
+  html.theme-light ul { color:#2a3b4f; }
+  [data-lang] { display:none; }
+  [data-lang].on { display:block; }
+  html[dir="rtl"] body { text-align:right; }
+  /* the page follows the theme like the rest of the site (Dec 2026) */
+  html.theme-light { color-scheme: light; --bg:#f6f9fc; --panel:#ffffff; --line:rgba(15,23,42,.14); --txt:#16232f; --muted:#5b6b7c; }
+  html.theme-light .bar { background:rgba(255,255,255,.94); }
+  html.theme-light h2 { color:#0f3b5c; }
+  html.theme-light p { color:#2a3b4f; }
+  html.theme-light a.inline { color:#0b6fa4; }
+</style>
+  <link rel="stylesheet" href="fonts/cairo.css"/>
+  <link rel="stylesheet" href="pc.css"/>
+  <link rel="icon" href="favicon.ico"/>
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png"/>
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png"/>
+</head>
+<body>
+<div class="bar">
+  <a href="index.html">← <span class="en" hidden>Back to the site</span><span class="ar">رجوع للموقع</span><span class="fr" hidden>Retour au site</span></a>
+  <a class="sp" href="home.html#contact"><span class="en" hidden>Contact</span><span class="ar">تواصل</span><span class="fr" hidden>Contact</span></a>
+</div>
+
+<main>
+  <!-- ARABIC -->
+<section data-lang="ar" class="on">
+    <h1>الشروط والأحكام</h1>
+    <p class="stamp">آخر تحديث: ٢٩ ديسمبر ٢٠٢٦</p>
+
+    <p>الشروط والأحكام دي بتنظّم استخدامك للموقع، وبتشكّل اتفاق بينك وبين صاحب الموقع. لو دخلت الموقع، أو استخدمت أي جزء منه، أو عملت حساب، يبقى إنت قريت الشروط دي وموافق عليها. ولو مش موافق عليها، بلاش تستخدم الموقع.</p>
+
+    <h2>١. مين بيشغّل الموقع، وإزاي تتواصل معاه</h2>
+    <p>الموقع ده موقع شخصي مهني، وبشغّله بنفسي: د. رامي يسري محمد عبد المطلب هاشم، مستشار دولي في تكنولوجيا المعلومات وحوكمة الذكاء الاصطناعي والأمن السيبراني.</p>
+    <p>كل حاجة على الموقع بتدار مني مباشرة: المحتوى، وقسم الأخبار، والمراجعة، والرد على الرسايل.</p>
+    <p>طريق التواصل واحد لكل حاجة، بما فيه أي إخطار رسمي بخصوص الشروط دي: فورم التواصل أو الواتساب في الموقع.</p>
+
+    <h2>٢. الموقع ده إيه، وإيه اللي مش هو</h2>
+    <p>الموقع بيعرض ملفي المهني وشغلي المنشور: نبذة عني، وخبراتي، وشهاداتي، ومؤلفاتي ومقالاتي، وأعمالي ومحاضراتي، وروابط لصفحاتي الرسمية.</p>
+    <p>وفيه قسم أخبار بيجمع أخبار من مصادر تانية، وبيعرض العنوان وملخص قصير ولينك للمقال الأصلي عند الناشر. وفيه جزء مجتمع بيتيح حساب وتعليقات ورسايل وتفاعل بين الزوار.</p>
+    <p>والموقع مش حاجة من دول:</p>
+    <ul>
+      <li>مش منصة إعلامية ولا وكالة أنباء، ومش بديل عن المصدر الأصلي لأي خبر.</li>
+      <li>مش بيقدّم استشارة مهنية أو قانونية أو مالية أو طبية لحالتك.</li>
+      <li>مش وسيط بينك وبين أي جهة، ومش مسؤول عن أي اتفاق بتعمله مع حد وصلت له من هنا.</li>
+      <li>مش مكان للبيع والشراء ولا للتبرعات ولا للتحصيل.</li>
+      <li>مش مساحة للنقاش السياسي ولا الديني، وده مش هدفه من الأصل.</li>
+    </ul>
+
+    <h2>٣. الأهلية والحساب</h2>
+    <ul>
+      <li>لازم يكون عندك ١٨ سنة على الأقل. ولو أصغر، لازم تستخدم الموقع تحت إشراف ولي أمر مسؤول.</li>
+      <li>حساب واحد لكل شخص. ممنوع تعمل حسابات متعددة عشان تلفّ حول حظر أو قيد.</li>
+      <li>بيانات التسجيل لازم تكون صحيحة، وإنت مسؤول عن سرية كلمة السر وعن أي نشاط بيحصل على حسابك، لحد ما تبلّغني إنه اتخترق.</li>
+      <li>لو شكيت إن حد دخل على حسابك، غيّر كلمة السر وبلّغني من فورم التواصل في أسرع وقت.</li>
+      <li>من حقي أرفض أو أوقف أو أقفل أي حساب، أو أمنع الوصول للموقع، لو فيه مخالفة للشروط دي أو خطر على الموقع أو على زواره. في الحالات الخطيرة باخد القرار من غير إخطار مسبق.</li>
+    </ul>
+
+    <h2>٤. الاستخدام المقبول: اللي مش مسموح بيه</h2>
+    <p>ممنوع تنشر أو تبعت أو تشارك أي محتوى من دول:</p>
+    <ul>
+      <li>السياسة والحزبية: الدعاية لأي حزب أو مرشح أو تيار، أو التحريض، أو الجدل السياسي والتحزّب بأي شكل.</li>
+      <li>الدين والطائفية: الجدل الديني، أو الدعوة لمذهب، أو الطعن في عقيدة أو شعيرة، أو أي كلام طائفي.</li>
+      <li>الكراهية والتمييز: أي كلام بيهين أو بيهدد أو بيميّز على أساس الدين أو الجنس أو الأصل أو اللون أو الجنسية أو السن أو الإعاقة أو الحالة الاجتماعية.</li>
+      <li>التجاوز والتطاول بين الزوار: السب، والإهانة، والتهديد، والتحقير، والسخرية الشخصية، والملاحقة، ونشر محادثات خاصة من غير إذن أصحابها.</li>
+      <li>التشهير والقذف: اتهام شخص أو جهة من غير دليل، أو نشر معلومات غلط عن حد.</li>
+      <li>انتحال الشخصية: إنك تدّعي إنك أنا أو إنك بتتكلم باسمي، أو تنتحل شخصية زائر أو جهة، أو تستخدم اسم أو صورة أو شعار مش بتاعك.</li>
+      <li>السبام والإعلانات: إعلانات تجارية، وروابط دعائية، ورسايل جماعية، وتكرار نفس المحتوى، وبيانات تواصل بغرض البيع.</li>
+      <li>المحتوى الجنسي أو غير اللائق، والصور الخاصة بالآخرين من غير موافقتهم.</li>
+      <li>أي محتوى مخالف للقانون المصري أو للقانون اللي بيخصّك إنت.</li>
+    </ul>
+    <p>وممنوع كمان، على مستوى الاستخدام التقني:</p>
+    <ul>
+      <li>الجمع الآلي للمحتوى (scraping) أو سحب بيانات الزوار بأي أداة، أو استخدام الموقع ومحتواه في تدريب أنظمة آلية من غير إذن مكتوب مني.</li>
+      <li>محاولة اختراق الموقع أو الخدمات المرتبطة بيه، أو تجاوز الصلاحيات، أو اختبار الثغرات من غير إذن، أو تعطيل الخدمة أو تحميلها فوق طاقتها.</li>
+      <li>رفع فيروسات أو أكواد ضارة أو أي ملف بيضر جهاز أو بيانات حد.</li>
+      <li>التحايل على أنظمة الحماية أو الحدود التقنية، أو إخفاء مصدر الاستخدام.</li>
+      <li>استخدام اسم الموقع أو محتواه في سياق مضلل، أو الإيحاء برعاية أو شراكة مش موجودة.</li>
+    </ul>
+
+    <h2>٥. محتواي وحقوق الملكية الفكرية</h2>
+    <ul>
+      <li>كل اللي كتبته بنفسي، والصور والفيديوهات والمستندات والتصميمات على الموقع، ملكي، ومحمي بحقوق النشر.</li>
+      <li>اسم «PulseCompass» وشعار «RY» والعلامات المرتبطة بالموقع ملكي، وممنوع استخدامها من غير إذن.</li>
+      <li>مسموح لك: إنك تشارك لينك الصفحات، وتقتبس سطر أو سطرين مع ذكر المصدر واللينك، وتطبع صفحة لنفسك للاستخدام الشخصي.</li>
+      <li>ممنوع: نسخ أو إعادة نشر المقالات أو الصور أو الفيديوهات، أو تعديلها، أو استخدامها تجاريًا، أو استخدامها في تدريب نماذج، أو إزالة اسمي أو العلامات، أو استخدام المحتوى في سياق يسيء لي.</li>
+      <li>أي طلب إذن يتبعت من فورم التواصل، والإذن بيبقى مكتوب ومحدد في نطاقه.</li>
+    </ul>
+
+    <h2>٦. أخبار من مصادر تانية</h2>
+    <ul>
+      <li>الأخبار اللي في قسم الأخبار ملك الناشرين الأصليين اللي نشروها، وملكهم بيغطي النص والصورة والملخص.</li>
+      <li>بتظهر هنا مختصرة (عنوان وملخص ولينك)، بغرض التعريف والاطلاع، وكل خبر معاه لينك للمقال الأصلي عند الناشر.</li>
+      <li>أنا مش بادّعي ملكية الأخبار دي، ومش باضمن دقتها ولا اكتمالها ولا إنها محدّثة، ومش مسؤول عن محتوى المواقع الخارجية ولا عن سياستها.</li>
+      <li>لو إنت ناشر وعايز خبر يتشال أو يتعدّل، ابعتلي من فورم التواصل، وهتعامل مع الطلب بسرعة.</li>
+    </ul>
+
+    <h2>٧. المحتوى اللي بتكتبه إنت</h2>
+    <ul>
+      <li>إنت بتحتفظ بملكية اللي بتكتبه: تعليقاتك ورسايلك واقتراحاتك.</li>
+      <li>بتديني بموجب الشروط دي ترخيص غير حصري، ومجاني، وقابل للإلغاء في أي وقت، إن أعرض المحتوى ده على الموقع، وأخزّنه، وأعمل فيه تعديلات شكلية (زي الحذف أو التنسيق)، وأراجعه، وأشيله.</li>
+      <li>الترخيص ده بيقف لما تحذف المحتوى أو حسابك، ما عدا النسخ الاحتياطية، والنسخ اللي اتنشرت قبل الحذف، وأي حاجة محتاج أحتفظ بيها للامتثال للقانون أو لمعالجة نزاع.</li>
+      <li>إنت مسؤول إن المحتوى بتاعك ملكك أو عندك حق نشره، وإنه مش مخالف للشروط دي.</li>
+      <li>أنا مش ملزم بنشر أي محتوى، ومش مسؤول عن رأي الزوار.</li>
+    </ul>
+
+    <h2>٨. المراجعة والإبلاغ</h2>
+    <ul>
+      <li>الإبلاغ: أي زائر يقدر يبلّغني عن تعليق أو حساب أو محتوى مخالف من فورم التواصل أو الواتساب، مع اللينك وسبب الإبلاغ.</li>
+      <li>بعد الإبلاغ: براجع الإبلاغ بنفسي، وممكن أطلب توضيح، وبشوف المحتوى في سياقه.</li>
+      <li>القرار: أنا اللي بقرر أشيل المحتوى أو أسيبه، وأوقف الحساب أو أنبّهه، أو أرفض الإبلاغ لو المحتوى مش مخالف. القرار مش لازم يرضي طرف، وهدفه حماية الموقع وزواره.</li>
+      <li>في حالات التهديد أو التشهير أو المحتوى غير القانوني، ممكن أشيل المحتوى فورًا وأمنع الحساب، وممكن أحتفظ بالأدلة.</li>
+      <li>الإبلاغ الكيدي المتكرر أو الملفّق مخالفة للشروط برضه.</li>
+    </ul>
+
+    <h2>٩. الخصوصية</h2>
+    <p>إزاي الموقع بيتعامل مع بياناتك مكتوب في <a class="inline" href="privacy.html">صفحة الخصوصية</a>، والصفحتين بيتكملوا بعض. ولو فيه تعارض في نقطة بيانات تحديدًا، صفحة الخصوصية هي اللي بتحكم.</p>
+
+    <h2>١٠. إخلاء المسؤولية وحدودها</h2>
+    <ul>
+      <li>الموقع ومحتواه معروضين «زي ما هما» و«حسب المتاح». باحاول إن كل حاجة تكون صح ومتاحة، لكن مش باضمن إن الموقع هيشتغل من غير انقطاع أو خطأ، ولا إن كل خبر أو لينك هيفضل صح أو شغال.</li>
+      <li>مفيش حاجة على الموقع تعتبر نصيحة مهنية أو قانونية أو مالية أو طبية. القرارات اللي بتاخدها بمسؤوليتك، ولو محتاج نصيحة متخصصة ارجع لمتخصص في المجال.</li>
+      <li>مش مسؤول عن محتوى المواقع اللي بلينكات خارجية، ولا عن تعاملات بينك وبين أي جهة وصلت لها من الموقع.</li>
+      <li>مش مسؤول عن أي خسارة غير مباشرة أو تبعية، ولا عن خسارة أرباح أو بيانات أو فرصة، نتيجة استخدام الموقع أو عدم القدرة على استخدامه.</li>
+      <li>الموقع مجاني، ومفيش مقابل مادي بتدفعه لاستخدامه. ومسؤوليتي عن أي مطالبة مرتبطة بالموقع بتبقى في الحدود اللي بيحددها القانون المصري، ومفيش في الشروط دي حاجة بتستثني مسؤولية مينفعش تُستثنى قانونًا.</li>
+      <li>ومفيش في الشروط دي حاجة بتقلل من حقوقك اللي القانون بيديها لك.</li>
+    </ul>
+
+    <h2>١١. التعويض</h2>
+    <ul>
+      <li>إنت بتتحمل أي مطالبة أو خسارة أو مصاريف (بما فيها مصاريف دفاع معقولة) تيجي عليّ بسبب محتوى نشرته، أو مخالفتك للشروط دي، أو تعدّيك على حقوق حد تاني.</li>
+      <li>هبلّغك بأي مطالبة من النوع ده من فورم التواصل، وهطلب تعاونك في الرد عليها.</li>
+    </ul>
+
+    <h2>١٢. تعديل الشروط</h2>
+    <ul>
+      <li>ممكن أحدّث الشروط دي في أي وقت، والتاريخ اللي فوق بيبيّن آخر نسخة.</li>
+      <li>التعديلات الجوهرية باحب أعلنها على الموقع قبل ما تسري، والتاريخ بيفضل المرجع في كل الأحوال.</li>
+      <li>النسخة اللي على الموقع هي السارية. واستمرارك في الاستخدام بعد التحديث معناه موافقتك على النسخة الحالية.</li>
+      <li>ولو مش موافق على نسخة جديدة، وقّف الاستخدام، وممكن تطلب حذف حسابك.</li>
+    </ul>
+
+    <h2>١٣. إنهاء الاستخدام</h2>
+    <ul>
+      <li>ممكن أوقف أو أقفل حسابك أو أمنع وصولك في أي وقت، لو خالفت الشروط دي أو لو استخدامك بقى خطر على الموقع أو على زواره.</li>
+      <li>إنت كمان ممكن توقف الاستخدام في أي وقت، وتحذف حسابك من صفحتك.</li>
+      <li>اللي بيفضل بعد الإنهاء: بنود الملكية الفكرية، وإخلاء المسؤولية، والتعويض، والقانون الحاكم، وأي التزامات مستحقة قبل الإنهاء.</li>
+    </ul>
+
+    <h2>١٤. فصل البنود</h2>
+    <p>لو بند من الشروط دي اتقرر إنه باطل أو مش قابل للتنفيذ، البند ده بيتشال في حدود اللي اتقرر بس، وباقي الشروط بتفضل سارية زي ما هي.</p>
+
+    <h2>١٥. الاتفاق الكامل</h2>
+    <p>الشروط دي، مع صفحة الخصوصية، هي الاتفاق الكامل بيني وبينك بخصوص استخدام الموقع، وبتلغي أي اتفاق أو تفاهم سابق بخصوص نفس الموضوع.</p>
+
+    <h2>١٦. عدم التنازل</h2>
+    <p>لو ممارستش حق من حقوقي في وقت معين، ده مش معناه إني تنازلت عنه، وممكن أستخدمه بعدين.</p>
+
+    <h2>١٧. القانون الحاكم والنزاعات</h2>
+    <ul>
+      <li>الشروط دي بتمشي بقانون جمهورية مصر العربية.</li>
+      <li>لو حصل خلاف، أول خطوة: اكتبلي من فورم التواصل وحدد المشكلة، وبحاول أحلها معاك ودّيًا في مدة ٣٠ يوم.</li>
+      <li>ولو ماوصلناش لحل، النزاع بيتحل قدام المحاكم المصرية المختصة.</li>
+    </ul>
+
+    <h2>١٨. آخر تحديث والموافقة</h2>
+    <p>آخر تحديث للشروط دي: ٢٩ ديسمبر ٢٠٢٦. استخدامك للموقع بعد التاريخ ده معناه إنك قريت الشروط دي وموافق عليها.</p>
+
+    <footer>د. رامي يسري — <a class="inline" href="home.html">الصفحة الرئيسية</a></footer>
+  </section>
+
+  <!-- ENGLISH -->
+<section data-lang="en">
+    <h1>Terms and conditions</h1>
+    <p class="stamp">Last updated: 29 December 2026</p>
+
+    <p>These terms govern your use of this site and form an agreement between you and the site's owner. If you open the site, use any part of it, or create an account, you have read these terms and accept them. If you do not accept them, please do not use the site.</p>
+
+    <h2>1. Who runs the site, and how to reach him</h2>
+    <p>This is a personal professional site, run by me: Dr. Ramy Yousry M. A. Hashem, international consultant in information technology, AI governance and cybersecurity.</p>
+    <p>Everything on the site is handled by me directly: the content, the news section, moderation, and replies.</p>
+    <p>There is one contact route for everything, including any formal notice about these terms: the contact form or WhatsApp on the site.</p>
+
+    <h2>2. What the site is, and what it is not</h2>
+    <p>The site presents my professional profile and published work: an introduction, my experience, my certifications, my books and articles, my work and lectures, and links to my official pages.</p>
+    <p>It also carries a news section that gathers stories from other sources and shows the headline, a short summary and a link to the original article at its publisher. And it has a community area that allows an account, comments, messages and interaction between visitors.</p>
+    <p>The site is not any of these:</p>
+    <ul>
+      <li>It is not a news organisation or a wire service, and it is no substitute for the original source of any story.</li>
+      <li>It does not give professional, legal, financial or medical advice for your situation.</li>
+      <li>It is not an intermediary between you and anyone else, and it is not responsible for any arrangement you make with a party you reached from here.</li>
+      <li>It is not a place for buying, selling, donations or collections.</li>
+      <li>It is not a space for political or religious argument, and that was never its purpose.</li>
+    </ul>
+
+    <h2>3. Eligibility and accounts</h2>
+    <ul>
+      <li>You must be at least 18. If you are younger, you may use the site only under the supervision of a responsible guardian.</li>
+      <li>One account per person. Multiple accounts made to get around a suspension or a limit are not allowed.</li>
+      <li>Your registration details must be accurate. You are responsible for keeping your password confidential and for activity on your account, until you tell me it has been compromised.</li>
+      <li>If you suspect someone has entered your account, change the password and tell me through the contact form as soon as you can.</li>
+      <li>I may refuse, suspend or close any account, or block access to the site, where these terms are broken or where the site or its visitors are put at risk. In serious cases I act without prior notice.</li>
+    </ul>
+
+    <h2>4. Acceptable use: what is not allowed</h2>
+    <p>You may not post, send or share any of the following:</p>
+    <ul>
+      <li>Politics and partisanship: campaigning for any party, candidate or faction, incitement, or political argument and partisanship in any form.</li>
+      <li>Religion and sectarianism: religious argument, calling to a doctrine, attacking a belief or a rite, or any sectarian language.</li>
+      <li>Hate and discrimination: anything that demeans, threatens or discriminates on the basis of religion, sex, origin, colour, nationality, age, disability or social status.</li>
+      <li>Abuse between visitors: insults, humiliation, threats, belittling, personal mockery, stalking, and publishing private conversations without the consent of the people in them.</li>
+      <li>Defamation: accusing a person or an organisation without evidence, or publishing false information about anyone.</li>
+      <li>Impersonation: claiming to be me or to speak in my name, impersonating a visitor or an organisation, or using a name, photo or logo that is not yours.</li>
+      <li>Spam and advertising: commercial adverts, promotional links, bulk messages, repeated identical content, and contact details posted in order to sell.</li>
+      <li>Sexual or indecent content, and photographs of other people without their consent.</li>
+      <li>Anything that breaks Egyptian law or the law that applies to you.</li>
+    </ul>
+    <p>And on the technical side, you may not:</p>
+    <ul>
+      <li>Scrape or harvest content or visitor data with any tool, or use the site and its content to train automated systems, without my written permission.</li>
+      <li>Attempt to break into the site or the services connected to it, bypass permissions, test for vulnerabilities without permission, or disrupt the service or overload it.</li>
+      <li>Upload viruses, malicious code, or any file that harms someone's device or data.</li>
+      <li>Get around protection systems or technical limits, or disguise where your use comes from.</li>
+      <li>Use the site's name or content in a misleading context, or suggest a sponsorship or partnership that does not exist.</li>
+    </ul>
+
+    <h2>5. My content and intellectual property</h2>
+    <ul>
+      <li>Everything I wrote myself, and the photographs, videos, documents and designs on the site, are mine and protected by copyright.</li>
+      <li>The name "PulseCompass", the "RY" mark and the marks connected to the site are mine, and may not be used without permission.</li>
+      <li>You may share links to the pages, quote a line or two with the source and the link, and print a page for your own personal use.</li>
+      <li>You may not copy or republish the articles, photographs or videos, alter them, use them commercially, use them to train models, remove my name or the marks, or use the content in a way that misrepresents me.</li>
+      <li>Any request for permission goes through the contact form, and a permission is written and limited to what it names.</li>
+    </ul>
+
+    <h2>6. News from other sources</h2>
+    <ul>
+      <li>The stories in the news section belong to the publishers who first published them. Their rights cover the text, the image and the summary.</li>
+      <li>They appear here in short form (headline, summary, link) to point readers to them, and every item carries a link to the original article at its publisher.</li>
+      <li>I do not claim ownership of those stories, and I do not warrant their accuracy, their completeness or that they are up to date. I am not responsible for the content of external sites or their policies.</li>
+      <li>If you are a publisher and want an item removed or corrected, write through the contact form and I will deal with it quickly.</li>
+    </ul>
+
+    <h2>7. Content you write</h2>
+    <ul>
+      <li>You keep ownership of what you write: your comments, messages and suggestions.</li>
+      <li>Under these terms you give me a non-exclusive, worldwide, free licence, which you may withdraw at any time, to display that content on the site, store it, make presentational changes to it (such as trimming or formatting), review it and remove it.</li>
+      <li>That licence ends when you delete the content or your account, except for backups, copies already published before deletion, and anything I must keep to comply with the law or to deal with a dispute.</li>
+      <li>You are responsible for the fact that your content is yours, or that you have the right to publish it, and that it does not break these terms.</li>
+      <li>I am not obliged to publish any content, and I am not responsible for visitors' opinions.</li>
+    </ul>
+
+    <h2>8. Moderation and reporting</h2>
+    <ul>
+      <li>Reporting: any visitor can report a comment, an account or content through the contact form or WhatsApp, with the link and the reason.</li>
+      <li>After a report: I review it myself, I may ask for clarification, and I read the content in its context.</li>
+      <li>The decision: I decide whether to remove the content or leave it, and whether to suspend the account or warn it, or to decline the report where nothing is broken. The decision does not have to satisfy either side; its purpose is to protect the site and its visitors.</li>
+      <li>With threats, defamation or unlawful content I may remove the content at once and block the account, and I may keep the evidence.</li>
+      <li>Repeated or invented reports made to cause trouble are themselves a breach of these terms.</li>
+    </ul>
+
+    <h2>9. Privacy</h2>
+    <p>How the site handles your data is set out on the <a class="inline" href="privacy.html">privacy page</a>, and the two pages go together. Where a point about data is in conflict, the privacy page governs.</p>
+
+    <h2>10. Disclaimers and their limits</h2>
+    <ul>
+      <li>The site and its content are provided "as they are" and "as available". I try to keep everything accurate and available, but I do not warrant that the site will run without interruption or error, or that every story or link will stay accurate or working.</li>
+      <li>Nothing on the site is professional, legal, financial or medical advice. Decisions you take are your own, and for advice on your case go to a specialist.</li>
+      <li>I am not responsible for the content of sites reached by external links, or for dealings between you and any party you reached from the site.</li>
+      <li>I am not liable for indirect or consequential loss, or for loss of profit, data or opportunity, arising from use of the site or from being unable to use it.</li>
+      <li>The site is free and you pay nothing to use it. My liability for any claim connected with the site stays within the limits Egyptian law sets, and nothing in these terms excludes a liability that cannot lawfully be excluded.</li>
+      <li>Nothing in these terms reduces rights the law gives you.</li>
+    </ul>
+
+    <h2>11. Indemnity</h2>
+    <ul>
+      <li>You bear any claim, loss or expense (including reasonable defence costs) that falls on me because of content you published, your breach of these terms, or your infringement of someone else's rights.</li>
+      <li>I will tell you about any such claim through the contact form and ask for your cooperation in answering it.</li>
+    </ul>
+
+    <h2>12. Changes to these terms</h2>
+    <ul>
+      <li>I may update these terms at any time, and the date above shows the latest version.</li>
+      <li>I prefer to announce substantial changes on the site before they take effect, and the date remains the reference in every case.</li>
+      <li>The version on the site is the one in force. If you keep using the site after an update, you accept the current version.</li>
+      <li>If you do not accept a new version, stop using the site, and you may ask for your account to be deleted.</li>
+    </ul>
+
+    <h2>13. Ending your use</h2>
+    <ul>
+      <li>I may suspend or close your account, or block your access, at any time if you break these terms or if your use becomes a risk to the site or its visitors.</li>
+      <li>You may stop using the site at any time, and delete your account from your own page.</li>
+      <li>What survives the end: the sections on intellectual property, disclaimers, indemnity and governing law, and any obligation that arose before it.</li>
+    </ul>
+
+    <h2>14. Severability</h2>
+    <p>If one section of these terms is held invalid or unenforceable, that section is removed only to the extent held, and the rest of the terms stay in force.</p>
+
+    <h2>15. Entire agreement</h2>
+    <p>These terms, together with the privacy page, are the whole agreement between you and me about using the site, and they replace any earlier agreement or understanding on the same subject.</p>
+
+    <h2>16. No waiver</h2>
+    <p>If I do not exercise a right at a particular time, that is not a waiver of it, and I may exercise it later.</p>
+
+    <h2>17. Governing law and disputes</h2>
+    <ul>
+      <li>These terms are governed by the law of the Arab Republic of Egypt.</li>
+      <li>If a disagreement arises, the first step is to write through the contact form and set out the problem; I will try to settle it with you amicably within 30 days.</li>
+      <li>If we do not reach a settlement, the dispute goes to the competent Egyptian courts.</li>
+    </ul>
+
+    <h2>18. Last update and acceptance</h2>
+    <p>These terms were last updated on 29 December 2026. Using the site after that date means you have read these terms and accept them.</p>
+
+    <footer>Dr. Ramy Yousry — <a class="inline" href="home.html">home</a></footer>
+  </section>
+
+  <!-- FRANÇAIS -->
+<section data-lang="fr">
+    <h1>Conditions générales</h1>
+    <p class="stamp">Dernière mise à jour : 29 décembre 2026</p>
+
+    <p>Les présentes conditions régissent votre utilisation de ce site et forment un accord entre vous et son propriétaire. En ouvrant le site, en utilisant l'une de ses parties ou en créant un compte, vous déclarez avoir lu ces conditions et les accepter. Si vous ne les acceptez pas, veuillez ne pas utiliser le site.</p>
+
+    <h2>1. Qui gère le site, et comment le joindre</h2>
+    <p>Ceci est un site personnel et professionnel, que je gère moi-même : Dr Ramy Yousry M. A. Hashem, consultant international en technologies de l'information, gouvernance de l'IA et cybersécurité.</p>
+    <p>Tout sur le site passe par moi directement : le contenu, la rubrique d'actualités, la modération et les réponses.</p>
+    <p>Il existe une seule voie de contact pour tout, y compris toute notification formelle relative à ces conditions : le formulaire de contact ou WhatsApp sur le site.</p>
+
+    <h2>2. Ce que le site est, et ce qu'il n'est pas</h2>
+    <p>Le site présente mon profil professionnel et mes travaux publiés : une présentation, mon expérience, mes certifications, mes livres et articles, mes travaux et conférences, ainsi que des liens vers mes pages officielles.</p>
+    <p>Il comporte aussi une rubrique d'actualités qui rassemble des articles d'autres sources et en affiche le titre, un court résumé et un lien vers l'article original chez son éditeur. Et il propose un espace communautaire avec compte, commentaires, messages et interactions entre visiteurs.</p>
+    <p>Le site n'est rien de tout cela :</p>
+    <ul>
+      <li>Ce n'est pas un organe de presse ni une agence de nouvelles, et il ne remplace pas la source originale d'un article.</li>
+      <li>Il ne délivre aucun conseil professionnel, juridique, financier ou médical pour votre situation.</li>
+      <li>Il n'est pas un intermédiaire entre vous et qui que ce soit, et il n'est pas responsable des arrangements que vous concluez avec une partie rejointe depuis ici.</li>
+      <li>Ce n'est pas un lieu d'achat, de vente, de dons ou de collecte.</li>
+      <li>Ce n'est pas un espace de débat politique ou religieux, et cela n'a jamais été son objet.</li>
+    </ul>
+
+    <h2>3. Conditions d'accès et comptes</h2>
+    <ul>
+      <li>Vous devez avoir au moins 18 ans. Si vous êtes plus jeune, vous ne pouvez utiliser le site que sous la supervision d'un responsable légal.</li>
+      <li>Un compte par personne. Les comptes multiples créés pour contourner une suspension ou une limite sont interdits.</li>
+      <li>Vos informations d'inscription doivent être exactes. Vous êtes responsable de la confidentialité de votre mot de passe et de l'activité de votre compte, jusqu'à ce que vous me signaliez qu'il a été compromis.</li>
+      <li>Si vous soupçonnez une intrusion sur votre compte, changez le mot de passe et prévenez-moi par le formulaire de contact dès que possible.</li>
+      <li>Je peux refuser, suspendre ou fermer tout compte, ou bloquer l'accès au site, en cas de manquement aux présentes conditions ou de risque pour le site ou ses visiteurs. Dans les cas graves, je décide sans préavis.</li>
+    </ul>
+
+    <h2>4. Usage acceptable : ce qui est interdit</h2>
+    <p>Vous ne pouvez ni publier, ni envoyer, ni partager aucun des contenus suivants :</p>
+    <ul>
+      <li>Politique et esprit de parti : faire campagne pour un parti, un candidat ou un courant, appeler à l'action, ou tenir un débat politique et partisan sous quelque forme que ce soit.</li>
+      <li>Religion et sectarisme : débat religieux, appel à une doctrine, attaque d'une croyance ou d'un rite, ou tout discours sectaire.</li>
+      <li>Haine et discrimination : tout propos qui rabaisse, menace ou discrimine en raison de la religion, du sexe, de l'origine, de la couleur, de la nationalité, de l'âge, du handicap ou de la situation sociale.</li>
+      <li>Manquements entre visiteurs : insultes, humiliation, menaces, mépris, moqueries personnelles, harcèlement, et publication de conversations privées sans l'accord des personnes concernées.</li>
+      <li>Diffamation : accuser une personne ou un organisme sans preuve, ou publier des informations fausses sur quiconque.</li>
+      <li>Usurpation d'identité : prétendre être moi ou parler en mon nom, usurper l'identité d'un visiteur ou d'un organisme, ou utiliser un nom, une photo ou un logo qui n'est pas le vôtre.</li>
+      <li>Spam et publicité : annonces commerciales, liens promotionnels, messages en masse, contenus identiques répétés, et coordonnées publiées dans un but de vente.</li>
+      <li>Contenu sexuel ou indécent, et photographies d'autres personnes sans leur accord.</li>
+      <li>Tout contenu contraire au droit égyptien ou au droit qui vous est applicable.</li>
+    </ul>
+    <p>Et sur le plan technique, vous ne pouvez pas :</p>
+    <ul>
+      <li>Collecter automatiquement le contenu ou les données des visiteurs avec un outil quelconque, ni utiliser le site et son contenu pour entraîner des systèmes automatisés, sans mon autorisation écrite.</li>
+      <li>Tenter de pénétrer le site ou les services qui y sont reliés, contourner des autorisations, tester des failles sans autorisation, ou perturber le service ou le surcharger.</li>
+      <li>Téléverser des virus, du code malveillant ou tout fichier qui nuit à l'appareil ou aux données de quelqu'un.</li>
+      <li>Contourner les systèmes de protection ou les limites techniques, ou dissimuler l'origine de votre usage.</li>
+      <li>Utiliser le nom du site ou son contenu dans un contexte trompeur, ou suggérer un parrainage ou un partenariat qui n'existe pas.</li>
+    </ul>
+
+    <h2>5. Mon contenu et la propriété intellectuelle</h2>
+    <ul>
+      <li>Tout ce que j'ai écrit moi-même, ainsi que les photographies, vidéos, documents et créations du site, m'appartiennent et sont protégés par le droit d'auteur.</li>
+      <li>Le nom « PulseCompass », la marque « RY » et les marques liées au site m'appartiennent et ne peuvent être utilisés sans autorisation.</li>
+      <li>Vous pouvez partager les liens des pages, citer une ou deux phrases avec la source et le lien, et imprimer une page pour votre usage personnel.</li>
+      <li>Vous ne pouvez pas copier ni republier les articles, photographies ou vidéos, les modifier, les exploiter commercialement, les utiliser pour entraîner des modèles, retirer mon nom ou les marques, ni utiliser le contenu d'une manière qui me présente faussement.</li>
+      <li>Toute demande d'autorisation passe par le formulaire de contact, et l'autorisation est écrite et limitée à ce qu'elle énonce.</li>
+    </ul>
+
+    <h2>6. Actualités provenant d'autres sources</h2>
+    <ul>
+      <li>Les articles de la rubrique actualités appartiennent aux éditeurs qui les ont publiés les premiers. Leurs droits couvrent le texte, l'image et le résumé.</li>
+      <li>Ils figurent ici sous forme courte (titre, résumé, lien) pour orienter le lecteur, et chaque élément renvoie à l'article original chez son éditeur.</li>
+      <li>Je ne revendique pas la propriété de ces articles et je ne garantis ni leur exactitude, ni leur exhaustivité, ni leur actualité. Je ne suis pas responsable du contenu des sites externes ni de leurs politiques.</li>
+      <li>Si vous êtes éditeur et souhaitez le retrait ou la correction d'un élément, écrivez par le formulaire de contact et j'y donnerai suite rapidement.</li>
+    </ul>
+
+    <h2>7. Le contenu que vous écrivez</h2>
+    <ul>
+      <li>Vous conservez la propriété de ce que vous écrivez : vos commentaires, vos messages et vos suggestions.</li>
+      <li>Par les présentes conditions, vous m'accordez une licence non exclusive, mondiale et gratuite, que vous pouvez retirer à tout moment, pour afficher ce contenu sur le site, le stocker, y apporter des modifications de présentation (coupe, mise en forme), le modérer et le retirer.</li>
+      <li>Cette licence prend fin lorsque vous supprimez le contenu ou votre compte, à l'exception des sauvegardes, des copies déjà publiées avant la suppression, et de ce que je dois conserver pour respecter la loi ou traiter un litige.</li>
+      <li>Vous êtes responsable du fait que votre contenu vous appartient, ou que vous avez le droit de le publier, et qu'il ne contrevient pas aux présentes conditions.</li>
+      <li>Je ne suis pas tenu de publier un contenu, et je ne suis pas responsable des opinions des visiteurs.</li>
+    </ul>
+
+    <h2>8. Modération et signalement</h2>
+    <ul>
+      <li>Signalement : tout visiteur peut signaler un commentaire, un compte ou un contenu par le formulaire de contact ou WhatsApp, avec le lien et le motif.</li>
+      <li>Après un signalement : j'examine le signalement moi-même, je peux demander une précision, et je lis le contenu dans son contexte.</li>
+      <li>La décision : c'est moi qui décide de retirer le contenu ou de le laisser, de suspendre le compte ou de l'avertir, ou de rejeter le signalement lorsque rien n'est enfreint. La décision n'a pas à satisfaire l'une des parties ; son but est de protéger le site et ses visiteurs.</li>
+      <li>En cas de menaces, de diffamation ou de contenu illicite, je peux retirer le contenu immédiatement et bloquer le compte, et conserver les éléments de preuve.</li>
+      <li>Les signalements répétés ou inventés dans le but de nuire constituent eux aussi un manquement aux présentes conditions.</li>
+    </ul>
+
+    <h2>9. Confidentialité</h2>
+    <p>La manière dont le site traite vos données est décrite sur la <a class="inline" href="privacy.html">page Confidentialité</a>, et les deux pages vont ensemble. En cas de contradiction sur un point relatif aux données, la page Confidentialité prévaut.</p>
+
+    <h2>10. Exclusions de garantie et limites</h2>
+    <ul>
+      <li>Le site et son contenu sont fournis « en l'état » et « selon disponibilité ». Je m'efforce de les garder exacts et accessibles, mais je ne garantis pas que le site fonctionnera sans interruption ni erreur, ni que chaque article ou lien restera exact ou fonctionnel.</li>
+      <li>Rien sur le site ne constitue un conseil professionnel, juridique, financier ou médical. Vos décisions vous appartiennent, et pour un avis sur votre cas, adressez-vous à un spécialiste.</li>
+      <li>Je ne suis pas responsable du contenu des sites accessibles par des liens externes, ni des relations entre vous et une partie rejointe depuis le site.</li>
+      <li>Je ne réponds pas des pertes indirectes ou consécutives, ni de la perte de bénéfices, de données ou d'une opportunité, résultant de l'utilisation du site ou de l'impossibilité de l'utiliser.</li>
+      <li>Le site est gratuit et son usage ne vous coûte rien. Ma responsabilité pour toute réclamation liée au site reste dans les limites fixées par le droit égyptien, et rien dans ces conditions n'exclut une responsabilité qui ne peut légalement être exclue.</li>
+      <li>Rien dans ces conditions ne réduit les droits que la loi vous accorde.</li>
+    </ul>
+
+    <h2>11. Garantie</h2>
+    <ul>
+      <li>Vous supportez toute réclamation, perte ou dépense (y compris des frais de défense raisonnables) qui pèse sur moi en raison d'un contenu que vous avez publié, d'un manquement aux présentes conditions, ou d'une atteinte aux droits d'un tiers.</li>
+      <li>Je vous informerai de toute réclamation de ce type par le formulaire de contact et vous demanderai votre concours pour y répondre.</li>
+    </ul>
+
+    <h2>12. Modification des conditions</h2>
+    <ul>
+      <li>Je peux mettre à jour ces conditions à tout moment, et la date ci-dessus indique la dernière version.</li>
+      <li>Je préfère annoncer les modifications substantielles sur le site avant leur entrée en vigueur, et la date reste la référence dans tous les cas.</li>
+      <li>La version en ligne est celle en vigueur. Si vous continuez d'utiliser le site après une mise à jour, vous acceptez la version en cours.</li>
+      <li>Si vous n'acceptez pas une nouvelle version, cessez d'utiliser le site, et vous pouvez demander la suppression de votre compte.</li>
+    </ul>
+
+    <h2>13. Fin de l'utilisation</h2>
+    <ul>
+      <li>Je peux suspendre ou fermer votre compte, ou bloquer votre accès, à tout moment si vous manquez aux présentes conditions ou si votre usage devient un risque pour le site ou ses visiteurs.</li>
+      <li>Vous pouvez cesser d'utiliser le site à tout moment et supprimer votre compte depuis votre page.</li>
+      <li>Ce qui survit à la fin : les clauses sur la propriété intellectuelle, les exclusions de garantie, la garantie donnée par vous et le droit applicable, ainsi que toute obligation née avant la fin.</li>
+    </ul>
+
+    <h2>14. Divisibilité</h2>
+    <p>Si une clause des présentes conditions est jugée nulle ou inapplicable, elle est écartée dans la seule mesure ainsi jugée, et le reste des conditions demeure en vigueur.</p>
+
+    <h2>15. Intégralité de l'accord</h2>
+    <p>Les présentes conditions, avec la page Confidentialité, constituent l'accord complet entre vous et moi sur l'utilisation du site, et remplacent tout accord ou entente antérieur sur le même objet.</p>
+
+    <h2>16. Absence de renonciation</h2>
+    <p>Le fait que je n'exerce pas un droit à un moment donné ne vaut pas renonciation à ce droit, et je peux l'exercer plus tard.</p>
+
+    <h2>17. Droit applicable et litiges</h2>
+    <ul>
+      <li>Les présentes conditions sont régies par le droit de la République arabe d'Égypte.</li>
+      <li>En cas de désaccord, la première étape est de m'écrire par le formulaire de contact en exposant le problème ; je chercherai une solution amiable avec vous dans un délai de 30 jours.</li>
+      <li>À défaut d'accord, le litige est porté devant les tribunaux égyptiens compétents.</li>
+    </ul>
+
+    <h2>18. Dernière mise à jour et acceptation</h2>
+    <p>Ces conditions ont été mises à jour pour la dernière fois le 29 décembre 2026. Utiliser le site après cette date signifie que vous avez lu ces conditions et que vous les acceptez.</p>
+
+    <footer>Dr Ramy Yousry — <a class="inline" href="home.html">accueil</a></footer>
+  </section>
+</main>
+
+<script>
+(function () {
+  var l = 'ar';
+  try { l = (localStorage.getItem('drr_lang') || sessionStorage.getItem('drr_lang') || navigator.language || 'ar').toLowerCase().slice(0, 2); } catch (e) {}
+  if (l !== 'ar' && l !== 'fr') l = 'en';
+  document.documentElement.lang = l;
+  document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr';
+  var secs = document.querySelectorAll('[data-lang]');
+  for (var i = 0; i < secs.length; i++) secs[i].classList.toggle('on', secs[i].getAttribute('data-lang') === l);
+  var en = document.querySelectorAll('.en'), ar = document.querySelectorAll('.ar'), fr = document.querySelectorAll('.fr');
+  function show(list, on) { for (var i = 0; i < list.length; i++) list[i].hidden = !on; }
+  show(en, l === 'en'); show(ar, l === 'ar'); show(fr, l === 'fr');
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+})();
+</script>
+  <p class="pc-foot">PulseCompass — Dr. Ramy Yousry <span>© 2026</span></p>
+</body>
+</html>

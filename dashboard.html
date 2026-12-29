@@ -33,6 +33,7 @@
     })();
   </script>
   <link rel="stylesheet" href="pc.css"/>
+  <link rel="stylesheet" href="topsecret.css"/>
   <link rel="icon" href="favicon.ico"/>
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png"/>
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png"/>
@@ -88,6 +89,7 @@
         <a href="#sec-audit">تصرفات المالكين</a>
         <a href="#sec-stats">أرقام الصفحة</a>
         <a href="#sec-news">طابور الأخبار</a>
+        <a href="#sec-secret">سرّي للغاية</a>
         <a href="#sec-publish">نشر في الغرف</a>
         <a href="#sec-messages">المحتوى</a>
         <a href="#sec-activity">النشاط</a>
@@ -298,6 +300,53 @@
         <div class="fc-list" id="ds-news"></div>
       </section>
 
+      <!-- سرّي للغاية: the door he opens person by person. Nothing here is
+           published; the list of files is the section's own inventory. -->
+      <section class="cm-panel" id="sec-secret">
+        <div class="cm-panel-head">
+          <h2 class="cm-h2">سرّي للغاية</h2>
+          <span class="ds-users-total" id="tsd-count">—</span>
+        </div>
+        <p class="cm-note">قسم مقيَّد الوصول. لا يظهر إلا لمن تُوافق عليهم بأسمائهم. تُسجَّل كل موافقة باسمك وتاريخها، ويُسجَّل كل فتح للملفات. ويسري سحب الوصول من الطلب التالي مباشرة.</p>
+        <div class="ts-tables">
+          <div>
+            <h3 class="ds-act-h3">طلبات في انتظار القرار</h3>
+            <p class="cm-note" id="tsd-pending-msg" hidden></p>
+            <table class="ts-table">
+              <thead><tr><th>الاسم</th><th>البريد الإلكتروني</th><th>تاريخ الطلب</th><th>القرار</th></tr></thead>
+              <tbody id="tsd-pending"><tr><td colspan="4" class="ds-users-skel">—</td></tr></tbody>
+            </table>
+          </div>
+          <div>
+            <h3 class="ds-act-h3">الأشخاص المصرَّح لهم</h3>
+            <p class="cm-note" id="tsd-approved-msg" hidden></p>
+            <table class="ts-table">
+              <thead><tr><th>الاسم</th><th>البريد الإلكتروني</th><th>تاريخ الموافقة</th><th>الموافِق</th><th>إجراء</th></tr></thead>
+              <tbody id="tsd-approved"><tr><td colspan="5" class="ds-users-skel">—</td></tr></tbody>
+            </table>
+          </div>
+          <div>
+            <h3 class="ds-act-h3">ملفات القسم</h3>
+            <p class="cm-note">ملفات القسم غير منشورة على الموقع العام ولا على مساحة مشتركة. تُحفظ مشفَّرة في قاعدة البيانات، ولا يفكّ تشفيرها إلا الخادم لمن لديه موافقة سارية.</p>
+            <table class="ts-table">
+              <thead><tr><th>الملف</th><th>النوع</th><th>الحجم</th><th>تاريخ الإضافة</th><th>إجراء</th></tr></thead>
+              <tbody id="tsd-items"><tr><td colspan="5" class="ds-users-skel">—</td></tr></tbody>
+            </table>
+            <div class="ts-upload">
+              <input type="text" id="tsd-title" placeholder="اسم الملف بالعربية (مطلوب)"/>
+              <input type="text" id="tsd-note" placeholder="ملاحظة توضيحية (اختياري)"/>
+              <input type="file" id="tsd-file" accept="image/*,application/pdf"/>
+              <div class="cm-row"><button class="cm-btn" type="button" id="tsd-add">إضافة الملف إلى القسم</button><span class="cm-note" id="tsd-add-msg"></span></div>
+            </div>
+          </div>
+          <div>
+            <h3 class="ds-act-h3">سجل الوصول</h3>
+            <p class="cm-note">آخر ثمانين حركة: طلب، موافقة، رفض، سحب وصول، فتح ملف، ومحاولة مرفوضة.</p>
+            <div class="ts-log" id="tsd-log"></div>
+          </div>
+        </div>
+      </section>
+
       <section class="cm-panel" id="sec-messages">
         <h2 class="cm-h2">الرسايل</h2>
         <div class="cm-tabs ds-tabs" id="ds-tabs"></div>
@@ -341,6 +390,7 @@
   <script src="script.js"></script>
   <script src="site-data.js"></script>
   <script src="dashboard.js" defer></script>
+  <script src="topsecret-dashboard.js" defer></script>
   <script src="dock.js" defer></script>
   <script src="assistant.js"></script>
   <script src="likes.js"></script>

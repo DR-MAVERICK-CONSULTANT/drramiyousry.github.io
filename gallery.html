@@ -37,6 +37,7 @@
     })();
   </script>
   <link rel="stylesheet" href="pc.css"/>
+  <link rel="stylesheet" href="topsecret.css"/>
   <link rel="icon" href="favicon.ico"/>
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png"/>
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png"/>
@@ -100,6 +101,26 @@
 
   <!-- CONTENT -->
   <div class="subpage-content gallery-wrap">
+  <!-- سرّي للغاية: the sealed section. The band is only the door; the worker
+       decides who gets through it, on every list and every file. -->
+  <section class="ts-seal" id="ts-seal" aria-labelledby="ts-seal-title">
+    <div class="ts-stamp" aria-hidden="true">Top Secret<small>سرّي للغاية</small></div>
+    <div class="ts-seal-inner">
+      <div class="ts-seal-head">
+        <span class="ts-lock" aria-hidden="true">&#128274;</span>
+        <div>
+          <div class="ts-kicker" data-en="Restricted section" data-ar="قسم مقيَّد الوصول" data-fr="Section à accès restreint">قسم مقيَّد الوصول</div>
+          <h2 class="ts-title" id="ts-seal-title" data-en="Top Secret" data-ar="سرّي للغاية" data-fr="Très Secret">سرّي للغاية</h2>
+        </div>
+      </div>
+      <p class="ts-sub" data-en="Documents and photographs withheld from publication, held in one restricted section. Access is granted by Dr. Ramy Yousry to named individuals, and withdrawn at his discretion."
+         data-ar="مستندات وصور غير مخصَّصة للنشر، محفوظة في قسم واحد مقيَّد الوصول. يمنح الدكتور رامي يسري صلاحية الدخول لأشخاص بأسمائهم، ويسحبها بقرار منه."
+         data-fr="Documents et photographies non destinés à la publication, conservés dans une section à accès restreint. L’accès est accordé par le Dr Ramy Yousry à des personnes nommément désignées, et retiré sur sa décision.">مستندات وصور غير مخصَّصة للنشر، محفوظة في قسم واحد مقيَّد الوصول. يمنح الدكتور رامي يسري صلاحية الدخول لأشخاص بأسمائهم، ويسحبها بقرار منه.</p>
+      <div class="ts-row" id="ts-seal-state"><span class="ts-state"><span class="ts-dot" aria-hidden="true"></span><span>…</span></span></div>
+      <div id="ts-seal-body"></div>
+    </div>
+  </section>
+
     <div class="subpage-hero fade-in">
       <span class="subpage-tag" data-en="In pictures" data-ar="بالصور" data-fr="En images">In pictures</span>
       <h1 class="subpage-title" data-en="Gallery" data-ar="المعرض" data-fr="Galerie">Gallery</h1>
@@ -120,6 +141,13 @@
     </div>
   </div>
 
+  <div class="album-viewer" id="album-viewer">
+    <div class="album-viewer-head">
+      <h3 id="album-viewer-title"></h3>
+      <button class="album-viewer-close" id="album-viewer-close" type="button" aria-label="Close" data-en="✕" data-ar="✕">✕</button>
+    </div>
+    <iframe class="album-viewer-frame" id="album-viewer-frame" title="Album" loading="lazy"></iframe>
+  </div>
 
   <!-- AI assistant: the same button and panel the other pages carry, so the
        dock's third button has something to open here too -->
@@ -181,6 +209,7 @@
   <script src="tour.js" defer></script>
   <script src="pwa.js" defer></script>
   <p class="pc-foot">PulseCompass — Dr. Ramy Yousry <span>© 2026</span></p>
+  <script src="topsecret.js" defer></script>
   <script src="prefill.js" defer></script>
   <script src="search.js" defer></script>
 </body>
