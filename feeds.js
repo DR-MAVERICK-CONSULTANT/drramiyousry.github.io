@@ -165,6 +165,31 @@ window.__isArabicTitle = function (v) {
     }
   }
 
+  /* A published report carries a plain YYYY-MM-DD date, not a timestamp: the
+     day it covers. Printed as the day, never as a clock time. */
+  function fmtDay(iso) {
+    if (!iso) return '';
+    var d = new Date(String(iso).slice(0, 10) + 'T06:00:00Z');
+    if (isNaN(d.getTime())) return '';
+    var lc = (document.documentElement.getAttribute('lang') || 'en').toLowerCase().slice(0, 2);
+    var locale = lc === 'ar' ? 'ar-EG-u-nu-latn' : (lc === 'fr' ? 'fr-FR' : 'en-GB');
+    try {
+      return new Intl.DateTimeFormat(locale, {
+        timeZone: 'Africa/Cairo', weekday: 'short', day: 'numeric', month: 'short'
+      }).format(d);
+    } catch (e) { return String(iso).slice(0, 10); }
+  }
+  function fmtMonth(iso) {
+    if (!iso) return '';
+    var d = new Date(String(iso).slice(0, 10) + 'T06:00:00Z');
+    if (isNaN(d.getTime())) return '';
+    var lc = (document.documentElement.getAttribute('lang') || 'en').toLowerCase().slice(0, 2);
+    var locale = lc === 'ar' ? 'ar-EG-u-nu-latn' : (lc === 'fr' ? 'fr-FR' : 'en-GB');
+    try {
+      return new Intl.DateTimeFormat(locale, { timeZone: 'Africa/Cairo', month: 'long', year: 'numeric' }).format(d);
+    } catch (e) { return String(iso).slice(0, 7); }
+  }
+
   /* ---------------- weather (no backend) ---------------- */
   function weatherIcon(code) {
     if (code == null) return '🌡️';
@@ -266,6 +291,7 @@ window.__isArabicTitle = function (v) {
       });
     }
     row.hidden = false;
+    try { track.__rebuild = true; } catch (e) {}
     try { (window.__feed = window.__feed || {})[row.getAttribute('data-sector')] = items; } catch (e) {}
     /* the pinned bar at the bottom of the page reuses this payload, so it
        never costs a second request */
@@ -284,6 +310,11 @@ window.__isArabicTitle = function (v) {
       if (!vp || !tr || vp.__marquee) return;
       vp.__marquee = true;
       var paused = false, last = 0, x = 0, hold = null;
+      /* step-and-hold: one card slides out, the next lands exactly on the
+         strip's left edge, then the row holds for a few seconds. Whole cards
+         only, so a headline is never read from its middle. */
+      var DWELL_MS = 3400, SLIDE_MS = 650;
+      var phase = 'dwell', phaseLeft = DWELL_MS, fromX = 0, toX = 0, raf = 0;
       /* a finger pauses the strip only while it is down. Hover only exists on a
          mouse: on a phone the browser fires mouseenter after a tap and never
          fires mouseleave, which left the ticker frozen for the rest of the
@@ -309,22 +340,62 @@ window.__isArabicTitle = function (v) {
       /* Move the track with a transform rather than scrolling the viewport:
          a scrolling layer drops glyph runs mid-word while it moves. No
          will-change here, so the track is not promoted into one huge layer. */
+      function easeStep(p) { return p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2; }
+      /* the card that will slide out is the leftmost one still fully on screen;
+         shifting by exactly its width lands the next card on the strip's edge */
+      function measureStep() {
+        var list = tr.querySelectorAll('.ticker-item');
+        if (!list.length) return null;
+        var pad = 0;
+        try { pad = parseFloat(getComputedStyle(vp).paddingInlineStart) || 0; } catch (e) { pad = 0; }
+        var edge = vp.getBoundingClientRect().left + pad;
+        for (var i = 0; i < list.length; i++) {
+          var r = list[i].getBoundingClientRect();
+          if (r.width > 0 && r.left >= edge - 1) return { dx: r.left - edge, w: r.width };
+        }
+        return null;
+      }
       function step(ts) {
-        if (!tr.querySelector('.ticker-item')) { window.requestAnimationFrame(step); return; }
+        /* the row was taken off the page: stop the loop instead of spinning */
+        if (!tr.isConnected) { raf = 0; return; }
+        /* no data yet: keep the loop idle and cheap until the first paint */
+        if (!tr.querySelector('.ticker-item')) { raf = window.requestAnimationFrame(step); return; }
         if (!last) last = ts;
         var dt = Math.min(64, ts - last);
         last = ts;
+        /* the row was just repainted with new data: start again on a whole card */
+        if (tr.__rebuild) {
+          tr.__rebuild = false;
+          x = 0; phase = 'dwell'; phaseLeft = DWELL_MS;
+          tr.style.transform = 'translateX(0px)';
+        }
         if (!paused) {
           var half = tr.scrollWidth / 2;
           if (half > 0) {
-            x -= dt * 0.045;
-            if (-x >= half) x += half;
+            if (phase === 'dwell') {
+              phaseLeft -= dt;
+              if (phaseLeft <= 0) {
+                var m = measureStep();
+                if (m) { fromX = x; toX = x - (m.dx + m.w); phase = 'slide'; phaseLeft = SLIDE_MS; }
+                else { phaseLeft = DWELL_MS; }
+              }
+            } else {
+              phaseLeft -= dt;
+              var p = 1 - Math.max(0, phaseLeft) / SLIDE_MS;
+              x = fromX + (toX - fromX) * easeStep(p);
+              if (phaseLeft <= 0) {
+                x = toX; phase = 'dwell'; phaseLeft = DWELL_MS;
+                /* the track is printed twice, so half of it is one full loop:
+                   wrapping here is invisible and keeps x from drifting */
+                if (x <= -half) x += half;
+              }
+            }
             tr.style.transform = 'translateX(' + x + 'px)';
           }
         }
-        window.requestAnimationFrame(step);
+        raf = window.requestAnimationFrame(step);
       }
-      window.requestAnimationFrame(step);
+      raf = window.requestAnimationFrame(step);
     });
   }
 
@@ -771,33 +842,55 @@ var COUNTRY_NAMES = {
         img.alt = '';
         img.loading = 'lazy';
         img.decoding = 'async';
-        /* The frame must never stay empty. Three things can go wrong and all
-           three land on the sector tile: the address is dead (onerror), the
-           host answers with something that is not a picture (onload with no
-           pixels), or the request never finishes at all, which is what a slow
-           or blocked host looks like. The timer is the net under the third. */
-        var settled = false;
+        /* The frame must never stay empty, and it must never sit there showing
+           a broken picture either. Two things can go wrong — the address is
+           dead, or the host answers with something that is not a picture — and
+           both land on the sector tile the instant they happen: the image is
+           taken out, never left behind as a broken frame, and no replacement
+           address is guessed. (The old code retried the raw http address after
+           a failure, which the page blocks as mixed content: that is what kept
+           a broken frame on screen.)
+           The watchdog under a request that never finishes is armed only once
+           the card is near the screen. A picture still waiting its turn in a
+           card far below the fold is not a failure: the old timer turned every
+           off-screen lazy image into a tile after six seconds and threw the
+           real picture away. */
+        var settled = false, watchdog = 0, io = null;
+        function stopWatch() {
+          if (watchdog) { clearTimeout(watchdog); watchdog = 0; }
+          if (io) { try { io.disconnect(); } catch (e) {} io = null; }
+        }
         function fail() {
           if (settled) return;
           settled = true;
+          stopWatch();
           tile();
         }
-        img.onerror = function () {
-          if (/^http:\/\//i.test(imgSrc) && img.getAttribute('src') !== imgSrc) {
-            img.onerror = fail;
-            img.src = imgSrc;
-            return;
-          }
-          fail();
-        };
+        function arm() {
+          if (settled || watchdog) return;
+          watchdog = setTimeout(function () {
+            watchdog = 0;
+            if (!settled && (!img.complete || !img.naturalWidth)) fail();
+          }, 8000);
+        }
+        img.onerror = fail;
         img.onload = function () {
-          if (!img.naturalWidth || !img.naturalHeight) fail(); else settled = true;
+          if (!img.naturalWidth || !img.naturalHeight) { fail(); return; }
+          settled = true;
+          stopWatch();
         };
-        setTimeout(function () {
-          if (!settled && (!img.complete || !img.naturalWidth)) fail();
-        }, 6000);
         img.src = imgUrl(imgSrc);
         thumb.appendChild(img);
+        if ('IntersectionObserver' in window) {
+          io = new IntersectionObserver(function (entries) {
+            for (var e = 0; e < entries.length; e++) {
+              if (entries[e].isIntersecting) { stopWatch(); arm(); break; }
+            }
+          }, { rootMargin: '400px 0px' });
+          io.observe(thumb);
+        } else {
+          arm();
+        }
       } else {
         tile();
       }
@@ -865,8 +958,16 @@ var COUNTRY_NAMES = {
       /* «ناقش» opens this story's own discussion, with the choice of writing
          with an email or without one. It never goes to the contact form. */
       dis.addEventListener('click', function () {
-        location.href = 'discuss.html?t=' + encodeURIComponent(String(it.t || '').trim()) +
+        /* The discussion prints this story's own card, and the card is what
+           carries the three reactions there. The link therefore carries what
+           the card already shows — the picture, the sector and the country —
+           not only the headline and the address (Dec 2026). */
+        var disc = 'discuss.html?t=' + encodeURIComponent(String(it.t || '').trim()) +
           '&u=' + encodeURIComponent(String(it.u || ''));
+        if (imgSrc) disc += '&i=' + encodeURIComponent(imgSrc);
+        if (sectorClass) disc += '&k=' + encodeURIComponent(sectorClass);
+        if (/^[A-Z]{2}$/.test(cc)) disc += '&c=' + encodeURIComponent(cc);
+        location.href = disc;
       });
       foot.appendChild(dis);
       body.appendChild(foot);
@@ -1003,30 +1104,13 @@ var COUNTRY_NAMES = {
         var body = el('div', 'nc-body');
 
         var media = el('div', 'nc-media');
-        var img = document.createElement('img');
-        var imgSrc = pickImage(it);
-        img.alt = '';
-        img.loading = 'lazy';
-        img.decoding = 'async';
-        if (imgSrc) {
-          img.src = imgUrl(imgSrc);
-          img.onerror = function () {
-            if (/^http:\/\//i.test(imgSrc) && img.getAttribute('src') !== imgSrc) {
-              img.onerror = function () { img.remove(); media.classList.add('is-empty'); };
-              img.src = imgSrc;
-              return;
-            }
-            img.remove(); media.classList.add('is-empty');
-          };
-        } else {
-          media.classList.add('is-empty');
-        }
-        if (imgSrc) media.appendChild(img);
-        if (!imgSrc) {
-          /* No story image. The news action returns none for any row yet, so the
-             slot gets a deliberate sector tile rather than a favicon floating in
-             a circle: the sector's own mark and the source's name, filling the
-             panel edge to edge. */
+        /* One builder for the slot's fallback tile, used in two cases that used
+           to look different: a row that carries no image at all, and a row whose
+           image is dead (hotlink-blocked, expired CDN, 404). Both now end on the
+           same finished sector tile, so a card never shows an empty panel or a
+           broken-image glyph. No replacement URL is guessed: the tile is drawn
+           from the card's own sector, label and source name. */
+        function buildTile() {
           var tile = el('div', 'nc-tile nc-tile-' + sectorClass);
           var mark = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
           mark.setAttribute('class', 'nc-tile-mark');
@@ -1049,8 +1133,27 @@ var COUNTRY_NAMES = {
           tile.appendChild(el('span', 'nc-tile-sector', sectorLabel));
           var srcName = it.src || hostOf(it.u) || '';
           if (srcName) tile.appendChild(el('span', 'nc-tile-src', srcName));
-          media.appendChild(tile);
+          return tile;
         }
+        function showTile() {
+          if (img.parentNode) img.remove();
+          media.classList.add('is-empty');
+          if (!media.querySelector('.nc-tile')) media.appendChild(buildTile());
+        }
+        var img = document.createElement('img');
+        var imgSrc = pickImage(it);
+        img.alt = '';
+        img.loading = 'lazy';
+        img.decoding = 'async';
+        if (imgSrc) {
+          img.src = imgUrl(imgSrc);
+          /* a failed picture goes straight to the tile: no broken frame, and
+             no guessed replacement address */
+          img.onerror = function () { showTile(); };
+          img.onload = function () { if (!img.naturalWidth || !img.naturalHeight) showTile(); };
+        }
+        if (imgSrc) media.appendChild(img);
+        if (!imgSrc) showTile();
         body.appendChild(media);
 
         var text = el('div', 'nc-text');
@@ -1237,10 +1340,67 @@ var COUNTRY_NAMES = {
 
     loadNews(wanted || 'all');
 
+    /* ---- the summaries, served from his own media host --------------------
+       The site API still hands the browser a Google Drive link, and those
+       files are private to his Google account: a visitor, or his own phone
+       signed out, lands on Google's sign-in page instead of the PDF. The news
+       script now publishes every summary PDF to media.ramyyousry.com (bucket
+       drr-site-media) and writes summaries/index.json beside them, so the page
+       reads that list. When it loads, it owns the summary card and the three
+       report buttons and the Drive link is never used; when it does not load,
+       the old API wiring below stays as the fallback. */
+    var REPORTS_INDEX = 'https://media.ramyyousry.com/summaries/index.json';
+
+    function newestOf(list, kind) {
+      for (var i = 0; i < list.length; i++) {
+        if (list[i] && list[i].kind === kind && list[i].pdf) return list[i];
+      }
+      return null;
+    }
+
+    function paintReports(list) {
+      window.__drrReports = true;
+      var daily = newestOf(list, 'daily');
+      if (daily) {
+        var box = document.getElementById('news-summary');
+        var pdf = document.getElementById('ns-pdf');
+        if (pdf) { pdf.href = safeUrl(daily.pdf); pdf.hidden = false; }
+        var img = document.getElementById('ns-img');
+        var blk = document.getElementById('ns-src');
+        if (img && daily.img && !(window.__isPortrait && window.__isPortrait(daily.img))) {
+          img.onerror = function () { img.removeAttribute('src'); img.hidden = true; };
+          img.src = imgUrl(daily.img);
+          img.hidden = false;
+          if (blk) blk.hidden = true;
+        }
+        var dateEl = document.getElementById('ns-date');
+        if (dateEl) dateEl.textContent = fmtDay(daily.date);
+        var dbtn = document.getElementById('nr-daily');
+        if (dbtn) {
+          dbtn.href = safeUrl(daily.pdf);
+          dbtn.hidden = false;
+          var dd = document.getElementById('nr-daily-date');
+          if (dd) dd.textContent = fmtDay(daily.date);
+        }
+        if (box) box.hidden = false;
+      }
+      var weekly = newestOf(list, 'weekly');
+      if (weekly) wireReport('nr-weekly', weekly.pdf, null, fmtDay(weekly.date));
+      var monthly = newestOf(list, 'monthly');
+      if (monthly) wireReport('nr-monthly', monthly.pdf, null, fmtMonth(monthly.date));
+    }
+
+    fetch(REPORTS_INDEX, { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (m) { if (m && m.reports && m.reports.length) paintReports(m.reports); })
+      .catch(function () {});
+
     withCache('stats', { action: 'stats' }).then(function (s) {
       if (!s) return;
       var box = document.getElementById('news-summary');
       if (!box || !s.latest) return;
+      /* the published list above already wired the card and the buttons */
+      if (window.__drrReports) return;
       var img = document.getElementById('ns-img');
       var blk = document.getElementById('ns-src');
       var limg = pickImage(s.latest);
@@ -1294,7 +1454,7 @@ var COUNTRY_NAMES = {
 
   /* a report button that only becomes a link when the pipeline has published
      that period; otherwise it stays the quiet "coming soon" it is in the markup */
-  function wireReport(id, url, date) {
+  function wireReport(id, url, date, label) {
     var b = document.getElementById(id);
     if (!b || !url) return;
     var a = document.createElement('a');
@@ -1305,7 +1465,14 @@ var COUNTRY_NAMES = {
     a.rel = 'noopener';
     a.innerHTML = b.innerHTML;
     var d = a.querySelector('.nr-soon');
-    if (d) { d.className = 'nr-d'; d.textContent = date ? fmtDate(date) : ''; }
+    if (d) {
+      d.className = 'nr-d';
+      /* the i18n pass rewrites any element that still carries data-en/ar/fr
+         from its own dictionary, which would put "coming soon" back on a
+         report that is published now */
+      d.removeAttribute('data-en'); d.removeAttribute('data-ar'); d.removeAttribute('data-fr');
+      d.textContent = label || (date ? fmtDate(date) : '');
+    }
     b.parentNode.replaceChild(a, b);
   }
 

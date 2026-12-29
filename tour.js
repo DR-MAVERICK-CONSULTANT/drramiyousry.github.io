@@ -12,6 +12,32 @@
 
   var KEY = 'drr_tour_v1';        /* set once the tour is finished or skipped */
   var PEND = 'drr_tour_step';     /* the step waiting for its page to load */
+
+  /* The hero portrait has its own handler in assistant.js, but the decorative
+     ring that sits over it takes the tap first, so the tour's line ("tap the
+     photo") pointed at something that did nothing. The wrapper is what the
+     visitor actually hits, so the wrapper opens the panel as well. This sits
+     above the one-time check on purpose: the photo has to work for everyone,
+     not only on a first visit. (Dec 2026) */
+  (function heroPhoto() {
+    function wire() {
+      var w = document.querySelector('.hero-photo-wrapper');
+      if (!w || w.getAttribute('data-tour-wired')) return;
+      w.setAttribute('data-tour-wired', '1');
+      w.style.cursor = 'pointer';
+      function open(e) {
+        if (typeof window.openAIChat !== 'function') return;
+        window.openAIChat();
+        if (e) { e.preventDefault(); e.stopPropagation(); }
+      }
+      w.addEventListener('click', open);
+      w.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') open(e);
+      });
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire);
+    else wire();
+  })();
   try { if (localStorage.getItem(KEY)) return; } catch (e) {}
 
   var STEPS = [
@@ -33,8 +59,6 @@
       en: 'His expertise sits here.', ar: 'خبرته هنا.', fr: 'Son expertise est ici.' },
     { page: 'home.html', sel: '#about-consulting',
       en: 'His consulting work.', ar: 'شغل الاستشارات هنا.', fr: 'Ses missions de conseil.' },
-    { page: 'home.html', sel: '#nav-follow',
-      en: 'Follow the page from here.', ar: 'تابع الصفحة من هنا.', fr: 'Suivez la page ici.' },
     { page: 'home.html', sel: '#hero-ask',
       en: 'Ask the assistant anything.', ar: 'اسأل المساعد عن أي حاجة.', fr: 'Posez vos questions à l\'assistant.' },
     /* the four dock icons */
@@ -71,8 +95,8 @@
     { page: 'news.html', sel: '.ticker-row', dwell: 3600, wait: 6000,
       ready: function () { return !!document.querySelector('.ticker-item'); },
       en: 'The live strip, always moving.', ar: 'الشريط الحي، بيتحرك دايمًا.', fr: 'Le bandeau live, toujours en mouvement.' },
-    { page: 'news.html', sel: '#ai-chat-btn', dwell: 3600, wait: 4000,
-      en: 'The assistant is here too.', ar: 'المساعد موجود هنا كمان.', fr: 'L\'assistant est là aussi.' },
+    { page: 'news.html', sel: '#band-follow', dwell: 3600, wait: 5000,
+      en: 'Follow the news from here.', ar: 'تابع الأخبار من هنا.', fr: 'Suivez les actualités ici.' },
     /* community */
     { page: 'community.html', sel: '.cm-hero',
       en: 'The community page: his rooms and your inbox.', ar: 'صفحة الكوميونيتي: غرفه وصندوقك.', fr: 'La page communauté : ses salles et votre boîte.' }

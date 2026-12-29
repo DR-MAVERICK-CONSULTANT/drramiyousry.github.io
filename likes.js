@@ -88,7 +88,13 @@
       p.btn.classList.toggle('is-on', hit);
       p.btn.setAttribute('aria-pressed', hit ? 'true' : 'false');
       p.btn.setAttribute('aria-label', t(LABEL[type]));
-      p.n.textContent = String(p.count);
+      /* Only write a number that changed. Writing the same text again still
+         replaces the node, and the page watches the list for new nodes: the
+         write woke the scan, the scan asked the API again, and the answer
+         painted the same number once more — a request loop that never settled
+         (Dec 2026). */
+      var shown = String(p.count);
+      if (p.n.textContent !== shown) p.n.textContent = shown;
       /* a zero is not news: the number shows once there is one, or when it
          is this browser's own choice */
       p.n.classList.toggle('is-zero', !(p.count > 0 || hit));
@@ -261,6 +267,50 @@
     return n === 1 ? 'comment' : 'comments';
   }
 
+  /* what the card is already showing, so the discussion it opens can print the
+     same card. This link used to carry the title and the address only, and the
+     discussion page builds its card from what the link carries: it opened on a
+     bare headline, with no card and therefore no three reactions on it
+     (Dec 2026). Everything here is read off the card that is on screen. */
+  function storyBits(card) {
+    var out = { img: '', sum: '', sec: '', cc: '' };
+    /* the shield in the corner is an image inside the same thumb: the story's
+       own picture is the one that is not it */
+    var pic = card.querySelector('.ncc-thumb img:not(.ncc-logo)') ||
+              card.querySelector('.nc-media img:not(.nc-shield)') ||
+              card.querySelector('.nc-media-img:not(.nc-shield)');
+    if (pic) {
+      var src = String(pic.getAttribute('src') || '').trim();
+      if (src && src.charAt(0) !== '#' && !/^data:/i.test(src)) out.img = src;
+    }
+    var sum = card.querySelector('.ncc-sum') || card.querySelector('.nc-sum');
+    if (sum) out.sum = String(sum.textContent || '').trim().slice(0, 400);
+    var sec = String(card.getAttribute('data-sector') || '').toLowerCase();
+    if (sec !== 'ai' && sec !== 'cyber' && sec !== 'tech') sec = '';
+    if (!sec) {
+      var pill = card.querySelector('.ncc-pill, .nc-pill');
+      var m2 = pill ? String(pill.className).match(/\b(ai|cyber|tech)\b/) : null;
+      if (m2) sec = m2[1];
+    }
+    out.sec = sec;
+    var fl = card.querySelector('.ncc-flagimg, .nc-flagimg, [class*="fl-"]');
+    var m3 = fl ? String(fl.className).match(/\bfl-([a-z]{2})\b/) : null;
+    if (m3) out.cc = m3[1].toUpperCase();
+    return out;
+  }
+
+  /* the discussion's address for one card, the same fields the card's own
+     «ناقش» passes: title, address, summary, picture, sector, country */
+  function discussHref(card, url) {
+    var bits = storyBits(card);
+    var q = 'discuss.html?t=' + encodeURIComponent(titleOf(card)) + '&u=' + encodeURIComponent(url);
+    if (bits.sum) q += '&s=' + encodeURIComponent(bits.sum);
+    if (bits.img) q += '&i=' + encodeURIComponent(bits.img);
+    if (bits.sec) q += '&k=' + encodeURIComponent(bits.sec);
+    if (bits.cc) q += '&c=' + encodeURIComponent(bits.cc);
+    return q;
+  }
+
   function paintComments(card, count, url) {
     var compact = card.classList.contains('ncc');
     var host = card.querySelector('.ncc-rx-wrap') || card.querySelector('.cm-item-foot') ||
@@ -282,13 +332,13 @@
       var dis = host.querySelector('.ncc-discuss');
       if (dis && dis.parentNode === host) host.insertBefore(a, dis); else host.appendChild(a);
     }
-    a.href = 'discuss.html?t=' + encodeURIComponent(titleOf(card)) + '&u=' + encodeURIComponent(url);
+    a.href = discussHref(card, url);
     a.setAttribute('aria-label', commentWord(total));
     a.title = commentWord(total);
     var n = a.querySelector('.ncc-cm-n');
-    if (n) n.textContent = String(total);
+    if (n && n.textContent !== String(total)) n.textContent = String(total);
     var w = a.querySelector('.ncc-cm-w');
-    if (w) w.textContent = commentLabel(total);
+    if (w && w.textContent !== commentLabel(total)) w.textContent = commentLabel(total);
     a.classList.toggle('is-zero', total === 0);
   }
 

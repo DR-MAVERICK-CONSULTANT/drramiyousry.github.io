@@ -465,13 +465,37 @@ function initCounterAnimations() {
     c.textContent = target.toLocaleString('en-US');
   });
 
+  /* The hero's four figures can also be served by the owner dashboard (see
+     the block at the foot of this file). When that answer is still on its way
+     the count waits for it and runs once, to the served number; when there is
+     no served number — the route failed, answered with nothing, or the block
+     never ran — this is exactly the run it always was, on the page's own
+     figures. One run either way, at the same trigger, same duration. */
   const obs = new IntersectionObserver(entries => {
     if (entries[0].isIntersecting && !animated) {
       animated = true;
-      counters.forEach(c => {
-        const target = parseInt(c.getAttribute('data-target')) || 0;
-        pending.push(animateNumber(c, target, 550));
-      });
+      const go = () => {
+        const served = window.__drrHeroStats;
+        if (served && served.values) {
+          counters.forEach(c => {
+            const lab = c.parentNode ? c.parentNode.querySelector('.stat-label') : null;
+            const v = lab && lab.id ? served.values[lab.id] : null;
+            if (typeof v === 'number' && isFinite(v) && v >= 0) {
+              c.setAttribute('data-target', String(Math.round(v)));
+            }
+          });
+        }
+        counters.forEach(c => {
+          const target = parseInt(c.getAttribute('data-target')) || 0;
+          pending.push(animateNumber(c, target, 550));
+        });
+      };
+      const waiting = window.__drrHeroStats;
+      if (waiting && !waiting.done && waiting.whenDone && typeof waiting.whenDone.then === 'function') {
+        waiting.whenDone.then(go, go);
+      } else {
+        go();
+      }
       obs.disconnect();
     }
   }, { threshold: 0.5 });
@@ -1524,4 +1548,160 @@ function setSubEl(id, text) {
     paint();
     setTimeout(paint, 1200);
   })();
+})();
+
+/* ==========================================================================
+   The menu's own page (Dec 2026)
+   Every page carried class="nav-highlight" on the Portfolio link in its own
+   HTML, so the gold pill sat on Portfolio wherever the visitor was. The
+   highlight is now set from the address of the page that is actually open:
+   the link whose href matches the current file gets the class, the others
+   lose it. A page with no link of its own (album, room, account, privacy)
+   keeps none, which is what it had before. Nothing else about the menu
+   changes — the class and the stylesheet are untouched.
+   ========================================================================== */
+(function () {
+  'use strict';
+  function markActive() {
+    var here = (location.pathname.split('/').pop() || '').toLowerCase();
+    if (here === '' || here === 'index.html') here = 'home.html';
+    var links = document.querySelectorAll('.nav-links a');
+    for (var i = 0; i < links.length; i++) {
+      var href = (links[i].getAttribute('href') || '').split('?')[0].split('#')[0].toLowerCase();
+      if (href === here) links[i].classList.add('nav-highlight');
+      else links[i].classList.remove('nav-highlight');
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', markActive);
+  else markActive();
+})();
+
+/* ==========================================================================
+   The hero's four numbers (Dec 2026)
+   The four figures under the hero used to be typed into home.html. They are
+   served now by the owner dashboard through /api/site-stats:
+       { years, trainees, programs, conferences, trainees_growing }
+   This block only fetches them and hands them over; it never paints a figure
+   itself. The counter in initCounterAnimations owns the one count, at the same
+   scroll trigger and with the same half-second run it always had, and it now
+   counts to the served number when one arrives. So a visitor sees one
+   continuous count, from zero to the served figure, and never a figure that
+   counts twice.
+   The numbers already in the HTML stay exactly where they are: they are the
+   copy a crawler, a link preview or a visitor without JavaScript reads, and
+   they are what the counter counts to when the route fails, answers with
+   nothing, or takes longer than the short wait below. Nothing is ever
+   rewritten to a zero, and a failed call changes nothing at all.
+   The trainees figure carries a small up arrow beside it, so the number reads
+   as one that is still growing; the route's trainees_growing decides whether
+   it shows, and the line under the figure stays as it is.
+   ========================================================================== */
+(function () {
+  'use strict';
+  var hero = document.querySelector('.hero-stats');
+  if (!hero) return;
+
+  /* label id -> the field the route answers with */
+  var FIELDS = [
+    ['stat-years', 'years'],
+    ['stat-trainees', 'trainees'],
+    ['stat-programs', 'programs'],
+    ['stat-conferences', 'conferences']
+  ];
+
+  function nodeFor(id) {
+    var label = document.getElementById(id);
+    return label ? label.parentNode.querySelector('.stat-num') : null;
+  }
+
+  var styleDone = false;
+  function addStyle() {
+    if (styleDone || document.getElementById('drr-stat-grow-style')) return;
+    styleDone = true;
+    var st = document.createElement('style');
+    st.id = 'drr-stat-grow-style';
+    st.textContent =
+      '.hero-stats .stat-grow{display:inline-flex;align-items:center;margin-inline-start:5px;' +
+      'vertical-align:3px;color:#38e1ff;opacity:.95}' +
+      'body.light-mode .hero-stats .stat-grow{color:#0086ad}' +
+      '.hero-stats .stat-grow[hidden]{display:none}';
+    (document.head || document.documentElement).appendChild(st);
+  }
+
+  function growLabel() {
+    var l = (document.documentElement.getAttribute('lang') || 'en').toLowerCase().slice(0, 2);
+    return l === 'ar' ? 'الرقم في زيادة' : (l === 'fr' ? 'Chiffre en hausse' : 'Still growing');
+  }
+
+  /* the arrow sits beside the trainees figure, right after its "+" */
+  function growMark(show) {
+    var n = nodeFor('stat-trainees');
+    if (!n) return;
+    var item = n.parentNode;
+    var mark = item.querySelector('.stat-grow');
+    if (!mark) {
+      addStyle();
+      mark = document.createElement('span');
+      mark.className = 'stat-grow';
+      mark.setAttribute('role', 'img');
+      mark.innerHTML = '<svg viewBox="0 0 24 24" width="11" height="11" fill="none" ' +
+        'stroke="currentColor" stroke-width="2.6" stroke-linecap="round" ' +
+        'stroke-linejoin="round" aria-hidden="true"><path d="M12 19V6"/><path d="M6 12l6-6 6 6"/></svg>';
+      var plus = n.nextSibling;
+      if (plus && plus.nextSibling) item.insertBefore(mark, plus.nextSibling);
+      else item.appendChild(mark);
+    }
+    mark.setAttribute('aria-label', growLabel());
+    mark.title = growLabel();
+    mark.hidden = !show;
+  }
+
+  /* the page's own figure, used for any field the route does not send */
+  function ownValue(id) {
+    var n = nodeFor(id);
+    if (!n) return null;
+    var t = parseInt(n.getAttribute('data-target'), 10);
+    if (!isFinite(t)) t = parseInt(String(n.textContent || '').replace(/[^0-9]/g, ''), 10);
+    return isFinite(t) ? t : null;
+  }
+
+  /* the contract with the counter: values (a number per label id) and a
+     promise that settles the moment we know — with the route's answer, or
+     with nothing when the route fails or takes too long */
+  var settle;
+  var state = { values: null, done: false, whenDone: new Promise(function (r) { settle = r; }) };
+  window.__drrHeroStats = state;
+
+  function finish(stats) {
+    if (state.done) return;
+    var values = {};
+    var any = false;
+    FIELDS.forEach(function (f) {
+      var own = ownValue(f[0]);
+      var raw = stats ? Number(stats[f[1]]) : NaN;
+      var v = (stats && isFinite(raw) && raw >= 0) ? Math.round(raw) : own;
+      if (v === null || !isFinite(v)) return;
+      values[f[0]] = v;
+      if (stats && isFinite(raw) && raw >= 0) any = true;
+    });
+    state.values = any ? values : null;
+    state.done = true;
+    if (stats && typeof stats === 'object') growMark(stats.trainees_growing !== false);
+    settle(state.values);
+  }
+
+  /* the arrow is there before the route answers, so a slow answer never means
+     a missing indicator; a failed answer leaves it in place */
+  growMark(true);
+
+  /* a route that never answers must not hold the count: after this the page's
+     own figures are counted exactly as they always were */
+  setTimeout(function () { finish(null); }, 2000);
+
+  try {
+    fetch('/api/site-stats', { cache: 'no-store', credentials: 'same-origin' })
+      .then(function (r) { return r && r.ok ? r.json() : null; })
+      .then(function (d) { finish(d && typeof d === 'object' ? d : null); })
+      .catch(function () { finish(null); });
+  } catch (e) { finish(null); }
 })();

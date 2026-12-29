@@ -85,6 +85,9 @@
         <a href="#sec-requests">الاستشارات والطلبات</a>
         <a href="#sec-contact">التواصل</a>
         <a href="#sec-users">المستخدمون</a>
+        <a href="#sec-audit">تصرفات المالكين</a>
+        <a href="#sec-stats">أرقام الصفحة</a>
+        <a href="#sec-news">طابور الأخبار</a>
         <a href="#sec-publish">نشر في الغرف</a>
         <a href="#sec-messages">المحتوى</a>
         <a href="#sec-activity">النشاط</a>
@@ -205,9 +208,10 @@
                 <th>آخر دخول</th>
                 <th>مرات الدخول</th>
                 <th>آخر ظهور</th>
+                <th>الحالة</th>
               </tr>
             </thead>
-            <tbody id="ds-users-body"><tr><td colspan="6" class="ds-users-skel">—</td></tr></tbody>
+            <tbody id="ds-users-body"><tr><td colspan="7" class="ds-users-skel">—</td></tr></tbody>
           </table>
         </div>
         <div class="ds-user" id="ds-user" hidden>
@@ -229,6 +233,55 @@
         <div class="ds-users-more" id="ds-users-more-wrap" hidden>
           <button class="cm-btn cm-btn-ghost" id="ds-users-more" type="button">تحميل المزيد</button>
         </div>
+      </section>
+
+      <!-- تصرفات المالكين: كل مالك له رقم ثابت (١، ٢، ٣) وكل تصرف مسجّل -->
+      <section class="cm-panel" id="sec-audit">
+        <div class="cm-panel-head">
+          <h2 class="cm-h2">تصرفات المالكين</h2>
+          <span class="ds-audit-me" id="ds-audit-me"></span>
+        </div>
+        <p class="cm-note">كل مالك له رقم ثابت: ١ و٢ و٣. الأرقام للتعريف مش للترتيب — الثلاثة نفس الصلاحيات، والرقم بيقول مين عمل إيه. تحت آخر ٤٠ تصرف.</p>
+        <div class="ds-audit-list" id="ds-audit-list"><p class="cm-note">بنجهّز القائمة…</p></div>
+      </section>
+
+      <!-- طابور الأخبار: كل خبر بيوصل بيتخزن هنا، ومفيش حاجة بتتنشر لوحدها -->
+      <section class="cm-panel" id="sec-news">
+        <div class="cm-panel-head">
+          <h2 class="cm-h2">طابور الأخبار</h2>
+          <span class="ds-news-count" id="ds-queue-count"></span>
+        </div>
+        <p class="cm-note">كل خبر بيوصل بيتحفظ هنا الأول ومفيش حاجة بتتنشر لوحدها. دوس «انشر» ينزل الخبر في غرفته حسب القسم، ولو غلط تقدر تمسحه من المحتوى زي أي رسالة غرفة.</p>
+        <div class="ds-news-list" id="ds-news-list"><p class="cm-note">بنجهّز الطابور…</p></div>
+        <p class="cm-note" id="ds-news-msg" hidden></p>
+      </section>
+
+      <!-- أرقام الصفحة: الأربعة اللي في الهيرو، تتعدل من هنا بدل ما تتكتب في الصفحة -->
+      <section class="cm-panel" id="sec-stats">
+        <div class="cm-panel-head">
+          <h2 class="cm-h2">أرقام الصفحة</h2>
+          <span class="ds-stats-state" id="ds-stats-state"></span>
+        </div>
+        <p class="cm-note">الأرقام اللي بتظهر في أول الصفحة. أي تغيير هنا بيظهر في الموقع خلال دقيقة.</p>
+        <div class="ds-stats-grid" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
+          <label class="ds-stat-f" style="display:flex;flex-direction:column;gap:4px;font-size:12px">سنوات الخبرة
+            <input id="ds-stat-years" type="number" min="0" step="1" inputmode="numeric" style="width:110px;padding:6px 8px;border-radius:8px;border:1px solid #d6d6d6"/>
+          </label>
+          <label class="ds-stat-f" style="display:flex;flex-direction:column;gap:4px;font-size:12px">المتدربون
+            <input id="ds-stat-trainees" type="number" min="0" step="1" inputmode="numeric" style="width:130px;padding:6px 8px;border-radius:8px;border:1px solid #d6d6d6"/>
+          </label>
+          <label class="ds-stat-f" style="display:flex;flex-direction:column;gap:4px;font-size:12px">البرامج
+            <input id="ds-stat-programs" type="number" min="0" step="1" inputmode="numeric" style="width:110px;padding:6px 8px;border-radius:8px;border:1px solid #d6d6d6"/>
+          </label>
+          <label class="ds-stat-f" style="display:flex;flex-direction:column;gap:4px;font-size:12px">المؤتمرات الدولية
+            <input id="ds-stat-conferences" type="number" min="0" step="1" inputmode="numeric" style="width:110px;padding:6px 8px;border-radius:8px;border:1px solid #d6d6d6"/>
+          </label>
+          <label style="display:flex;align-items:center;gap:6px;font-size:12px;padding-bottom:8px">
+            <input id="ds-stat-growing" type="checkbox"/> رقم المتدربين في زيادة (سهم صغير فوق)
+          </label>
+          <button class="cm-btn" id="ds-stats-save" type="button" style="padding:8px 16px;border-radius:10px">احفظ الأرقام</button>
+        </div>
+        <p class="cm-note" id="ds-stats-msg" hidden></p>
       </section>
 
       <!-- everything he already had, kept inside the dashboard so he never has

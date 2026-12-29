@@ -588,10 +588,29 @@
 
   /* one place decides where «ناقش» goes: that story's discussion page, with
      the choice of writing with an email or without one */
+  /* The address of one story's discussion. It carries what the card shows —
+     the headline, the address, the summary, the picture, the sector and the
+     country — because the discussion page prints that card from these fields,
+     and the card is what carries the three reactions there. A link with the
+     headline and the address only opened on a card without its picture and
+     summary, and on the old page without any card at all (Dec 2026). */
+  CM.discussHref = function (it) {
+    it = it || {};
+    var q = 'discuss.html?t=' + encodeURIComponent(String(it.t || '').trim()) +
+            '&u=' + encodeURIComponent(String(it.u || ''));
+    var sum = String(it.summary || it.Summary || it.excerpt || it.desc || it.description || '').trim();
+    if (sum) q += '&s=' + encodeURIComponent(sum.slice(0, 400));
+    var pic = CM.imgOf(it);
+    if (pic) q += '&i=' + encodeURIComponent(pic);
+    var sec = String(it.s || it.sector || '').toLowerCase();
+    if (sec === 'ai' || sec === 'cyber' || sec === 'tech') q += '&k=' + encodeURIComponent(sec);
+    var cc = String(it.country || it.Country || '').trim().toUpperCase();
+    if (/^[A-Z]{2}$/.test(cc)) q += '&c=' + encodeURIComponent(cc);
+    return q;
+  };
+
   CM.discuss = function (it) {
-    var title = String((it && it.t) || '').trim();
-    var url = String((it && it.u) || '');
-    location.href = 'discuss.html?t=' + encodeURIComponent(title) + '&u=' + encodeURIComponent(url);
+    location.href = CM.discussHref(it);
   };
 
   /* the room's news list: the news card itself, so a story published into a
@@ -1108,9 +1127,8 @@
        on the Worker, Dr. Ramy is notified, and the reply reaches the visitor by
        email. The item's headline travels as the subject so he knows the context. */
     function discuss(item, btn) {
-      var title = String((item && item.t) || '').trim();
-      location.href = 'discuss.html?t=' + encodeURIComponent(title) +
-        '&u=' + encodeURIComponent(String((item && item.u) || ''));
+      /* the same address everywhere: picture and summary travel with it */
+      location.href = CM.discussHref(item);
       if (btn) btn.disabled = false;
     }
 

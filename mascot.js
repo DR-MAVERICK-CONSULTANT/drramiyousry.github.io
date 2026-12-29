@@ -1216,7 +1216,7 @@
 
     function build() {
       var actions = document.querySelector('.nav-actions');
-      var lang = document.getElementById('lang-switcher');
+      var lang = document.getElementById('lang-switcher') || document.querySelector('.lang-switcher');
       var theme = document.querySelector('.theme-wrap');
       /* some pages carry only one of the two (certifications, discuss): build
          what is there and still make the one bar */

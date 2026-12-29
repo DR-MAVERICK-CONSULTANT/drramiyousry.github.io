@@ -1032,7 +1032,7 @@
      name and the two "last" dates may be null. Search filters what is loaded,
      and «تحميل المزيد» follows next_offset.
      ===================================================================== */
-  var USERS = { rows: [], total: 0, offset: 0, next: null, q: '', loading: false, loaded: false };
+  var USERS = { rows: [], total: 0, offset: 0, next: null, q: '', loading: false, loaded: false, busy: false };
 
   function arDate(ms, withTime) {
     if (!ms) return '—';
@@ -1098,7 +1098,7 @@
     if (!rows.length) {
       var tr0 = document.createElement('tr');
       var td0 = document.createElement('td');
-      td0.colSpan = 6;
+      td0.colSpan = 7;
       td0.className = 'ds-users-skel';
       td0.textContent = USERS.loaded ? 'مفيش مستخدمين مطابقين.' : 'بنجهّز القائمة…';
       tr0.appendChild(td0);
@@ -1136,6 +1136,40 @@
         var ls = document.createElement('td');
         ls.textContent = arDate(u.last_seen_at, true);
         tr.appendChild(ls);
+        var st = document.createElement('td');
+        st.className = 'ds-u-status';
+        var blocked = u.status === 'blocked';
+        var badge = document.createElement('span');
+        badge.textContent = blocked ? 'موقوف' : 'نشط';
+        badge.style.cssText = 'display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;' +
+          (blocked ? 'background:#fde8e8;color:#a11a1a;border:1px solid #f3b7b7' : 'background:#e8f6ec;color:#146b31;border:1px solid #b7e0c3');
+        st.appendChild(badge);
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'ds-u-block';
+        btn.textContent = blocked ? 'رجّع الحساب' : 'إيقاف';
+        btn.title = blocked ? 'يرجع الحساب يقدر يدخل تاني' : 'يمنع الحساب من الدخول ويقفل جلسته الحالية';
+        btn.style.cssText = 'margin-inline-start:6px;padding:2px 8px;border-radius:8px;font-size:11px;cursor:pointer;' +
+          (blocked ? 'border:1px solid #b7e0c3;background:#f3fbf5;color:#146b31' : 'border:1px solid #f3b7b7;background:#fff5f5;color:#a11a1a');
+        btn.addEventListener('click', function () { toggleBlock(u, btn); });
+        st.appendChild(btn);
+        var del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'ds-u-del';
+        del.textContent = 'حذف';
+        del.title = 'حذف الحساب مع إخفاء الهوية: المحتوى يفضل، والاسم والإيميل بيتشالوا';
+        del.style.cssText = 'margin-inline-start:6px;padding:2px 8px;border-radius:8px;font-size:11px;cursor:pointer;border:1px solid #e3d3a8;background:#fffdf3;color:#7a5c12';
+        del.addEventListener('click', function () { anonymizeAccount(u, del); });
+        st.appendChild(del);
+        var pur = document.createElement('button');
+        pur.type = 'button';
+        pur.className = 'ds-u-purge';
+        pur.textContent = 'مسح نهائي';
+        pur.title = 'مسح كامل للبيانات من القاعدة، مفيش رجوع';
+        pur.style.cssText = 'margin-inline-start:6px;padding:2px 8px;border-radius:8px;font-size:11px;cursor:pointer;border:1px solid #c62828;background:#c62828;color:#fff';
+        pur.addEventListener('click', function () { purgeAccount(u, pur); });
+        st.appendChild(pur);
+        tr.appendChild(st);
         body.appendChild(tr);
       });
     }
@@ -1143,6 +1177,397 @@
     if (empty) empty.hidden = true;
     var wrap = $('ds-users-more-wrap');
     if (wrap) wrap.hidden = !(USERS.next !== null && USERS.next !== undefined);
+  }
+
+  /* block / unblock one account: POST /api/owner/user/block or /unblock.
+     Blocking also revokes that person's live sessions on the server, so the
+     next request from their open tab is refused. Nothing is deleted. */
+  function toggleBlock(u, btn) {
+    if (USERS.busy) return;
+    var blocking = u.status !== 'blocked';
+    var who = u.email || u.public_name || 'الحساب';
+    var ask = blocking
+      ? ('إيقاف ' + who + '؟ مش هيقدر يدخل الموقع، وجلسته الحالية هتتقفل حالاً. البيانات بتفضل زي ما هي.')
+      : ('إرجاع ' + who + '؟ هيقدر يدخل تاني عادي.');
+    if (!window.confirm(ask)) return;
+    USERS.busy = true;
+    btn.disabled = true;
+    var old = btn.textContent;
+    btn.textContent = '…';
+    api(blocking ? '/api/owner/user/block' : '/api/owner/user/unblock', {
+      method: 'POST',
+      body: blocking ? { id: u.id, reason: '' } : { id: u.id }
+    }).then(function (res) {
+      if (!res.ok || (res.data && res.data.ok === false)) {
+        throw new Error((res.data && res.data.error) || ('http_' + res.status));
+      }
+      u.status = blocking ? 'blocked' : 'active';
+      usersMsg(blocking ? ('تم إيقاف ' + who + '.') : ('تم إرجاع ' + who + '.'), 'ok');
+      paintUsers();
+    }).catch(function (e) {
+      var m = 'الإجراء ماتنفذش.';
+      if (e.message === 'session_invalid') m = 'الجلسة انتهت، سجّل الدخول تاني.';
+      else if (e.message === 'not_owner') m = 'الجلسة مش جلسة المالك.';
+      else if (e.message === 'csrf') m = 'رمز الحماية (x-csrf) ناقص — اعمل تحديث للصفحة وجرب.';
+      else if (e.message === 'cannot_block_self') m = 'مش ينفع توقف حسابك انت.';
+      else if (e.message === 'cannot_block_owner') m = 'مش ينفع توقف حساب مالك تاني.';
+      else if (e.message === 'not_found') m = 'الحساب مش موجود في القاعدة.';
+      usersMsg(m, 'error');
+      btn.disabled = false;
+      btn.textContent = old;
+    }).then(function () { USERS.busy = false; });
+  }
+
+  /* حذف = إخفاء الهوية: المحتوى يفضل، والهوية تروح. مسح نهائي = إزالة كاملة.
+     الاتنين على السيرفر، وكل واحد بيرجّع mode يوضّح اللي حصل. */
+  function anonymizeAccount(u, btn) {
+    if (USERS.busy) return;
+    var who = u.email || u.public_name || 'الحساب';
+    var ask = 'حذف حساب ' + who + '؟ (إخفاء الهوية)\n\n'
+      + 'الاسم بيبقى «عضو محذوف» والإيميل بيتشال، والجلسات والأكواد بتتمسح، ومش هيقدر يدخل تاني.\n'
+      + 'تعليقاته ورسايله بتفضل موجودة لكن من غير اسمه.\n\n'
+      + 'لو فيه احتمال إنه يطلب مسح كامل بعد كده، استخدم «مسح نهائي» من الأول.';
+    if (!window.confirm(ask)) return;
+    USERS.busy = true;
+    btn.disabled = true;
+    var old = btn.textContent;
+    btn.textContent = '…';
+    api('/api/owner/user/anonymize', { method: 'POST', body: { id: u.id } })
+      .then(function (res) {
+        if (!res.ok || (res.data && res.data.ok === false)) throw new Error((res.data && res.data.error) || ('http_' + res.status));
+        usersMsg('تم حذف ' + who + ' مع إخفاء الهوية — المحتوى فضل، والاسم والإيميل اتشالوا.', 'ok');
+        loadUsers(false);
+      })
+      .catch(function (e) { failDelete(e, btn, old, who); });
+  }
+
+  function purgeAccount(u, btn) {
+    if (USERS.busy) return;
+    var who = u.email || u.public_name || 'الحساب';
+    var ask = 'مسح نهائي لحساب ' + who + '؟\n\n'
+      + 'ده بيمسح التعليقات ورسايل الغرف والمحادثات والاقتراحات وسجل الحساب كله من القاعدة.\n'
+      + 'مفيش رجوع بعد كده.';
+    if (!window.confirm(ask)) return;
+    var typed = window.prompt('اكتب «مسح نهائي» للتأكيد');
+    if (!typed || typed.trim() !== 'مسح نهائي') { usersMsg('المسح النهائي اتلغى — مفيش حاجة اتغيرت.', 'error'); return; }
+    USERS.busy = true;
+    btn.disabled = true;
+    var old = btn.textContent;
+    btn.textContent = '…';
+    api('/api/owner/user/purge', { method: 'POST', body: { id: u.id, confirm: 'delete_everything' } })
+      .then(function (res) {
+        if (!res.ok || (res.data && res.data.ok === false)) throw new Error((res.data && res.data.error) || ('http_' + res.status));
+        usersMsg('تم المسح النهائي لحساب ' + who + ' — البيانات اتشالت من القاعدة.', 'ok');
+        loadUsers(false);
+      })
+      .catch(function (e) { failDelete(e, btn, old, who); });
+  }
+
+  function failDelete(e, btn, old, who) {
+    var m = 'الإجراء ماتنفذش.';
+    if (e.message === 'session_invalid') m = 'الجلسة انتهت، سجّل الدخول تاني.';
+    else if (e.message === 'not_owner') m = 'الجلسة مش جلسة المالك.';
+    else if (e.message === 'csrf') m = 'رمز الحماية (x-csrf) ناقص — اعمل تحديث للصفحة وجرب.';
+    else if (e.message === 'cannot_delete_self') m = 'مش ينفع تحذف حسابك انت.';
+    else if (e.message === 'cannot_delete_owner') m = 'مش ينفع تحذف حساب مالك تاني.';
+    else if (e.message === 'confirm_required') m = 'التأكيد ناقص — مفيش حاجة اتغيرت.';
+    else if (e.message === 'not_found') m = 'الحساب مش موجود في القاعدة.';
+    usersMsg(m, 'error');
+    btn.disabled = false;
+    btn.textContent = old;
+    USERS.busy = false;
+  }
+
+  /* ---------- طابور الأخبار ------------------------------------------------
+     GET /api/owner/news-queue -> {status, counts:{pending,published}, items:[]}
+     POST /api/owner/news-queue/publish {id} -> ينشر الخبر في غرفة قسمه */
+  var SECTOR_AR = { ai: 'الذكاء الاصطناعي', cyber: 'الأمن السيبراني', tech: 'التكنولوجيا' };
+  function hasArabic(text) { return /[\u0600-\u06FF]/.test(String(text || '')); }
+  /* العنوان لازم عربي: لو العنوان الأصلي مش عربي، العربي يبقى هو العنوان
+     والأصلي ينزل سطر تحته — نفس قاعدة كارت الخبر في الموقع */
+  function headingOf(it) {
+    var titleAr = hasArabic(it.title);
+    var sumAr = hasArabic(it.summary);
+    var head = titleAr ? it.title : (sumAr ? it.summary : it.title);
+    var second = titleAr ? (it.summary || '') : (sumAr ? it.title : (it.summary || ''));
+    return { head: head || '', second: second || '', headAr: hasArabic(head) };
+  }
+
+  function newsMsg(text, kind) {
+    var el = $('ds-news-msg');
+    if (!el) return;
+    el.hidden = !text;
+    el.textContent = text || '';
+    if (kind) el.setAttribute('data-kind', kind); else el.removeAttribute('data-kind');
+  }
+
+  function paintNewsQueue(d) {
+    var host = $('ds-news-list');
+    /* its own id: the publish section already owns ds-news-count, and two
+       elements with one id leave one of the two counts blank (Dec 2026) */
+    var cnt = $('ds-queue-count');
+    var items = (d && d.items) || [];
+    if (cnt) {
+      var c = (d && d.counts) || {};
+      cnt.textContent = (c.pending || 0) + ' مستني · ' + (c.published || 0) + ' اتنشر';
+    }
+    if (!host) return;
+    host.textContent = '';
+    if (!items.length) {
+      var p0 = document.createElement('p');
+      p0.className = 'cm-note';
+      p0.textContent = 'الطابور فاضي دلوقتي.';
+      host.appendChild(p0);
+      return;
+    }
+    items.forEach(function (it) {
+      var row = document.createElement('div');
+      row.className = 'ds-news-row';
+      row.style.cssText = 'display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid rgba(0,0,0,.06)';
+      var main = document.createElement('div');
+      main.style.cssText = 'flex:1;min-width:0';
+      var hd = headingOf(it);
+      var t = document.createElement('a');
+      t.href = it.url || '#';
+      t.target = '_blank';
+      t.rel = 'noopener';
+      t.textContent = hd.head || '—';
+      t.setAttribute('dir', hd.headAr ? 'rtl' : 'ltr');
+      t.style.cssText = 'display:block;font-weight:600;font-size:13.5px;line-height:1.5;color:inherit;text-decoration:none';
+      main.appendChild(t);
+      if (hd.second) {
+        var sub = document.createElement('div');
+        sub.textContent = hd.second;
+        sub.setAttribute('dir', hasArabic(hd.second) ? 'rtl' : 'ltr');
+        sub.style.cssText = 'font-size:12px;color:#555;line-height:1.6;margin-top:3px';
+        main.appendChild(sub);
+      }
+      var meta = document.createElement('div');
+      meta.style.cssText = 'font-size:11.5px;color:#777;margin-top:4px;display:flex;gap:8px;flex-wrap:wrap';
+      var bits = [];
+      bits.push(SECTOR_AR[it.sector] || it.sector || '—');
+      if (it.source) bits.push(it.source);
+      if (it.importance) bits.push('أهمية ' + arNo(it.importance));
+      if (it.published_at) bits.push(arDate(it.published_at, true));
+      meta.textContent = bits.join(' · ');
+      main.appendChild(meta);
+      row.appendChild(main);
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'cm-btn';
+      btn.textContent = 'انشر';
+      btn.style.cssText = 'padding:6px 14px;border-radius:9px;white-space:nowrap';
+      btn.addEventListener('click', function () { publishNews(it, btn); });
+      row.appendChild(btn);
+      host.appendChild(row);
+    });
+  }
+
+  function loadNewsQueue() {
+    return api('/api/owner/news-queue?limit=60').then(function (res) {
+      if (!res.ok || (res.data && res.data.ok === false)) throw new Error((res.data && res.data.error) || ('http_' + res.status));
+      paintNewsQueue(res.data);
+    }).catch(function (e) {
+      var host = $('ds-news-list');
+      if (host) {
+        host.textContent = '';
+        var p = document.createElement('p');
+        p.className = 'cm-note';
+        p.textContent = 'الطابور مش متاح دلوقتي (' + (e.message === 'session_invalid' ? 'الجلسة انتهت' : e.message === 'not_owner' ? 'الجلسة مش جلسة مالك' : e.message) + ').';
+        host.appendChild(p);
+      }
+    });
+  }
+
+  function publishNews(it, btn) {
+    if (btn.disabled) return;
+    var where = SECTOR_AR[it.sector] || 'غرفة القسم';
+    if (!window.confirm('انشر «' + (it.title || 'الخبر') + '» في ' + where + '؟')) return;
+    btn.disabled = true;
+    var old = btn.textContent;
+    btn.textContent = '…';
+    api('/api/owner/news-queue/publish', { method: 'POST', body: { id: it.id } }).then(function (res) {
+      if (!res.ok || (res.data && res.data.ok === false)) throw new Error((res.data && res.data.error) || ('http_' + res.status));
+      var slug = res.data && res.data.published && res.data.published.room ? res.data.published.room.slug : '';
+      newsMsg('اتنشر في ' + (SECTOR_AR[slug] || where) + '.', 'ok');
+      loadNewsQueue();
+    }).catch(function (e) {
+      var m = 'مانشرش.';
+      if (e.message === 'session_invalid') m = 'الجلسة انتهت، سجّل الدخول تاني.';
+      else if (e.message === 'not_owner') m = 'الجلسة مش جلسة مالك.';
+      else if (e.message === 'csrf') m = 'رمز الحماية (x-csrf) ناقص — اعمل تحديث للصفحة.';
+      else if (e.message === 'already_published') m = 'الخبر ده اتنشر خلاص.';
+      else if (e.message === 'story_already_published') m = 'الخبر موجود في الغرفة بالفعل.';
+      newsMsg(m, 'error');
+      btn.disabled = false;
+      btn.textContent = old;
+    });
+  }
+
+  function startNewsQueue() {
+    loadNewsQueue();
+  }
+
+  /* ---------- the four hero numbers --------------------------------------
+     GET /api/site-stats is public and returns exactly {years, trainees,
+     programs, conferences, trainees_growing}; POST /api/owner/site-stats is
+     owner + CSRF and writes an owner_audit row like every other action. */
+  function statsMsg(text, kind) {
+    var el = $('ds-stats-msg');
+    if (!el) return;
+    el.hidden = !text;
+    el.textContent = text || '';
+    if (kind) el.setAttribute('data-kind', kind); else el.removeAttribute('data-kind');
+  }
+
+  function fillStats(d) {
+    if (!d) return;
+    var set = function (id, v) { var el = $(id); if (el) el.value = String(v); };
+    set('ds-stat-years', d.years);
+    set('ds-stat-trainees', d.trainees);
+    set('ds-stat-programs', d.programs);
+    set('ds-stat-conferences', d.conferences);
+    var g = $('ds-stat-growing');
+    if (g) g.checked = d.trainees_growing === true;
+    var st = $('ds-stats-state');
+    if (st) st.textContent = 'محفوظة على السيرفر';
+  }
+
+  function loadSiteStats() {
+    return api('/api/site-stats').then(function (res) {
+      if (!res.ok || !res.data || res.data.ok === false) throw new Error('http_' + res.status);
+      fillStats(res.data);
+    }).catch(function () {
+      var st = $('ds-stats-state');
+      if (st) st.textContent = 'مش قادر أقرأ الأرقام دلوقتي';
+    });
+  }
+
+  function saveSiteStats() {
+    var btn = $('ds-stats-save');
+    var val = function (id) { var el = $(id); return el ? Number(String(el.value).replace(/[^0-9]/g, '')) : NaN; };
+    var body = {
+      years: val('ds-stat-years'),
+      trainees: val('ds-stat-trainees'),
+      programs: val('ds-stat-programs'),
+      conferences: val('ds-stat-conferences'),
+      trainees_growing: !!($('ds-stat-growing') && $('ds-stat-growing').checked)
+    };
+    if ([body.years, body.trainees, body.programs, body.conferences].some(function (n) { return !isFinite(n); })) {
+      statsMsg('في رقم ناقص أو مش صح — كل الأرقام لازم تكون أعداد صحيحة.', 'error');
+      return;
+    }
+    if (btn) btn.disabled = true;
+    statsMsg('بنحفظ…');
+    api('/api/owner/site-stats', { method: 'POST', body: body }).then(function (res) {
+      if (!res.ok || (res.data && res.data.ok === false)) throw new Error((res.data && res.data.error) || ('http_' + res.status));
+      fillStats(res.data);
+      statsMsg('اتحفظت. الموقع هياخد الأرقام الجديدة خلال دقيقة.', 'ok');
+    }).catch(function (e) {
+      var m = 'ماتحفظتش.';
+      if (e.message === 'session_invalid') m = 'الجلسة انتهت، سجّل الدخول تاني.';
+      else if (e.message === 'not_owner') m = 'الجلسة مش جلسة مالك.';
+      else if (e.message === 'csrf') m = 'رمز الحماية (x-csrf) ناقص — اعمل تحديث للصفحة وجرب.';
+      else if (e.message === 'bad_number') m = 'في رقم مش صح — كل الأرقام لازم تكون أعداد صحيحة موجبة.';
+      statsMsg(m, 'error');
+    }).then(function () { if (btn) btn.disabled = false; });
+  }
+
+  function startSiteStats() {
+    loadSiteStats();
+    var btn = $('ds-stats-save');
+    if (btn && btn.getAttribute('data-wired') !== '1') {
+      btn.setAttribute('data-wired', '1');
+      btn.addEventListener('click', saveSiteStats);
+    }
+  }
+
+  /* ---------- who did what ------------------------------------------------
+     GET /api/owner/audit -> {me:{no,email}, owners:[{no,email}], audit:[{at,
+     owner_no,email,action,target_type,target_id,target_label,detail}]}.
+     The number is identity, not rank: the three owners have the same powers
+     and the number is how the other two know which of them acted. */
+  var AUDIT = { rows: [], me: null, owners: [], loaded: false };
+
+  var AR_DIGITS = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+  function arNo(n) {
+    return String(n == null ? '' : n).split('').map(function (ch) {
+      return /[0-9]/.test(ch) ? AR_DIGITS[Number(ch)] : ch;
+    }).join('');
+  }
+  var ACT_LABEL = {
+    block: 'إيقاف حساب',
+    unblock: 'إرجاع حساب',
+    anonymize: 'حذف بإخفاء الهوية',
+    purge: 'مسح نهائي',
+    comment_delete: 'مسح تعليق',
+    room_message_delete: 'مسح رسالة غرفة',
+    inquiry_meta_save: 'حفظ تصنيفات',
+    site_stats_save: 'تعديل أرقام الصفحة',
+    news_publish_manual: 'نشر خبر يدوي',
+    news_publish_auto: 'نشر خبر تلقائي'
+  };
+
+  function loadAudit() {
+    return api('/api/owner/audit?limit=40').then(function (res) {
+      if (!res.ok || (res.data && res.data.ok === false)) throw new Error((res.data && res.data.error) || ('http_' + res.status));
+      AUDIT.rows = Array.isArray(res.data.audit) ? res.data.audit : [];
+      AUDIT.me = res.data.me || null;
+      AUDIT.owners = Array.isArray(res.data.owners) ? res.data.owners : [];
+      AUDIT.loaded = true;
+      paintAudit();
+    }).catch(function (e) {
+      var host = $('ds-audit-list');
+      if (host) {
+        host.textContent = '';
+        var p = document.createElement('p');
+        p.className = 'cm-note';
+        p.textContent = 'سجل التصرفات مش متاح دلوقتي (' + (e.message === 'session_invalid' ? 'الجلسة انتهت' : e.message === 'not_owner' ? 'الجلسة مش جلسة مالك' : e.message) + ').';
+        host.appendChild(p);
+      }
+    });
+  }
+
+  function paintAudit() {
+    var me = $('ds-audit-me');
+    if (me) me.textContent = AUDIT.me && AUDIT.me.no ? ('إنت مالك ' + arNo(AUDIT.me.no)) : '';
+    var host = $('ds-audit-list');
+    if (!host) return;
+    host.textContent = '';
+    if (!AUDIT.rows.length) {
+      var p0 = document.createElement('p');
+      p0.className = 'cm-note';
+      p0.textContent = 'مفيش تصرفات مسجّلة لسه.';
+      host.appendChild(p0);
+      return;
+    }
+    AUDIT.rows.forEach(function (a) {
+      var row = document.createElement('div');
+      row.className = 'ds-audit-row';
+      row.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;align-items:baseline;padding:7px 0;border-bottom:1px solid rgba(0,0,0,.06);font-size:12.5px';
+      var who = document.createElement('b');
+      who.textContent = a.owner_no ? ('مالك ' + arNo(a.owner_no)) : 'تلقائي';
+      who.style.cssText = 'color:#0f5132;white-space:nowrap';
+      who.title = a.email || '';
+      row.appendChild(who);
+      var act = document.createElement('span');
+      act.textContent = ACT_LABEL[a.action] || a.action || '—';
+      row.appendChild(act);
+      var what = document.createElement('span');
+      what.style.cssText = 'color:#555;word-break:break-word';
+      what.textContent = a.target_label || a.target_id || a.target_type || '';
+      row.appendChild(what);
+      var when = document.createElement('span');
+      when.style.cssText = 'margin-inline-start:auto;color:#888;white-space:nowrap';
+      when.textContent = arDate(a.at, true);
+      row.appendChild(when);
+      host.appendChild(row);
+    });
+  }
+
+  function startAudit() {
+    paintAudit();
+    loadAudit();
   }
 
   function startUsers() {
@@ -1443,6 +1868,9 @@
     guard('summary', loadSummary);
     guard('requests', startRequests);
     guard('online', startOnline);
+    guard('audit', startAudit);
+    guard('site stats', startSiteStats);
+    guard('news queue', startNewsQueue);
     guard('user detail', startUserDetail);
     data.threads = d.threads || (d.inbox && d.inbox.threads) || [];
     return Promise.all([

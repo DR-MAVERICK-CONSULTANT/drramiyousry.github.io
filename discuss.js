@@ -56,21 +56,34 @@
     if (kind) stateEl.setAttribute('data-kind', kind); else stateEl.removeAttribute('data-kind');
   }
 
-  /* the story wears its news card here too, when the card that sent the
-     visitor over passed its picture and summary along (Dec 2026) */
-  if (storyEl) {
+  /* The story wears its news card here, always (Dec 2026).
+     The card is what carries the three reactions and the comment count on this
+     page, and it used to be built only when the link arrived with the picture
+     or the summary. A link that came from the comment count, or from a card
+     that passed nothing but the title and the address, printed a bare headline
+     instead, so the reactions were missing with it. The card is now built from
+     whatever the link carries: the title and the address are enough, the
+     picture and the summary are used when they are there. */
+  function buildStory() {
+    if (!storyEl) return;
     var pic = (q.get('i') || '').trim();
     var sum = (q.get('s') || '').trim();
     var sec = (q.get('k') || '').trim();
-    if ((pic || sum) && window.DRRStoryCard && typeof window.DRRStoryCard.build === 'function') {
+    if (window.DRRStoryCard && typeof window.DRRStoryCard.build === 'function') {
       storyEl.textContent = '';
       storyEl.classList.add('dsc-story-card');
       storyEl.appendChild(window.DRRStoryCard.build(
         { u: url, t: title, image: pic, summary: sum, s: sec, country: (q.get('c') || '').trim() },
         { sector: sec }));
-    } else {
-      storyEl.textContent = title || m('story');
+      return;
     }
+    /* the card component is not on the page: the headline is still the story */
+    storyEl.textContent = title || m('story');
+  }
+  if (storyEl) {
+    if (window.DRRStoryCard) buildStory();
+    else if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', buildStory);
+    else buildStory();
   }
 
   /* who is writing, and under what name. Everyone picks the public name; a

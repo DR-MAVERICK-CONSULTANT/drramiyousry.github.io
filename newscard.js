@@ -200,7 +200,11 @@
 
     if (sum) {
       var p = el('p', 'ncc-sum', sum);
-      p.setAttribute('dir', 'rtl');
+      /* the line follows what it says: Arabic right, anything else left, so an
+         English summary never sits right-aligned under an Arabic headline */
+      var sumRtl = isAr(sum);
+      p.setAttribute('dir', sumRtl ? 'rtl' : 'ltr');
+      p.style.textAlign = 'start';
       body.appendChild(p);
     }
 

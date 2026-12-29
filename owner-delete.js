@@ -25,16 +25,18 @@
     var l = lang();
     return l === 'ar' ? ar : (l === 'fr' ? fr : en);
   }
+  /* The token the server issues lives in the readable `drr_csrf` cookie —
+     the same one the dashboard and the community pages read. The stored
+     copies are only a fallback for a page that still wrote them. */
   function csrf() {
-    var v = '';
-    try { v = localStorage.getItem('drr_csrf') || sessionStorage.getItem('drr_csrf') || ''; } catch (e) {}
-    if (v) return v;
+    var mm = document.cookie.match(/(?:^|;\s*)drr_csrf=([^;]+)/);
+    if (mm && mm[1]) return decodeURIComponent(mm[1]);
     try {
       var m = document.querySelector('meta[name="csrf"]');
       if (m && m.content) return m.content;
     } catch (e) {}
-    var mm = document.cookie.match(/(?:^|;\s*)drr_csrf=([^;]+)/);
-    return mm ? decodeURIComponent(mm[1]) : '';
+    try { return localStorage.getItem('drr_csrf') || sessionStorage.getItem('drr_csrf') || ''; } catch (e) {}
+    return '';
   }
 
   /* the entry button carries the answer the API gave: owner, user, guest */

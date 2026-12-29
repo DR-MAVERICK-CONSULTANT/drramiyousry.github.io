@@ -202,7 +202,7 @@
      Stored in this browser (localStorage) because the Apps Script backend
      only returns the sheet columns; use "Export CSV" to keep them.
      ===================================================================== */
-  const META_KEY = 'drr_lead_meta_v1';
+  const META_KEY = 'drr_lead_meta_v1';   // old local copy — offline fallback only now
   const TYPES = [['inquiry','Inquiry'],['follow','Follow / PDF'],['training','Training'],['consulting','Consulting'],['speaking','Speaking'],['other','Other']];
   const STATUSES = [['new','New'],['contacted','Contacted'],['qualified','Qualified'],['won','Won'],['lost','Lost']];
   const PRIORITIES = [['high','High'],['medium','Medium'],['low','Low']];
@@ -210,10 +210,103 @@
 
   let filters = { status:'all', type:'all', prio:'all' };
 
-  function keyOf(r){ return String(r._row || '') + '|' + String(r.Email || '') + '|' + String(r.Timestamp || ''); }
+  /* Classifications live in the site's database (D1) now, keyed by
+     email + timestamp. The browser copy above is only an offline fallback;
+     it is imported once, matched on email + timestamp, and anything that
+     cannot be matched stays here and is listed at the top of the page
+     instead of being guessed. */
+  let metaCache = {};          // what the server has: key = email|timestamp
+  let metaState = 'loading';   // loading | ok | signed_out | offline
+  let unmatchedLocal = [];     // old local entries with no single matching inquiry
+
+  function normEmail(v){ return String(v || '').trim().toLowerCase(); }
+  function keyOf(r){ return normEmail(r.Email) + '|' + String(r.Timestamp || ''); }
+  function legacyKey(r){ return String(r._row || '') + '|' + String(r.Email || '') + '|' + String(r.Timestamp || ''); }
   function loadMeta(){ try { return JSON.parse(localStorage.getItem(META_KEY) || '{}'); } catch(e){ return {}; } }
   function saveMeta(m){ try { localStorage.setItem(META_KEY, JSON.stringify(m)); } catch(e){} }
-  function metaFor(r){ const m = loadMeta(); return m[keyOf(r)] || {}; }
+  function metaFor(r){ return metaCache[keyOf(r)] || loadMeta()[legacyKey(r)] || {}; }
+
+  function csrfToken(){
+    try { var m = document.cookie.match(/(?:^|;\s*)drr_csrf=([^;]+)/); if (m) return decodeURIComponent(m[1]); } catch(e){}
+    try { return localStorage.getItem('drr_csrf') || sessionStorage.getItem('drr_csrf') || ''; } catch(e){ return ''; }
+  }
+
+  async function metaGet(){
+    try {
+      const r = await fetch('/api/owner/inquiry-meta', { credentials:'same-origin', headers:{ 'accept':'application/json' } });
+      if (r.ok) {
+        const d = await r.json();
+        metaState = 'ok';
+        metaCache = (d && d.meta) || {};
+        return true;
+      }
+      metaState = (r.status === 401 || r.status === 403) ? 'signed_out' : 'offline';
+      return false;
+    } catch(e) { metaState = 'offline'; return false; }
+  }
+
+  async function metaSave(items){
+    if (!items || !items.length) return false;
+    try {
+      const r = await fetch('/api/owner/inquiry-meta/save', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json', 'x-csrf': csrfToken() },
+        body: JSON.stringify({ items: items })
+      });
+      if (r.ok) { metaState = 'ok'; return true; }
+      if (r.status === 401 || r.status === 403) metaState = 'signed_out';
+      return false;
+    } catch(e) { metaState = 'offline'; return false; }
+  }
+
+  function keepLocal(r, rec){
+    const m = loadMeta();
+    m[legacyKey(r)] = rec;
+    saveMeta(m);
+  }
+
+  /* One pass: read what the server has, then import the old local copy
+     where exactly one inquiry matches on email + timestamp. */
+  async function syncMeta(rows){
+    const ok = await metaGet();
+    const local = loadMeta();
+    const pending = [];
+    unmatchedLocal = [];
+    Object.keys(local).forEach(function(k){
+      const parts = k.split('|');
+      const email = normEmail(parts[1]);
+      const stamp = parts[2] || '';
+      const hits = rows.filter(function(r){ return normEmail(r.Email) === email && String(r.Timestamp || '') === stamp; });
+      if (hits.length === 1) {
+        const nk = keyOf(hits[0]);
+        if (!metaCache[nk]) {
+          metaCache[nk] = local[k];
+          pending.push(Object.assign({ key: nk }, local[k]));
+        }
+      } else {
+        unmatchedLocal.push({ email: email, stamp: stamp, hits: hits.length });
+      }
+    });
+    if (pending.length && ok) await metaSave(pending);
+    return ok;
+  }
+
+  function metaBanner(){
+    const bits = [];
+    if (metaState === 'signed_out') {
+      bits.push('⚠️ Classifications are stored on the server and need you signed in as the owner (ramyyousry60@gmail.com) on this site. Until then changes are kept in this browser only.');
+    } else if (metaState === 'offline') {
+      bits.push('⚠️ Cannot reach the server right now — changes are kept in this browser and upload when it is back.');
+    }
+    if (unmatchedLocal.length) {
+      bits.push('🔎 ' + unmatchedLocal.length + ' old local classification(s) match no single inquiry on email + timestamp, so they were left alone: ' +
+        unmatchedLocal.map(function(u){ return (u.email || 'no email') + ' — ' + (u.stamp || 'no date') + (u.hits > 1 ? ' (' + u.hits + ' matches)' : ''); }).join(' · '));
+    }
+    if (!bits.length) return '';
+    return '<div style="margin:12px 0;padding:12px 14px;border-radius:12px;background:#fff8e1;border:1px solid #f0d98c;color:#5b4a12;font-size:13px;line-height:1.7">' +
+      bits.map(function(b){ return '<div>' + escapeHtml(b) + '</div>'; }).join('') + '</div>';
+  }
 
   function opts(list, current){
     return list.map(function(p){
@@ -255,13 +348,18 @@
     document.querySelectorAll('.classify').forEach(function(box){
       const key = box.getAttribute('data-key');
       box.querySelectorAll('[data-f]').forEach(function(input){
-        input.addEventListener('change', function(){
-          const m = loadMeta();
-          const rec = m[key] || {};
+        input.addEventListener('change', async function(){
+          const card = box.closest('.lead-card');
+          const r = card && card._rowData;
+          const rec = Object.assign({}, metaCache[key] || (r ? loadMeta()[legacyKey(r)] : {}) || {});
           rec[input.getAttribute('data-f')] = input.value;
-          m[key] = rec;
-          saveMeta(m);
+          metaCache[key] = rec;
+          const ok = await metaSave([ Object.assign({ key: key }, rec) ]);
+          if (!ok && r) keepLocal(r, rec);
+          if (r) { renderTags(r); }
           applyFilters();
+          const host = document.getElementById('meta-banner-host');
+          if (host) host.innerHTML = metaBanner();
         });
       });
     });
@@ -340,6 +438,7 @@
       }
 
       const rows = (data.rows || []).slice().reverse(); // newest first
+      await syncMeta(rows);
       const unreadCount = rows.filter(r => r.Status !== 'read').length;
 
       const badge = document.getElementById('unread-badge');
@@ -347,11 +446,11 @@
       badge.classList.toggle('zero', unreadCount === 0);
 
       if (rows.length === 0) {
-        container.innerHTML = '<div class="empty-state">No inquiries yet. New submissions will appear here.</div>';
+        container.innerHTML = '<div id="meta-banner-host">' + metaBanner() + '</div><div class="empty-state">No inquiries yet. New submissions will appear here.</div>';
         return;
       }
 
-      container.innerHTML = '<div class="cards-list"></div>';
+      container.innerHTML = '<div id="meta-banner-host">' + metaBanner() + '</div><div class="cards-list"></div>';
       const list = container.querySelector('.cards-list');
 
       rows.forEach(r => {
