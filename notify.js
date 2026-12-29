@@ -8,14 +8,14 @@
 
    Everyone who is signed in has their own bell: a comment on a story they
    commented on, a reply to them, an answer from Dr. Yousry. The owner's
-   session adds comments on his stories, new followers and new contact
-   messages. Signed out, the bell stays out of sight.
+   session adds comments on his stories, new followers, new contact
+   messages and every new registration. Signed out, the bell stays out of sight.
 
      GET  /api/notify       -> {ok, is_owner, total,
-                                items:{comments,replies,followers,messages},
+                                items:{comments,replies,followers,messages,signups},
                                 latest:[{kind,title,at,url}]}
      kinds today: comment, reply, room, answer, suggestion, message, react
-     (and follower for the owner). A person is told about a comment on a story
+     (and follower and signup for the owner). A person is told about a comment on a story
      they commented on or reacted to, and about someone reacting to a story
      they reacted to (react): the route decides, the bell only draws what it
      is given.
@@ -28,10 +28,10 @@
   'use strict';
 
   /* the kinds the live route can send: a comment, a reply, a room, an answer,
-     a suggestion and a message; the owner's followers too. An unknown kind is
-     simply not drawn, and no counter is ever printed for something the route
-     cannot send */
-  var KINDS = ['comment', 'reply', 'room', 'answer', 'suggestion', 'message', 'react', 'follower'];
+     a suggestion and a message; the owner's followers and, since Dec 2026, a
+     new registration. An unknown kind is simply not drawn, and no counter is
+     ever printed for something the route cannot send */
+  var KINDS = ['comment', 'reply', 'room', 'answer', 'suggestion', 'message', 'react', 'follower', 'signup'];
 
   var S = {
     label: { en: 'Notifications', ar: 'الإشعارات', fr: 'Notifications' },
@@ -61,7 +61,8 @@
       answer: { en: 'An answer from Dr. Yousry', ar: 'رد من د. رامي على رسالتك', fr: 'Une réponse du Dr Yousry' },
       follower: { en: 'A new follower', ar: 'متابع جديد', fr: 'Un nouvel abonné' },
       message: { en: 'A new message', ar: 'رسالة جديدة', fr: 'Un nouveau message' },
-      react: { en: 'A reaction on a story you reacted to', ar: 'تفاعل على خبر إنت تفاعلت معاه', fr: 'Une réaction sur un article que vous avez suivi' }
+      react: { en: 'A reaction on a story you reacted to', ar: 'تفاعل على خبر إنت تفاعلت معاه', fr: 'Une réaction sur un article que vous avez suivi' },
+      signup: { en: 'A new registration', ar: 'تسجيل جديد', fr: 'Une nouvelle inscription' }
     }
   };
 
@@ -97,7 +98,8 @@
     answer: '<path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.2 9.2 0 0 1-3.3-.6L4 20.5l1.3-3.6A8.3 8.3 0 0 1 3 11.5 8.4 8.4 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5z"/><path d="M9.2 12.1l2 2 3.6-3.8"/>',
     follower: '<circle cx="12" cy="8" r="3.6"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/>',
     message: '<rect x="3" y="5.5" width="18" height="13" rx="2.6"/><path d="M3.6 7l8.4 6 8.4-6"/>',
-    react: '<path d="M12 20.2S4.6 15.6 4.6 10.6A4.3 4.3 0 0 1 12 7.4a4.3 4.3 0 0 1 7.4 3.2c0 5-7.4 9.6-7.4 9.6z"/>'
+    react: '<path d="M12 20.2S4.6 15.6 4.6 10.6A4.3 4.3 0 0 1 12 7.4a4.3 4.3 0 0 1 7.4 3.2c0 5-7.4 9.6-7.4 9.6z"/>',
+    signup: '<circle cx="10" cy="8" r="3.6"/><path d="M3.6 20a6.8 6.8 0 0 1 11.6-4.8"/><path d="M18 9v6"/><path d="M15 12h6"/>'
   };
 
   /* only a path the site itself would use: never a javascript: link */
@@ -252,7 +254,8 @@
     react: { ar: 'تفاعل على', en: 'reacted to', fr: 'a réagi à' },
     message: { ar: 'بعت لك رسالة', en: 'sent you a message', fr: 'vous a écrit' },
     answer: { ar: 'رد على رسالتك', en: 'answered your message', fr: 'a répondu à votre message' },
-    follower: { ar: 'بدأ يتابعك', en: 'started following you', fr: 'vous suit' }
+    follower: { ar: 'بدأ يتابعك', en: 'started following you', fr: 'vous suit' },
+    signup: { ar: 'سجّل بحساب', en: 'registered with', fr: "s'est inscrit avec" }
   };
   function actText(kind) {
     var a = ACTS[kind] || ACTS.comment;
@@ -786,3 +789,4 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount);
   else mount();
 })();
+
