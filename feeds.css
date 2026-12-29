@@ -336,6 +336,21 @@ html[dir="rtl"] .news-region { direction: rtl; }
   background-size: 200% 100%;
   animation: newsSkel 1.1s linear infinite;
 }
+
+/* Top News builds its whole week's list in one call that takes several seconds
+   (news feed, engagement and reactions, then the ranking). Its markup carried
+   two community skeleton bars, but community.css is not loaded on topnews.html,
+   so the bars had no height and the page looked empty until the first card
+   arrived. The list now shows the same shimmer the news page shows. */
+.tn-list.is-loading::before,
+.tn-list.is-loading::after {
+  content: ''; display: block; height: 96px; border-radius: 12px;
+  border: 1px solid var(--border);
+  background: linear-gradient(90deg, rgba(255,255,255,0.02), rgba(79, 195, 247,0.12), rgba(255,255,255,0.02));
+  background-size: 200% 100%;
+  animation: newsSkel 1.1s linear infinite;
+}
+.tn-list.is-loading::after { margin-top: 12px; }
 @keyframes newsSkel { from { background-position: 100% 0; } to { background-position: -100% 0; } }
 /* the home band's chips while its top-up fetch runs */
 .band-region.is-busy .band-region-btn { animation: none !important; opacity: 0.6; }

@@ -2,17 +2,7 @@
    Data first: every reel lives on R2 under video/. Nothing here loads until a card is opened. */
 (function () {
   var BASE = 'https://media.ramyyousry.com/video/';
-  var VIDEOS = [
-    { id:'lecture-0033-cybersecurity', kind:'cyber',        tag:'Cyber',   dur:'0:23', ar:'محاضرة ٠٠٣٣ — الأمن السيبراني',        en:'Lecture 0033 — Cybersecurity' },
-    { id:'lecture-0022-digital-transformation', kind:'dt', tag:'DT',    dur:'1:29', ar:'محاضرة ٠٠٢٢ — التحول الرقمي',           en:'Lecture 0022 — Digital Transformation' },
-    { id:'lecture-0011-cybersecurity', kind:'cyber',        tag:'Cyber',   dur:'1:41', ar:'محاضرة ٠٠١١ — الأمن السيبراني',        en:'Lecture 0011 — Cybersecurity' },
-    { id:'lecture-1010-digital-transformation', kind:'dt', tag:'DT',    dur:'1:47', ar:'محاضرة ١٠١٠ — التحول الرقمي',          en:'Lecture 1010 — Digital Transformation' },
-    { id:'themes-ai', kind:'ai',                         tag:'AI',      dur:'1:02', ar:'الذكاء الاصطناعي — موضوعات',           en:'AI — Themes' },
-    { id:'themes-digital-transformation', kind:'dt',     tag:'DT',      dur:'1:02', ar:'التحول الرقمي — موضوعات',              en:'Digital Transformation — Themes' },
-    { id:'unodc-ceremony-montage', kind:'event',            tag:'Event',   dur:'0:36', ar:'حفل مكتب الأمم المتحدة — مونتاج',      en:'UNODC Ceremony — Montage' },
-    { id:'unodc-event-montage', kind:'event',               tag:'Event',   dur:'0:36', ar:'فعالية مكتب الأمم المتحدة — مونتاج',   en:'UNODC Event — Montage' },
-    { id:'unodc-event-montage-room-sound', kind:'event',    tag:'Event',   dur:'0:36', ar:'فعالية مكتب الأمم المتحدة — بصوت القاعة', en:'UNODC Event — Montage (room sound)' }
-  ];
+  var VIDEOS = [];
 
   function el(t, c, h) { var n = document.createElement(t); if (c) n.className = c; if (h != null) n.innerHTML = h; return n; }
 
@@ -63,6 +53,7 @@
 
   function start() {
     var root = document.querySelector('[data-pc-videos]');
+    if (!VIDEOS.length) return;                     /* nothing listed: draw nothing */
     if (root && !root.dataset.built) { root.dataset.built = '1'; build(root); }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);

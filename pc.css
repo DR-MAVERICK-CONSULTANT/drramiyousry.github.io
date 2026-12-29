@@ -156,6 +156,28 @@ body.light-mode .entry-contact-a { color: #0b3a4a; border-color: rgba(11,58,74,.
   .subpage-hero { margin-top: 2px; }
 }
 
+/* Below 769px the row is in the flow (pc.css above, feeds.css and
+   community.css all make it static/relative there), so the physical inset in
+   style.css — `body.rtl-mode .back-nav { right: 24px }`, written for the FIXED
+   desktop row — stops being an inset and becomes a relative offset. In Arabic
+   it dragged the whole row 24px to the left and cut the «✕ Close» pill off the
+   left edge of the screen at 360, 390, 414 and 768px (Dec 2026). The row needs
+   no inset at all in this range: with every inset auto it sits in the flow at
+   x=0 and both pills stay on screen. Left-to-right already resolves to auto,
+   so this changes nothing there; it is scoped to <=768px so the fixed desktop
+   row above 768 keeps the placement pc.css sets for it. */
+@media (max-width: 768px) {
+  body.rtl-mode .back-nav,
+  body.rtl-mode.feeds-page .back-nav,
+  body.rtl-mode.cm-page .back-nav,
+  html[dir="rtl"] body .back-nav {
+    left: auto;
+    right: auto;
+    inset-inline-start: auto;
+    inset-inline-end: auto;
+  }
+}
+
 /* الزائر المسجّل: اختيار الإيميل جنب الخانة — خيارين واضحين، مفيش زحمة */
 .pc-choice { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 4px; }
 .pc-opt {

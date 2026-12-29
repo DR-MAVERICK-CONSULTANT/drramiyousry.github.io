@@ -304,6 +304,10 @@
     var note = document.getElementById('tn-note');
     var basisEl = document.getElementById('tn-basis');
     if (!list) return;
+    /* every path ends here — cached, empty feed, success or failure — so the
+       loading state is cleared in one place, and the "could not be built"
+       note below is still the only thing a real failure shows */
+    list.classList.remove('is-loading');
     list.textContent = '';
     if (basisEl) basisEl.textContent = basis || '';
     if (!state || !state.rows || !state.rows.length) {
@@ -326,6 +330,10 @@
   }
 
   function run() {
+    /* the list is empty until the ranking finishes: say so instead of showing a
+       blank page for the ten-odd seconds the three calls take (Dec 2026) */
+    var listEl = document.getElementById('tn-list');
+    if (listEl) listEl.classList.add('is-loading');
     var day = todayKey();
     var cached = null;
     try { cached = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null'); } catch (e) {}
