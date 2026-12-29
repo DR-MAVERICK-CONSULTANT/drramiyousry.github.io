@@ -1616,18 +1616,17 @@ var COUNTRY_NAMES = {
 
         msg.className = 'gate-msg';
         msg.textContent = t3('Sending…', 'بيتبعت…', 'Envoi…');
-        /* the request lands in his dashboard, in the same list as the contact
-           form and the follow requests; the sheet still gets its own copy.
-           The dashboard request is what decides the answer below, so the form
-           works even when the sheet's endpoint is not configured. */
-        if (API) {
-          try {
-            fetch(API, {
-              method: 'POST',
-              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-              body: JSON.stringify({ action: 'gate', name: name, email: email })
-            }).catch(function () {});
-          } catch (e) {}
+        /* The request lands in his dashboard, in the same list as the contact
+           form and the follow requests. When the deployed worker does not
+           carry /api/gate yet (it answers 404 no_route), the old Apps Script
+           gate post decides the answer instead, exactly as it did before. */
+        function sheetGate() {
+          if (!API) return Promise.reject(new Error('not-configured'));
+          return fetch(API, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'gate', name: name, email: email })
+          }).then(function (r) { return r.json(); });
         }
         fetch('/api/gate', {
           method: 'POST',
@@ -1639,7 +1638,20 @@ var COUNTRY_NAMES = {
             page: location.pathname,
             hp: ''
           })
-        }).then(function (r) { return r.json(); }).then(function (res) {
+        }).then(function (r) {
+          return r.json().catch(function () { return {}; }).then(function (j) {
+            return { status: r.status, body: j || {} };
+          });
+        }).then(function (res) {
+          var body = res.body || {};
+          if (body.ok === true) {
+            /* landed in the dashboard; the sheet still keeps its own copy */
+            sheetGate().catch(function () {});
+            return { ok: true };
+          }
+          if (res.status === 404 || body.error === 'no_route') return sheetGate();
+          throw new Error(body.error || 'bad');
+        }).then(function (res) {
           if (res && res.ok) {
             msg.className = 'gate-msg ok';
             msg.textContent = t3('Request sent. You will get a reply once it is reviewed.', 'طلبك وصل. هتوصلك الموافقة بعد المراجعة.', 'Demande envoyée. Vous recevrez une réponse après examen.');

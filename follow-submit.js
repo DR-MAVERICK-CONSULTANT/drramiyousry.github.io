@@ -25,11 +25,8 @@ var FOLLOW_ENDPOINT = 'https://script.google.com/macros/s/AKfycbz4Gleb3gN0nNrZPP
     return l === 'ar' ? ar : (l === 'fr' ? fr : en);
   }
 
-  /* the sheet's copy of the row: unchanged fields, unchanged endpoint */
-  function sheetCopy(fields) {
-    if (!FOLLOW_ENDPOINT) return;
-    try {
-      var fd = new FormData();
+  function formData(fields) {
+    var fd = new FormData();
       fd.append('action', 'subscribe');
       fd.append('name', String(fields.name || '').slice(0, 80));
       fd.append('email', String(fields.email || ''));
@@ -45,8 +42,28 @@ var FOLLOW_ENDPOINT = 'https://script.google.com/macros/s/AKfycbz4Gleb3gN0nNrZPP
       fd.append('phone_code', String(fields.phoneCode || ''));
       fd.append('source', fields.source || (location.pathname + location.hash));
       fd.append('website', String(fields.website || ''));
-      fetch(FOLLOW_ENDPOINT, { method: 'POST', body: fd }).catch(function () {});
+    return fd;
+  }
+
+  /* the sheet's copy of the row: fire-and-forget, never decides the outcome */
+  function sheetCopy(fields) {
+    if (!FOLLOW_ENDPOINT) return;
+    try {
+      fetch(FOLLOW_ENDPOINT, { method: 'POST', body: formData(fields) }).catch(function () {});
     } catch (e) {}
+  }
+
+  /* the old path, whole: when the deployed worker does not carry /api/follow
+     yet, this is the subscribe request the site has always sent, and its own
+     answer is the outcome. */
+  function sheetSubmit(fields) {
+    if (!FOLLOW_ENDPOINT) return Promise.reject(new Error('not-configured'));
+    return fetch(FOLLOW_ENDPOINT, { method: 'POST', body: formData(fields) })
+      .then(function (r) { return r.json().catch(function () { return {}; }); })
+      .then(function (j) {
+        if (!j || j.ok !== true) throw new Error((j && j.error) || 'server_error');
+        return j;
+      });
   }
 
   /* fields: name, email (always required: the digest goes there),
@@ -77,7 +94,14 @@ var FOLLOW_ENDPOINT = 'https://script.google.com/macros/s/AKfycbz4Gleb3gN0nNrZPP
       });
     }).then(function (res) {
       var body = res.body || {};
-      if (body.ok === true) return body;
+      /* landed in the dashboard: the sheet still keeps its own copy */
+      if (body.ok === true) {
+        sheetCopy(fields);
+        return body;
+      }
+      /* the route is not on the deployed worker yet: the old subscribe path
+         answers instead, and a success there is a success here */
+      if (res.status === 404 || body.error === 'no_route') return sheetSubmit(fields);
       var code = body.error || (res.status === 409 ? 'already_following' : 'server_error');
       var err = new Error(code);
       err.code = code;
@@ -85,10 +109,6 @@ var FOLLOW_ENDPOINT = 'https://script.google.com/macros/s/AKfycbz4Gleb3gN0nNrZPP
       err.since = body.since || null;
       throw err;
     });
-
-    /* the sheet keeps its own copy of the row; the dashboard request decides
-       whether the visitor is told it went through */
-    request.then(function () { sheetCopy(fields); }, function () {});
 
     return request;
   }
