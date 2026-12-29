@@ -98,19 +98,6 @@ window.SITE_ALBUMS = [
     icon: "🏛️"
   },
   {
-    id: "delegation-visit-may-2026",
-    title: "Delegation Visit — 18 May 2026",
-    titleAr: "زيارة وفد — 18 مايو 2026",
-    titleFr: "Visite de délégation — 18 mai 2026",
-    desc: "Delegation visit — 18 May 2026.",
-    descAr: "زيارة وفد — 18 مايو 2026.",
-    descFr: "Visite de délégation — 18 mai 2026.",
-    folder: "1eSIGv2eRnCdjFxKeSr2eduvqL4QFtRky",
-    public: true,
-    cover: "https://media.ramyyousry.com/gallery/delegation-visit-may-2026/cover.jpg",
-    icon: "🤝"
-  },
-  {
     id: "workshop-dec-2025",
     title: "Workshop — 6 Dec 2025",
     titleAr: "ورشة — 6 ديسمبر 2025",
@@ -213,19 +200,6 @@ window.SITE_ALBUMS = [
     public: true,
     cover: "images/gallery/fellowship-cover.jpg?v=2",
     icon: "🎓"
-  },
-  {
-    id: "security-institute-cyber-lecture",
-    title: "Cybersecurity Lecture — 13 Dec 2026",
-    titleAr: "محاضرة الأمن السيبراني — 13 ديسمبر 2026",
-    titleFr: "Conférence cybersécurité — 13 décembre 2026",
-    desc: "Cyber-security lecture, 13 December 2026 — five photos.",
-    descAr: "محاضرة أمن سيبراني، 13 ديسمبر 2026 — خمس صور.",
-    descFr: "Conférence de cybersécurité — 13 décembre 2026.",
-    folder: "1bb8TDDU1MHxokR7ZCYwRBptulzsYfpVt",
-    public: true,
-    cover: "https://media.ramyyousry.com/gallery/security-institute-cyber-lecture/cover.jpg",
-    icon: "🛡️"
   },
   {
     id: "official-portrait-jul-2025",
