@@ -261,7 +261,7 @@ window.__isArabicTitle = function (v) {
         if (typeof window.__openNewsCard === 'function') { ev.preventDefault(); window.__openNewsCard(it); }
       });
       if (it.k === 'pdf') a.appendChild(el('span', 'ti-pdf', 'PDF'));
-      a.appendChild(el('span', 'ti-title', dec(cleanTitle(it.t))));
+      a.appendChild(el('span', 'ti-title', dec(cleanTitle(it.tAr || it.t))));
       var src = it.src || hostOf(it.u);
       if (src) {
         a.appendChild(el('span', 'ti-sep', '·'));
@@ -275,7 +275,7 @@ window.__isArabicTitle = function (v) {
        almost nothing in that language the full list is used, so a ticker is
        never left empty. */
     var wantAr = isAr();
-    var pick = items.filter(function (it) { return isArabicTitle(it.t) === wantAr; });
+    var pick = items.filter(function (it) { return isArabicTitle(it.tAr || it.t) === wantAr; });
     var shown = pick.length >= 3 ? pick : items;
 
     // two passes so the loop is seamless
@@ -1785,7 +1785,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (sec) { sec.textContent = sector === 'cyber' ? 'CYBER' : 'AI'; }
     var urg = document.getElementById('news-card-urgent');
     if (urg) { urg.hidden = !(it.i >= 9 || it.k === 'pdf'); }
-    if (nTitle) nTitle.textContent = window.cleanTitle(it.t) || '';
+    if (nTitle) nTitle.textContent = window.cleanTitle(it.tAr || it.t) || '';
     if (nBadges) nBadges.innerHTML = '';
     var srcEl = document.getElementById('news-card-source');
     if (srcEl) {
@@ -1936,7 +1936,7 @@ document.addEventListener('DOMContentLoaded', function () {
       a.target = '_blank';
       a.rel = 'noopener';
       a.setAttribute('dir', it.language === 'ar' ? 'rtl' : 'ltr');
-      a.appendChild(mk('span', 'nd-title', decode(window.cleanTitle(it.t))));
+      a.appendChild(mk('span', 'nd-title', decode(window.cleanTitle(it.tAr || it.t))));
       if (it.src) a.appendChild(mk('span', 'nd-src', decode(it.src)));
       a.addEventListener('click', function (ev) {
         if (typeof window.__openNewsCard === 'function') {

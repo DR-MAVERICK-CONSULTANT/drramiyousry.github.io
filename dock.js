@@ -268,7 +268,7 @@
     a.rel = 'noopener';
     a.appendChild(el('span', 'nb-chip nb-' + sector, LABEL[sector] || sector));
     var t = el('span', 'nb-title');
-    t.textContent = cleanTitle(it.t) || '';
+    t.textContent = cleanTitle(it.tAr || it.t) || '';
     a.appendChild(t);
     if (it.src) {
       var s = el('span', 'nb-src');
@@ -301,7 +301,7 @@
     ORDER.forEach(function (sec) {
       var items = data[sec] || [];
       var pick = items.filter(function (it) {
-        return (window.__isArabicTitle ? window.__isArabicTitle(it.t) : false) === ar;
+        return (window.__isArabicTitle ? window.__isArabicTitle(it.tAr || it.t) : false) === ar;
       });
       lists[sec] = imageFirst(pick.length >= 2 ? pick : items).slice(0, PER_SECTOR);
       if (lists[sec].length) any = true;
