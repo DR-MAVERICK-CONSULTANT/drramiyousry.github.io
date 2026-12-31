@@ -790,7 +790,7 @@ var COUNTRY_NAMES = {
          "Discuss"; the summary, the three boxes and the brand line belong to
          the big card, which stays for a single published post. */
       var card = el('article', 'ncc');
-      var cardTitle = cleanTitle(it.t);
+      var cardTitle = cleanTitle(it.tAr || it.t);
       var arTitle = isArabicTitle(cardTitle);
       var sector = (it.s || 'ai');
       var techView = (newsState.filter === 'tech');

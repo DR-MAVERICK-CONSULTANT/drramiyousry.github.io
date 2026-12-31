@@ -752,8 +752,14 @@ function localizeDataAttrs(lang) {
        (account.html:228, inbox.html:94, notifications.html:94 — Dec 2026). */
     if (v !== null) {
       var lead = el.firstChild;
+      /* a label that is nothing but an icon element gets its text written
+         straight in; inserting it beside the icon drew the label twice on every
+         language switch (portfolio icons, Dec 2026) */
+      var onlyIcon = el.childElementCount === 1 && el.firstElementChild && el.firstElementChild.classList && el.firstElementChild.classList.contains('ic');
       if (lead && lead.nodeType === 3) {
         lead.nodeValue = v + (/[ \u00a0]$/.test(lead.nodeValue) ? ' ' : '');
+      } else if (onlyIcon) {
+        el.textContent = v;
       } else if (el.firstElementChild) {
         el.insertBefore(document.createTextNode(v), el.firstChild);
       } else {
@@ -945,6 +951,28 @@ function initAIChat() {
   /* Pip, or any other control, opens and closes the panel through these */
   /* One id per browser session, so the assistant can cap how many messages a
      single visitor gets without storing anything that identifies them. */
+  /* Record the exchange in the site's own backend, not in the chat backend.
+     Same-origin, so the server attaches the visitor's session when there is
+     one; the Apps Script side never learns who is talking to it. Nothing
+     here can break the chat: every failure is swallowed. */
+  function logChatTurn_(status, question, reply) {
+    try {
+      fetch('/api/chat/log', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        keepalive: true,
+        body: JSON.stringify({
+          conversation_id: chatSessionId_(),
+          page: location.pathname + location.search,
+          question: String(question || '').slice(0, 1000),
+          reply: String(reply || '').slice(0, 4000),
+          status: status
+        })
+      }).catch(function () {});
+    } catch (e) {}
+  }
+
   function chatSessionId_() {
     try {
       var k = 'drr_chat_session';
@@ -1033,6 +1061,11 @@ function initAIChat() {
   if (comingSoonMsg) comingSoonMsg.parentElement.style.display = chatReady ? 'none' : '';
 
 
+  /* the last few turns of this visit, kept in the page only: sent back with the
+     next message so a follow-up knows what was just said, and gone on reload */
+  const chatHistory = [];
+  const CHAT_HISTORY_MAX = 6;
+
   async function sendMessage(prefilled) {
     /* called with a string when a suggested question is tapped, and with a
        click event (or nothing) from the send button and the Enter key */
@@ -1063,13 +1096,14 @@ function initAIChat() {
         method: 'POST',
         // text/plain keeps this a "simple" CORS request to Apps Script.
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ action: 'chat', message: text, lang: currentLang, session: chatSessionId_() })
+        body: JSON.stringify({ action: 'chat', message: text, lang: currentLang, session: chatSessionId_(), history: chatHistory.slice(-CHAT_HISTORY_MAX) })
       });
 
       const data = await response.json();
 
       if (!data || data.result !== 'success' || !data.reply) {
         console.error('AI chat error:', data && data.error);
+        logChatTurn_('refused', text, (data && (data.error || data.reply)) || '');
         updateMessage(loadingId, chatSay(
           'Something went wrong on our side. Please try again in a moment.',
           'حدث خطأ من جانبنا. يرجى المحاولة بعد قليل.',
@@ -1077,9 +1111,14 @@ function initAIChat() {
         return;
       }
 
-      updateMessage(loadingId, data.reply);
+      updateMessage(loadingId, data.reply, data.sources);
+      logChatTurn_('ok', text, data.reply);
+      chatHistory.push({ role: 'user', text: text.slice(0, 500) });
+      chatHistory.push({ role: 'bot', text: String(data.reply).slice(0, 500) });
+      while (chatHistory.length > CHAT_HISTORY_MAX * 2) chatHistory.shift();
     } catch (error) {
       console.error('Fetch Error:', error);
+      logChatTurn_('error', text, '');
       updateMessage(loadingId, chatSay(
         'There is a problem with the connection. Check your internet and try again.',
         'هناك مشكلة في الاتصال بالإنترنت. تحقّق من الاتصال وحاول مرة أخرى.',
@@ -1129,17 +1168,81 @@ function initAIChat() {
     return id;
   }
 
-  function updateMessage(id, newText) {
+  function updateMessage(id, newText, sources) {
     const el = document.getElementById(id);
     if (el) {
-      el.innerHTML = escapeHtml(newText).replace(/\n/g, '<br>');
+      const links = chatSourceLinks(sources);
+      const text = links.length ? stripTrailingUrl(newText, links[0].url) : newText;
+      el.innerHTML = escapeHtml(text).replace(/\n/g, '<br>');
       el.classList.remove('loading');
+      links.forEach(function (l) { el.appendChild(chatSourceAnchor(l)); });
     }
     chatMessages.scrollTop = chatMessages.scrollHeight;
   }
 
   function escapeHtml(str) {
     return String(str).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  /* The only addresses this page will ever draw as a link, matched character for
+     character. A reply may carry other text; it stays plain text. */
+  const AI_CHAT_SOURCES = [
+    'https://ramyyousry.com/home.html',
+    'https://ramyyousry.com/news.html',
+    'https://ramyyousry.com/books.html',
+    'https://ramyyousry.com/articles.html',
+    'https://ramyyousry.com/certifications.html',
+    'https://ramyyousry.com/conferences.html',
+    'https://ramyyousry.com/experience.html',
+    'https://ramyyousry.com/expertise.html',
+    'https://ramyyousry.com/portfolio.html',
+    'https://ramyyousry.com/gallery.html',
+    'https://ramyyousry.com/privacy.html'
+  ];
+  const AI_CHAT_SOURCE_LABELS = {
+    'https://ramyyousry.com/home.html': { ar: 'الصفحة الرئيسية', en: 'the home page', fr: 'la page d\u2019accueil' },
+    'https://ramyyousry.com/news.html': { ar: 'Top News', en: 'Top News', fr: 'Top News' },
+    'https://ramyyousry.com/books.html': { ar: 'صفحة الكتب', en: 'the Books page', fr: 'la page des livres' },
+    'https://ramyyousry.com/articles.html': { ar: 'صفحة المقالات', en: 'the Articles page', fr: 'la page des articles' },
+    'https://ramyyousry.com/certifications.html': { ar: 'صفحة الشهادات', en: 'the Certifications page', fr: 'la page des certifications' },
+    'https://ramyyousry.com/conferences.html': { ar: 'صفحة المؤتمرات', en: 'the Conferences page', fr: 'la page des conférences' },
+    'https://ramyyousry.com/experience.html': { ar: 'صفحة المسيرة المهنية', en: 'the Career page', fr: 'la page du parcours' },
+    'https://ramyyousry.com/expertise.html': { ar: 'صفحة الخبرات', en: 'the Expertise page', fr: 'la page des expertises' },
+    'https://ramyyousry.com/portfolio.html': { ar: 'صفحة الأعمال', en: 'the Portfolio page', fr: 'la page du portfolio' },
+    'https://ramyyousry.com/gallery.html': { ar: 'صفحة الصور', en: 'the Gallery page', fr: 'la page de la galerie' },
+    'https://ramyyousry.com/privacy.html': { ar: 'صفحة الخصوصية', en: 'the Privacy page', fr: 'la page de confidentialité' }
+  };
+
+  /* only an exact allowlisted address becomes a link, with the page's own label */
+  function chatSourceLinks(sources) {
+    if (!Array.isArray(sources)) return [];
+    const out = [];
+    sources.forEach(function (s) {
+      if (!s || typeof s.url !== 'string') return;
+      if (AI_CHAT_SOURCES.indexOf(s.url) === -1) return;
+      const tab = AI_CHAT_SOURCE_LABELS[s.url] || {};
+      out.push({ url: s.url, label: tab[chatLang()] || tab.en || s.url });
+    });
+    return out;
+  }
+
+  /* the reply already prints the address for pages that cannot draw a link;
+     when a real link is drawn, the duplicate is dropped from the words */
+  function stripTrailingUrl(text, url) {
+    const t = String(text == null ? '' : text).replace(/\s+$/, '');
+    if (!url || t.slice(-url.length) !== url) return String(text == null ? '' : text);
+    const head = t.slice(0, t.length - url.length).replace(/[\s:،؛,\-–—]+$/, '');
+    return head || String(text);
+  }
+
+  function chatSourceAnchor(link) {
+    const a = document.createElement('a');
+    a.className = 'msg-source-link';
+    a.href = link.url;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    a.textContent = link.label;
+    return a;
   }
 
   chatSendBtn?.addEventListener('click', sendMessage);
@@ -1728,4 +1831,194 @@ function setSubEl(id, text) {
       .then(function (d) { finish(d && typeof d === 'object' ? d : null); })
       .catch(function () { finish(null); });
   } catch (e) { finish(null); }
+})();
+
+/* ================================================================  consent ===
+   الشروط والأحكام — an explicit tick before anyone gives us their email.
+
+   He asked for this on the signup, the follow form and the contact form, and
+   the album request collects the same two fields, so all four carry it. The
+   tick is never pre-filled: the box starts empty, the submit is stopped before
+   the form's own handler can run, and the line under it says why in the
+   language the page is reading.
+
+   Nothing here touches what a form sends: the pages' handlers read their own
+   fields by name, so one extra checkbox in the form changes nothing behind it,
+   and the sign-in code flow is untouched.
+   ========================================================================= */
+(function () {
+  'use strict';
+
+  /* every form that asks for an email or raises a request */
+  var FORMS = ['cm-step-email', 'fp-form', 'contact-form', 'gate-form'];
+
+  function lang() {
+    var l = (document.documentElement.getAttribute('lang') || 'en').toLowerCase().slice(0, 2);
+    return (l === 'ar' || l === 'fr') ? l : 'en';
+  }
+  function t(en, ar, fr) {
+    var l = lang();
+    return l === 'ar' ? ar : (l === 'fr' ? fr : en);
+  }
+
+  var CSS = [
+    '.drr-consent{display:flex;gap:10px;align-items:flex-start;margin:14px 0 10px;font-size:.85rem;line-height:1.55;color:inherit;text-align:start}',
+    '.drr-consent input[type="checkbox"]{width:18px;height:18px;margin:2px 0 0;flex:0 0 auto;cursor:pointer;accent-color:currentColor}',
+    '.drr-consent label{display:block;cursor:pointer;margin:0}',
+    '.drr-consent a{color:inherit;text-decoration:underline;text-underline-offset:2px}',
+    '.drr-consent-note{display:block;margin:0 0 3px;font-size:.82rem;opacity:.78}',
+    '.drr-consent-msg{display:none;margin:0 0 10px;font-size:.82rem;color:#dc2626}',
+    '.drr-consent-msg.is-on{display:block}',
+    'html[dir="rtl"] .drr-consent{text-align:right}'
+  ].join('');
+
+  function style() {
+    if (document.getElementById('drr-consent-css')) return;
+    var st = document.createElement('style');
+    st.id = 'drr-consent-css';
+    st.appendChild(document.createTextNode(CSS));
+    (document.head || document.documentElement).appendChild(st);
+  }
+
+  function submitButton(form) {
+    return form.querySelector('button[type="submit"], input[type="submit"], #fp-submit, #submit-btn, #cm-send-code');
+  }
+
+  function build(form) {
+    var cid = 'drr-consent-' + form.id;
+    var row = document.createElement('div');
+    row.className = 'drr-consent';
+
+    var box = document.createElement('input');
+    box.type = 'checkbox';
+    box.id = cid;
+    box.name = 'terms_consent';
+    box.value = 'yes';
+    box.checked = false;
+    box.setAttribute('aria-required', 'true');
+
+    var label = document.createElement('label');
+    label.setAttribute('for', cid);
+
+    /* on the sign-in form the tick also explains the code that is about to be
+       sent, so nobody is surprised by an email they did not expect */
+    if (form.id === 'cm-step-email') {
+      var note = document.createElement('span');
+      note.className = 'drr-consent-note';
+      note.setAttribute('data-en', 'A 6-digit code will be sent to this email so you can sign in.');
+      note.setAttribute('data-ar', 'هنبعت كود من ٦ أرقام على الإيميل ده عشان تقدر تدخل.');
+      note.setAttribute('data-fr', 'Un code à 6 chiffres sera envoyé à cet e-mail pour vous connecter.');
+      note.textContent = t('A 6-digit code will be sent to this email so you can sign in.',
+        'هنبعت كود من ٦ أرقام على الإيميل ده عشان تقدر تدخل.',
+        'Un code à 6 chiffres sera envoyé à cet e-mail pour vous connecter.');
+      label.appendChild(note);
+    }
+
+    var text = document.createElement('span');
+    text.className = 'drr-consent-text';
+    text.setAttribute('data-en', 'I agree to the ');
+    text.setAttribute('data-ar', 'أوافق على ');
+    text.setAttribute('data-fr', 'J’accepte les ');
+    text.textContent = t('I agree to the ', 'أوافق على ', 'J’accepte les ');
+    label.appendChild(text);
+
+    var link = document.createElement('a');
+    link.href = 'terms.html';
+    link.target = '_blank';
+    link.rel = 'noopener';
+    link.setAttribute('data-en', 'Terms & Conditions');
+    link.setAttribute('data-ar', 'الشروط والأحكام');
+    link.setAttribute('data-fr', 'conditions d’utilisation');
+    link.textContent = t('Terms & Conditions', 'الشروط والأحكام', 'conditions d’utilisation');
+    /* the link sits inside the label, and a click on a label toggles its box:
+       stopping it here keeps the tab opening without ticking the consent */
+    link.addEventListener('click', function (ev) { ev.stopPropagation(); });
+    label.appendChild(link);
+
+    row.appendChild(box);
+    row.appendChild(label);
+
+    var msg = document.createElement('p');
+    msg.className = 'drr-consent-msg';
+    msg.setAttribute('role', 'alert');
+    msg.id = cid + '-msg';
+    box.setAttribute('aria-describedby', msg.id);
+
+    return { row: row, msg: msg, box: box };
+  }
+
+  function ensure(form) {
+    if (!form || !form.id || FORMS.indexOf(form.id) < 0) return null;
+    var existing = form.querySelector('input[name="terms_consent"]');
+    if (existing) return existing;
+    style();
+    var parts = build(form);
+    var btn = submitButton(form);
+    if (btn && btn.parentNode === form) {
+      form.insertBefore(parts.row, btn);
+      form.insertBefore(parts.msg, btn);
+    } else if (btn && btn.parentNode) {
+      btn.parentNode.insertBefore(parts.row, btn);
+      btn.parentNode.insertBefore(parts.msg, btn);
+    } else {
+      form.appendChild(parts.row);
+      form.appendChild(parts.msg);
+    }
+    return parts.box;
+  }
+
+  function scan() {
+    for (var i = 0; i < FORMS.length; i++) {
+      var f = document.getElementById(FORMS[i]);
+      if (f) ensure(f);
+    }
+  }
+
+  /* the tick is checked before anything else hears the submit: a capture
+     listener on the document runs ahead of the form's own handler, and the
+     event is stopped there, so nothing is sent while the box is empty */
+  document.addEventListener('submit', function (e) {
+    var form = e.target;
+    if (!form || !form.id || FORMS.indexOf(form.id) < 0) return;
+    var box = ensure(form) || form.querySelector('input[name="terms_consent"]');
+    if (box && box.checked) return;
+    e.preventDefault();
+    e.stopPropagation();
+    var msg = form.querySelector('.drr-consent-msg');
+    if (msg) {
+      msg.classList.add('is-on');
+      msg.textContent = t('Please accept the Terms & Conditions before you continue.',
+        'لازم توافق على الشروط والأحكام قبل ما تكمّل.',
+        'Veuillez accepter les conditions d’utilisation avant de continuer.');
+    }
+    if (box) { try { box.focus({ preventScroll: false }); } catch (err) { try { box.focus(); } catch (e2) {} } }
+  }, true);
+
+  /* a tick that is cleared, or a form that was just filled, hides the line */
+  document.addEventListener('change', function (e) {
+    var el = e.target;
+    if (!el || el.name !== 'terms_consent') return;
+    var form = el.form || (el.closest ? el.closest('form') : null);
+    var msg = form && form.querySelector('.drr-consent-msg');
+    if (msg && el.checked) { msg.classList.remove('is-on'); msg.textContent = ''; }
+  }, true);
+
+  function boot() {
+    scan();
+    /* the follow panel and the contact panel are built when they open, and a
+       page can add a form later: a light re-scan on clicks catches both */
+    document.addEventListener('click', function (e) {
+      var tgt = e.target;
+      if (!tgt || !tgt.closest) return;
+      if (tgt.closest('#band-follow, .band-follow, #nav-follow, .nav-follow, [data-contact-open], #nav-contact, a[href="#contact"], a[href$="#contact"]')) {
+        setTimeout(scan, 120);
+        setTimeout(scan, 400);
+      }
+    }, true);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+
+  window.DRRConsent = { ensure: ensure, scan: scan };
 })();

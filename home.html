@@ -30,19 +30,49 @@
   <meta name="twitter:image" content="https://dr-maverick-consultant.github.io/drramiyousry.github.io/images/share-card.jpg"/>
   <script src="icons.js" defer></script>
   <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "Person",
-    "name": "Dr. Ramy Yousry M. A. Hashem",
-    "alternateName": "Dr. Ramy Yousry",
-    "jobTitle": "International Consultant in Information Technology, AI Governance & Cybersecurity",
-    "url": "https://dr-maverick-consultant.github.io/drramiyousry.github.io/",
-    "image": "https://dr-maverick-consultant.github.io/drramiyousry.github.io/images/share-card.jpg",
-    "email": "cyber.security.consultant2030@gmail.com",
-    "telephone": "+14489958107",
-    "knowsAbout": ["AI Governance", "Cybersecurity", "Digital Transformation", "Prompt Engineering", "Digital Forensics", "Critical Infrastructure Protection"],
-    "sameAs": ["https://www.linkedin.com/in/ramy-yousry"]
-  }
+{
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "name": "Dr. Ramy Yousry",
+  "alternateName": [
+    "د. رامي يسري",
+    "رامي يسري",
+    "Dr Maverick",
+    "Dr. Ramy Yousry M. A. Hashem"
+  ],
+  "jobTitle": "International Consultant in Information Technology, AI Governance & Cybersecurity",
+  "description": "International consultant in information technology, AI governance and cybersecurity; Cambridge certified international trainer with 25+ years of experience and 3,000+ trainees.",
+  "url": "https://ramyyousry.com/",
+  "image": "https://ramyyousry.com/images/share-card.jpg",
+  "email": "cyber.security.consultant2030@gmail.com",
+  "telephone": "+201143150888",
+  "address": {
+    "@type": "PostalAddress",
+    "addressLocality": "Cairo",
+    "addressCountry": "EG"
+  },
+  "knowsLanguage": [
+    "ar",
+    "en",
+    "fr"
+  ],
+  "knowsAbout": [
+    "AI Governance",
+    "Cybersecurity",
+    "Digital Transformation",
+    "Prompt Engineering",
+    "Digital Forensics",
+    "Critical Infrastructure Protection",
+    "Information Technology"
+  ],
+  "alumniOf": {
+    "@type": "CollegeOrUniversity",
+    "name": "Cairo University"
+  },
+  "sameAs": [
+    "https://www.linkedin.com/in/ramy-yousry"
+  ]
+}
   </script>
   <link rel="preconnect" href="https://script.google.com"/>
   <link rel="preconnect" href="https://script.googleusercontent.com"/>
@@ -185,6 +215,19 @@
       .pf-cover-strip img { height:78px; border-radius:10px; }
     }
   </style>
+<style id="pf-cover-rows-mobile">
+  /* the portfolio index now carries real counts, which are longer than the
+     three short ones it held before: on a phone the title and its count stack
+     in one column and the arrow keeps the row, instead of both wrapping */
+  @media (max-width:600px){
+    #portfolio-cover .pf-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;
+      column-gap:10px;row-gap:2px;align-items:center}
+    #portfolio-cover .pf-num{grid-row:1 / span 2}
+    #portfolio-cover .pf-row-t{grid-column:2;font-size:16.5px;line-height:1.28}
+    #portfolio-cover .pf-row-c{grid-column:2;grid-row:2;margin-inline-start:0;font-size:12.5px}
+    #portfolio-cover .pf-row-a{grid-column:3;grid-row:1 / span 2;margin:0}
+  }
+</style>
 </head>
 <body class="ltr-mode" data-no-news>
   <script>
@@ -226,14 +269,13 @@
   <nav class="navbar" id="navbar">
     <div class="nav-container">
       <a href="home.html" class="nav-logo" aria-label="Dr. Ramy Yousry — home"><img class="logo-icon pc-mark" src="images/pulsecompass-mark-white-72.png" alt="" aria-hidden="true" width="26" height="26" decoding="async"/><span class="logo-text">PulseCompass</span></a>
-            <ul class="nav-links" id="nav-links">
+                  <ul class="nav-links" id="nav-links">
         <li><a href="home.html" id="nav-home" data-en="Home" data-ar="الرئيسية" data-fr="Accueil">Home</a></li>
-        <li><a href="accreditations.html" id="nav-accreditations" data-en="Accreditations" data-ar="الاعتمادات" data-fr="Accréditations">Accreditations</a></li>
         <li><a href="portfolio.html" id="nav-portfolio" class="nav-highlight" data-en="Portfolio" data-ar="البورتفوليو" data-fr="Réalisations">Portfolio</a></li>
-        <li><a href="books.html" id="nav-books" data-en="Books &amp; Articles" data-ar="المؤلفات والمقالات" data-fr="Livres &amp; articles">Books &amp; Articles</a></li>
         <li><a href="gallery.html" id="nav-gallery" data-en="Gallery" data-ar="المعرض" data-fr="Galerie">Gallery</a></li>
         <li><a href="community.html" id="nav-community" data-en="Community" data-ar="الكوميونيتي" data-fr="Communauté">Community</a></li>
         <li><a href="news.html" id="nav-news" data-en="News" data-ar="الأخبار" data-fr="Actualités">News</a></li>
+        <li><a href="account.html" id="nav-account" data-en="My page" data-ar="صفحتي" data-fr="Ma page">My page</a></li>
       </ul>
       <div class="nav-actions">
         <div class="nav-search" id="nav-search" role="search">
@@ -388,22 +430,34 @@ Training and Institutional Advisory</p>
         <span class="pf-cover-kicker" data-en="Portfolio" data-ar="البورتفوليو" data-fr="Réalisations">Portfolio</span>
         <h2 class="pf-cover-title" id="pf-cover-title"><span class="pf-cover-t1" data-en="Works" data-ar="أعمال" data-fr="Travaux">Works</span> <span class="pf-cover-t2" data-en="&amp; resources" data-ar="وموارد" data-fr="et ressources">&amp; resources</span></h2>
         <nav class="pf-cover-index" aria-labelledby="pf-cover-title">
+          <a class="pf-row" href="portfolio.html#career">
+            <span class="pf-num" data-en="01" data-ar="01" data-fr="01">01</span>
+            <span class="pf-row-t" data-en="Career &amp; expertise" data-ar="المسار والخبرات" data-fr="Parcours et compétences">Career &amp; expertise</span>
+            <span class="pf-row-c" data-en="6 competencies" data-ar="٦ قدرات" data-fr="6 compétences">6 competencies</span>
+            <span class="pf-row-a" aria-hidden="true"></span>
+          </a>
+          <a class="pf-row" href="portfolio.html#credentials">
+            <span class="pf-num" data-en="02" data-ar="02" data-fr="02">02</span>
+            <span class="pf-row-t" data-en="Credentials &amp; conferences" data-ar="الاعتمادات والمؤتمرات" data-fr="Accréditations et conférences">Credentials &amp; conferences</span>
+            <span class="pf-row-c" data-en="9 certificates · 5 awards · 6 conferences" data-ar="٩ شهادات · ٥ جوائز · ٦ مؤتمرات" data-fr="9 certificats · 5 distinctions · 6 conférences">9 certificates · 5 awards · 6 conferences</span>
+            <span class="pf-row-a" aria-hidden="true"></span>
+          </a>
+          <a class="pf-row" href="portfolio.html#research">
+            <span class="pf-num" data-en="03" data-ar="03" data-fr="03">03</span>
+            <span class="pf-row-t" data-en="Research, books &amp; articles" data-ar="الأبحاث والمؤلفات والمقالات" data-fr="Recherches, livres et articles">Research, books &amp; articles</span>
+            <span class="pf-row-c" data-en="5 papers · 2 books · 9 articles" data-ar="٥ أبحاث · كتابان · ٩ مقالات" data-fr="5 travaux · 2 livres · 9 articles">5 papers · 2 books · 9 articles</span>
+            <span class="pf-row-a" aria-hidden="true"></span>
+          </a>
           <a class="pf-row" href="portfolio.html#materials">
-            <span class="pf-num" data-en="01" data-ar="٠١" data-fr="01">01</span>
-            <span class="pf-row-t" data-en="Scientific materials" data-ar="مواد علمية" data-fr="Ressources scientifiques">Scientific materials</span>
-            <span class="pf-row-c" data-en="8 items" data-ar="٨ مواد" data-fr="8 ressources">8 items</span>
+            <span class="pf-num" data-en="04" data-ar="04" data-fr="04">04</span>
+            <span class="pf-row-t" data-en="Materials &amp; lectures" data-ar="المواد والمحاضرات" data-fr="Supports et conférences">Materials &amp; lectures</span>
+            <span class="pf-row-c" data-en="4 materials · 4 recorded series" data-ar="٤ مواد · ٤ سلاسل مسجّلة" data-fr="4 supports · 4 séries enregistrées">4 materials · 4 recorded series</span>
             <span class="pf-row-a" aria-hidden="true"></span>
           </a>
           <a class="pf-row" href="gallery.html">
-            <span class="pf-num" data-en="02" data-ar="٠٢" data-fr="02">02</span>
-            <span class="pf-row-t" data-en="Photos &amp; albums" data-ar="صور وألبومات" data-fr="Photos et albums">Photos &amp; albums</span>
-            <span class="pf-row-c" data-en="22 albums" data-ar="٢٢ ألبوم" data-fr="22 albums">22 albums</span>
-            <span class="pf-row-a" aria-hidden="true"></span>
-          </a>
-          <a class="pf-row" href="accreditations.html">
-            <span class="pf-num" data-en="03" data-ar="٠٣" data-fr="03">03</span>
-            <span class="pf-row-t" data-en="Certificates &amp; awards" data-ar="شهادات وجوائز" data-fr="Certificats et distinctions">Certificates &amp; awards</span>
-            <span class="pf-row-c" data-en="9 certificates" data-ar="٩ شهادات" data-fr="9 certificats">9 certificates</span>
+            <span class="pf-num" data-en="05" data-ar="05" data-fr="05">05</span>
+            <span class="pf-row-t" data-en="Photos &amp; albums" data-ar="الصور والألبومات" data-fr="Photos et albums">Photos &amp; albums</span>
+            <span class="pf-row-c" data-en="16 albums" data-ar="١٦ ألبومًا" data-fr="16 albums">16 albums</span>
             <span class="pf-row-a" aria-hidden="true"></span>
           </a>
         </nav>
@@ -432,6 +486,7 @@ Training and Institutional Advisory</p>
           <p class="about-body about-offer" id="about-fellowship">Holder of a fellowship from the Faculty of Mass Communication, Cairo University. Available for public relations and corporate communication advisory.</p>
           <div class="about-contact-grid">
             <div class="contact-chip"><span class="chip-icon">🇺🇸</span><a href="https://wa.me/14489958107" target="_blank" rel="noopener" title="WhatsApp +14489958107">+14489958107</a></div>
+            <div class="contact-chip"><span class="chip-icon">🇪🇬</span><a href="https://wa.me/201143150888" target="_blank" rel="noopener" title="WhatsApp +201143150888">+201143150888</a></div>
             <div class="contact-chip"><span class="chip-icon">🇬🇧</span><a href="https://wa.me/447358890600" target="_blank" rel="noopener" title="WhatsApp +447358890600">+447358890600</a></div>
           </div>
         </div>
@@ -483,52 +538,6 @@ Training and Institutional Advisory</p>
       </div>
       <div class="section-cta fade-in">
         <a href="expertise.html" class="btn-primary" id="view-all-expertise">View All Expertise →</a>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===== PORTFOLIO PREVIEW ===== -->
-  <section class="section portfolio-preview-section" id="portfolio-preview">
-    <div class="container">
-      <div class="section-header fade-in">
-        <span class="section-tag" id="tag-portfolio">Portfolio</span>
-        <h2 id="h-portfolio">Portfolio & Resources</h2>
-        <div class="section-line"></div>
-      </div>
-      <div class="portfolio-preview-grid">
-        <a href="portfolio.html#certificates" class="port-preview-card fade-in" data-delay="0">
-          <div class="port-preview-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 5H4v2a3 3 0 0 0 3 3"/><path d="M17 5h3v2a3 3 0 0 1-3 3"/><path d="M12 14v3"/><path d="M9 20h6"/><path d="M10 17h4l.6 3h-5.2z"/></svg></div>
-          <div class="port-preview-glow"></div>
-          <h3 id="port1-title">Certificates & Awards</h3>
-          <p id="port1-desc">View official certificates, credentials, and award documentation.</p>
-          <span class="port-preview-btn" id="port1-btn">View Certificates</span>
-        </a>
-        <a href="portfolio.html#photos" class="port-preview-card fade-in" data-delay="100">
-          <div class="port-preview-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 8.5h3.2l1.8-3h8l1.8 3H21v11H3z"/><circle cx="12" cy="13.5" r="3.6"/><path d="M18.4 11.2h.01"/></svg></div>
-          <div class="port-preview-glow"></div>
-          <h3 id="port2-title">Professional Journey Photos</h3>
-          <p id="port2-desc">Photos from conferences, lectures, and official events.</p>
-          <span class="port-preview-btn" id="port2-btn">View Gallery</span>
-        </a>
-        <a href="portfolio.html#materials" class="port-preview-card fade-in" data-delay="200">
-          <div class="port-preview-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6.5 3h7l4.5 4.5V21h-11.5z"/><path d="M13.5 3v4.5H18"/><path d="M9.5 12h5.5M9.5 15.5h5.5"/></svg></div>
-          <div class="port-preview-glow"></div>
-          <h3 id="port3-title">Scientific Materials</h3>
-          <p id="port3-desc">Research papers, curricula, and academic content.</p>
-          <span class="port-preview-btn" id="port3-btn">Download Materials</span>
-        </a>
-        <a href="portfolio.html#lectures" class="port-preview-card fade-in" data-delay="300">
-          <div class="port-preview-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="7" width="18" height="13" rx="1.6"/><path d="M3 7l1.6-3.2 15.8 2.6-.9 3.1"/><path d="M8 11.5l6 2.5-6 2.5z"/></svg></div>
-          <div class="port-preview-glow"></div>
-          <h3 id="port4-title">Recorded Lectures</h3>
-          <p id="port4-desc">Access recorded training sessions and specialized lectures.</p>
-          <span class="port-preview-btn" id="port4-btn">Watch Lectures</span>
-        </a>
-      </div>
-      <div class="port-note fade-in">
-        <span>🔒</span>
-        <span id="port-note">Some content requires authorization. Contact to request access.</span>
-        <a href="#contact" class="port-contact-link" id="port-contact">📩 Request Private Access</a>
       </div>
     </div>
   </section>
@@ -616,7 +625,7 @@ Training and Institutional Advisory</p>
     <div class="container">
       <div class="footer-grid">
         <div class="footer-brand">
-          <img class="logo-icon" src="images/ry-shield.png" alt="" aria-hidden="true" width="26" height="26" decoding="async"/>
+          <img class="logo-icon pc-mark" src="images/pulsecompass-mark-white-72.png" alt="" aria-hidden="true" width="26" height="26" decoding="async"/>
           <h3>Dr. Ramy Yousry</h3>
           <p id="footer-desc">International Consultant in Information Technology, AI Governance & Cybersecurity</p>
         </div>
@@ -636,6 +645,7 @@ Training and Institutional Advisory</p>
           <h4 id="footer-contact-title">Contact</h4>
           <p class="footer-li-row" style="margin-top:0"><a class="footer-li" href="https://www.linkedin.com/in/ramy-yousry" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn profile of Dr. Ramy Yousry" id="footer-linkedin"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg><span>LinkedIn</span></a></p>
           <p>🇺🇸 <a href="https://wa.me/14489958107" target="_blank" rel="noopener" title="WhatsApp +14489958107">+14489958107</a></p>
+          <p>🇪🇬 <a href="https://wa.me/201143150888" target="_blank" rel="noopener" title="WhatsApp +201143150888">+201143150888</a></p>
           <p>🇬🇧 <a href="https://wa.me/447358890600" target="_blank" rel="noopener" title="WhatsApp +447358890600">+447358890600</a></p>
         </div>
       </div>
@@ -769,6 +779,6 @@ Training and Institutional Advisory</p>
   <p style="text-align:center;padding:18px 0 26px;font-size:.78rem"><a href="privacy.html" style="color:var(--text-muted);text-decoration:none" data-en="Privacy" data-ar="الخصوصية" data-fr="Confidentialité">Privacy</a> · <a href="terms.html" style="color:var(--text-muted);text-decoration:none" data-en="Terms" data-ar="الشروط" data-fr="Conditions">Terms</a></p>
   <script src="prefill.js" defer></script>
   <script src="search.js" defer></script>
-</body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a7207462fc476e08',t:'MTc5ODYyNzUyMw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a7207462fc476e08',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
 

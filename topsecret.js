@@ -70,7 +70,7 @@
     '@media (prefers-reduced-motion:reduce){.ts-cover-media::before,.ts-album .ts-item-thumb.is-waiting::before{animation:none}}',
     /* the album runs to the foot of the page: on a phone the fixed dock must
        never sit on its last row */
-    '@media (max-width:768px){.ts-album{padding-bottom:calc(var(--dock-h, 111px) + 10px + env(safe-area-inset-bottom, 0px))}.ts-album-name{font-size:13px}.ts-album-close{min-height:34px;padding:5px 11px;font-size:11.5px}}'
+    '@media (max-width:768px){.ts-album{padding-bottom:calc(var(--dock-h, 111px) + 10px + env(safe-area-inset-bottom, 0px))}.ts-album #ts-items{padding-bottom:24px}.ts-album-name{font-size:13px}.ts-album-close{min-height:34px;padding:5px 11px;font-size:11.5px}}'
   ].join('\n');
 
   function ensureCss() {

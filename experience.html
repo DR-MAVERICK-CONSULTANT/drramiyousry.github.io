@@ -1,256 +1,39 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
-  <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <link rel="canonical" href="https://ramyyousry.com/experience.html"/>
-  <title>Career — Dr. Ramy Yousry</title>
-  <link rel="stylesheet" href="fonts/cairo.css"/>
-  <link rel="stylesheet" href="style.css"/>
-  <link rel="stylesheet" href="dock.css"/>
-  <link rel="stylesheet" href="mascot.css"/>
-  <script>
-    /* the theme is decided before anything is painted: no flash of the wrong
-       colours, on any page, whichever page the visitor came from */
-    (function () {
-      try {
-        var t = localStorage.getItem('drr_theme') || 'auto';
-        var light = t === 'light' || (t === 'auto' && window.matchMedia &&
-          window.matchMedia('(prefers-color-scheme: light)').matches);
-        document.documentElement.classList.toggle('theme-light', !!light);
-        document.documentElement.setAttribute('data-theme', light ? 'light' : 'dark');
-        /* the language too: an Arabic visitor is never laid out left to right
-           while the page loads (Dec 2026) */
-        var lg = localStorage.getItem('drr_lang') || sessionStorage.getItem('drr_lang') ||
-                 (navigator.language || navigator.userLanguage || 'en');
-        lg = String(lg).toLowerCase().slice(0, 2);
-        if (lg !== 'ar' && lg !== 'fr') lg = 'en';
-        document.documentElement.setAttribute('lang', lg);
-        document.documentElement.setAttribute('dir', lg === 'ar' ? 'rtl' : 'ltr');
-      } catch (e) {}
-    })();
-  </script>
-  <link rel="stylesheet" href="pc.css"/>
-  <link rel="icon" href="favicon.ico"/>
-  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png"/>
-  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png"/>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Portfolio — Dr. Ramy Yousry</title>
+<link rel="canonical" href="https://ramyyousry.com/portfolio.html#career"/>
+<meta name="robots" content="noindex,follow"/>
+<meta http-equiv="refresh" content="0; url=portfolio.html#career"/>
+<script>
+  /* this page is part of the portfolio now: land the visitor in its section,
+     keeping any query string the old link carried */
+  (function () {
+    try {
+      var t = localStorage.getItem('drr_theme') || 'auto';
+      var light = t === 'light' || (t === 'auto' && window.matchMedia &&
+        window.matchMedia('(prefers-color-scheme: light)').matches);
+      document.documentElement.classList.toggle('theme-light', !!light);
+    } catch (e) {}
+    location.replace('portfolio.html#career' + (location.search || ''));
+  })();
+</script>
+<style>
+  html,body{margin:0;height:100%}
+  body{display:grid;place-items:center;background:#050F1B;color:#e8f4fd;
+       font-family:'Cairo',system-ui,sans-serif;text-align:center;padding:24px}
+  html.theme-light body{background:#f4f7fb;color:#0f1c2e}
+  a{color:#4FC3F7}
+  p{margin:6px 0;line-height:1.7}
+</style>
 </head>
-<body class="ltr-mode experience-bg">
-  <div id="particles-container"></div>
-  <canvas class="matrix-canvas" id="matrix-canvas"></canvas>
-
-  <div class="top-bar"><div class="top-bar-inner">
-    <div class="top-bar-left"><span class="top-bar-icon">🌍</span><span class="top-time-label" id="tb-your-time">Your Time</span><span class="top-clock" id="top-clock">--:--:--</span><span class="top-timezone" id="top-timezone"></span></div>
-    <div class="top-bar-center"><span class="top-bar-icon pulse-green">●</span><span id="tb-available">Available for collaboration</span></div>
-      <div class="top-bar-right">
-        <span class="top-bar-icon" aria-hidden="true">⏱</span>
-      </div>
-  </div></div>
-
-  <nav class="navbar scrolled" id="navbar">
-    <div class="nav-container">
-      <a href="home.html" class="nav-logo" aria-label="Dr. Ramy Yousry — home"><img class="logo-icon pc-mark" src="images/pulsecompass-mark-white-72.png" alt="" aria-hidden="true" width="26" height="26" decoding="async"/><span class="logo-text">PulseCompass</span></a>
-            <ul class="nav-links" id="nav-links">
-        <li><a href="home.html" id="nav-home" data-en="Home" data-ar="الرئيسية" data-fr="Accueil">Home</a></li>
-        <li><a href="accreditations.html" id="nav-accreditations" data-en="Accreditations" data-ar="الاعتمادات" data-fr="Accréditations">Accreditations</a></li>
-        <li><a href="portfolio.html" id="nav-portfolio" class="nav-highlight" data-en="Portfolio" data-ar="البورتفوليو" data-fr="Réalisations">Portfolio</a></li>
-        <li><a href="books.html" id="nav-books" data-en="Books &amp; Articles" data-ar="المؤلفات والمقالات" data-fr="Livres &amp; articles">Books &amp; Articles</a></li>
-        <li><a href="gallery.html" id="nav-gallery" data-en="Gallery" data-ar="المعرض" data-fr="Galerie">Gallery</a></li>
-        <li><a href="community.html" id="nav-community" data-en="Community" data-ar="الكوميونيتي" data-fr="Communauté">Community</a></li>
-        <li><a href="news.html" id="nav-news" data-en="News" data-ar="الأخبار" data-fr="Actualités">News</a></li>
-      </ul>
-      <div class="nav-actions">
-        <div class="nav-search" id="nav-search" role="search">
-          <svg class="ns-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/></svg>
-          <input class="ns-input" id="nav-q" type="search" autocomplete="off" spellcheck="false" aria-label="Search" placeholder="Search…" data-ph-en="Search…" data-ph-ar="ابحث…" data-ph-fr="Rechercher…"/>
-        </div>
-        <div class="lang-switcher"><button class="lang-btn" data-lang="en">EN</button><button class="lang-btn" data-lang="ar">AR</button><button class="lang-btn" data-lang="fr">FR</button></div>
-        <span class="theme-wrap"><svg class="theme-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><g class="ti-moon"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></g><g class="ti-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2.5 12H5M19 12h2.5M4.2 19.8 6 18M18 6l1.8-1.8"/></g></svg><select id="theme-selector" class="theme-select" aria-label="Theme"><option value="auto" data-en="Auto" data-ar="تلقائي" data-fr="Auto">Auto</option><option value="dark" data-en="Dark" data-ar="داكن" data-fr="Sombre">Dark</option><option value="light" data-en="Light" data-ar="فاتح" data-fr="Clair">Light</option></select></span>
-        <button class="nav-toggle" id="nav-toggle"><span></span><span></span><span></span></button>
-      </div>
-    </div>
-  </nav>
-
-  <div class="back-nav">
-    <button class="back-btn"><span>← Go Back</span></button>
-    <a href="home.html" class="close-btn"><span>✕ Close</span></a>
+<body>
+  <div>
+    <p>This page is part of the portfolio now. <a href="portfolio.html#career">Open that section</a>.</p>
+    <p lang="ar" dir="rtl">هذه الصفحة أصبحت جزءًا من البورتفوليو. <a href="portfolio.html#career">افتح القسم</a>.</p>
+    <p lang="fr">Cette page fait désormais partie du portfolio. <a href="portfolio.html#career">Ouvrir la section</a>.</p>
   </div>
-
-  <div class="subpage-content">
-    <div class="subpage-hero fade-in">
-      <span class="subpage-tag" id="sp-tag">My Journey</span>
-      <h1 class="subpage-title" id="sp-title" data-en="Professional Experience" data-ar="الخبرة المهنية" data-fr="Expérience professionnelle">Professional Experience</h1>
-      <p class="subpage-subtitle" id="sp-sub" data-en="Over twenty-five years of building technical curricula, leading training and education departments, and teaching AI governance and cybersecurity to institutions." data-ar="أكثر من 25 عامًا في بناء المناهج التقنية، وقيادة إدارات التدريب والتعليم، وتدريس حوكمة الذكاء الاصطناعي والأمن السيبراني للمؤسسات." data-fr="Plus de vingt-cinq ans à concevoir des programmes techniques, à diriger des départements de formation et d'enseignement, et à enseigner la gouvernance de l'IA et la cybersécurité aux institutions.">Over twenty-five years of building technical curricula, leading training and education departments, and teaching AI governance and cybersecurity to institutions.</p>
-    </div>
-
-    <div class="exp-timeline">
-      <div class="exp-timeline-item fade-in" data-delay="0">
-        <div class="exp-dot"></div>
-        <div class="exp-card">
-          <div class="exp-date" id="job1-date">2024 – Present</div>
-          <h3 id="job1-title">Head of Curriculum, Education & Training</h3>
-          <span class="loc" id="job1-loc">🇪🇬 Egypt</span>
-          <ul class="exp-points">
-            <li id="job1-p1">Leading two specialized departments covering AI technology and cybersecurity.</li>
-            <li id="job1-p2">Designed and implemented 40+ training programs across 30 courses (2024–2026).</li>
-            <li id="job1-p3">Trained 3000+ trainees since 2009 — local & international delegations from Africa, Commonwealth & East Asia.</li>
-          </ul>
-          <a href="portfolio.html#lectures" target="_blank" class="exp-link" id="job1-link">📁 View Training Portfolio</a>
-        </div>
-      </div>
-
-      <div class="exp-timeline-item right fade-in" data-delay="150">
-        <div class="exp-dot"></div>
-        <div class="exp-card">
-          <div class="exp-date" id="job2-date">2022 – 2024</div>
-          <h3 id="job2-title">Head of Student Affairs / Technical Assistance & Logistics</h3>
-          <span class="loc" id="job2-loc">🇪🇬 Egypt</span>
-          <ul class="exp-points">
-            <li id="job2-p1">Managing student affairs operations and technical/logistics support for national training programs.</li>
-          </ul>
-        </div>
-      </div>
-
-    </div>
-
-    <!-- Education Quick Preview -->
-    <div class="subpage-hero fade-in" style="margin-top:80px;">
-      <span class="subpage-tag" data-en="Academic" data-ar="أكاديمي" data-fr="Académique">Academic</span>
-      <h2 class="subpage-title" style="font-size:clamp(1.5rem,4vw,2.2rem)" id="edu-title" data-en="Academic Qualifications" data-ar="المؤهلات الأكاديمية" data-fr="Diplômes et qualifications">Academic Qualifications</h2>
-    </div>
-
-    <div class="edu-cards-grid">
-      <div class="edu-mini-card featured-edu fade-in" data-delay="0">
-        <div class="edu-mini-icon">🎓</div>
-        <div class="edu-mini-badge" data-en="PhD" data-ar="دكتوراه" data-fr="Doctorat">PhD</div>
-        <h3 data-en="Cyber Legislation &amp; Digital Transformation" data-ar="التشريعات السيبرانية والتحول الرقمي" data-fr="Législation cybernétique et transformation numérique">Cyber Legislation &amp; Digital Transformation</h3>
-        <div class="edu-mini-meta"><span data-en="📍 Cairo" data-ar="📍 القاهرة" data-fr="📍 Le Caire">📍 Cairo</span><span data-en="🏅 Very Good with Honors" data-ar="🏅 جيد جدًا مع مرتبة الشرف" data-fr="🏅 Très bien avec mention">🏅 Very Good with Honors</span><span data-en="📅 2026" data-ar="📅 2026" data-fr="📅 2026">📅 2026</span></div>
-      </div>
-      <div class="edu-mini-card fade-in" data-delay="100">
-        <div class="edu-mini-icon">🎓</div>
-        <div class="edu-mini-badge" data-en="Master's" data-ar="ماجستير" data-fr="Master">Master's</div>
-        <h3 data-en="Master of Science (M.Sc.)" data-ar="ماجستير علوم (M.Sc.)" data-fr="Master of Science (M.Sc.)">Master of Science (M.Sc.)</h3>
-        <div class="edu-mini-meta"><span data-en="📍 Cairo" data-ar="📍 القاهرة" data-fr="📍 Le Caire">📍 Cairo</span><span data-en="🏅 Very Good" data-ar="🏅 جيد جدًا" data-fr="🏅 Très bien">🏅 Very Good</span><span data-en="📅 2022" data-ar="📅 2022" data-fr="📅 2022">📅 2022</span></div>
-      </div>
-      <div class="edu-mini-card fade-in" data-delay="200">
-        <div class="edu-mini-icon">📜</div>
-        <div class="edu-mini-badge" data-en="Diploma" data-ar="دبلوم" data-fr="Diplôme">Diploma</div>
-        <h3 data-en="Human Resource Development" data-ar="تنمية الموارد البشرية" data-fr="Développement des ressources humaines">Human Resource Development</h3>
-        <div class="edu-mini-meta"><span data-en="🏅 Very Good — 6th Rank" data-ar="🏅 جيد جدًا — الترتيب السادس" data-fr="🏅 Très bien — 6e rang">🏅 Very Good — 6th Rank</span><span data-en="📅 2021" data-ar="📅 2021" data-fr="📅 2021">📅 2021</span></div>
-      </div>
-      <div class="edu-mini-card fade-in" data-delay="300">
-        <div class="edu-mini-icon">📜</div>
-        <div class="edu-mini-badge" data-en="Diploma" data-ar="دبلوم" data-fr="Diplôme">Diploma</div>
-        <h3 data-en="Crisis &amp; Disaster Management — Ain Shams University" data-ar="إدارة الأزمات والكوارث — جامعة عين شمس" data-fr="Gestion des crises et des catastrophes — Université Ain Shams">Crisis &amp; Disaster Management — Ain Shams University</h3>
-        <div class="edu-mini-meta"><span data-en="📅 2018" data-ar="📅 2018" data-fr="📅 2018">📅 2018</span></div>
-      </div>
-      <div class="edu-mini-card fade-in" data-delay="400">
-        <div class="edu-mini-icon">🎓</div>
-        <div class="edu-mini-badge" data-en="Bachelor's" data-ar="بكالوريوس" data-fr="Licence">Bachelor's</div>
-        <h3 data-en="Law Degree (LL.B.) &amp; B.Sc." data-ar="ليسانس حقوق (LL.B.) وبكالوريوس علوم" data-fr="Licence en droit (LL.B.) et B.Sc.">Law Degree (LL.B.) &amp; B.Sc.</h3>
-        <div class="edu-mini-meta"><span data-en="📍 Cairo" data-ar="📍 القاهرة" data-fr="📍 Le Caire">📍 Cairo</span><span data-en="🏅 Very Good" data-ar="🏅 جيد جدًا" data-fr="🏅 Très bien">🏅 Very Good</span><span data-en="📅 2005" data-ar="📅 2005" data-fr="📅 2005">📅 2005</span></div>
-      </div>
-    </div>
-
-    <div class="section-cta fade-in" style="margin-top:50px;">
-      <a href="certifications.html" class="btn-primary" data-en="View Certifications →" data-ar="عرض الشهادات ←" data-fr="Voir les certificats →">View Certifications →</a>
-      <a<a href="home.html#contact" class="btn-secondary" style="margin-left:14px;" data-en="📩 Contact" data-ar="📩 تواصل" data-fr="📩 Contact">📩 Contact</a>
-    </div>
-  </div>
-
-  <a href="https://wa.me/14489958107" target="_blank" class="whatsapp-float"><div class="wa-pulse"></div><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg><span class="wa-tooltip" data-en="Chat Now" data-ar="دردش الآن" data-fr="Discuter maintenant">Chat Now</span></a>
-  <div class="ai-chat-modal" id="ai-chat-modal">
-    <div class="chat-header">
-      <div class="chat-avatar"><img src="images/orion-84.png" alt="" width="42" height="42" loading="lazy" decoding="async" onerror="this.style.display='none'"/></div>
-      <div class="chat-info">
-        <h4 id="ai-title">AI Assistant — Dr. Ramy</h4>
-        <span class="chat-status" id="ai-status">Online Now</span>
-      </div>
-      <button class="chat-close" id="chat-close" type="button" aria-label="Close the assistant"><span class="chat-close-x" aria-hidden="true">✕</span><span class="chat-close-txt" data-en="Close" data-ar="إغلاق" data-fr="Fermer">Close</span></button>
-    </div>
-    <div class="chat-messages" id="chat-messages">
-      <div class="chat-msg bot"><div class="msg-bubble" id="ai-welcome">Hello! I'm Dr. Ramy Yousry's AI Assistant. How can I help you today? 👋</div></div>
-      <div class="chat-msg bot"><div class="msg-bubble coming-soon" id="ai-coming">🚧 This feature is under development. Coming soon with advanced AI!</div></div>
-      <div class="chat-msg bot" id="ai-suggest-msg">
-        <div class="chat-suggest" id="ai-suggest"></div>
-      </div>
-    </div>
-    <p class="chat-contact-hint">
-      <span data-en="For anything that needs Dr. Yousry himself," data-ar="لأي أمر يحتاج د. رامي نفسه،" data-fr="Pour toute demande qui concerne le Dr Yousry lui-même,">For anything that needs Dr. Yousry himself,</span>
-      <button type="button" class="chat-contact-link" data-contact-open data-en="use Contact" data-ar="استخدم «تواصل»" data-fr="utilisez « Contact »">use Contact</button>
-    </p>
-    <div class="chat-input-area">
-      <input type="text" id="chat-input" placeholder="Write your message here..." disabled/>
-      <button class="chat-mic" id="chat-mic" type="button" aria-label="Speak your message" hidden>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="17" height="17" aria-hidden="true"><path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z"/><path d="M5 11a7 7 0 0 0 14 0"/><line x1="12" y1="18" x2="12" y2="21"/></svg>
-      </button>
-      <button class="chat-send" disabled>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-      </button>
-    </div>
-  </div>
-
-  <script src="icons.js" defer></script>
-  <script src="i18n.js"></script>
-  <script src="entry.js" defer></script>
-  <script src="script.js"></script>
-  <script>
-    // Matrix rain background
-    function drawMatrix() {
-      const canvas = document.getElementById('matrix-canvas');
-      if (!canvas) return;
-      const ctx = canvas.getContext('2d');
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-      const chars = '01アイウエオカキクケコABCDEFGHIJKLMNOP0123456789';
-      const fontSize = 14;
-      const cols = Math.floor(canvas.width / fontSize);
-      const drops = Array(cols).fill(1);
-
-      setInterval(() => {
-        ctx.fillStyle = 'rgba(4,13,26,0.05)';
-        ctx.fillRect(0,0,canvas.width,canvas.height);
-        ctx.fillStyle = '#00ff88';
-        ctx.font = `${fontSize}px monospace`;
-        drops.forEach((y,i) => {
-          const ch = chars[Math.floor(Math.random()*chars.length)];
-          ctx.fillStyle = `rgba(0,${100+Math.random()*155},${Math.floor(Math.random()*80)},0.8)`;
-          ctx.fillText(ch, i*fontSize, y*fontSize);
-          if (y*fontSize > canvas.height && Math.random()>0.975) drops[i]=0;
-          drops[i]++;
-        });
-      }, 50);
-
-      window.addEventListener('resize',()=>{ canvas.width=window.innerWidth; canvas.height=window.innerHeight; });
-    }
-    drawMatrix();
-
-    function applyPageLang(lang, t) {
-  /* the tab names the person, in the visitor's own script */
-  const brand = lang === 'ar' ? 'د. رامي يسري' : 'Dr. Ramy Yousry';
-
-      const map = {
-        'sp-tag':'tag_career','sp-title':'h_experience',
-        'job1-date':'job1_date','job1-title':'job1_title','job1-loc':'job1_loc',
-        'job1-p1':'job1_p1','job1-p2':'job1_p2','job1-p3':'job1_p3','job1-link':'job1_link',
-        'job2-date':'job2_date','job2-title':'job2_title','job2-loc':'job2_loc','job2-p1':'job2_p1',
-      };
-      Object.entries(map).forEach(([id,key])=>{ const el=document.getElementById(id); if(el&&t[key]) el.textContent=t[key]; });
-      document.title=`${t.nav_experience} — ${brand}`;
-    }
-
-    document.addEventListener('DOMContentLoaded', initSubPage);
-  </script>
-  <script src="follow-submit.js"></script>
-  <script src="follow-nav.js"></script>
-  <script src="site-data.js" defer></script>
-  <script src="dock.js" defer></script>
-  <script src="assistant.js"></script>
-  <script src="likes.js"></script>
-  <script src="mascot.js" defer></script>
-  <script src="welcome.js" defer></script>
-  <script src="tour.js" defer></script>
-  <script src="pwa.js" defer></script>
-  <script src="search.js" defer></script>
 </body>
 </html>

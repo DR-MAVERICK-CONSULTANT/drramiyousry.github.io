@@ -120,12 +120,15 @@
         armed = false;
         b.classList.remove('is-armed');
         b.textContent = t('Delete', 'احذف', 'Supprimer');
+        /* FIX 2026-12-30 — the csrf line below was unreachable: the chain tested
+           res.status === 403 twice, so the second test could never run and a
+           visitor whose token had expired was told "this account is not the
+           owner". One 403 branch, and the reason decides the sentence. */
         var msg = res.status === 401 ? t('Sign in first.', 'سجّل الدخول الأول.', 'Connectez-vous.')
-          : res.status === 403 ? t('This account is not the owner.', 'الحساب ده مش حساب المالك.', 'Ce compte n’est pas le propriétaire.')
-            : res.status === 403 ? (res.d && res.d.error === 'csrf'
+          : res.status === 403 ? ((res.d && (res.d.error === 'csrf' || res.d.error === 'csrf_invalid' || res.d.error === 'csrf_missing'))
             ? t('The security token expired. Reload and try again.', 'التوكن انتهى. اعمل تحديث وجرّب تاني.', 'Jeton expiré. Rechargez.')
             : t('This account is not the owner.', 'الحساب ده مش حساب المالك.', 'Ce compte n’est pas le propriétaire.'))
-            : t('The server refused the delete.', 'السيرفر رفض الحذف.', 'Le serveur a refusé.');
+          : t('The server refused the delete.', 'السيرفر رفض الحذف.', 'Le serveur a refusé.');
         if (onDone) onDone(false, msg);
       }).catch(function () {
         b.disabled = false;

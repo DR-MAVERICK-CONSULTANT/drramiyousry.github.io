@@ -198,6 +198,18 @@
       if (!t || !RE.test(t)) { RE.lastIndex = 0; return; }
       RE.lastIndex = 0;
       if (skip(node)) return;
+      /* An icon is already drawn in front of this label (a localiser rewrote
+         the text after the icon went in). Drawing the emoji's icon a second
+         time is what printed every card label twice — "Download → Download →"
+         — so the emoji is dropped here and the label is left alone. */
+      var prevNode = node.previousSibling;
+      if (prevNode && prevNode.nodeType === 1 && prevNode.classList &&
+          prevNode.classList.contains('ic')) {
+        var bare = t.replace(RE, '');
+        RE.lastIndex = 0;
+        if (bare !== t) node.nodeValue = bare;
+        return;
+      }
       var frag = document.createDocumentFragment();
       var last = 0, m;
       while ((m = RE.exec(t))) {

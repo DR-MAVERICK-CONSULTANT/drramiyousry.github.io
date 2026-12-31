@@ -6,7 +6,52 @@
   <title>Dr. Ramy Yousry | International Consultant in Information Technology, AI Governance &amp; Cybersecurity</title>
   <meta name="description" content="Dr. Ramy Yousry — International Consultant in Information Technology, AI Governance and Cybersecurity, Cambridge Certified International Trainer with 25+ years experience."/>
   <meta name="keywords" content="Ramy Yousry, AI Governance, Cybersecurity, International Consultant, Trainer, Cambridge"/>
-  <link rel="canonical" href="https://ramyyousry.com/index.html"/>
+  <link rel="canonical" href="https://ramyyousry.com/"/>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "name": "Dr. Ramy Yousry",
+  "alternateName": [
+    "د. رامي يسري",
+    "رامي يسري",
+    "Dr Maverick",
+    "Dr. Ramy Yousry M. A. Hashem"
+  ],
+  "jobTitle": "International Consultant in Information Technology, AI Governance & Cybersecurity",
+  "description": "International consultant in information technology, AI governance and cybersecurity; Cambridge certified international trainer with 25+ years of experience and 3,000+ trainees.",
+  "url": "https://ramyyousry.com/",
+  "image": "https://ramyyousry.com/images/share-card.jpg",
+  "email": "cyber.security.consultant2030@gmail.com",
+  "telephone": "+201143150888",
+  "address": {
+    "@type": "PostalAddress",
+    "addressLocality": "Cairo",
+    "addressCountry": "EG"
+  },
+  "knowsLanguage": [
+    "ar",
+    "en",
+    "fr"
+  ],
+  "knowsAbout": [
+    "AI Governance",
+    "Cybersecurity",
+    "Digital Transformation",
+    "Prompt Engineering",
+    "Digital Forensics",
+    "Critical Infrastructure Protection",
+    "Information Technology"
+  ],
+  "alumniOf": {
+    "@type": "CollegeOrUniversity",
+    "name": "Cairo University"
+  },
+  "sameAs": [
+    "https://www.linkedin.com/in/ramy-yousry"
+  ]
+}
+  </script>
   <meta property="og:type" content="website"/>
   <meta property="og:site_name" content="PulseCompass — Dr. Ramy Yousry"/>
   <meta property="og:title" content="Dr. Ramy Yousry | International Consultant in Information Technology, AI Governance &amp; Cybersecurity"/>
@@ -496,6 +541,15 @@
     animation: splash-hint-pulse 2.6s ease-in-out infinite;
   }
   @keyframes splash-hint-pulse { 0%, 100% { opacity: .45 } 50% { opacity: .85 } }
+  /* ===== FIX 2026-12-30 — a door picked in the day theme =====
+     Picking a door fills it with its own colour: the photo door turns to
+     linear-gradient(160deg,#0b6a9e,#073a63). In the day theme its name and
+     its two lines stayed #12263a / #1d3346 on that fill — 2.6:1, unreadable
+     while the pointer was on the door, and on a phone the picked state
+     sticks after a tap. The fill stays; the words go light. */
+  body.light-mode .entry-photo.is-picked .entry-name,
+  body.light-mode .entry-photo.is-picked .entry-who-line,
+  body.light-mode .entry-photo.is-picked .entry-who-line-2 { color: #eaf6ff !important; }
 </style>
   <script>
     (function () {
@@ -619,7 +673,7 @@
          the hero keeps its two halves instead of leaving a hole. -->
     <a class="entry-photo entry-door" href="home.html" aria-label="Enter the site">
       <span class="beam-light" aria-hidden="true"></span><span class="beam-glow" aria-hidden="true"></span>
-      <img class="entry-shield" src="images/ry-shield.png" width="96" height="84" alt="" aria-hidden="true" decoding="async"/>
+      <img class="entry-shield" src="images/pulsecompass-mark-white-192.png" width="96" height="96" alt="" aria-hidden="true" decoding="async"/>
       <h1 class="entry-name">Dr. Ramy Yousry</h1>
       <p class="entry-who">
         <span class="entry-who-line" data-en="International consultant in information technology, AI governance and cybersecurity" data-ar="مستشار دولي في تكنولوجيا المعلومات وحوكمة الذكاء الاصطناعي والأمن السيبراني" data-fr="Consultant international en technologies de l’information, gouvernance de l’IA et cybersécurité">International consultant in information technology, AI governance and cybersecurity</span>
@@ -794,5 +848,5 @@
   }
 })();
 </script>
-</body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a72074624fc941ba',t:'MTc5ODYyNzUyMg=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a72074624fc941ba',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>

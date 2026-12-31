@@ -25,6 +25,448 @@
   var openThread = null;
   var busy = false;
 
+  /* =====================================================================
+     THE THREE LANGUAGES
+
+     The rest of the site switches language with the EN / AR / FR buttons in the
+     nav: script.js rewrites every element that carries data-en / data-ar /
+     data-fr, and sets <html lang> and dir. This page's own text is written here,
+     in the script, so it needs the same three languages in a table of its own:
+     the Arabic sentence is the key, and STR holds the English and the French.
+     Anything without a translation falls back to the Arabic it already is, so a
+     missing line can never leave a blank on the page. A key may hold two forms
+     (singular, plural) and {name} placeholders for counts and names.
+     ===================================================================== */
+  var STR = {
+    en: {
+    'غير متاح': 'Not available',
+    'من السيرفر': 'From the server',
+    'مش متاح دلوقتي': 'Not available right now',
+    'أرقام الملخص مش متاحة دلوقتي: /api/owner/summary مش بيرد على السيرفر ({why}). مفيش رقم هنا محسوب في الصفحة، فمكانه «غير متاح» لحد ما الراوت يشتغل.': 'The summary figures are not available right now: /api/owner/summary is not answering the server ({why}). No number on this page is counted here, so its place reads «not available» until that route works.',
+    'مفيش رد': 'No answer',
+    'كود {code}': 'Code {code}',
+    'خطأ في الشبكة': 'Network error',
+    'تم الرد': 'Replied',
+    'جديد': 'New',
+    'غير معروف': 'Unknown',
+    'استشارة': 'Consultation',
+    'متابعة الأخبار': 'News follow',
+    'طلب ألبوم': 'Album request',
+    'رسالة': 'Message',
+    'غير محدد': 'Not specified',
+    'قايمة الطلبات مش متاحة دلوقتي: /api/owner/requests مش بيرد ({why}). مفيش قايمة فاضية هنا بتقول «مفيش طلبات» — القايمة مش موجودة، ودي حاجة تانية.': 'The requests list is not available right now: /api/owner/requests is not answering ({why}). There is no empty list here saying «no requests» — the list is missing, which is a different thing.',
+    'مفيش طلبات في القايمة.': 'No requests in the list.',
+    '{n} طلب': ['{n} request', '{n} requests'],
+    'افتح': 'Open',
+    'بالوقت': 'By time',
+    'بالنقرات': 'By clicks',
+    'مفيش أخبار في الفيد دلوقتي.': 'No stories in the feed right now.',
+    '{n} نقاش': ['{n} discussion', '{n} discussions'],
+    'مفيش نقاش': 'No discussion',
+    'وقت القراءة ': 'Reading time ',
+    'فتحات ': 'Opens ',
+    'الغرفة': 'Room',
+    'الذكاء الاصطناعي': 'Artificial intelligence',
+    'الأمن السيبراني': 'Cybersecurity',
+    'التكنولوجي': 'Technology',
+    'انشر في الغرفة': 'Publish to the room',
+    'مختار': 'Selected',
+    'بنشر…': 'Publishing…',
+    'موجود في الغرفة ✓': 'Already in the room ✓',
+    'نُشر ✓': 'Published ✓',
+    'الخبر موجود بالفعل في غرفة {room}، والنسخة الأصلية زي ما هي.': 'The story is already in the {room} room, and the original is unchanged.',
+    'الخبر اتنشر في غرفة {room}.': 'The story was published in the {room} room.',
+    'النشر ماوصلش للسيرفر.': 'The publish did not reach the server.',
+    'الجلسة مش جلسة المالك.': 'This session is not the owner\'s.',
+    'الجلسة انتهت، سجّل الدخول تاني.': 'The session has ended — sign in again.',
+    'مسار النشر لسه مش موجود على السيرفر.': 'The publish route is not on the server yet.',
+    'التغيير ماوصلش للسيرفر.': 'The change did not reach the server.',
+    'رمز الحماية (x-csrf) ناقص، فالسيرفر رفض.': 'The protection token (x-csrf) is missing, so the server refused.',
+    'خاصة': 'Private',
+    'تعليقات الكوميونيتي': 'Community comments',
+    'مفيش تعليقات على الأخبار في القايمة دي — التعليقات بتتخزن في مشروع Apps Script v7 مش في نفس الـAPI، فالقسم ده هيفضل فاضي لحد ما يتوصل.': 'No comments on the stories in this list — comments are stored in the Apps Script v7 project, not in this API, so this section stays empty until it is connected.',
+    'مفيش رسايل خاصة لسه.': 'No private messages yet.',
+    '(بدون موضوع)': '(No subject)',
+    'المحادثة': 'Conversation',
+    'بنجيب الرسايل…': 'Fetching the messages…',
+    'مفيش رسايل في المحادثة دي.': 'No messages in this conversation.',
+    'أنا': 'Me',
+    'زائر': 'Visitor',
+    'الرد على تعليق بيتبعت على الـApps Script v7، وده مش متوصل من الصفحة دي لسه.': 'Replying to a comment goes through Apps Script v7, which is not connected to this page yet.',
+    'مش قادر أجيب الرسايل.': 'Cannot fetch the messages.',
+    'اكتب ردك…': 'Write your reply…',
+    'إرسال': 'Send',
+    'الرد ماوتبعتش ({why}).': 'The reply was not sent ({why}).',
+    'مفيش خبر في الكوميونيتي دلوقتي. اختار من قسم الأخبار.': 'Nothing is featured in the community right now. Pick from the news section.',
+    'خبر {id}': 'Story {id}',
+    'اتضاف {when}': 'Added {when}',
+    'إزالة': 'Remove',
+    'بنجيب المشتركين…': 'Fetching the subscribers…',
+    'قايمة المشتركين مش متاحة من الفرونت إند. الاشتراك بيتسجل في Follow-submit، ومفيش راوت بيرجّعها للصفحة دلوقتي (الرد: {code}). القسم ده هيفضل كده لحد ما الباك إند يضيف راوت للمالك.': 'The subscribers list is not available from the front end. Subscriptions are recorded in Follow-submit, and no route returns them to this page yet (answer: {code}). This section stays as it is until the backend adds an owner route.',
+    'مفيش مشتركين في القايمة.': 'No subscribers in the list.',
+    '{n} مشترك': ['{n} subscriber', '{n} subscribers'],
+    '{n} خبر': ['{n} story', '{n} stories'],
+    '0 ث': '0 s',
+    '{n} ث': ['{n} s', '{n} s'],
+    '{n} د': ['{n} min', '{n} min'],
+    'تعليق': 'Comment',
+    'تفاعل': 'Reaction',
+    'منشور في غرفة': 'Room post',
+    'اقتراح': 'Suggestion',
+    'الآن': 'Now',
+    'قبل دقيقة': 'A minute ago',
+    'قبل {n} دقيقة': ['{n} minute ago', '{n} minutes ago'],
+    'قبل {n} ساعة': ['{n} hour ago', '{n} hours ago'],
+    'أمس': 'Yesterday',
+    'قبل {n} يوم': ['{n} day ago', '{n} days ago'],
+    'تسجيلات جديدة': 'New sign-ups',
+    'تعليقات': 'Comments',
+    'تفاعلات': 'Reactions',
+    'منشورات الغرف': 'Room posts',
+    'اقتراحات': 'Suggestions',
+    'مجموع التفاعلات': 'Total interactions',
+    'محدش سجّل في الفترة دي.': 'Nobody signed up in this period.',
+    'مفيش تفاعلات في الفترة دي.': 'No interactions in this period.',
+    'غرفة': 'Room',
+    'النشاط بيظهر لحساب المالك بس.': 'Activity appears for the owner\'s account only.',
+    'تعذّر تحديث النشاط دلوقتي — هيجرّب تاني لوحده.': 'Activity could not be refreshed right now — it will try again on its own.',
+    'قائمة المستخدمين ماوصلتش.': 'The users list did not arrive.',
+    '{shown} من {total} محمّل': '{shown} of {total} loaded',
+    '{n} محمّل': ['{n} loaded', '{n} loaded'],
+    'مفيش مستخدمين مطابقين.': 'No matching users.',
+    'بنجهّز القائمة…': 'Preparing the list…',
+    'افتح نشاط المستخدم': 'Open the user\'s activity',
+    'موقوف': 'Suspended',
+    'نشط': 'Active',
+    'رجّع الحساب': 'Restore the account',
+    'إيقاف': 'Suspend',
+    'يرجع الحساب يقدر يدخل تاني': 'Lets the account sign in again',
+    'يمنع الحساب من الدخول ويقفل جلسته الحالية': 'Blocks the account and closes its current session',
+    'حذف': 'Delete',
+    'حذف الحساب مع إخفاء الهوية: المحتوى يفضل، والاسم والإيميل بيتشالوا': 'Delete the account and anonymise it: the content stays, the name and email are removed',
+    'مسح نهائي': 'Delete permanently',
+    'مسح كامل للبيانات من القاعدة، مفيش رجوع': 'Erases all the data from the database; there is no going back',
+    'الحساب': 'Account',
+    'إيقاف {who}؟ مش هيقدر يدخل الموقع، وجلسته الحالية هتتقفل حالاً. البيانات بتفضل زي ما هي.': 'Suspend {who}? They will not be able to enter the site, and their current session closes at once. The data stays as it is.',
+    'إرجاع {who}؟ هيقدر يدخل تاني عادي.': 'Restore {who}? They will be able to sign in again normally.',
+    'تم إيقاف {who}.': '{who} was suspended.',
+    'تم إرجاع {who}.': '{who} was restored.',
+    'الإجراء ماتنفذش.': 'The action was not carried out.',
+    'رمز الحماية (x-csrf) ناقص — اعمل تحديث للصفحة وجرب.': 'The protection token (x-csrf) is missing — refresh the page and try again.',
+    'مش ينفع توقف حسابك انت.': 'You cannot suspend your own account.',
+    'مش ينفع توقف حساب مالك تاني.': 'You cannot suspend another owner\'s account.',
+    'الحساب مش موجود في القاعدة.': 'The account is not in the database.',
+    'حذف حساب {who}؟ (إخفاء الهوية)\n\nالاسم بيبقى «عضو محذوف» والإيميل بيتشال، والجلسات والأكواد بتتمسح، ومش هيقدر يدخل تاني.\nتعليقاته ورسايله بتفضل موجودة لكن من غير اسمه.\n\nلو فيه احتمال إنه يطلب مسح كامل بعد كده، استخدم «مسح نهائي» من الأول.': 'Delete the account {who}? (anonymised)\\n\\nThe name becomes «deleted member», the email is removed, the sessions and codes are erased, and they cannot sign in again.\\nTheir comments and messages stay, without their name.\\n\\nIf there is any chance they will ask for a full erase later, use «Delete permanently» from the start.',
+    'تم حذف {who} مع إخفاء الهوية — المحتوى فضل، والاسم والإيميل اتشالوا.': '{who} was deleted and anonymised — the content stayed, the name and email were removed.',
+    'مسح نهائي لحساب {who}؟\n\nده بيمسح التعليقات ورسايل الغرف والمحادثات والاقتراحات وسجل الحساب كله من القاعدة.\nمفيش رجوع بعد كده.': 'Delete {who} permanently?\\n\\nThis erases the comments, room messages, conversations, suggestions and the whole account record from the database.\\nThere is no going back.',
+    'اكتب «مسح نهائي» للتأكيد': 'Type «Delete permanently» to confirm',
+    'المسح النهائي اتلغى — مفيش حاجة اتغيرت.': 'The permanent delete was cancelled — nothing changed.',
+    'تم المسح النهائي لحساب {who} — البيانات اتشالت من القاعدة.': '{who} was permanently deleted — the data is gone from the database.',
+    'مش ينفع تحذف حسابك انت.': 'You cannot delete your own account.',
+    'مش ينفع تحذف حساب مالك تاني.': 'You cannot delete another owner\'s account.',
+    'التأكيد ناقص — مفيش حاجة اتغيرت.': 'The confirmation is missing — nothing changed.',
+    'التكنولوجيا': 'Technology',
+    '{p} مستني · {q} اتنشر': '{p} waiting · {q} published',
+    'الطابور فاضي دلوقتي.': 'The queue is empty right now.',
+    'أهمية {n}': 'Importance {n}',
+    'انشر': 'Publish',
+    'الطابور مش متاح دلوقتي ({why}).': 'The queue is not available right now ({why}).',
+    'الجلسة انتهت': 'The session has ended',
+    'الجلسة مش جلسة مالك': 'This session is not an owner\'s',
+    'غرفة القسم': 'The sector\'s room',
+    'انشر «{title}» في {where}؟': 'Publish «{title}» in {where}?',
+    'الخبر': 'The story',
+    'اتنشر في {where}.': 'Published in {where}.',
+    'مانشرش.': 'Not published.',
+    'الجلسة مش جلسة مالك.': 'This session is not an owner\'s.',
+    'رمز الحماية (x-csrf) ناقص — اعمل تحديث للصفحة.': 'The protection token (x-csrf) is missing — refresh the page.',
+    'الخبر ده اتنشر خلاص.': 'This story was already published.',
+    'الخبر موجود في الغرفة بالفعل.': 'The story is already in the room.',
+    'محفوظة على السيرفر': 'Saved on the server',
+    'مش قادر أقرأ الأرقام دلوقتي': 'Cannot read the figures right now',
+    'في رقم ناقص أو مش صح — كل الأرقام لازم تكون أعداد صحيحة.': 'A figure is missing or wrong — every figure must be a whole number.',
+    'بنحفظ…': 'Saving…',
+    'اتحفظت. الموقع هياخد الأرقام الجديدة خلال دقيقة.': 'Saved. The site takes the new figures within a minute.',
+    'ماتحفظتش.': 'Not saved.',
+    'في رقم مش صح — كل الأرقام لازم تكون أعداد صحيحة موجبة.': 'A figure is wrong — every figure must be a positive whole number.',
+    'إيقاف حساب': 'Account suspended',
+    'إرجاع حساب': 'Account restored',
+    'حذف بإخفاء الهوية': 'Deleted and anonymised',
+    'مسح تعليق': 'Comment deleted',
+    'مسح رسالة غرفة': 'Room message deleted',
+    'حفظ تصنيفات': 'Categories saved',
+    'تعديل أرقام الصفحة': 'Site figures changed',
+    'نشر خبر يدوي': 'Story published manually',
+    'نشر خبر تلقائي': 'Story published automatically',
+    'سجل التصرفات مش متاح دلوقتي ({why}).': 'The actions log is not available right now ({why}).',
+    'إنت مالك {n}': 'You are owner {n}',
+    'مفيش تصرفات مسجّلة لسه.': 'No actions recorded yet.',
+    'مالك {n}': 'Owner {n}',
+    'تلقائي': 'Automatic',
+    'قايمة الموجودين مش متاحة دلوقتي: /api/owner/online مش بيرد ({why}).': 'The online list is not available right now: /api/owner/online is not answering ({why}).',
+    '{n} متصل': '{n} online',
+    'مفيش حد متصل دلوقتي.': 'Nobody is online right now.',
+    'الجلسات': 'Sessions',
+    'الجلسات المحفوظة بس (وقت آخر ظهور، الانتهاء، الإلغاء).': 'Saved sessions only (last seen, expiry, cancellation).',
+    'التعليقات': 'Comments',
+    'التفاعلات': 'Reactions',
+    'أول تفاعل محفوظ على كل خبر + النوع الحالي، مش كل تغيير إيموجي.': 'The first reaction stored on each story plus its current type, not every emoji change.',
+    'الرسايل': 'Messages',
+    'بوستات الغرف': 'Room posts',
+    'مستخدم': 'Member',
+    'سجّل في {when}': 'Registered {when}',
+    '{n} دخول': ['{n} sign-in', '{n} sign-ins'],
+    'القسم ده مش متاح دلوقتي ({why}).': 'This section is not available right now ({why}).',
+    'مفيش حاجة في القسم ده.': 'Nothing in this section.',
+    'حدث': 'Event',
+    'الصفحة بتسأل السيرفر كل ١٠ ثواني وهي مفتوحة قدامك، وبتقف لما التاب يتخبّى.': 'The page asks the server every 10 seconds while it is open in front of you, and stops when the tab is hidden.',
+    'بيتحدّث لوحده': 'Updates on its own',
+    'بيتحدّث لوحده · آخر تحديث {clock}': 'Updates on its own · last update {clock}',
+    'آخر تحديث {clock}': 'Last update {clock}',
+    'الصفحة دي مش متاحة.': 'This page is not available.',
+    'بنتأكد من صلاحية الدخول…': 'Checking your access…',
+    'خطأ غير معروف': 'Unknown error',
+    'تعذّر تحميل جزء من بيانات اللوحة ({why}). باقي الأقسام شغالة، وأي رقم ناقص مكتوب جنبه «غير متاح».': 'Part of the dashboard data could not be loaded ({why}). The other sections work, and any missing figure says «not available» beside it.',
+    },
+    fr: {
+    'غير متاح': 'Indisponible',
+    'من السيرفر': 'Depuis le serveur',
+    'مش متاح دلوقتي': 'Indisponible pour le moment',
+    'أرقام الملخص مش متاحة دلوقتي: /api/owner/summary مش بيرد على السيرفر ({why}). مفيش رقم هنا محسوب في الصفحة، فمكانه «غير متاح» لحد ما الراوت يشتغل.': 'Les chiffres du résumé ne sont pas disponibles pour le moment : /api/owner/summary ne répond pas au serveur ({why}). Aucun chiffre de cette page n\'est calculé ici ; sa place affiche « indisponible » jusqu\'au rétablissement de cette route.',
+    'مفيش رد': 'Aucune réponse',
+    'كود {code}': 'Code {code}',
+    'خطأ في الشبكة': 'Erreur réseau',
+    'تم الرد': 'Répondu',
+    'جديد': 'Nouveau',
+    'غير معروف': 'Inconnu',
+    'استشارة': 'Consultation',
+    'متابعة الأخبار': 'Suivi d\'actualités',
+    'طلب ألبوم': 'Demande d\'album',
+    'رسالة': 'Message',
+    'غير محدد': 'Non précisé',
+    'قايمة الطلبات مش متاحة دلوقتي: /api/owner/requests مش بيرد ({why}). مفيش قايمة فاضية هنا بتقول «مفيش طلبات» — القايمة مش موجودة، ودي حاجة تانية.': 'La liste des demandes n\'est pas disponible pour le moment : /api/owner/requests ne répond pas ({why}). Il n\'y a pas ici de liste vide disant « aucune demande » — la liste est absente, ce qui est autre chose.',
+    'مفيش طلبات في القايمة.': 'Aucune demande dans la liste.',
+    '{n} طلب': ['{n} demande', '{n} demandes'],
+    'افتح': 'Ouvrir',
+    'بالوقت': 'Par temps de lecture',
+    'بالنقرات': 'Par clics',
+    'مفيش أخبار في الفيد دلوقتي.': 'Aucune actualité dans le flux pour le moment.',
+    '{n} نقاش': ['{n} discussion', '{n} discussions'],
+    'مفيش نقاش': 'Aucune discussion',
+    'وقت القراءة ': 'Temps de lecture ',
+    'فتحات ': 'Ouvertures ',
+    'الغرفة': 'Salle',
+    'الذكاء الاصطناعي': 'Intelligence artificielle',
+    'الأمن السيبراني': 'Cybersécurité',
+    'التكنولوجي': 'Technologie',
+    'انشر في الغرفة': 'Publier dans la salle',
+    'مختار': 'Sélectionné',
+    'بنشر…': 'Publication…',
+    'موجود في الغرفة ✓': 'Déjà dans la salle ✓',
+    'نُشر ✓': 'Publié ✓',
+    'الخبر موجود بالفعل في غرفة {room}، والنسخة الأصلية زي ما هي.': 'L\'actualité est déjà dans la salle {room}, et l\'original reste inchangé.',
+    'الخبر اتنشر في غرفة {room}.': 'L\'actualité a été publiée dans la salle {room}.',
+    'النشر ماوصلش للسيرفر.': 'La publication n\'a pas atteint le serveur.',
+    'الجلسة مش جلسة المالك.': 'Cette session n\'est pas celle du propriétaire.',
+    'الجلسة انتهت، سجّل الدخول تاني.': 'La session a expiré — reconnectez-vous.',
+    'مسار النشر لسه مش موجود على السيرفر.': 'La route de publication n\'existe pas encore sur le serveur.',
+    'التغيير ماوصلش للسيرفر.': 'La modification n\'a pas atteint le serveur.',
+    'رمز الحماية (x-csrf) ناقص، فالسيرفر رفض.': 'Le jeton de protection (x-csrf) manque, le serveur a refusé.',
+    'خاصة': 'Privé',
+    'تعليقات الكوميونيتي': 'Commentaires de la communauté',
+    'مفيش تعليقات على الأخبار في القايمة دي — التعليقات بتتخزن في مشروع Apps Script v7 مش في نفس الـAPI، فالقسم ده هيفضل فاضي لحد ما يتوصل.': 'Aucun commentaire sur les actualités de cette liste — les commentaires sont stockés dans le projet Apps Script v7, pas dans cette API ; cette section restera vide jusqu\'au raccordement.',
+    'مفيش رسايل خاصة لسه.': 'Pas encore de messages privés.',
+    '(بدون موضوع)': '(Sans objet)',
+    'المحادثة': 'Conversation',
+    'بنجيب الرسايل…': 'Récupération des messages…',
+    'مفيش رسايل في المحادثة دي.': 'Aucun message dans cette conversation.',
+    'أنا': 'Moi',
+    'زائر': 'Visiteur',
+    'الرد على تعليق بيتبعت على الـApps Script v7، وده مش متوصل من الصفحة دي لسه.': 'La réponse à un commentaire passe par Apps Script v7, qui n\'est pas encore relié à cette page.',
+    'مش قادر أجيب الرسايل.': 'Impossible de récupérer les messages.',
+    'اكتب ردك…': 'Écrivez votre réponse…',
+    'إرسال': 'Envoyer',
+    'الرد ماوتبعتش ({why}).': 'La réponse n\'a pas été envoyée ({why}).',
+    'مفيش خبر في الكوميونيتي دلوقتي. اختار من قسم الأخبار.': 'Rien n\'est à la une dans la communauté pour le moment. Choisissez dans la section actualités.',
+    'خبر {id}': 'Actualité {id}',
+    'اتضاف {when}': 'Ajouté {when}',
+    'إزالة': 'Retirer',
+    'بنجيب المشتركين…': 'Récupération des abonnés…',
+    'قايمة المشتركين مش متاحة من الفرونت إند. الاشتراك بيتسجل في Follow-submit، ومفيش راوت بيرجّعها للصفحة دلوقتي (الرد: {code}). القسم ده هيفضل كده لحد ما الباك إند يضيف راوت للمالك.': 'La liste des abonnés n\'est pas accessible depuis le front. Les abonnements sont enregistrés dans Follow-submit, et aucune route ne les renvoie encore à cette page (réponse : {code}). Cette section restera ainsi jusqu\'à ce que le backend ajoute une route propriétaire.',
+    'مفيش مشتركين في القايمة.': 'Aucun abonné dans la liste.',
+    '{n} مشترك': ['{n} abonné', '{n} abonnés'],
+    '{n} خبر': ['{n} actualité', '{n} actualités'],
+    '0 ث': '0 s',
+    '{n} ث': ['{n} s', '{n} s'],
+    '{n} د': ['{n} min', '{n} min'],
+    'تعليق': 'Commentaire',
+    'تفاعل': 'Réaction',
+    'منشور في غرفة': 'Publication de salle',
+    'اقتراح': 'Suggestion',
+    'الآن': 'À l\'instant',
+    'قبل دقيقة': 'Il y a une minute',
+    'قبل {n} دقيقة': ['il y a {n} minute', 'il y a {n} minutes'],
+    'قبل {n} ساعة': ['il y a {n} heure', 'il y a {n} heures'],
+    'أمس': 'Hier',
+    'قبل {n} يوم': ['il y a {n} jour', 'il y a {n} jours'],
+    'تسجيلات جديدة': 'Nouvelles inscriptions',
+    'تعليقات': 'Commentaires',
+    'تفاعلات': 'Réactions',
+    'منشورات الغرف': 'Publications des salles',
+    'اقتراحات': 'Suggestions',
+    'مجموع التفاعلات': 'Interactions totales',
+    'محدش سجّل في الفترة دي.': 'Personne ne s\'est inscrit sur cette période.',
+    'مفيش تفاعلات في الفترة دي.': 'Aucune interaction sur cette période.',
+    'غرفة': 'Salle',
+    'النشاط بيظهر لحساب المالك بس.': 'L\'activité n\'apparaît que pour le compte du propriétaire.',
+    'تعذّر تحديث النشاط دلوقتي — هيجرّب تاني لوحده.': 'L\'activité n\'a pas pu être actualisée — elle réessaiera d\'elle-même.',
+    'قائمة المستخدمين ماوصلتش.': 'La liste des utilisateurs n\'est pas arrivée.',
+    '{shown} من {total} محمّل': '{shown} sur {total} chargés',
+    '{n} محمّل': ['{n} chargé', '{n} chargés'],
+    'مفيش مستخدمين مطابقين.': 'Aucun utilisateur correspondant.',
+    'بنجهّز القائمة…': 'Préparation de la liste…',
+    'افتح نشاط المستخدم': 'Ouvrir l\'activité de l\'utilisateur',
+    'موقوف': 'Suspendu',
+    'نشط': 'Actif',
+    'رجّع الحساب': 'Rétablir le compte',
+    'إيقاف': 'Suspendre',
+    'يرجع الحساب يقدر يدخل تاني': 'Permet au compte de se reconnecter',
+    'يمنع الحساب من الدخول ويقفل جلسته الحالية': 'Bloque le compte et ferme sa session en cours',
+    'حذف': 'Supprimer',
+    'حذف الحساب مع إخفاء الهوية: المحتوى يفضل، والاسم والإيميل بيتشالوا': 'Supprimer le compte en l\'anonymisant : le contenu reste, le nom et l\'e-mail sont retirés',
+    'مسح نهائي': 'Supprimer définitivement',
+    'مسح كامل للبيانات من القاعدة، مفيش رجوع': 'Efface toutes les données de la base ; aucun retour possible',
+    'الحساب': 'Compte',
+    'إيقاف {who}؟ مش هيقدر يدخل الموقع، وجلسته الحالية هتتقفل حالاً. البيانات بتفضل زي ما هي.': 'Suspendre {who} ? La personne ne pourra plus entrer sur le site et sa session en cours se ferme immédiatement. Les données restent intactes.',
+    'إرجاع {who}؟ هيقدر يدخل تاني عادي.': 'Rétablir {who} ? La personne pourra se reconnecter normalement.',
+    'تم إيقاف {who}.': '{who} a été suspendu.',
+    'تم إرجاع {who}.': '{who} a été rétabli.',
+    'الإجراء ماتنفذش.': 'L\'action n\'a pas été exécutée.',
+    'رمز الحماية (x-csrf) ناقص — اعمل تحديث للصفحة وجرب.': 'Le jeton de protection (x-csrf) manque — actualisez la page et réessayez.',
+    'مش ينفع توقف حسابك انت.': 'Vous ne pouvez pas suspendre votre propre compte.',
+    'مش ينفع توقف حساب مالك تاني.': 'Vous ne pouvez pas suspendre le compte d\'un autre propriétaire.',
+    'الحساب مش موجود في القاعدة.': 'Le compte n\'est pas dans la base.',
+    'حذف حساب {who}؟ (إخفاء الهوية)\n\nالاسم بيبقى «عضو محذوف» والإيميل بيتشال، والجلسات والأكواد بتتمسح، ومش هيقدر يدخل تاني.\nتعليقاته ورسايله بتفضل موجودة لكن من غير اسمه.\n\nلو فيه احتمال إنه يطلب مسح كامل بعد كده، استخدم «مسح نهائي» من الأول.': 'Supprimer le compte {who} ? (anonymisé)\\n\\nLe nom devient « membre supprimé », l\'e-mail est retiré, les sessions et les codes sont effacés, et la personne ne pourra plus se connecter.\\nSes commentaires et messages restent, sans son nom.\\n\\nS\'il y a la moindre chance qu\'elle demande un effacement complet plus tard, utilisez « Supprimer définitivement » dès maintenant.',
+    'تم حذف {who} مع إخفاء الهوية — المحتوى فضل، والاسم والإيميل اتشالوا.': '{who} a été supprimé et anonymisé — le contenu est resté, le nom et l\'e-mail ont été retirés.',
+    'مسح نهائي لحساب {who}؟\n\nده بيمسح التعليقات ورسايل الغرف والمحادثات والاقتراحات وسجل الحساب كله من القاعدة.\nمفيش رجوع بعد كده.': 'Supprimer définitivement {who} ?\\n\\nCela efface les commentaires, les messages de salle, les conversations, les suggestions et tout l\'historique du compte de la base.\\nAucun retour possible.',
+    'اكتب «مسح نهائي» للتأكيد': 'Tapez « Supprimer définitivement » pour confirmer',
+    'المسح النهائي اتلغى — مفيش حاجة اتغيرت.': 'La suppression définitive a été annulée — rien n\'a changé.',
+    'تم المسح النهائي لحساب {who} — البيانات اتشالت من القاعدة.': '{who} a été supprimé définitivement — les données ont disparu de la base.',
+    'مش ينفع تحذف حسابك انت.': 'Vous ne pouvez pas supprimer votre propre compte.',
+    'مش ينفع تحذف حساب مالك تاني.': 'Vous ne pouvez pas supprimer le compte d\'un autre propriétaire.',
+    'التأكيد ناقص — مفيش حاجة اتغيرت.': 'La confirmation manque — rien n\'a changé.',
+    'التكنولوجيا': 'Technologie',
+    '{p} مستني · {q} اتنشر': '{p} en attente · {q} publiées',
+    'الطابور فاضي دلوقتي.': 'La file est vide pour le moment.',
+    'أهمية {n}': 'Importance {n}',
+    'انشر': 'Publier',
+    'الطابور مش متاح دلوقتي ({why}).': 'La file n\'est pas disponible pour le moment ({why}).',
+    'الجلسة انتهت': 'La session a expiré',
+    'الجلسة مش جلسة مالك': 'Cette session n\'est pas celle d\'un propriétaire',
+    'غرفة القسم': 'La salle du secteur',
+    'انشر «{title}» في {where}؟': 'Publier « {title} » dans {where} ?',
+    'الخبر': 'L\'actualité',
+    'اتنشر في {where}.': 'Publiée dans {where}.',
+    'مانشرش.': 'Non publiée.',
+    'الجلسة مش جلسة مالك.': 'Cette session n\'est pas celle d\'un propriétaire.',
+    'رمز الحماية (x-csrf) ناقص — اعمل تحديث للصفحة.': 'Le jeton de protection (x-csrf) manque — actualisez la page.',
+    'الخبر ده اتنشر خلاص.': 'Cette actualité a déjà été publiée.',
+    'الخبر موجود في الغرفة بالفعل.': 'L\'actualité est déjà dans la salle.',
+    'محفوظة على السيرفر': 'Enregistrés sur le serveur',
+    'مش قادر أقرأ الأرقام دلوقتي': 'Impossible de lire les chiffres pour le moment',
+    'في رقم ناقص أو مش صح — كل الأرقام لازم تكون أعداد صحيحة.': 'Un chiffre manque ou est incorrect — chaque chiffre doit être un nombre entier.',
+    'بنحفظ…': 'Enregistrement…',
+    'اتحفظت. الموقع هياخد الأرقام الجديدة خلال دقيقة.': 'Enregistré. Le site prend les nouveaux chiffres dans la minute.',
+    'ماتحفظتش.': 'Non enregistré.',
+    'في رقم مش صح — كل الأرقام لازم تكون أعداد صحيحة موجبة.': 'Un chiffre est incorrect — chaque chiffre doit être un nombre entier positif.',
+    'إيقاف حساب': 'Compte suspendu',
+    'إرجاع حساب': 'Compte rétabli',
+    'حذف بإخفاء الهوية': 'Supprimé et anonymisé',
+    'مسح تعليق': 'Commentaire supprimé',
+    'مسح رسالة غرفة': 'Message de salle supprimé',
+    'حفظ تصنيفات': 'Catégories enregistrées',
+    'تعديل أرقام الصفحة': 'Chiffres du site modifiés',
+    'نشر خبر يدوي': 'Actualité publiée manuellement',
+    'نشر خبر تلقائي': 'Actualité publiée automatiquement',
+    'سجل التصرفات مش متاح دلوقتي ({why}).': 'Le journal des actions n\'est pas disponible pour le moment ({why}).',
+    'إنت مالك {n}': 'Vous êtes propriétaire {n}',
+    'مفيش تصرفات مسجّلة لسه.': 'Aucune action enregistrée pour l\'instant.',
+    'مالك {n}': 'Propriétaire {n}',
+    'تلقائي': 'Automatique',
+    'قايمة الموجودين مش متاحة دلوقتي: /api/owner/online مش بيرد ({why}).': 'La liste des présents n\'est pas disponible pour le moment : /api/owner/online ne répond pas ({why}).',
+    '{n} متصل': '{n} en ligne',
+    'مفيش حد متصل دلوقتي.': 'Personne n\'est en ligne pour le moment.',
+    'الجلسات': 'Sessions',
+    'الجلسات المحفوظة بس (وقت آخر ظهور، الانتهاء، الإلغاء).': 'Sessions enregistrées uniquement (dernière activité, expiration, annulation).',
+    'التعليقات': 'Commentaires',
+    'التفاعلات': 'Réactions',
+    'أول تفاعل محفوظ على كل خبر + النوع الحالي، مش كل تغيير إيموجي.': 'La première réaction enregistrée sur chaque actualité et son type actuel, pas chaque changement d\'émoji.',
+    'الرسايل': 'Messages',
+    'بوستات الغرف': 'Publications des salles',
+    'مستخدم': 'Membre',
+    'سجّل في {when}': 'Inscrit le {when}',
+    '{n} دخول': ['{n} connexion', '{n} connexions'],
+    'القسم ده مش متاح دلوقتي ({why}).': 'Cette section n\'est pas disponible pour le moment ({why}).',
+    'مفيش حاجة في القسم ده.': 'Rien dans cette section.',
+    'حدث': 'Événement',
+    'الصفحة بتسأل السيرفر كل ١٠ ثواني وهي مفتوحة قدامك، وبتقف لما التاب يتخبّى.': 'La page interroge le serveur toutes les 10 secondes tant qu\'elle est ouverte devant vous, et s\'arrête quand l\'onglet est masqué.',
+    'بيتحدّث لوحده': 'Se met à jour tout seul',
+    'بيتحدّث لوحده · آخر تحديث {clock}': 'Se met à jour tout seul · dernière mise à jour {clock}',
+    'آخر تحديث {clock}': 'Dernière mise à jour {clock}',
+    'الصفحة دي مش متاحة.': 'Cette page n\'est pas disponible.',
+    'بنتأكد من صلاحية الدخول…': 'Vérification de votre accès…',
+    'خطأ غير معروف': 'Erreur inconnue',
+    'تعذّر تحميل جزء من بيانات اللوحة ({why}). باقي الأقسام شغالة، وأي رقم ناقص مكتوب جنبه «غير متاح».': 'Une partie des données du tableau de bord n\'a pas pu être chargée ({why}). Les autres sections fonctionnent, et tout chiffre manquant affiche « indisponible » à côté.',
+    }
+  };
+
+  function lang() {
+    var l = '';
+    try {
+      l = document.documentElement.getAttribute('lang') ||
+          localStorage.getItem('drr_lang') || sessionStorage.getItem('drr_lang') || 'ar';
+    } catch (e) { l = 'ar'; }
+    l = String(l).toLowerCase().slice(0, 2);
+    return (l === 'en' || l === 'fr') ? l : 'ar';
+  }
+
+  function fill(text, vars) {
+    if (!vars) return text;
+    for (var k in vars) {
+      if (Object.prototype.hasOwnProperty.call(vars, k)) {
+        text = text.split('{' + k + '}').join(String(vars[k]));
+      }
+    }
+    return text;
+  }
+
+  function say(key, vars) {
+    var l = lang();
+    var v = (l !== 'ar' && STR[l]) ? STR[l][key] : '';
+    /* Arabic is the key itself: an empty translation must never win */
+    if (Object.prototype.toString.call(v) === '[object Array]') v = v[1] || v[0];
+    if (typeof v === 'string' && v) return fill(v, vars);
+    return fill(key, vars);
+  }
+
+  /* a count: {n} is the number, and the English and French forms can carry a
+     singular and a plural in the table */
+  function sayN(key, n, vars) {
+    var l = lang();
+    var v = (l !== 'ar' && STR[l]) ? STR[l][key] : '';
+    if (Object.prototype.toString.call(v) === '[object Array]') v = (Number(n) === 1 ? v[0] : v[1]);
+    if (typeof v !== 'string' || !v) v = key;
+    var all = { n: n };
+    if (vars) for (var k in vars) if (Object.prototype.hasOwnProperty.call(vars, k)) all[k] = vars[k];
+    return fill(v, all);
+  }
+
+  /* the locale a date is written in, and the digits a number is written with */
+  function dateLoc() {
+    var l = lang();
+    return l === 'ar' ? 'ar-EG' : (l === 'fr' ? 'fr-FR' : 'en-GB');
+  }
+
   /* every write goes through these: a page whose markup is missing one id
      must lose that one line, not the whole dashboard (his red bar, Dec 2026) */
   function txt(id, value) {
@@ -123,8 +565,9 @@
     var d = new Date(typeof v === 'number' ? v : Date.parse(v));
     if (isNaN(d.getTime())) return String(v);
     try {
-      return d.toLocaleDateString('ar-EG-u-nu-latn', { day: 'numeric', month: 'short' }) + ' · ' +
-        d.toLocaleTimeString('ar-EG-u-nu-latn', { hour: '2-digit', minute: '2-digit', hour12: false });
+      var dl = dateLoc() + (lang() === 'ar' ? '-u-nu-latn' : '');
+      return d.toLocaleDateString(dl, { day: 'numeric', month: 'short' }) + ' · ' +
+        d.toLocaleTimeString(dl, { hour: '2-digit', minute: '2-digit', hour12: false });
     } catch (e) { return String(v); }
   }
 
@@ -159,18 +602,17 @@
         num.textContent = String(v);
         tile.classList.remove('is-na');
       } else {
-        num.textContent = 'غير متاح';
+        num.textContent = say('غير متاح');
         tile.classList.add('is-na');
       }
     });
-    txt('ds-sum-src', ok ? 'من السيرفر' : 'مش متاح دلوقتي');
+    txt('ds-sum-src', ok ? say('من السيرفر') : say('مش متاح دلوقتي'));
     var msg = $('ds-sum-msg');
     if (msg) {
       if (ok) { msg.hidden = true; msg.textContent = ''; }
       else {
         msg.hidden = false;
-        msg.textContent = 'أرقام الملخص مش متاحة دلوقتي: /api/owner/summary مش بيرد على السيرفر (' +
-          (SUMMARY_ERR || 'مفيش رد') + '). مفيش رقم هنا محسوب في الصفحة، فمكانه «غير متاح» لحد ما الراوت يشتغل.';
+        msg.textContent = say('أرقام الملخص مش متاحة دلوقتي: /api/owner/summary مش بيرد على السيرفر ({why}). مفيش رقم هنا محسوب في الصفحة، فمكانه «غير متاح» لحد ما الراوت يشتغل.', { why: SUMMARY_ERR || say('مفيش رد') });
       }
     }
   }
@@ -187,13 +629,13 @@
         SUMMARY_ERR = '';
       } else {
         if (!(quiet && SUMMARY)) SUMMARY = null;
-        SUMMARY_ERR = 'كود ' + res.status;
+        SUMMARY_ERR = say('كود {code}', { code: res.status });
         if (quiet) liveFailed();
       }
       paintSummary();
     }).catch(function (e) {
       if (!(quiet && SUMMARY)) SUMMARY = null;
-      SUMMARY_ERR = (e && e.message) || 'خطأ في الشبكة';
+      SUMMARY_ERR = (e && e.message) || say('خطأ في الشبكة');
       if (quiet) liveFailed();
       paintSummary();
     });
@@ -204,19 +646,19 @@
 
   function reqStatus(st) {
     var s = String(st || '').toLowerCase();
-    if (s === 'replied') return { text: 'تم الرد', cls: 'is-replied' };
-    if (s === 'new') return { text: 'جديد', cls: 'is-new' };
-    return { text: 'غير معروف', cls: '' };
+    if (s === 'replied') return { text: say('تم الرد'), cls: 'is-replied' };
+    if (s === 'new') return { text: say('جديد'), cls: 'is-new' };
+    return { text: say('غير معروف'), cls: '' };
   }
 
   function reqKind(r) {
     var s = String((r && r.kind) || '').toLowerCase();
     var subj = String((r && r.subject) || '');
-    if (s === 'consultation') return 'استشارة';
-    if (s === 'follow' || subj.indexOf('متابعة الأخبار') === 0) return 'متابعة الأخبار';
-    if (s === 'material' || subj.indexOf('طلب دخول ألبوم') === 0) return 'طلب ألبوم';
-    if (s === 'contact') return 'رسالة';
-    return 'غير محدد';
+    if (s === 'consultation') return say('استشارة');
+    if (s === 'follow' || subj.indexOf('متابعة الأخبار') === 0) return say('متابعة الأخبار');
+    if (s === 'material' || subj.indexOf('طلب دخول ألبوم') === 0) return say('طلب ألبوم');
+    if (s === 'contact') return say('رسالة');
+    return say('غير محدد');
   }
 
   function paintRequests() {
@@ -233,8 +675,7 @@
       if (total) total.textContent = '';
       if (msg) {
         msg.hidden = false;
-        msg.textContent = 'قايمة الطلبات مش متاحة دلوقتي: /api/owner/requests مش بيرد (' + REQ.err +
-          '). مفيش قايمة فاضية هنا بتقول «مفيش طلبات» — القايمة مش موجودة، ودي حاجة تانية.';
+        msg.textContent = say('قايمة الطلبات مش متاحة دلوقتي: /api/owner/requests مش بيرد ({why}). مفيش قايمة فاضية هنا بتقول «مفيش طلبات» — القايمة مش موجودة، ودي حاجة تانية.', { why: REQ.err });
       }
       return;
     }
@@ -247,7 +688,7 @@
       var td0 = document.createElement('td');
       td0.colSpan = 7;
       td0.className = 'ds-req-empty';
-      td0.textContent = 'مفيش طلبات في القايمة.';
+      td0.textContent = say('مفيش طلبات في القايمة.');
       tr0.appendChild(td0);
       body.appendChild(tr0);
       if (total) total.textContent = '0';
@@ -255,7 +696,7 @@
       return;
     }
     wrap.hidden = false;
-    if (total) total.textContent = REQ.total ? (REQ.total + ' طلب') : '';
+    if (total) total.textContent = REQ.total ? sayN('{n} طلب', REQ.total) : '';
     REQ.rows.forEach(function (r) {
       var tr = document.createElement('tr');
       var tdName = document.createElement('td');
@@ -307,7 +748,7 @@
       var go = document.createElement('button');
       go.type = 'button';
       go.className = 'ds-req-open';
-      go.textContent = 'افتح';
+      go.textContent = say('افتح');
       go.addEventListener('click', function () { openConversation(r); });
       tdGo.appendChild(go);
       tr.appendChild(tdGo);
@@ -343,7 +784,7 @@
       if (!res.ok || !res.data || !res.data.ok) {
         if (quiet && REQ.rows.length) { liveFailed(); return; }
         if (!more) { REQ.rows = []; REQ.total = 0; REQ.next = null; }
-        REQ.err = 'كود ' + res.status;
+        REQ.err = say('كود {code}', { code: res.status });
         REQ.loaded = true;
         paintRequests();
         return;
@@ -359,7 +800,7 @@
       REQ.loading = false;
       if (quiet && REQ.rows.length) { liveFailed(); return; }
       if (!more) { REQ.rows = []; REQ.total = 0; REQ.next = null; }
-      REQ.err = (e && e.message) || 'خطأ في الشبكة';
+      REQ.err = (e && e.message) || say('خطأ في الشبكة');
       REQ.loaded = true;
       paintRequests();
     });
@@ -409,7 +850,7 @@
     var mt = $('ds-metric');
     if (mt) {
       mt.innerHTML = '';
-      [['dwell', 'بالوقت'], ['opens', 'بالنقرات']].forEach(function (m) {
+      [['dwell', say('بالوقت')], ['opens', say('بالنقرات')]].forEach(function (m) {
         var b = document.createElement('button');
         b.type = 'button';
         b.className = metric === m[0] ? 'is-on' : '';
@@ -450,7 +891,7 @@
     });
 
     if (!rows.length) {
-      box.appendChild(note('مفيش أخبار في الفيد دلوقتي.'));
+      box.appendChild(note(say('مفيش أخبار في الفيد دلوقتي.')));
       return;
     }
 
@@ -474,7 +915,7 @@
       if (r.src) meta.appendChild(span(r.src));
       if (r.when) meta.appendChild(span(dateText(r.when)));
       if (r.sector) { var s3 = span(String(r.sector).toUpperCase()); s3.className = 'fc-sec'; meta.appendChild(s3); }
-      var talk = span(r.talks ? (r.talks + ' نقاش') : 'مفيش نقاش');
+      var talk = span(r.talks ? sayN('{n} نقاش', r.talks) : say('مفيش نقاش'));
       talk.className = 'fc-talk';
       meta.appendChild(talk);
       main.appendChild(meta);
@@ -484,13 +925,13 @@
       var n1 = document.createElement('span');
       n1.className = 'fc-num';
       n1.innerHTML = '';
-      n1.appendChild(document.createTextNode('وقت القراءة '));
+      n1.appendChild(document.createTextNode(say('وقت القراءة ')));
       var b1 = document.createElement('b');
       b1.textContent = dwellText(r.dwell);
       n1.appendChild(b1);
       var n2 = document.createElement('span');
       n2.className = 'fc-num';
-      n2.appendChild(document.createTextNode('فتحات '));
+      n2.appendChild(document.createTextNode(say('فتحات ')));
       var b2 = document.createElement('b');
       b2.textContent = String(r.opens);
       n2.appendChild(b2);
@@ -507,8 +948,8 @@
       /* the room this story goes to, chosen before it is published */
       var room = document.createElement('select');
       room.className = 'fc-room';
-      room.setAttribute('aria-label', 'الغرفة');
-      [['ai', 'الذكاء الاصطناعي'], ['cyber', 'الأمن السيبراني'], ['tech', 'التكنولوجي']].forEach(function (p) {
+      room.setAttribute('aria-label', say('الغرفة'));
+      [['ai', say('الذكاء الاصطناعي')], ['cyber', say('الأمن السيبراني')], ['tech', say('التكنولوجي')]].forEach(function (p) {
         var o = document.createElement('option');
         o.value = p[0]; o.textContent = p[1];
         room.appendChild(o);
@@ -519,11 +960,11 @@
       var publish = document.createElement('button');
       publish.type = 'button';
       publish.className = 'fc-publish';
-      publish.textContent = 'انشر في الغرفة';
+      publish.textContent = say('انشر في الغرفة');
       publish.addEventListener('click', function () { publishRoom(r, room.value, publish); });
       bottom.appendChild(publish);
 
-      var mark = span('مختار');
+      var mark = span(say('مختار'));
       mark.className = 'fc-mark';
       row.appendChild(mark);
 
@@ -549,7 +990,7 @@
     r.publishing = true;
     btn.disabled = true;
     var old = btn.textContent;
-    btn.textContent = 'بنشر…';
+    btn.textContent = say('بنشر…');
     /* POST /api/owner/room-post {slug, story_url, title, image?, summary?}
        201 first time, 200 when that story is already in that room (the original
        stays as it is), 401 guest, 403 member. */
@@ -570,20 +1011,20 @@
           throw new Error(code);
         }
         var dup = res.data && res.data.duplicate === true;
-        btn.textContent = dup ? 'موجود في الغرفة ✓' : 'نُشر ✓';
+        btn.textContent = dup ? say('موجود في الغرفة ✓') : say('نُشر ✓');
         setState(dup
-          ? 'الخبر موجود بالفعل في غرفة ' + roomSlug.toUpperCase() + '، والنسخة الأصلية زي ما هي.'
-          : 'الخبر اتنشر في غرفة ' + roomSlug.toUpperCase() + '.', '');
+          ? say('الخبر موجود بالفعل في غرفة {room}، والنسخة الأصلية زي ما هي.', { room: roomSlug.toUpperCase() })
+          : say('الخبر اتنشر في غرفة {room}.', { room: roomSlug.toUpperCase() }), '');
         setTimeout(function () { btn.textContent = old; btn.disabled = false; r.publishing = false; }, 2200);
       })
       .catch(function (e) {
         btn.textContent = old;
         btn.disabled = false;
         r.publishing = false;
-        var m = 'النشر ماوصلش للسيرفر.';
-        if (e.message === 'not_owner') m = 'الجلسة مش جلسة المالك.';
-        else if (e.message === 'session_invalid') m = 'الجلسة انتهت، سجّل الدخول تاني.';
-        else if (e.message === 'no_route') m = 'مسار النشر لسه مش موجود على السيرفر.';
+        var m = say('النشر ماوصلش للسيرفر.');
+        if (e.message === 'not_owner') m = say('الجلسة مش جلسة المالك.');
+        else if (e.message === 'session_invalid') m = say('الجلسة انتهت، سجّل الدخول تاني.');
+        else if (e.message === 'no_route') m = say('مسار النشر لسه مش موجود على السيرفر.');
         setState(m, 'error');
       });
   }
@@ -635,10 +1076,10 @@
       })
       .catch(function (e) {
         cb.checked = !wanted;
-        var m = 'التغيير ماوصلش للسيرفر.';
-        if (e.message === 'not_owner') m = 'الجلسة مش جلسة المالك.';
-        else if (e.message === 'csrf') m = 'رمز الحماية (x-csrf) ناقص، فالسيرفر رفض.';
-        else if (e.message === 'session_invalid') m = 'الجلسة انتهت، سجّل الدخول تاني.';
+        var m = say('التغيير ماوصلش للسيرفر.');
+        if (e.message === 'not_owner') m = say('الجلسة مش جلسة المالك.');
+        else if (e.message === 'csrf') m = say('رمز الحماية (x-csrf) ناقص، فالسيرفر رفض.');
+        else if (e.message === 'session_invalid') m = say('الجلسة انتهت، سجّل الدخول تاني.');
         setState(m, 'error');
       })
       .then(function () { r.busy = false; cb.disabled = false; });
@@ -671,7 +1112,7 @@
     var priv = threadsOf('private').length;
     var comm = threadsOf('comment').length;
     tabs.innerHTML = '';
-    [['private', 'خاصة', priv], ['comment', 'تعليقات الكوميونيتي', comm]].forEach(function (t) {
+    [['private', say('خاصة'), priv], ['comment', say('تعليقات الكوميونيتي'), comm]].forEach(function (t) {
       var b = document.createElement('button');
       b.type = 'button';
       b.className = 'cm-tab' + (stream === t[0] ? ' is-on' : '');
@@ -684,8 +1125,8 @@
     var rows = threadsOf(stream);
     if (!rows.length) {
       box.appendChild(note(stream === 'comment'
-        ? 'مفيش تعليقات على الأخبار في القايمة دي — التعليقات بتتخزن في مشروع Apps Script v7 مش في نفس الـAPI، فالقسم ده هيفضل فاضي لحد ما يتوصل.'
-        : 'مفيش رسايل خاصة لسه.'));
+        ? say('مفيش تعليقات على الأخبار في القايمة دي — التعليقات بتتخزن في مشروع Apps Script v7 مش في نفس الـAPI، فالقسم ده هيفضل فاضي لحد ما يتوصل.')
+        : say('مفيش رسايل خاصة لسه.')));
       return;
     }
     rows.forEach(function (t) {
@@ -694,7 +1135,7 @@
       card.className = 'ds-thread' + (t.unread ? ' is-new' : '') + (openThread === t.id ? ' is-open' : '');
       var top = document.createElement('span');
       top.className = 'ds-thread-top';
-      top.appendChild(span(t.subject || '(بدون موضوع)'));
+      top.appendChild(span(t.subject || say('(بدون موضوع)')));
       top.appendChild(span(dateText(t.last_at)));
       card.appendChild(top);
       var prev = document.createElement('span');
@@ -715,24 +1156,24 @@
     var t = (data.threads || []).filter(function (x) { return String(x.id) === String(openThread); })[0] || {};
     var head = document.createElement('div');
     head.className = 'ds-thread-head';
-    head.textContent = t.subject || 'المحادثة';
+    head.textContent = t.subject || say('المحادثة');
     box.appendChild(head);
 
     var msgs = document.createElement('div');
     msgs.className = 'ds-thread-msgs';
-    msgs.textContent = 'بنجيب الرسايل…';
+    msgs.textContent = say('بنجيب الرسايل…');
     box.appendChild(msgs);
 
     api('/api/thread/' + encodeURIComponent(openThread)).then(function (res) {
       msgs.innerHTML = '';
       var list = (res.data && (res.data.messages || res.data.items)) || [];
-      if (!list.length) { msgs.appendChild(note('مفيش رسايل في المحادثة دي.')); }
+      if (!list.length) { msgs.appendChild(note(say('مفيش رسايل في المحادثة دي.'))); }
       list.forEach(function (m) {
         var b = document.createElement('div');
         b.className = 'ds-msg ' + (m.dir === 'out' ? 'is-out' : 'is-in');
         var who = document.createElement('span');
         who.className = 'ds-msg-who';
-        who.textContent = (m.who || (m.dir === 'out' ? 'أنا' : 'زائر')) + ' · ' + dateText(m.at);
+        who.textContent = (m.who || (m.dir === 'out' ? say('أنا') : say('زائر'))) + ' · ' + dateText(m.at);
         b.appendChild(who);
         var p = document.createElement('p');
         p.textContent = m.body || '';
@@ -740,19 +1181,19 @@
         msgs.appendChild(b);
       });
       if (stream === 'comment') {
-        msgs.appendChild(note('الرد على تعليق بيتبعت على الـApps Script v7، وده مش متوصل من الصفحة دي لسه.'));
+        msgs.appendChild(note(say('الرد على تعليق بيتبعت على الـApps Script v7، وده مش متوصل من الصفحة دي لسه.')));
       }
-    }).catch(function () { msgs.textContent = 'مش قادر أجيب الرسايل.'; });
+    }).catch(function () { msgs.textContent = say('مش قادر أجيب الرسايل.'); });
 
     var form = document.createElement('div');
     form.className = 'ds-reply';
     var ta = document.createElement('textarea');
     ta.rows = 2;
-    ta.placeholder = 'اكتب ردك…';
+    ta.placeholder = say('اكتب ردك…');
     var send = document.createElement('button');
     send.type = 'button';
     send.className = 'cm-btn cm-btn-sm';
-    send.textContent = 'إرسال';
+    send.textContent = say('إرسال');
     send.addEventListener('click', function () {
       var text = ta.value.trim();
       if (!text) return;
@@ -763,7 +1204,7 @@
           ta.value = '';
           paintThread();
         })
-        .catch(function (e) { setState('الرد ماوتبعتش (' + e.message + ').', 'error'); })
+        .catch(function (e) { setState(say('الرد ماوتبعتش ({why}).', { why: e.message }), 'error'); })
         .then(function () { send.disabled = false; });
     });
     form.appendChild(ta);
@@ -779,7 +1220,7 @@
     var byId = {};
     (data.feed || []).forEach(function (it) { byId[idOf(it)] = it; });
     var list = data.featured || [];
-    if (!list.length) { box.appendChild(note('مفيش خبر في الكوميونيتي دلوقتي. اختار من قسم الأخبار.')); return; }
+    if (!list.length) { box.appendChild(note(say('مفيش خبر في الكوميونيتي دلوقتي. اختار من قسم الأخبار.'))); return; }
     list.forEach(function (f) {
       var it = byId[String(f.id)] || null;
       var row = document.createElement('div');
@@ -790,17 +1231,17 @@
       a.className = 'fc-title';
       a.href = (it && it.u) || '#';
       a.target = '_blank'; a.rel = 'noopener noreferrer';
-      a.textContent = (it && it.t) || ('خبر ' + f.id);
+      a.textContent = (it && it.t) || say('خبر {id}', { id: f.id });
       main.appendChild(a);
       var meta = document.createElement('div');
       meta.className = 'fc-meta';
-      meta.appendChild(span('اتضاف ' + dateText(f.added_at)));
+      meta.appendChild(span(say('اتضاف {when}', { when: dateText(f.added_at) })));
       main.appendChild(meta);
       row.appendChild(main);
       var rm = document.createElement('button');
       rm.type = 'button';
       rm.className = 'cm-btn cm-btn-ghost cm-btn-sm';
-      rm.textContent = 'إزالة';
+      rm.textContent = say('إزالة');
       rm.addEventListener('click', function () {
         setFeatured({ id: String(f.id) }, false, { checked: true, disabled: false }, row);
       });
@@ -814,18 +1255,18 @@
     var box = $('ds-followers');
     if (!box) return;
     box.innerHTML = '';
-    box.appendChild(note('بنجيب المشتركين…'));
+    box.appendChild(note(say('بنجيب المشتركين…')));
     api('/api/subscribers').then(function (res) {
       box.innerHTML = '';
       if (!res.ok) {
-        box.appendChild(note('قايمة المشتركين مش متاحة من الفرونت إند. الاشتراك بيتسجل في Follow-submit، ومفيش راوت بيرجّعها للصفحة دلوقتي (الرد: ' + res.status + '). القسم ده هيفضل كده لحد ما الباك إند يضيف راوت للمالك.'));
+        box.appendChild(note(say('قايمة المشتركين مش متاحة من الفرونت إند. الاشتراك بيتسجل في Follow-submit، ومفيش راوت بيرجّعها للصفحة دلوقتي (الرد: {code}). القسم ده هيفضل كده لحد ما الباك إند يضيف راوت للمالك.', { code: res.status })));
         return;
       }
       var list = (res.data && (res.data.subscribers || res.data.items)) || [];
-      if (!list.length) { box.appendChild(note('مفيش مشتركين في القايمة.')); return; }
+      if (!list.length) { box.appendChild(note(say('مفيش مشتركين في القايمة.'))); return; }
       var count = document.createElement('div');
       count.className = 'ds-follow-count';
-      count.textContent = list.length + ' مشترك';
+      count.textContent = sayN('{n} مشترك', list.length);
       box.appendChild(count);
       list.forEach(function (s) {
         var r = document.createElement('div');
@@ -838,16 +1279,16 @@
 
   function paintNewsCount() {
     var el = $('ds-news-count');
-    if (el) el.textContent = (data.feed || []).length + ' خبر';
+    if (el) el.textContent = sayN('{n} خبر', (data.feed || []).length);
   }
 
   function span(text) { var s = document.createElement('span'); s.textContent = text; return s; }
   function dwellText(ms) {
     var n = Number(ms) || 0;
-    if (n < 1000) return '0 ث';
+    if (n < 1000) return say('0 ث');
     var sec = Math.round(n / 1000);
-    if (sec < 60) return sec + ' ث';
-    return Math.round(sec / 60) + ' د';
+    if (sec < 60) return sayN('{n} ث', sec);
+    return sayN('{n} د', Math.round(sec / 60));
   }
   function note(text) { var p = document.createElement('p'); p.className = 'cm-note'; p.textContent = text; return p; }
 
@@ -861,12 +1302,12 @@
     range: 'today',
     data: null,
     timer: 0,
-    names: { ai: 'الذكاء الاصطناعي', cyber: 'الأمن السيبراني', tech: 'التكنولوجي' },
+    names: { ai: say('الذكاء الاصطناعي'), cyber: say('الأمن السيبراني'), tech: say('التكنولوجي') },
     types: {
-      comment: { label: 'تعليق', icon: '<path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.2 9.2 0 0 1-3.3-.6L4 20.5l1.3-3.6A8.3 8.3 0 0 1 3 11.5 8.4 8.4 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5z"/>' },
-      reaction: { label: 'تفاعل', icon: '<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1L12 21l7.7-7.6 1.1-1a5.5 5.5 0 0 0 0-7.8z"/>' },
-      room_post: { label: 'منشور في غرفة', icon: '<path d="M4 4h16v11H8l-4 4z"/>' },
-      suggestion: { label: 'اقتراح', icon: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3z"/>' }
+      comment: { label: say('تعليق'), icon: '<path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.2 9.2 0 0 1-3.3-.6L4 20.5l1.3-3.6A8.3 8.3 0 0 1 3 11.5 8.4 8.4 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5z"/>' },
+      reaction: { label: say('تفاعل'), icon: '<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1L12 21l7.7-7.6 1.1-1a5.5 5.5 0 0 0 0-7.8z"/>' },
+      room_post: { label: say('منشور في غرفة'), icon: '<path d="M4 4h16v11H8l-4 4z"/>' },
+      suggestion: { label: say('اقتراح'), icon: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3z"/>' }
     }
   };
 
@@ -880,15 +1321,15 @@
     var t = typeof at === 'number' ? at : Date.parse(at);
     if (isNaN(t)) return '';
     var s = Math.max(0, Math.round((Date.now() - t) / 1000));
-    if (s < 45) return 'الآن';
-    if (s < 90) return 'قبل دقيقة';
+    if (s < 45) return say('الآن');
+    if (s < 90) return say('قبل دقيقة');
     var m = Math.round(s / 60);
-    if (m < 60) return 'قبل ' + m + ' دقيقة';
+    if (m < 60) return sayN('قبل {n} دقيقة', m);
     var h = Math.round(m / 60);
-    if (h < 24) return 'قبل ' + h + ' ساعة';
+    if (h < 24) return sayN('قبل {n} ساعة', h);
     var d = Math.round(h / 24);
-    if (d === 1) return 'أمس';
-    if (d < 30) return 'قبل ' + d + ' يوم';
+    if (d === 1) return say('أمس');
+    if (d < 30) return sayN('قبل {n} يوم', d);
     return dateText(at);
   }
 
@@ -922,12 +1363,12 @@
     if (!box) return;
     var t = actTotals();
     var rows = [
-      { k: 'signups', label: 'تسجيلات جديدة' },
-      { k: 'comments', label: 'تعليقات' },
-      { k: 'reactions', label: 'تفاعلات' },
-      { k: 'room_posts', label: 'منشورات الغرف' },
-      { k: 'suggestions', label: 'اقتراحات' },
-      { k: 'all', label: 'مجموع التفاعلات' }
+      { k: 'signups', label: say('تسجيلات جديدة') },
+      { k: 'comments', label: say('تعليقات') },
+      { k: 'reactions', label: say('تفاعلات') },
+      { k: 'room_posts', label: say('منشورات الغرف') },
+      { k: 'suggestions', label: say('اقتراحات') },
+      { k: 'all', label: say('مجموع التفاعلات') }
     ];
     var sum = 0;
     if (t) sum = (t.comments || 0) + (t.reactions || 0) + (t.room_posts || 0) + (t.suggestions || 0);
@@ -954,16 +1395,16 @@
       return;
     }
     var signups = d.latest_signups || [];
-    if (!signups.length) su.appendChild(el('p', 'ds-act-empty', 'محدش سجّل في الفترة دي.'));
+    if (!signups.length) su.appendChild(el('p', 'ds-act-empty', say('محدش سجّل في الفترة دي.')));
     signups.slice(0, 8).forEach(function (x) {
       var row = el('div', 'ds-act-row');
-      row.appendChild(el('span', 'ds-act-who', (x && x.name) ? x.name : 'زائر'));
+      row.appendChild(el('span', 'ds-act-who', (x && x.name) ? x.name : say('زائر')));
       row.appendChild(el('span', 'ds-act-when', agoText(x && x.at)));
       su.appendChild(row);
     });
 
     var list = d.latest_interactions || [];
-    if (!list.length) it.appendChild(el('p', 'ds-act-empty', 'مفيش تفاعلات في الفترة دي.'));
+    if (!list.length) it.appendChild(el('p', 'ds-act-empty', say('مفيش تفاعلات في الفترة دي.')));
     list.slice(0, 10).forEach(function (x) {
       x = x || {};
       var type = ACT.types[x.type] ? x.type : 'comment';
@@ -973,10 +1414,10 @@
       ico.setAttribute('title', ACT.types[type].label);
       row.appendChild(ico);
       var mid = el('span', 'ds-act-mid');
-      mid.appendChild(el('span', 'ds-act-who', x.name ? x.name : 'زائر'));
+      mid.appendChild(el('span', 'ds-act-who', x.name ? x.name : say('زائر')));
       var what;
       if (type === 'room_post' || (!x.story_url && x.room_slug)) {
-        what = el('span', 'ds-act-what', ACT.names[x.room_slug] || 'غرفة');
+        what = el('span', 'ds-act-what', ACT.names[x.room_slug] || say('غرفة'));
       } else if (x.story_url) {
         what = el('a', 'ds-act-what', shortUrl(x.story_url));
         what.href = x.story_url;
@@ -1020,20 +1461,20 @@
       if (!res.ok) {
         if (quiet) { liveFailed(); return; }
         if (res.status === 401 || res.status === 403) {
-          actLine('النشاط بيظهر لحساب المالك بس.');
+          actLine(say('النشاط بيظهر لحساب المالك بس.'));
         } else {
-          actLine('تعذّر تحديث النشاط دلوقتي — هيجرّب تاني لوحده.');
+          actLine(say('تعذّر تحديث النشاط دلوقتي — هيجرّب تاني لوحده.'));
         }
         return;
       }
       var d = res.data || {};
-      if (d.is_owner === false) { actLine('النشاط بيظهر لحساب المالك بس.'); return; }
+      if (d.is_owner === false) { actLine(say('النشاط بيظهر لحساب المالك بس.')); return; }
       actLine('');
       ACT.data = d;
       paintActivity();
     }).catch(function () {
       if (quiet) { liveFailed(); return; }
-      actLine('تعذّر تحديث النشاط دلوقتي — هيجرّب تاني لوحده.');
+      actLine(say('تعذّر تحديث النشاط دلوقتي — هيجرّب تاني لوحده.'));
     });
   }
 
@@ -1051,8 +1492,9 @@
     var d = new Date(Number(ms));
     if (isNaN(d.getTime())) return '—';
     try {
-      return d.toLocaleDateString('ar-EG', { timeZone: 'Africa/Cairo', day: 'numeric', month: 'short', year: 'numeric' })
-        + (withTime ? ' · ' + d.toLocaleTimeString('ar-EG', { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit', hour12: false }) : '');
+      var dl = dateLoc();
+      return d.toLocaleDateString(dl, { timeZone: 'Africa/Cairo', day: 'numeric', month: 'short', year: 'numeric' })
+        + (withTime ? ' · ' + d.toLocaleTimeString(dl, { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit', hour12: false }) : '');
     } catch (e) { return d.toISOString().slice(0, 10); }
   }
 
@@ -1085,9 +1527,9 @@
         txt('ds-stat-users', String(USERS.total));
       })
       .catch(function (e) {
-        var m = 'قائمة المستخدمين ماوصلتش.';
-        if (e.message === 'session_invalid') m = 'الجلسة انتهت، سجّل الدخول تاني.';
-        else if (e.message === 'not_owner') m = 'الجلسة مش جلسة المالك.';
+        var m = say('قائمة المستخدمين ماوصلتش.');
+        if (e.message === 'session_invalid') m = say('الجلسة انتهت، سجّل الدخول تاني.');
+        else if (e.message === 'not_owner') m = say('الجلسة مش جلسة المالك.');
         if (quiet) { liveFailed(); return; }
         usersMsg(m, 'error');
         paintUsers();
@@ -1106,14 +1548,16 @@
     var tot = $('ds-users-total');
     if (tot) tot.textContent = USERS.loaded ? String(USERS.total) : '—';
     var cnt = $('ds-users-count');
-    if (cnt) cnt.textContent = q ? (rows.length + ' من ' + USERS.rows.length + ' محمّل') : (USERS.rows.length + ' محمّل');
+    if (cnt) cnt.textContent = q
+      ? say('{shown} من {total} محمّل', { shown: rows.length, total: USERS.rows.length })
+      : sayN('{n} محمّل', USERS.rows.length);
     body.innerHTML = '';
     if (!rows.length) {
       var tr0 = document.createElement('tr');
       var td0 = document.createElement('td');
       td0.colSpan = 7;
       td0.className = 'ds-users-skel';
-      td0.textContent = USERS.loaded ? 'مفيش مستخدمين مطابقين.' : 'بنجهّز القائمة…';
+      td0.textContent = USERS.loaded ? say('مفيش مستخدمين مطابقين.') : say('بنجهّز القائمة…');
       tr0.appendChild(td0);
       body.appendChild(tr0);
     } else {
@@ -1132,7 +1576,7 @@
         open.type = 'button';
         open.className = 'ds-u-open';
         open.textContent = u.public_name || u.email || '—';
-        open.title = 'افتح نشاط المستخدم';
+        open.title = say('افتح نشاط المستخدم');
         open.addEventListener('click', function () { openUser(u); });
         nm.appendChild(open);
         tr.appendChild(nm);
@@ -1153,15 +1597,15 @@
         st.className = 'ds-u-status';
         var blocked = u.status === 'blocked';
         var badge = document.createElement('span');
-        badge.textContent = blocked ? 'موقوف' : 'نشط';
+        badge.textContent = blocked ? say('موقوف') : say('نشط');
         badge.style.cssText = 'display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;' +
           (blocked ? 'background:#fde8e8;color:#a11a1a;border:1px solid #f3b7b7' : 'background:#e8f6ec;color:#146b31;border:1px solid #b7e0c3');
         st.appendChild(badge);
         var btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'ds-u-block';
-        btn.textContent = blocked ? 'رجّع الحساب' : 'إيقاف';
-        btn.title = blocked ? 'يرجع الحساب يقدر يدخل تاني' : 'يمنع الحساب من الدخول ويقفل جلسته الحالية';
+        btn.textContent = blocked ? say('رجّع الحساب') : say('إيقاف');
+        btn.title = blocked ? say('يرجع الحساب يقدر يدخل تاني') : say('يمنع الحساب من الدخول ويقفل جلسته الحالية');
         btn.style.cssText = 'margin-inline-start:6px;padding:2px 8px;border-radius:8px;font-size:11px;cursor:pointer;' +
           (blocked ? 'border:1px solid #b7e0c3;background:#f3fbf5;color:#146b31' : 'border:1px solid #f3b7b7;background:#fff5f5;color:#a11a1a');
         btn.addEventListener('click', function () { toggleBlock(u, btn); });
@@ -1169,16 +1613,16 @@
         var del = document.createElement('button');
         del.type = 'button';
         del.className = 'ds-u-del';
-        del.textContent = 'حذف';
-        del.title = 'حذف الحساب مع إخفاء الهوية: المحتوى يفضل، والاسم والإيميل بيتشالوا';
+        del.textContent = say('حذف');
+        del.title = say('حذف الحساب مع إخفاء الهوية: المحتوى يفضل، والاسم والإيميل بيتشالوا');
         del.style.cssText = 'margin-inline-start:6px;padding:2px 8px;border-radius:8px;font-size:11px;cursor:pointer;border:1px solid #e3d3a8;background:#fffdf3;color:#7a5c12';
         del.addEventListener('click', function () { anonymizeAccount(u, del); });
         st.appendChild(del);
         var pur = document.createElement('button');
         pur.type = 'button';
         pur.className = 'ds-u-purge';
-        pur.textContent = 'مسح نهائي';
-        pur.title = 'مسح كامل للبيانات من القاعدة، مفيش رجوع';
+        pur.textContent = say('مسح نهائي');
+        pur.title = say('مسح كامل للبيانات من القاعدة، مفيش رجوع');
         pur.style.cssText = 'margin-inline-start:6px;padding:2px 8px;border-radius:8px;font-size:11px;cursor:pointer;border:1px solid #c62828;background:#c62828;color:#fff';
         pur.addEventListener('click', function () { purgeAccount(u, pur); });
         st.appendChild(pur);
@@ -1198,10 +1642,10 @@
   function toggleBlock(u, btn) {
     if (USERS.busy) return;
     var blocking = u.status !== 'blocked';
-    var who = u.email || u.public_name || 'الحساب';
+    var who = u.email || u.public_name || say('الحساب');
     var ask = blocking
-      ? ('إيقاف ' + who + '؟ مش هيقدر يدخل الموقع، وجلسته الحالية هتتقفل حالاً. البيانات بتفضل زي ما هي.')
-      : ('إرجاع ' + who + '؟ هيقدر يدخل تاني عادي.');
+      ? say('إيقاف {who}؟ مش هيقدر يدخل الموقع، وجلسته الحالية هتتقفل حالاً. البيانات بتفضل زي ما هي.', { who: who })
+      : say('إرجاع {who}؟ هيقدر يدخل تاني عادي.', { who: who });
     if (!window.confirm(ask)) return;
     USERS.busy = true;
     btn.disabled = true;
@@ -1215,16 +1659,16 @@
         throw new Error((res.data && res.data.error) || ('http_' + res.status));
       }
       u.status = blocking ? 'blocked' : 'active';
-      usersMsg(blocking ? ('تم إيقاف ' + who + '.') : ('تم إرجاع ' + who + '.'), 'ok');
+      usersMsg(blocking ? say('تم إيقاف {who}.', { who: who }) : say('تم إرجاع {who}.', { who: who }), 'ok');
       paintUsers();
     }).catch(function (e) {
-      var m = 'الإجراء ماتنفذش.';
-      if (e.message === 'session_invalid') m = 'الجلسة انتهت، سجّل الدخول تاني.';
-      else if (e.message === 'not_owner') m = 'الجلسة مش جلسة المالك.';
-      else if (e.message === 'csrf') m = 'رمز الحماية (x-csrf) ناقص — اعمل تحديث للصفحة وجرب.';
-      else if (e.message === 'cannot_block_self') m = 'مش ينفع توقف حسابك انت.';
-      else if (e.message === 'cannot_block_owner') m = 'مش ينفع توقف حساب مالك تاني.';
-      else if (e.message === 'not_found') m = 'الحساب مش موجود في القاعدة.';
+      var m = say('الإجراء ماتنفذش.');
+      if (e.message === 'session_invalid') m = say('الجلسة انتهت، سجّل الدخول تاني.');
+      else if (e.message === 'not_owner') m = say('الجلسة مش جلسة المالك.');
+      else if (e.message === 'csrf') m = say('رمز الحماية (x-csrf) ناقص — اعمل تحديث للصفحة وجرب.');
+      else if (e.message === 'cannot_block_self') m = say('مش ينفع توقف حسابك انت.');
+      else if (e.message === 'cannot_block_owner') m = say('مش ينفع توقف حساب مالك تاني.');
+      else if (e.message === 'not_found') m = say('الحساب مش موجود في القاعدة.');
       usersMsg(m, 'error');
       btn.disabled = false;
       btn.textContent = old;
@@ -1235,11 +1679,8 @@
      الاتنين على السيرفر، وكل واحد بيرجّع mode يوضّح اللي حصل. */
   function anonymizeAccount(u, btn) {
     if (USERS.busy) return;
-    var who = u.email || u.public_name || 'الحساب';
-    var ask = 'حذف حساب ' + who + '؟ (إخفاء الهوية)\n\n'
-      + 'الاسم بيبقى «عضو محذوف» والإيميل بيتشال، والجلسات والأكواد بتتمسح، ومش هيقدر يدخل تاني.\n'
-      + 'تعليقاته ورسايله بتفضل موجودة لكن من غير اسمه.\n\n'
-      + 'لو فيه احتمال إنه يطلب مسح كامل بعد كده، استخدم «مسح نهائي» من الأول.';
+    var who = u.email || u.public_name || say('الحساب');
+    var ask = say('حذف حساب {who}؟ (إخفاء الهوية)\n\nالاسم بيبقى «عضو محذوف» والإيميل بيتشال، والجلسات والأكواد بتتمسح، ومش هيقدر يدخل تاني.\nتعليقاته ورسايله بتفضل موجودة لكن من غير اسمه.\n\nلو فيه احتمال إنه يطلب مسح كامل بعد كده، استخدم «مسح نهائي» من الأول.', { who: who });
     if (!window.confirm(ask)) return;
     USERS.busy = true;
     btn.disabled = true;
@@ -1248,7 +1689,7 @@
     api('/api/owner/user/anonymize', { method: 'POST', body: { id: u.id } })
       .then(function (res) {
         if (!res.ok || (res.data && res.data.ok === false)) throw new Error((res.data && res.data.error) || ('http_' + res.status));
-        usersMsg('تم حذف ' + who + ' مع إخفاء الهوية — المحتوى فضل، والاسم والإيميل اتشالوا.', 'ok');
+        usersMsg(say('تم حذف {who} مع إخفاء الهوية — المحتوى فضل، والاسم والإيميل اتشالوا.', { who: who }), 'ok');
         loadUsers(false);
       })
       .catch(function (e) { failDelete(e, btn, old, who); });
@@ -1256,13 +1697,11 @@
 
   function purgeAccount(u, btn) {
     if (USERS.busy) return;
-    var who = u.email || u.public_name || 'الحساب';
-    var ask = 'مسح نهائي لحساب ' + who + '؟\n\n'
-      + 'ده بيمسح التعليقات ورسايل الغرف والمحادثات والاقتراحات وسجل الحساب كله من القاعدة.\n'
-      + 'مفيش رجوع بعد كده.';
+    var who = u.email || u.public_name || say('الحساب');
+    var ask = say('مسح نهائي لحساب {who}؟\n\nده بيمسح التعليقات ورسايل الغرف والمحادثات والاقتراحات وسجل الحساب كله من القاعدة.\nمفيش رجوع بعد كده.', { who: who });
     if (!window.confirm(ask)) return;
-    var typed = window.prompt('اكتب «مسح نهائي» للتأكيد');
-    if (!typed || typed.trim() !== 'مسح نهائي') { usersMsg('المسح النهائي اتلغى — مفيش حاجة اتغيرت.', 'error'); return; }
+    var typed = window.prompt(say('اكتب «مسح نهائي» للتأكيد'));
+    if (!typed || typed.trim() !== say('مسح نهائي')) { usersMsg(say('المسح النهائي اتلغى — مفيش حاجة اتغيرت.'), 'error'); return; }
     USERS.busy = true;
     btn.disabled = true;
     var old = btn.textContent;
@@ -1270,31 +1709,143 @@
     api('/api/owner/user/purge', { method: 'POST', body: { id: u.id, confirm: 'delete_everything' } })
       .then(function (res) {
         if (!res.ok || (res.data && res.data.ok === false)) throw new Error((res.data && res.data.error) || ('http_' + res.status));
-        usersMsg('تم المسح النهائي لحساب ' + who + ' — البيانات اتشالت من القاعدة.', 'ok');
+        usersMsg(say('تم المسح النهائي لحساب {who} — البيانات اتشالت من القاعدة.', { who: who }), 'ok');
         loadUsers(false);
       })
       .catch(function (e) { failDelete(e, btn, old, who); });
   }
 
   function failDelete(e, btn, old, who) {
-    var m = 'الإجراء ماتنفذش.';
-    if (e.message === 'session_invalid') m = 'الجلسة انتهت، سجّل الدخول تاني.';
-    else if (e.message === 'not_owner') m = 'الجلسة مش جلسة المالك.';
-    else if (e.message === 'csrf') m = 'رمز الحماية (x-csrf) ناقص — اعمل تحديث للصفحة وجرب.';
-    else if (e.message === 'cannot_delete_self') m = 'مش ينفع تحذف حسابك انت.';
-    else if (e.message === 'cannot_delete_owner') m = 'مش ينفع تحذف حساب مالك تاني.';
-    else if (e.message === 'confirm_required') m = 'التأكيد ناقص — مفيش حاجة اتغيرت.';
-    else if (e.message === 'not_found') m = 'الحساب مش موجود في القاعدة.';
+    var m = say('الإجراء ماتنفذش.');
+    if (e.message === 'session_invalid') m = say('الجلسة انتهت، سجّل الدخول تاني.');
+    else if (e.message === 'not_owner') m = say('الجلسة مش جلسة المالك.');
+    else if (e.message === 'csrf') m = say('رمز الحماية (x-csrf) ناقص — اعمل تحديث للصفحة وجرب.');
+    else if (e.message === 'cannot_delete_self') m = say('مش ينفع تحذف حسابك انت.');
+    else if (e.message === 'cannot_delete_owner') m = say('مش ينفع تحذف حساب مالك تاني.');
+    else if (e.message === 'confirm_required') m = say('التأكيد ناقص — مفيش حاجة اتغيرت.');
+    else if (e.message === 'not_found') m = say('الحساب مش موجود في القاعدة.');
     usersMsg(m, 'error');
     btn.disabled = false;
     btn.textContent = old;
     USERS.busy = false;
   }
 
+  /* ---------- محادثات الزوار -----------------------------------------------
+     GET /api/owner/chat?kind=all|member|anon -> {conversations:[{conversation_id,
+     visitor, signed_in, email, anon_id, turns, started_at, last_at,
+     first_question, messages:[{at,page,question,reply,status}]}]} */
+  var CHAT = { kind: 'all', rows: [] };
+
+  function chatSay(ar, en, fr) {
+    var l = lang();
+    return l === 'en' ? en : (l === 'fr' ? fr : ar);
+  }
+
+  function paintChats() {
+    var host = $('ds-chat-list');
+    var cnt = $('ds-chat-count');
+    if (cnt) cnt.textContent = CHAT.rows.length ? String(CHAT.rows.length) : '';
+    if (!host) return;
+    host.textContent = '';
+    if (!CHAT.rows.length) {
+      var p0 = document.createElement('p');
+      p0.className = 'cm-note';
+      p0.textContent = chatSay('مفيش محادثات في الفلتر ده.', 'No conversations in this filter.', 'Aucune conversation dans ce filtre.');
+      host.appendChild(p0);
+      return;
+    }
+    CHAT.rows.forEach(function (c) {
+      var wrap = document.createElement('div');
+      wrap.style.cssText = 'border-bottom:1px solid rgba(0,0,0,.07);padding:9px 0';
+      var head = document.createElement('button');
+      head.type = 'button';
+      head.style.cssText = 'display:flex;gap:8px;align-items:baseline;width:100%;text-align:start;background:none;border:0;padding:0;cursor:pointer;font:inherit';
+      var who = document.createElement('b');
+      who.textContent = c.visitor || (c.signed_in ? chatSay('عضو', 'Member', 'Membre') : chatSay('زائر', 'Visitor', 'Visiteur'));
+      who.style.cssText = 'font-size:13px;white-space:nowrap';
+      if (c.email) who.title = c.email;
+      head.appendChild(who);
+      var q = document.createElement('span');
+      q.textContent = String(c.first_question || '').slice(0, 90);
+      q.style.cssText = 'flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#444;font-size:12.5px';
+      head.appendChild(q);
+      var meta = document.createElement('span');
+      meta.textContent = arNo(c.turns) + ' · ' + arDate(c.last_at, true);
+      meta.style.cssText = 'color:#888;font-size:11.5px;white-space:nowrap';
+      head.appendChild(meta);
+      wrap.appendChild(head);
+      var body = document.createElement('div');
+      body.style.cssText = 'margin-top:8px;display:none';
+      head.addEventListener('click', function () {
+        var open = body.style.display !== 'none';
+        body.style.display = open ? 'none' : 'block';
+        if (!open && !body.getAttribute('data-filled')) {
+          (c.messages || []).forEach(function (m) {
+            var row = document.createElement('div');
+            row.style.cssText = 'padding:6px 0;border-top:1px dashed rgba(0,0,0,.08)';
+            var qq = document.createElement('div');
+            qq.textContent = m.question || '';
+            qq.style.cssText = 'font-size:12.5px;font-weight:600;line-height:1.6';
+            row.appendChild(qq);
+            if (m.reply) {
+              var rr = document.createElement('div');
+              rr.textContent = m.reply;
+              rr.style.cssText = 'font-size:12px;color:#555;line-height:1.7;margin-top:3px;white-space:pre-wrap';
+              row.appendChild(rr);
+            }
+            var foot = document.createElement('div');
+            foot.style.cssText = 'font-size:11px;color:#999;margin-top:3px';
+            var bits = [arDate(m.at, true)];
+            if (m.page) bits.push(m.page);
+            if (m.status && m.status !== 'ok') bits.push(m.status === 'refused' ? chatSay('مرفوض', 'refused', 'refusé') : chatSay('خطأ', 'error', 'erreur'));
+            foot.textContent = bits.join(' · ');
+            row.appendChild(foot);
+            body.appendChild(row);
+          });
+          body.setAttribute('data-filled', '1');
+        }
+      });
+      wrap.appendChild(body);
+      host.appendChild(wrap);
+    });
+  }
+
+  function loadChats(kind) {
+    CHAT.kind = kind || CHAT.kind;
+    return api('/api/owner/chat?kind=' + encodeURIComponent(CHAT.kind) + '&limit=30').then(function (res) {
+      if (!res.ok || (res.data && res.data.ok === false)) throw new Error((res.data && res.data.error) || ('http_' + res.status));
+      CHAT.rows = Array.isArray(res.data.conversations) ? res.data.conversations : [];
+      paintChats();
+    }).catch(function (e) {
+      var host = $('ds-chat-list');
+      if (host) {
+        host.textContent = '';
+        var p = document.createElement('p');
+        p.className = 'cm-note';
+        p.textContent = chatSay('المحادثات مش متاحة دلوقتي', 'Conversations are not available right now', 'Conversations indisponibles pour le moment') + ' (' + e.message + ').';
+        host.appendChild(p);
+      }
+    });
+  }
+
+  function startChats() {
+    var bar = $('ds-chat-filters');
+    if (bar && bar.getAttribute('data-wired') !== '1') {
+      bar.setAttribute('data-wired', '1');
+      bar.addEventListener('click', function (e) {
+        var b = e.target.closest('.ds-chat-chip');
+        if (!b) return;
+        Array.prototype.forEach.call(bar.querySelectorAll('.ds-chat-chip'), function (x) { x.classList.toggle('is-on', x === b); });
+        loadChats(b.getAttribute('data-kind') || 'all');
+      });
+    }
+    loadChats('all');
+  }
+
   /* ---------- طابور الأخبار ------------------------------------------------
      GET /api/owner/news-queue -> {status, counts:{pending,published}, items:[]}
      POST /api/owner/news-queue/publish {id} -> ينشر الخبر في غرفة قسمه */
-  var SECTOR_AR = { ai: 'الذكاء الاصطناعي', cyber: 'الأمن السيبراني', tech: 'التكنولوجيا' };
+  var SECTOR_AR = { ai: say('الذكاء الاصطناعي'), cyber: say('الأمن السيبراني'), tech: say('التكنولوجيا') };
   function hasArabic(text) { return /[\u0600-\u06FF]/.test(String(text || '')); }
   /* العنوان لازم عربي: لو العنوان الأصلي مش عربي، العربي يبقى هو العنوان
      والأصلي ينزل سطر تحته — نفس قاعدة كارت الخبر في الموقع */
@@ -1322,14 +1873,14 @@
     var items = (d && d.items) || [];
     if (cnt) {
       var c = (d && d.counts) || {};
-      cnt.textContent = (c.pending || 0) + ' مستني · ' + (c.published || 0) + ' اتنشر';
+      cnt.textContent = say('{p} مستني · {q} اتنشر', { p: c.pending || 0, q: c.published || 0 });
     }
     if (!host) return;
     host.textContent = '';
     if (!items.length) {
       var p0 = document.createElement('p');
       p0.className = 'cm-note';
-      p0.textContent = 'الطابور فاضي دلوقتي.';
+      p0.textContent = say('الطابور فاضي دلوقتي.');
       host.appendChild(p0);
       return;
     }
@@ -1360,7 +1911,7 @@
       var bits = [];
       bits.push(SECTOR_AR[it.sector] || it.sector || '—');
       if (it.source) bits.push(it.source);
-      if (it.importance) bits.push('أهمية ' + arNo(it.importance));
+      if (it.importance) bits.push(say('أهمية {n}', { n: arNo(it.importance) }));
       if (it.published_at) bits.push(arDate(it.published_at, true));
       meta.textContent = bits.join(' · ');
       main.appendChild(meta);
@@ -1368,7 +1919,7 @@
       var btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'cm-btn';
-      btn.textContent = 'انشر';
+      btn.textContent = say('انشر');
       btn.style.cssText = 'padding:6px 14px;border-radius:9px;white-space:nowrap';
       btn.addEventListener('click', function () { publishNews(it, btn); });
       row.appendChild(btn);
@@ -1386,7 +1937,7 @@
         host.textContent = '';
         var p = document.createElement('p');
         p.className = 'cm-note';
-        p.textContent = 'الطابور مش متاح دلوقتي (' + (e.message === 'session_invalid' ? 'الجلسة انتهت' : e.message === 'not_owner' ? 'الجلسة مش جلسة مالك' : e.message) + ').';
+        p.textContent = say('الطابور مش متاح دلوقتي ({why}).', { why: e.message === 'session_invalid' ? say('الجلسة انتهت') : (e.message === 'not_owner' ? say('الجلسة مش جلسة مالك') : e.message) });
         host.appendChild(p);
       }
     });
@@ -1394,23 +1945,23 @@
 
   function publishNews(it, btn) {
     if (btn.disabled) return;
-    var where = SECTOR_AR[it.sector] || 'غرفة القسم';
-    if (!window.confirm('انشر «' + (it.title || 'الخبر') + '» في ' + where + '؟')) return;
+    var where = SECTOR_AR[it.sector] || say('غرفة القسم');
+    if (!window.confirm(say('انشر «{title}» في {where}؟', { title: it.title || say('الخبر'), where: where }))) return;
     btn.disabled = true;
     var old = btn.textContent;
     btn.textContent = '…';
     api('/api/owner/news-queue/publish', { method: 'POST', body: { id: it.id } }).then(function (res) {
       if (!res.ok || (res.data && res.data.ok === false)) throw new Error((res.data && res.data.error) || ('http_' + res.status));
       var slug = res.data && res.data.published && res.data.published.room ? res.data.published.room.slug : '';
-      newsMsg('اتنشر في ' + (SECTOR_AR[slug] || where) + '.', 'ok');
+      newsMsg(say('اتنشر في {where}.', { where: SECTOR_AR[slug] || where }), 'ok');
       loadNewsQueue();
     }).catch(function (e) {
-      var m = 'مانشرش.';
-      if (e.message === 'session_invalid') m = 'الجلسة انتهت، سجّل الدخول تاني.';
-      else if (e.message === 'not_owner') m = 'الجلسة مش جلسة مالك.';
-      else if (e.message === 'csrf') m = 'رمز الحماية (x-csrf) ناقص — اعمل تحديث للصفحة.';
-      else if (e.message === 'already_published') m = 'الخبر ده اتنشر خلاص.';
-      else if (e.message === 'story_already_published') m = 'الخبر موجود في الغرفة بالفعل.';
+      var m = say('مانشرش.');
+      if (e.message === 'session_invalid') m = say('الجلسة انتهت، سجّل الدخول تاني.');
+      else if (e.message === 'not_owner') m = say('الجلسة مش جلسة مالك.');
+      else if (e.message === 'csrf') m = say('رمز الحماية (x-csrf) ناقص — اعمل تحديث للصفحة.');
+      else if (e.message === 'already_published') m = say('الخبر ده اتنشر خلاص.');
+      else if (e.message === 'story_already_published') m = say('الخبر موجود في الغرفة بالفعل.');
       newsMsg(m, 'error');
       btn.disabled = false;
       btn.textContent = old;
@@ -1443,7 +1994,7 @@
     var g = $('ds-stat-growing');
     if (g) g.checked = d.trainees_growing === true;
     var st = $('ds-stats-state');
-    if (st) st.textContent = 'محفوظة على السيرفر';
+    if (st) st.textContent = say('محفوظة على السيرفر');
   }
 
   function loadSiteStats() {
@@ -1452,7 +2003,7 @@
       fillStats(res.data);
     }).catch(function () {
       var st = $('ds-stats-state');
-      if (st) st.textContent = 'مش قادر أقرأ الأرقام دلوقتي';
+      if (st) st.textContent = say('مش قادر أقرأ الأرقام دلوقتي');
     });
   }
 
@@ -1467,21 +2018,21 @@
       trainees_growing: !!($('ds-stat-growing') && $('ds-stat-growing').checked)
     };
     if ([body.years, body.trainees, body.programs, body.conferences].some(function (n) { return !isFinite(n); })) {
-      statsMsg('في رقم ناقص أو مش صح — كل الأرقام لازم تكون أعداد صحيحة.', 'error');
+      statsMsg(say('في رقم ناقص أو مش صح — كل الأرقام لازم تكون أعداد صحيحة.'), 'error');
       return;
     }
     if (btn) btn.disabled = true;
-    statsMsg('بنحفظ…');
+    statsMsg(say('بنحفظ…'));
     api('/api/owner/site-stats', { method: 'POST', body: body }).then(function (res) {
       if (!res.ok || (res.data && res.data.ok === false)) throw new Error((res.data && res.data.error) || ('http_' + res.status));
       fillStats(res.data);
-      statsMsg('اتحفظت. الموقع هياخد الأرقام الجديدة خلال دقيقة.', 'ok');
+      statsMsg(say('اتحفظت. الموقع هياخد الأرقام الجديدة خلال دقيقة.'), 'ok');
     }).catch(function (e) {
-      var m = 'ماتحفظتش.';
-      if (e.message === 'session_invalid') m = 'الجلسة انتهت، سجّل الدخول تاني.';
-      else if (e.message === 'not_owner') m = 'الجلسة مش جلسة مالك.';
-      else if (e.message === 'csrf') m = 'رمز الحماية (x-csrf) ناقص — اعمل تحديث للصفحة وجرب.';
-      else if (e.message === 'bad_number') m = 'في رقم مش صح — كل الأرقام لازم تكون أعداد صحيحة موجبة.';
+      var m = say('ماتحفظتش.');
+      if (e.message === 'session_invalid') m = say('الجلسة انتهت، سجّل الدخول تاني.');
+      else if (e.message === 'not_owner') m = say('الجلسة مش جلسة مالك.');
+      else if (e.message === 'csrf') m = say('رمز الحماية (x-csrf) ناقص — اعمل تحديث للصفحة وجرب.');
+      else if (e.message === 'bad_number') m = say('في رقم مش صح — كل الأرقام لازم تكون أعداد صحيحة موجبة.');
       statsMsg(m, 'error');
     }).then(function () { if (btn) btn.disabled = false; });
   }
@@ -1504,21 +2055,22 @@
 
   var AR_DIGITS = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
   function arNo(n) {
+    if (lang() !== 'ar') return String(n == null ? '' : n);
     return String(n == null ? '' : n).split('').map(function (ch) {
       return /[0-9]/.test(ch) ? AR_DIGITS[Number(ch)] : ch;
     }).join('');
   }
   var ACT_LABEL = {
-    block: 'إيقاف حساب',
-    unblock: 'إرجاع حساب',
-    anonymize: 'حذف بإخفاء الهوية',
-    purge: 'مسح نهائي',
-    comment_delete: 'مسح تعليق',
-    room_message_delete: 'مسح رسالة غرفة',
-    inquiry_meta_save: 'حفظ تصنيفات',
-    site_stats_save: 'تعديل أرقام الصفحة',
-    news_publish_manual: 'نشر خبر يدوي',
-    news_publish_auto: 'نشر خبر تلقائي'
+    block: say('إيقاف حساب'),
+    unblock: say('إرجاع حساب'),
+    anonymize: say('حذف بإخفاء الهوية'),
+    purge: say('مسح نهائي'),
+    comment_delete: say('مسح تعليق'),
+    room_message_delete: say('مسح رسالة غرفة'),
+    inquiry_meta_save: say('حفظ تصنيفات'),
+    site_stats_save: say('تعديل أرقام الصفحة'),
+    news_publish_manual: say('نشر خبر يدوي'),
+    news_publish_auto: say('نشر خبر تلقائي')
   };
 
   function loadAudit() {
@@ -1535,7 +2087,7 @@
         host.textContent = '';
         var p = document.createElement('p');
         p.className = 'cm-note';
-        p.textContent = 'سجل التصرفات مش متاح دلوقتي (' + (e.message === 'session_invalid' ? 'الجلسة انتهت' : e.message === 'not_owner' ? 'الجلسة مش جلسة مالك' : e.message) + ').';
+        p.textContent = say('سجل التصرفات مش متاح دلوقتي ({why}).', { why: e.message === 'session_invalid' ? say('الجلسة انتهت') : (e.message === 'not_owner' ? say('الجلسة مش جلسة مالك') : e.message) });
         host.appendChild(p);
       }
     });
@@ -1543,14 +2095,14 @@
 
   function paintAudit() {
     var me = $('ds-audit-me');
-    if (me) me.textContent = AUDIT.me && AUDIT.me.no ? ('إنت مالك ' + arNo(AUDIT.me.no)) : '';
+    if (me) me.textContent = AUDIT.me && AUDIT.me.no ? say('إنت مالك {n}', { n: arNo(AUDIT.me.no) }) : '';
     var host = $('ds-audit-list');
     if (!host) return;
     host.textContent = '';
     if (!AUDIT.rows.length) {
       var p0 = document.createElement('p');
       p0.className = 'cm-note';
-      p0.textContent = 'مفيش تصرفات مسجّلة لسه.';
+      p0.textContent = say('مفيش تصرفات مسجّلة لسه.');
       host.appendChild(p0);
       return;
     }
@@ -1559,7 +2111,7 @@
       row.className = 'ds-audit-row';
       row.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;align-items:baseline;padding:7px 0;border-bottom:1px solid rgba(0,0,0,.06);font-size:12.5px';
       var who = document.createElement('b');
-      who.textContent = a.owner_no ? ('مالك ' + arNo(a.owner_no)) : 'تلقائي';
+      who.textContent = a.owner_no ? say('مالك {n}', { n: arNo(a.owner_no) }) : say('تلقائي');
       who.style.cssText = 'color:#0f5132;white-space:nowrap';
       who.title = a.email || '';
       row.appendChild(who);
@@ -1639,17 +2191,17 @@
     if (!list) return;
     list.textContent = '';
     if (ONLINE.err) {
-      if (msg) { msg.hidden = false; msg.textContent = 'قايمة الموجودين مش متاحة دلوقتي: /api/owner/online مش بيرد (' + ONLINE.err + ').'; }
-      if (total) total.textContent = 'غير متاح';
+      if (msg) { msg.hidden = false; msg.textContent = say('قايمة الموجودين مش متاحة دلوقتي: /api/owner/online مش بيرد ({why}).', { why: ONLINE.err }); }
+      if (total) total.textContent = say('غير متاح');
       if (more) more.hidden = true;
       return;
     }
     if (msg) { msg.hidden = true; msg.textContent = ''; }
-    if (total) total.textContent = typeof ONLINE.total === 'number' ? (ONLINE.total + ' متصل') : '';
+    if (total) total.textContent = typeof ONLINE.total === 'number' ? sayN('{n} متصل', ONLINE.total) : '';
     if (!ONLINE.rows.length) {
       var p0 = document.createElement('p');
       p0.className = 'cm-note';
-      p0.textContent = 'مفيش حد متصل دلوقتي.';
+      p0.textContent = say('مفيش حد متصل دلوقتي.');
       list.appendChild(p0);
     }
     ONLINE.rows.forEach(function (u) {
@@ -1660,7 +2212,7 @@
       row.appendChild(dot);
       var nm = document.createElement('b');
       nm.className = 'ds-online-name';
-      nm.textContent = String(u.public_name || u.email || 'زائر');
+      nm.textContent = String(u.public_name || u.email || say('زائر'));
       row.appendChild(nm);
       var when = document.createElement('span');
       when.className = 'ds-online-when';
@@ -1680,7 +2232,7 @@
       if (!res.ok || !res.data || res.data.ok === false) {
         if (quiet && ONLINE.rows.length) { liveFailed(); return; }
         if (!more) { ONLINE.rows = []; ONLINE.total = 0; ONLINE.next = null; }
-        ONLINE.err = 'كود ' + res.status;
+        ONLINE.err = say('كود {code}', { code: res.status });
         paintOnline();
         return;
       }
@@ -1693,7 +2245,7 @@
     }).catch(function (e) {
       ONLINE.loading = false;
       if (quiet && ONLINE.rows.length) { liveFailed(); return; }
-      ONLINE.err = (e && e.message) || 'خطأ في الشبكة';
+      ONLINE.err = (e && e.message) || say('خطأ في الشبكة');
       paintOnline();
     });
   }
@@ -1717,11 +2269,11 @@
      sessions only, and the reaction log is the first stored reaction per story
      plus the current type, not every emoji switch */
   var USER_SECTIONS = [
-    ['logins', 'الجلسات', 'الجلسات المحفوظة بس (وقت آخر ظهور، الانتهاء، الإلغاء).'],
-    ['comments', 'التعليقات', ''],
-    ['reactions', 'التفاعلات', 'أول تفاعل محفوظ على كل خبر + النوع الحالي، مش كل تغيير إيموجي.'],
-    ['messages', 'الرسايل', ''],
-    ['room_posts', 'بوستات الغرف', '']
+    ['logins', say('الجلسات'), say('الجلسات المحفوظة بس (وقت آخر ظهور، الانتهاء، الإلغاء).')],
+    ['comments', say('التعليقات'), ''],
+    ['reactions', say('التفاعلات'), say('أول تفاعل محفوظ على كل خبر + النوع الحالي، مش كل تغيير إيموجي.')],
+    ['messages', say('الرسايل'), ''],
+    ['room_posts', say('بوستات الغرف'), '']
   ];
 
   function paintUser() {
@@ -1729,9 +2281,10 @@
     if (!box) return;
     if (!USER.row) { box.hidden = true; return; }
     box.hidden = false;
-    txt('ds-user-name', String(USER.row.public_name || USER.row.email || 'مستخدم'));
-    txt('ds-user-meta', [USER.row.email, USER.row.created_at ? ('سجّل في ' + arDate(USER.row.created_at, false)) : '',
-                         USER.row.login_count != null ? (USER.row.login_count + ' دخول') : ''].filter(Boolean).join(' · '));
+    txt('ds-user-name', String(USER.row.public_name || USER.row.email || say('مستخدم')));
+    txt('ds-user-meta', [USER.row.email,
+                         USER.row.created_at ? say('سجّل في {when}', { when: arDate(USER.row.created_at, false) }) : '',
+                         USER.row.login_count != null ? sayN('{n} دخول', USER.row.login_count) : ''].filter(Boolean).join(' · '));
     var tabs = $('ds-user-tabs');
     if (tabs) {
       tabs.textContent = '';
@@ -1759,13 +2312,13 @@
     if (list) {
       list.textContent = '';
       if (USER.err) {
-        if (msg) { msg.hidden = false; msg.textContent = 'القسم ده مش متاح دلوقتي (' + USER.err + ').'; }
+        if (msg) { msg.hidden = false; msg.textContent = say('القسم ده مش متاح دلوقتي ({why}).', { why: USER.err }); }
       } else {
         if (msg) { msg.hidden = true; msg.textContent = ''; }
         if (!USER.rows.length) {
           var p0 = document.createElement('p');
           p0.className = 'cm-note';
-          p0.textContent = 'مفيش حاجة في القسم ده.';
+          p0.textContent = say('مفيش حاجة في القسم ده.');
           list.appendChild(p0);
         }
         USER.rows.forEach(function (it) {
@@ -1780,7 +2333,7 @@
           } else if (USER.section === 'messages') {
             label = (it.dir === 'out' ? '→ ' : '← ') + (it.subject || '') + (it.body ? (' · ' + it.body) : '');
           }
-          main.textContent = String(label || 'حدث').slice(0, 160);
+          main.textContent = String(label || say('حدث')).slice(0, 160);
           r.appendChild(main);
           var when = document.createElement('span');
           when.className = 'ds-user-when';
@@ -1804,7 +2357,7 @@
         USER.loading = false;
         if (!res.ok || !res.data || res.data.ok === false) {
           if (!more) { USER.rows = []; USER.next = null; }
-          USER.err = 'كود ' + res.status;
+          USER.err = say('كود {code}', { code: res.status });
           paintUser();
           return;
         }
@@ -1815,7 +2368,7 @@
         paintUser();
       }).catch(function (e) {
         USER.loading = false;
-        USER.err = (e && e.message) || 'خطأ في الشبكة';
+        USER.err = (e && e.message) || say('خطأ في الشبكة');
         paintUser();
       });
   }
@@ -1866,7 +2419,7 @@
         LIVE.el = document.createElement('span');
         LIVE.el.id = 'ds-live-at';
         LIVE.el.className = 'ds-src ds-live';
-        LIVE.el.title = 'الصفحة بتسأل السيرفر كل ١٠ ثواني وهي مفتوحة قدامك، وبتقف لما التاب يتخبّى.';
+        LIVE.el.title = say('الصفحة بتسأل السيرفر كل ١٠ ثواني وهي مفتوحة قدامك، وبتقف لما التاب يتخبّى.');
         total.parentNode.insertBefore(LIVE.el, total);   /* the count keeps the far edge */
       }
       var t = LIVE.at ? new Date(LIVE.at) : null;
@@ -1879,8 +2432,8 @@
       /* a phone head has room for one short line: the long wording is for the
          screens that can hold it, the time itself is on both */
       var wide = (window.innerWidth || 900) >= 560;
-      LIVE.el.textContent = !t ? 'بيتحدّث لوحده'
-        : (wide ? ('بيتحدّث لوحده · آخر تحديث ' + clock) : ('آخر تحديث ' + clock.slice(0, 5)));
+      LIVE.el.textContent = !t ? say('بيتحدّث لوحده')
+        : (wide ? say('بيتحدّث لوحده · آخر تحديث {clock}', { clock: clock }) : say('آخر تحديث {clock}', { clock: clock.slice(0, 5) }));
     } catch (e) {}
   }
 
@@ -1941,6 +2494,42 @@
     liveStart();
   }
 
+  /* ---------- a language switch repaints this page ------------------------
+     script.js rewrites every element that carries data-en / data-ar / data-fr
+     and sets <html lang>. This page's own text is written by this script, so
+     the same switch has to repaint it: watching the lang attribute catches the
+     switch whichever control made it, with no reload and no scroll move. */
+  function repaintAll() {
+    if (!isOwner) return;
+    guard('summary', paintSummary);
+    guard('requests', paintRequests);
+    guard('online', paintOnline);
+    guard('users', paintUsers);
+    guard('activity', paintActivity);
+    guard('audit', paintAudit);
+    guard('news', paintNews);
+    guard('news count', paintNewsCount);
+    guard('messages', paintMessages);
+    guard('thread', paintThread);
+    guard('community', paintCommunity);
+    guard('user detail', paintUser);
+    guard('news queue', loadNewsQueue);
+    guard('followers', paintFollowers);
+    guard('live stamp', liveStamp);
+  }
+
+  function startLangWatch() {
+    if (!window.MutationObserver) return;
+    var last = lang();
+    var mo = new MutationObserver(function () {
+      var now = lang();
+      if (now === last) return;
+      last = now;
+      repaintAll();
+    });
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+  }
+
   function paintAll() {
     /* one broken section must not blank the others: each painter reports its
        own failure and the rest keep working */
@@ -1958,7 +2547,7 @@
      owner route is the second, independent answer (200 = the owner, nothing
      else). No /api/owner/* data call is made for anyone the server does not
      name, so a typed address lands on one plain line and an empty page. */
-  var SHUT = 'الصفحة دي مش متاحة.';
+  var SHUT = say('الصفحة دي مش متاحة.');
 
   function locked(text) {
     if (bodyEl) bodyEl.hidden = true;
@@ -1985,7 +2574,9 @@
     guard('audit', startAudit);
     guard('site stats', startSiteStats);
     guard('news queue', startNewsQueue);
+    guard('chats', startChats);
     guard('user detail', startUserDetail);
+    guard('language', startLangWatch);
     guard('live', startLive);
     data.threads = d.threads || (d.inbox && d.inbox.threads) || [];
     return Promise.all([
@@ -2010,9 +2601,63 @@
     });
   }
 
+  /* ---------- the way in has a deadline -------------------------------
+     The gate is one request, and it used to have no ceiling: a stalled
+     /api/inbox left a signed-out visitor on a header with no message for as
+     long as the request took (36 s on the uptime monitor, 2026-12-30).
+     Five seconds, then the same locked page a 401 gives, with a retry the
+     owner can press on a slow link. */
+  var GATE_MS = 5000;
+
+  function dropRetry() {
+    var old = document.getElementById('ds-gate-retry');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+  }
+
+  function gateRetry() {
+    if (!lockedEl) return;
+    var row = lockedEl.querySelector('.cm-row');
+    if (!row) return;
+    var b = document.getElementById('ds-gate-retry');
+    if (b) { b.disabled = false; return; }
+    b = document.createElement('button');
+    b.type = 'button';
+    b.id = 'ds-gate-retry';
+    b.className = 'cm-btn';
+    b.setAttribute('data-en', 'Try again');
+    b.setAttribute('data-ar', 'جرّب تاني');
+    b.setAttribute('data-fr', 'Réessayer');
+    var l = lang();
+    b.textContent = l === 'en' ? 'Try again' : (l === 'fr' ? 'Réessayer' : 'جرّب تاني');
+    b.addEventListener('click', function () {
+      b.disabled = true;
+      load();
+    });
+    row.appendChild(b);
+  }
+
   function load() {
-    setState('بنتأكد من صلاحية الدخول…');
-    api('/api/inbox').then(function (res) {
+    dropRetry();
+    setState(say('بنتأكد من صلاحية الدخول…'));
+    var ctl = null, timer = null;
+    try {
+      if (typeof AbortController === 'function') {
+        ctl = new AbortController();
+        timer = setTimeout(function () { try { ctl.abort(); } catch (e) {} }, GATE_MS);
+      }
+    } catch (e) { ctl = null; timer = null; }
+    function clearGate() { if (timer) { clearTimeout(timer); timer = null; } }
+    function gate(path) {
+      var o = { credentials: 'include' };
+      if (ctl) o.signal = ctl.signal;
+      return fetch(path, o).then(function (res) {
+        return res.json().catch(function () { return {}; }).then(function (d) {
+          return { ok: res.ok, status: res.status, data: d };
+        });
+      });
+    }
+    gate('/api/inbox').then(function (res) {
+      clearGate();
       if (res.status === 200) {
         var d = res.data || {};
         /* the session route answered: its word is the answer, yes or no */
@@ -2021,26 +2666,25 @@
         return null;
       }
       if (res.status === 401 || res.status === 403) { locked(SHUT); return null; }
-      /* the session route is down: ask the owner route, which is 200 for the
-         owner only, and start nothing when it does not say yes */
-      return api('/api/owner/summary').then(function (r) {
-        if (r.ok && !(r.data && r.data.ok === false)) return start({});
-        locked(SHUT);
-        return null;
-      });
+      /* any other answer: the page stays shut, and the visitor gets a way to
+         try again instead of an open question */
+      locked(SHUT);
+      gateRetry();
+      return null;
     }).catch(function (e) {
+      clearGate();
       /* already past the door and something later failed: keep the dashboard and
          say what broke. Never reached the door: the page stays shut. */
-      if (!isOwner) { locked(SHUT); return; }
+      if (!isOwner) { locked(SHUT); gateRetry(); return; }
       /* say what actually failed: a status, a code, or the stage name — never a
          bare TypeError from a missing element */
       var why = '';
-      if (e && e.status) why = 'كود ' + e.status;
-      else if (e && e.message && /^http_/.test(e.message)) why = 'كود ' + e.message.slice(5);
+      if (e && e.status) why = say('كود {code}', { code: e.status });
+      else if (e && e.message && /^http_/.test(e.message)) why = say('كود {code}', { code: e.message.slice(5) });
       else if (e && e.message) why = e.message;
-      else why = 'خطأ غير معروف';
+      else why = say('خطأ غير معروف');
       if (lastFail) why += ' · ' + lastFail;
-      setState('تعذّر تحميل جزء من بيانات اللوحة (' + why + '). باقي الأقسام شغالة، وأي رقم ناقص مكتوب جنبه «غير متاح».', 'error');
+      setState(say('تعذّر تحميل جزء من بيانات اللوحة ({why}). باقي الأقسام شغالة، وأي رقم ناقص مكتوب جنبه «غير متاح».', { why: why }), 'error');
     });
   }
 

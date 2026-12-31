@@ -4322,3 +4322,69 @@ body.entry-page > .sg-line { flex: 1 0 100%; }
   color: #F2C14E; text-shadow: 0 2px 18px rgba(0,0,0,.55);
 }
 .album-cover.is-empty { flex-direction: column; gap: 12px; }
+
+
+/* =====================================================================
+   FIX 2026-12-30 — the phone menu in the day theme
+   ---------------------------------------------------------------------
+   The open drawer is a near-black panel (rgba(5,15,27,.98), the
+   max-width:1299px block above). Two later rules painted its links dark
+   slate on that panel — html.theme-light .nav-links a { color:#22303f }
+   and html.theme-light .ds-page .nav-links a — at 1.1:1, so every link
+   except the gold current one was unreadable on a phone in light mode.
+   These rules come last and win by order.
+   ===================================================================== */
+@media (max-width: 1299px) {
+  html.theme-light .nav-links a { color: #e8f2f8; }
+  html.theme-light .nav-links a:hover,
+  html.theme-light .nav-links a.active { color: #7FD4F9; }
+  html.theme-light .ds-page .nav-links a { color: #e8f2f8; }
+  html.theme-light .ds-page .nav-links a:hover,
+  html.theme-light .ds-page .nav-links a.active { color: #7FD4F9; }
+}
+
+/* =====================================================================
+   FIX 2026-12-30 — an in-page link no longer lands under the header
+   ---------------------------------------------------------------------
+   The header is sticky and 90px tall. Jumping to #contact, #ts-seal,
+   #about or #lectures put the top of that block underneath it, so
+   gallery.html#ts-seal opened with the "TOP SECRET" heading hidden.
+   ===================================================================== */
+section[id],
+article[id],
+#contact, #about, #lectures, #ts-seal, #news-summary {
+  scroll-margin-top: 104px;
+}
+
+
+/* chat source chip — appended 30 Dec 2026 */
+/* ---------------------------------------------------------------------------
+   The chat's verified source chip (Dec 2026) — append this block at the end of
+   style.css. It is self-contained: every colour falls back to the site's own
+   variables, so it needs no other change. Without it the chip still works and
+   is tappable, it just looks like a plain underlined link.
+   --------------------------------------------------------------------------- */
+.msg-source-link {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--border, rgba(0, 212, 255, 0.35));
+  border-radius: 10px;
+  color: var(--primary, #00d4ff);
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-decoration: none;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  line-height: 1.35;
+}
+.msg-source-link:hover,
+.msg-source-link:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.msg-source-link::after {
+  content: " \2197";
+  font-weight: 400;
+}

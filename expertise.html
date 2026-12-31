@@ -1,333 +1,39 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
-  <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <link rel="canonical" href="https://ramyyousry.com/expertise.html"/>
-  <title>Expertise — Dr. Ramy Yousry</title>
-  <link rel="stylesheet" href="fonts/cairo.css"/>
-  <link rel="stylesheet" href="style.css"/>
-  <link rel="stylesheet" href="dock.css"/>
-  <link rel="stylesheet" href="mascot.css"/>
-  <script>
-    /* the theme is decided before anything is painted: no flash of the wrong
-       colours, on any page, whichever page the visitor came from */
-    (function () {
-      try {
-        var t = localStorage.getItem('drr_theme') || 'auto';
-        var light = t === 'light' || (t === 'auto' && window.matchMedia &&
-          window.matchMedia('(prefers-color-scheme: light)').matches);
-        document.documentElement.classList.toggle('theme-light', !!light);
-        document.documentElement.setAttribute('data-theme', light ? 'light' : 'dark');
-        /* the language too: an Arabic visitor is never laid out left to right
-           while the page loads (Dec 2026) */
-        var lg = localStorage.getItem('drr_lang') || sessionStorage.getItem('drr_lang') ||
-                 (navigator.language || navigator.userLanguage || 'en');
-        lg = String(lg).toLowerCase().slice(0, 2);
-        if (lg !== 'ar' && lg !== 'fr') lg = 'en';
-        document.documentElement.setAttribute('lang', lg);
-        document.documentElement.setAttribute('dir', lg === 'ar' ? 'rtl' : 'ltr');
-      } catch (e) {}
-    })();
-  </script>
-  <link rel="stylesheet" href="pc.css"/>
-  <link rel="icon" href="favicon.ico"/>
-  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png"/>
-  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png"/>
-  <style>
-    /* the record lines under each competency: what he did, an example, a result */
-    .ed-record { display: flex; flex-direction: column; gap: 8px; margin: 12px 0 2px; }
-    .ed-rec { margin: 0; font-size: 0.86rem; line-height: 1.65; }
-    .ed-rec b { color: var(--primary, #4FC3F7); font-weight: 700; }
-    .ed-rec span { color: var(--text-secondary, #9fb3c8); }
-  </style>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Portfolio — Dr. Ramy Yousry</title>
+<link rel="canonical" href="https://ramyyousry.com/portfolio.html#expertise"/>
+<meta name="robots" content="noindex,follow"/>
+<meta http-equiv="refresh" content="0; url=portfolio.html#expertise"/>
+<script>
+  /* this page is part of the portfolio now: land the visitor in its section,
+     keeping any query string the old link carried */
+  (function () {
+    try {
+      var t = localStorage.getItem('drr_theme') || 'auto';
+      var light = t === 'light' || (t === 'auto' && window.matchMedia &&
+        window.matchMedia('(prefers-color-scheme: light)').matches);
+      document.documentElement.classList.toggle('theme-light', !!light);
+    } catch (e) {}
+    location.replace('portfolio.html#expertise' + (location.search || ''));
+  })();
+</script>
+<style>
+  html,body{margin:0;height:100%}
+  body{display:grid;place-items:center;background:#050F1B;color:#e8f4fd;
+       font-family:'Cairo',system-ui,sans-serif;text-align:center;padding:24px}
+  html.theme-light body{background:#f4f7fb;color:#0f1c2e}
+  a{color:#4FC3F7}
+  p{margin:6px 0;line-height:1.7}
+</style>
 </head>
-<body class="ltr-mode expertise-bg">
-  <div id="particles-container"></div>
-  <canvas class="neural-canvas" id="neural-canvas"></canvas>
-
-  <!-- TOP BAR -->
-  <div class="top-bar" id="top-bar">
-    <div class="top-bar-inner">
-      <div class="top-bar-left">
-        <span class="top-bar-icon">🌍</span>
-        <span class="top-time-label" id="tb-your-time">Your Time</span>
-        <span class="top-clock" id="top-clock">--:--:--</span>
-        <span class="top-timezone" id="top-timezone"></span>
-      </div>
-      <div class="top-bar-center"><span class="top-bar-icon pulse-green">●</span><span id="tb-available">Available for collaboration</span></div>
-      <div class="top-bar-right">
-        <span class="top-bar-icon" aria-hidden="true">⏱</span>
-      </div>
-    </div>
+<body>
+  <div>
+    <p>This page is part of the portfolio now. <a href="portfolio.html#expertise">Open that section</a>.</p>
+    <p lang="ar" dir="rtl">هذه الصفحة أصبحت جزءًا من البورتفوليو. <a href="portfolio.html#expertise">افتح القسم</a>.</p>
+    <p lang="fr">Cette page fait désormais partie du portfolio. <a href="portfolio.html#expertise">Ouvrir la section</a>.</p>
   </div>
-
-  <!-- NAVBAR -->
-  <nav class="navbar scrolled" id="navbar">
-    <div class="nav-container">
-      <a href="home.html" class="nav-logo" aria-label="Dr. Ramy Yousry — home">
-        <img class="logo-icon pc-mark" src="images/pulsecompass-mark-white-72.png" alt="" aria-hidden="true" width="26" height="26" decoding="async"/>
-        <span class="logo-text">PulseCompass</span>
-      </a>
-            <ul class="nav-links" id="nav-links">
-        <li><a href="home.html" id="nav-home" data-en="Home" data-ar="الرئيسية" data-fr="Accueil">Home</a></li>
-        <li><a href="accreditations.html" id="nav-accreditations" data-en="Accreditations" data-ar="الاعتمادات" data-fr="Accréditations">Accreditations</a></li>
-        <li><a href="portfolio.html" id="nav-portfolio" class="nav-highlight" data-en="Portfolio" data-ar="البورتفوليو" data-fr="Réalisations">Portfolio</a></li>
-        <li><a href="books.html" id="nav-books" data-en="Books &amp; Articles" data-ar="المؤلفات والمقالات" data-fr="Livres &amp; articles">Books &amp; Articles</a></li>
-        <li><a href="gallery.html" id="nav-gallery" data-en="Gallery" data-ar="المعرض" data-fr="Galerie">Gallery</a></li>
-        <li><a href="community.html" id="nav-community" data-en="Community" data-ar="الكوميونيتي" data-fr="Communauté">Community</a></li>
-        <li><a href="news.html" id="nav-news" data-en="News" data-ar="الأخبار" data-fr="Actualités">News</a></li>
-      </ul>
-      <div class="nav-actions">
-        <div class="nav-search" id="nav-search" role="search">
-          <svg class="ns-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/></svg>
-          <input class="ns-input" id="nav-q" type="search" autocomplete="off" spellcheck="false" aria-label="Search" placeholder="Search…" data-ph-en="Search…" data-ph-ar="ابحث…" data-ph-fr="Rechercher…"/>
-        </div>
-        <div class="lang-switcher" id="lang-switcher">
-          <button class="lang-btn" data-lang="en">EN</button>
-          <button class="lang-btn" data-lang="ar">AR</button>
-          <button class="lang-btn" data-lang="fr">FR</button>
-        </div>
-        <span class="theme-wrap"><svg class="theme-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><g class="ti-moon"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></g><g class="ti-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2.5 12H5M19 12h2.5M4.2 19.8 6 18M18 6l1.8-1.8"/></g></svg><select id="theme-selector" class="theme-select" aria-label="Theme"><option value="auto" data-en="Auto" data-ar="تلقائي" data-fr="Auto">Auto</option><option value="dark" data-en="Dark" data-ar="داكن" data-fr="Sombre">Dark</option><option value="light" data-en="Light" data-ar="فاتح" data-fr="Clair">Light</option></select></span>
-        <button class="nav-toggle" id="nav-toggle"><span></span><span></span><span></span></button>
-      </div>
-    </div>
-  </nav>
-
-  <!-- BACK NAV -->
-  <div class="back-nav">
-    <button class="back-btn"><span>← Go Back</span></button>
-    <a href="home.html" class="close-btn"><span>✕ Close</span></a>
-  </div>
-
-  <!-- CONTENT -->
-  <div class="subpage-content">
-    <div class="subpage-hero fade-in">
-      <span class="subpage-tag" id="sp-tag">What I Offer</span>
-      <h1 class="subpage-title" id="sp-title">Core Competencies</h1>
-      <p class="subpage-subtitle" id="sp-sub" data-en="Deep expertise across AI Governance, Cybersecurity, and Digital Transformation — building the future of secure digital ecosystems." data-ar="خبرة عميقة في حوكمة الذكاء الاصطناعي والأمن السيبراني والتحول الرقمي، وبناء مستقبل بيئات رقمية آمنة." data-fr="Une expertise reconnue en gouvernance de l'IA, cybersécurité et transformation numérique, au service d'écosystèmes numériques sûrs.">Deep expertise across AI Governance, Cybersecurity, and Digital Transformation — building the future of secure digital ecosystems.</p>
-      <p class="subpage-subtitle about-offer" id="about-consulting" data-en="Available for corporate consulting in institutional and organisational development, human-resource development, and technology and management advisory." data-ar="متاح للاستشارات المؤسسية في التطوير المؤسسي والتنظيمي، وتطوير الموارد البشرية، والاستشارات التقنية والإدارية." data-fr="Disponible pour des missions de conseil en développement institutionnel et organisationnel, en développement des ressources humaines et en conseil technologique et managérial.">Available for corporate consulting in institutional and organisational development, human-resource development, and technology and management advisory.</p>
-      <p class="subpage-subtitle about-offer" id="about-fellowship" data-en="Holder of a fellowship from the Faculty of Mass Communication, Cairo University. Available for public relations and corporate communication advisory." data-ar="حاصل على زمالة من كلية الإعلام، جامعة القاهرة. متاح للاستشارات في العلاقات العامة والاتصال المؤسسي." data-fr="Titulaire d'un Fellowship de la Faculté de communication de l'Université du Caire. Disponible pour des missions de conseil en relations publiques et communication d'entreprise.">Holder of a fellowship from the Faculty of Mass Communication, Cairo University. Available for public relations and corporate communication advisory.</p>
-    </div>
-
-    <div class="expertise-detail-grid">
-      <div class="expertise-detail-card fade-in" id="comp-ai" data-delay="0">
-        <span class="ed-icon">🤖</span>
-        <h3 class="ed-title" id="ed1-title">Digital Transformation & AI Governance</h3>
-        <p class="ed-body" id="ed1-body">Designing digital transformation strategies and AI governance frameworks for institutions and governments. Specializing in ethical AI implementation and policy development that aligns technology with organizational goals.</p>
-        <div class="ed-record">
-        <p class="ed-rec"><b data-en="What he did" data-ar="ما قام به" data-fr="Ce qu'il a fait">What he did</b> <span data-en="PhD in Cyber Legislation and Digital Transformation (2026), and head of the AI technology and cybersecurity departments since 2024." data-ar="دكتوراه في التشريع السيبراني والتحول الرقمي (2026)، ورئيس قسمَي تقنيات الذكاء الاصطناعي والأمن السيبراني منذ 2024." data-fr="doctorat en législation cybernétique et transformation numérique (2026), et responsabilité des départements IA et cybersécurité depuis 2024.">PhD in Cyber Legislation and Digital Transformation (2026), and head of the AI technology and cybersecurity departments since 2024.</span></p>
-        <p class="ed-rec"><b data-en="An example" data-ar="مثال" data-fr="Un exemple">An example</b> <span data-en="official representative in the Egyptian delegation at Mobile World Congress 2026, Barcelona; AI Summit, Riyadh 2024." data-ar="عضو الوفد المصري الرسمي في المؤتمر العالمي للاتصالات 2026 ببرشلونة، وقمة الذكاء الاصطناعي بالرياض 2024." data-fr="représentant officiel dans la délégation égyptienne au Mobile World Congress 2026, Barcelone ; AI Summit, Riyad 2024.">official representative in the Egyptian delegation at Mobile World Congress 2026, Barcelona; AI Summit, Riyadh 2024.</span></p>
-        <p class="ed-rec"><b data-en="A result" data-ar="النتيجة" data-fr="Un résultat">A result</b> <span data-en="40+ training programmes across 30 courses built and delivered between 2024 and 2026." data-ar="أكثر من 40 برنامجًا تدريبيًا في 30 مقررًا، صُممت ونُفذت بين 2024 و2026." data-fr="plus de 40 programmes de formation sur 30 cours, conçus et animés entre 2024 et 2026.">40+ training programmes across 30 courses built and delivered between 2024 and 2026.</span></p>
-        </div>
-        <div class="ed-tags">
-          <span class="ed-tag" data-en="AI Policy" data-ar="سياسات الذكاء الاصطناعي" data-fr="Politique IA">AI Policy</span>
-          <span class="ed-tag" data-en="Digital Strategy" data-ar="الاستراتيجية الرقمية" data-fr="Stratégie numérique">Digital Strategy</span>
-          <span class="ed-tag" data-en="Governance" data-ar="الحوكمة" data-fr="Gouvernance">Governance</span>
-          <span class="ed-tag" data-en="Ethics" data-ar="الأخلاقيات" data-fr="Éthique">Ethics</span>
-        </div>
-      </div>
-      <div class="expertise-detail-card fade-in" id="comp-agents" data-delay="100">
-        <span class="ed-icon">⚡</span>
-        <h3 class="ed-title" id="ed2-title">Prompt Engineering & AI Agents</h3>
-        <p class="ed-body" id="ed2-body">Designing and operating AI agents with advanced Prompt Engineering techniques. Creating sophisticated AI workflows and automation pipelines that amplify human capabilities and organizational performance.</p>
-        <div class="ed-record">
-        <p class="ed-rec"><b data-en="What he did" data-ar="ما قام به" data-fr="Ce qu'il a fait">What he did</b> <span data-en="graduate of the AI Ambassadors Programme (National Telecom Institute, 2026) and the Advanced AI Ambassadors Programme (Ministry of Communications &amp; IT, 2026)." data-ar="خريج برنامج سفراء الذكاء الاصطناعي (المعهد القومي للاتصالات، 2026) وبرنامج سفراء الذكاء الاصطناعي المتقدم (وزارة الاتصالات وتكنولوجيا المعلومات، 2026)." data-fr="diplômé du programme AI Ambassadors (Institut national des télécommunications, 2026) et du programme avancé AI Ambassadors (ministère des Communications et des TI, 2026).">graduate of the AI Ambassadors Programme (National Telecom Institute, 2026) and the Advanced AI Ambassadors Programme (Ministry of Communications &amp; IT, 2026).</span></p>
-        <p class="ed-rec"><b data-en="An example" data-ar="مثال" data-fr="Un exemple">An example</b> <span data-en="his recorded AI &amp; Digital Transformation series covers prompt engineering and AI agents session by session." data-ar="سلسلة الذكاء الاصطناعي والتحول الرقمي المسجّلة لديه تغطي هندسة الأوامر ووكلاء الذكاء الاصطناعي جلسة بجلسة." data-fr="sa série enregistrée IA &amp; Transformation numérique couvre l'ingénierie des prompts et les agents IA séance par séance.">his recorded AI &amp; Digital Transformation series covers prompt engineering and AI agents session by session.</span></p>
-        <p class="ed-rec"><b data-en="A result" data-ar="النتيجة" data-fr="Un résultat">A result</b> <span data-en="AI in Systems Analysis &amp; Design (2024, Excellent) and E4AI, AI for Everyone (2026), are on his certified course record." data-ar="مقررا «الذكاء الاصطناعي في تحليل وتصميم النظم» (2024، امتياز) و«E4AI — الذكاء الاصطناعي للجميع» (2026) في سجله المعتمد." data-fr="« IA en analyse et conception de systèmes » (2024, Excellent) et E4AI (2026) figurent à son dossier certifié.">AI in Systems Analysis &amp; Design (2024, Excellent) and E4AI, AI for Everyone (2026), are on his certified course record.</span></p>
-        </div>
-        <div class="ed-tags">
-          <span class="ed-tag" data-en="Prompt Engineering" data-ar="هندسة الأوامر" data-fr="Ingénierie des prompts">Prompt Engineering</span>
-          <span class="ed-tag" data-en="AI Agents" data-ar="وكلاء الذكاء الاصطناعي" data-fr="Agents IA">AI Agents</span>
-          <span class="ed-tag" data-en="LLMs" data-ar="نماذج اللغة الكبيرة (LLMs)" data-fr="LLM">LLMs</span>
-          <span class="ed-tag" data-en="Automation" data-ar="الأتمتة" data-fr="Automatisation">Automation</span>
-        </div>
-      </div>
-      <div class="expertise-detail-card fade-in" id="comp-cyber" data-delay="200">
-        <span class="ed-icon">🛡️</span>
-        <h3 class="ed-title" id="ed3-title">Cybersecurity & Digital Threats</h3>
-        <p class="ed-body" id="ed3-body">Analyzing cyber threats and designing cyber defenses for critical infrastructure. Comprehensive threat modeling, vulnerability assessment, and security architecture design for government and enterprise environments.</p>
-        <div class="ed-record">
-        <p class="ed-rec"><b data-en="What he did" data-ar="ما قام به" data-fr="Ce qu'il a fait">What he did</b> <span data-en="heads the cybersecurity department and holds the Combating Cybercrime certificate (2024, Excellent, first place)." data-ar="يرأس قسم الأمن السيبراني، وحاصل على شهادة مكافحة الجريمة الإلكترونية (2024، امتياز، المركز الأول)." data-fr="dirige le département cybersécurité et détient le certificat de lutte contre la cybercriminalité (2024, Excellent, 1re place).">heads the cybersecurity department and holds the Combating Cybercrime certificate (2024, Excellent, first place).</span></p>
-        <p class="ed-rec"><b data-en="An example" data-ar="مثال" data-fr="Un exemple">An example</b> <span data-en="CAISEC 2026 and 2024 at the Egypt International Exhibition Center, and the Egypt Information Security Forum 2024." data-ar="مؤتمر CAISEC 2026 و2024 بمركز مصر للمعارض الدولية، ومنتدى أمن المعلومات المصري 2024." data-fr="CAISEC 2026 et 2024 au Centre international d'expositions d'Égypte, et l'Egypt Information Security Forum 2024.">CAISEC 2026 and 2024 at the Egypt International Exhibition Center, and the Egypt Information Security Forum 2024.</span></p>
-        <p class="ed-rec"><b data-en="A result" data-ar="النتيجة" data-fr="Un résultat">A result</b> <span data-en="cybersecurity curricula covering threat analysis, defence design and risk assessment are published in his portfolio." data-ar="مناهج الأمن السيبراني التي تغطي تحليل التهديدات وتصميم الدفاعات وتقييم المخاطر منشورة في أعماله." data-fr="ses curricula de cybersécurité (analyse des menaces, conception défensive, évaluation des risques) sont publiés dans son portfolio.">cybersecurity curricula covering threat analysis, defence design and risk assessment are published in his portfolio.</span></p>
-        </div>
-        <div class="ed-tags">
-          <span class="ed-tag" data-en="Threat Analysis" data-ar="تحليل التهديدات" data-fr="Analyse des menaces">Threat Analysis</span>
-          <span class="ed-tag" data-en="Defense Design" data-ar="تصميم الدفاعات" data-fr="Conception défensive">Defense Design</span>
-          <span class="ed-tag" data-en="Risk Assessment" data-ar="تقييم المخاطر" data-fr="Évaluation des risques">Risk Assessment</span>
-          <span class="ed-tag" data-en="SOC" data-ar="مركز العمليات الأمنية (SOC)" data-fr="SOC">SOC</span>
-        </div>
-      </div>
-      <div class="expertise-detail-card fade-in" id="comp-forensics" data-delay="300">
-        <span class="ed-icon">🔍</span>
-        <h3 class="ed-title" id="ed4-title">Digital Forensics & Cybercrime Investigation</h3>
-        <p class="ed-body" id="ed4-body">Investigating cybercrimes and collecting digital evidence to the highest legal standards. Expert witness capabilities, forensic analysis methodologies, and cybercrime investigation protocols built to stand up in court.</p>
-        <div class="ed-record">
-        <p class="ed-rec"><b data-en="What he did" data-ar="ما قام به" data-fr="Ce qu'il a fait">What he did</b> <span data-en="a law degree (LL.B., 2005) alongside a 2026 PhD in cyber legislation: the legal and the technical side in one person." data-ar="ليسانس الحقوق (2005) مع دكتوراه 2026 في التشريع السيبراني: الجانب القانوني والتقني في شخص واحد." data-fr="licence en droit (2005) et doctorat 2026 en législation cybernétique : le juridique et le technique chez la même personne.">a law degree (LL.B., 2005) alongside a 2026 PhD in cyber legislation: the legal and the technical side in one person.</span></p>
-        <p class="ed-rec"><b data-en="An example" data-ar="مثال" data-fr="Un exemple">An example</b> <span data-en="the Digital Forensics &amp; Cybercrime recorded lecture series is part of his portfolio." data-ar="سلسلة محاضرات التحقيق الجنائي الرقمي والجريمة الإلكترونية المسجّلة جزء من أعماله." data-fr="la série de cours enregistrés Criminalistique numérique &amp; cybercriminalité fait partie de son portfolio.">the Digital Forensics &amp; Cybercrime recorded lecture series is part of his portfolio.</span></p>
-        <p class="ed-rec"><b data-en="A result" data-ar="النتيجة" data-fr="Un résultat">A result</b> <span data-en="his forensic material covers digital evidence, OSINT, incident response and legal standards." data-ar="مواده في التحقيق الجنائي تشمل الأدلة الرقمية وOSINT والاستجابة للحوادث والمعايير القانونية." data-fr="ses supports de criminalistique couvrent preuves numériques, OSINT, réponse aux incidents et normes juridiques.">his forensic material covers digital evidence, OSINT, incident response and legal standards.</span></p>
-        </div>
-        <div class="ed-tags">
-          <span class="ed-tag" data-en="Digital Evidence" data-ar="الأدلة الرقمية" data-fr="Preuves numériques">Digital Evidence</span>
-          <span class="ed-tag" data-en="OSINT" data-ar="OSINT" data-fr="OSINT">OSINT</span>
-          <span class="ed-tag" data-en="Incident Response" data-ar="الاستجابة للحوادث" data-fr="Réponse aux incidents">Incident Response</span>
-          <span class="ed-tag" data-en="Legal Standards" data-ar="المعايير القانونية" data-fr="Normes juridiques">Legal Standards</span>
-        </div>
-      </div>
-      <div class="expertise-detail-card fade-in" id="comp-infra" data-delay="400">
-        <span class="ed-icon">🏗️</span>
-        <h3 class="ed-title" id="ed5-title">Critical Infrastructure Protection</h3>
-        <p class="ed-body" id="ed5-body">Designing and implementing critical infrastructure protection systems and national digital systems. Specialized in protecting essential services including energy, communications, and governmental digital infrastructure from advanced persistent threats.</p>
-        <div class="ed-record">
-        <p class="ed-rec"><b data-en="What he did" data-ar="ما قام به" data-fr="Ce qu'il a fait">What he did</b> <span data-en="critical-infrastructure protection is built into the cybersecurity curricula he designs: ICS/SCADA security, NIS compliance, resilience, national security." data-ar="حماية البنية التحتية الحيوية مدمجة في مناهج الأمن السيبراني التي يبنيها: أمن ICS/SCADA، والامتثال لمعايير NIS، والمرونة، والأمن القومي." data-fr="la protection des infrastructures critiques est intégrée à ses curricula : sécurité ICS/SCADA, conformité NIS, résilience, sécurité nationale.">critical-infrastructure protection is built into the cybersecurity curricula he designs: ICS/SCADA security, NIS compliance, resilience, national security.</span></p>
-        <p class="ed-rec"><b data-en="An example" data-ar="مثال" data-fr="Un exemple">An example</b> <span data-en="the Cybersecurity Masterclass recorded series covers defence strategies for essential services." data-ar="سلسلة «ماستر كلاس الأمن السيبراني» المسجّلة تغطي استراتيجيات الدفاع عن الخدمات الأساسية." data-fr="la série enregistrée Cybersecurity Masterclass couvre les stratégies de défense des services essentiels.">the Cybersecurity Masterclass recorded series covers defence strategies for essential services.</span></p>
-        <p class="ed-rec"><b data-en="A result" data-ar="النتيجة" data-fr="Un résultat">A result</b> <span data-en="delegations from Africa, the Commonwealth and East Asia have been trained in these programmes since 2009." data-ar="وفود من أفريقيا ودول الكومونولث وشرق آسيا تدرّبت في هذه البرامج منذ 2009." data-fr="des délégations d'Afrique, du Commonwealth et d'Asie de l'Est ont été formées dans ces programmes depuis 2009.">delegations from Africa, the Commonwealth and East Asia have been trained in these programmes since 2009.</span></p>
-        </div>
-        <div class="ed-tags">
-          <span class="ed-tag" data-en="ICS/SCADA Security" data-ar="أمن ICS/SCADA" data-fr="Sécurité ICS/SCADA">ICS/SCADA Security</span>
-          <span class="ed-tag" data-en="NIS Compliance" data-ar="الامتثال لمعايير NIS" data-fr="Conformité NIS">NIS Compliance</span>
-          <span class="ed-tag" data-en="Resilience" data-ar="المرونة" data-fr="Résilience">Resilience</span>
-          <span class="ed-tag" data-en="National Security" data-ar="الأمن القومي" data-fr="Sécurité nationale">National Security</span>
-        </div>
-      </div>
-      <div class="expertise-detail-card fade-in" id="comp-training" data-delay="500">
-        <span class="ed-icon">📚</span>
-        <h3 class="ed-title" id="ed6-title">Training & Curriculum Development</h3>
-        <p class="ed-body" id="ed6-body">Designing and implementing specialized training programs and comprehensive technical curricula. Over 40 programs developed for 3,000+ professionals across Africa, the Commonwealth, and East Asia — from foundational to advanced levels.</p>
-        <div class="ed-record">
-        <p class="ed-rec"><b data-en="What he did" data-ar="ما قام به" data-fr="Ce qu'il a fait">What he did</b> <span data-en="Head of Curriculum, Education &amp; Training since 2024, leading two departments; Cambridge Certified International Trainer (2026) and RCTD Certified Trainer &amp; Training Consultant (2026)." data-ar="رئيس المناهج والتعليم والتدريب منذ 2024، ويقود قسمين؛ مدرب دولي معتمد من كلية كامبريدج للتدريب (2026) واستشاري تدريب معتمد من RCTD (2026)." data-fr="responsable des curricula, de l'éducation et de la formation depuis 2024, à la tête de deux départements ; formateur international certifié Cambridge (2026) et consultant certifié RCTD (2026).">Head of Curriculum, Education &amp; Training since 2024, leading two departments; Cambridge Certified International Trainer (2026) and RCTD Certified Trainer &amp; Training Consultant (2026).</span></p>
-        <p class="ed-rec"><b data-en="An example" data-ar="مثال" data-fr="Un exemple">An example</b> <span data-en="40+ programmes across 30 courses, and the digital-identity course at Cairo University's Faculty of Mass Communication." data-ar="أكثر من 40 برنامجًا في 30 مقررًا، ومقرر «بناء الهوية الرقمية للمؤسسة» بكلية الإعلام، جامعة القاهرة." data-fr="plus de 40 programmes sur 30 cours, et le cours d'identité numérique à la Faculté de communication de l'Université du Caire.">40+ programmes across 30 courses, and the digital-identity course at Cairo University's Faculty of Mass Communication.</span></p>
-        <p class="ed-rec"><b data-en="A result" data-ar="النتيجة" data-fr="Un résultat">A result</b> <span data-en="3,000+ trainees since 2009, from foundational to advanced level, across Africa, the Commonwealth and East Asia." data-ar="أكثر من 3000 متدرب منذ 2009، من المستوى التأسيسي إلى المتقدم، من أفريقيا والكومنولث وشرق آسيا." data-fr="plus de 3 000 stagiaires depuis 2009, du niveau initial à avancé, en Afrique, dans le Commonwealth et en Asie de l'Est.">3,000+ trainees since 2009, from foundational to advanced level, across Africa, the Commonwealth and East Asia.</span></p>
-        </div>
-        <div class="ed-tags">
-          <span class="ed-tag" data-en="Curriculum Design" data-ar="تصميم المناهج" data-fr="Ingénierie pédagogique">Curriculum Design</span>
-          <span class="ed-tag" data-en="Adult Learning" data-ar="تعليم الكبار" data-fr="Formation des adultes">Adult Learning</span>
-          <span class="ed-tag" data-en="Train-the-Trainer" data-ar="تدريب المدربين" data-fr="Formation de formateurs">Train-the-Trainer</span>
-          <span class="ed-tag" data-en="E-Learning" data-ar="التعلم الإلكتروني" data-fr="E-learning">E-Learning</span>
-        </div>
-      </div>
-    </div>
-
-    <div class="section-cta fade-in" style="margin-top:60px;">
-      <a href="home.html#contact" class="btn-primary" data-en="📩 Request Consultation" data-ar="📩 اطلب استشارة" data-fr="📩 Demander une consultation">📩 Request Consultation</a>
-      <a href="portfolio.html" class="btn-secondary" style="margin-left:14px;" data-en="View Portfolio →" data-ar="عرض الأعمال ←" data-fr="Voir le portfolio →">View Portfolio →</a>
-    </div>
-  </div>
-
-  <!-- WHATSAPP + AI FLOAT -->
-  <a href="https://wa.me/14489958107" target="_blank" class="whatsapp-float" id="whatsapp-float">
-    <div class="wa-pulse"></div>
-    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
-    <span class="wa-tooltip" id="wa-tooltip" data-en="Chat Now" data-ar="دردش الآن" data-fr="Discuter maintenant">Chat Now</span>
-  </a>
-  <div class="ai-chat-modal" id="ai-chat-modal">
-    <div class="chat-header">
-      <div class="chat-avatar"><img src="images/orion-84.png" alt="" width="42" height="42" loading="lazy" decoding="async" onerror="this.style.display='none'"/></div>
-      <div class="chat-info">
-        <h4 id="ai-title">AI Assistant — Dr. Ramy</h4>
-        <span class="chat-status" id="ai-status">Online Now</span>
-      </div>
-      <button class="chat-close" id="chat-close" type="button" aria-label="Close the assistant"><span class="chat-close-x" aria-hidden="true">✕</span><span class="chat-close-txt" data-en="Close" data-ar="إغلاق" data-fr="Fermer">Close</span></button>
-    </div>
-    <div class="chat-messages" id="chat-messages">
-      <div class="chat-msg bot"><div class="msg-bubble" id="ai-welcome">Hello! I'm Dr. Ramy Yousry's AI Assistant. How can I help you today? 👋</div></div>
-      <div class="chat-msg bot"><div class="msg-bubble coming-soon" id="ai-coming">🚧 This feature is under development. Coming soon with advanced AI!</div></div>
-      <div class="chat-msg bot" id="ai-suggest-msg">
-        <div class="chat-suggest" id="ai-suggest"></div>
-      </div>
-    </div>
-    <p class="chat-contact-hint">
-      <span data-en="For anything that needs Dr. Yousry himself," data-ar="لأي أمر يحتاج د. رامي نفسه،" data-fr="Pour toute demande qui concerne le Dr Yousry lui-même,">For anything that needs Dr. Yousry himself,</span>
-      <button type="button" class="chat-contact-link" data-contact-open data-en="use Contact" data-ar="استخدم «تواصل»" data-fr="utilisez « Contact »">use Contact</button>
-    </p>
-    <div class="chat-input-area">
-      <input type="text" id="chat-input" placeholder="Write your message here..." disabled/>
-      <button class="chat-mic" id="chat-mic" type="button" aria-label="Speak your message" hidden>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="17" height="17" aria-hidden="true"><path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z"/><path d="M5 11a7 7 0 0 0 14 0"/><line x1="12" y1="18" x2="12" y2="21"/></svg>
-      </button>
-      <button class="chat-send" disabled>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-      </button>
-    </div>
-  </div>
-
-  <script src="icons.js" defer></script>
-  <script src="i18n.js"></script>
-  <script src="entry.js" defer></script>
-  <script src="script.js"></script>
-  <script>
-    // Neural network background
-    function drawNeural() {
-      const canvas = document.getElementById('neural-canvas');
-      if (!canvas) return;
-      const ctx = canvas.getContext('2d');
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-
-      const nodes = [];
-      const count = 60;
-      for (let i = 0; i < count; i++) {
-        nodes.push({ x: Math.random()*canvas.width, y: Math.random()*canvas.height, vx: (Math.random()-0.5)*0.4, vy: (Math.random()-0.5)*0.4 });
-      }
-
-      function animate() {
-        ctx.clearRect(0,0,canvas.width,canvas.height);
-        nodes.forEach(n => {
-          n.x += n.vx; n.y += n.vy;
-          if (n.x<0||n.x>canvas.width) n.vx*=-1;
-          if (n.y<0||n.y>canvas.height) n.vy*=-1;
-          ctx.beginPath();
-          ctx.arc(n.x,n.y,2,0,Math.PI*2);
-          ctx.fillStyle='rgba(0,212,255,0.6)';
-          ctx.fill();
-        });
-        nodes.forEach((a,i) => nodes.slice(i+1).forEach(b => {
-          const d = Math.hypot(a.x-b.x,a.y-b.y);
-          if (d<150) {
-            ctx.beginPath();
-            ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y);
-            ctx.strokeStyle=`rgba(0,212,255,${0.25*(1-d/150)})`;
-            ctx.lineWidth=0.5; ctx.stroke();
-          }
-        }));
-        requestAnimationFrame(animate);
-      }
-      animate();
-      window.addEventListener('resize',()=>{ canvas.width=window.innerWidth; canvas.height=window.innerHeight; });
-    }
-    drawNeural();
-
-    function applyPageLang(lang, t) {
-  /* the tab names the person, in the visitor's own script */
-  const brand = lang === 'ar' ? 'د. رامي يسري' : 'Dr. Ramy Yousry';
-
-      const map = {
-        'sp-tag': 'tag_expertise', 'sp-title': 'h_expertise',
-        'ed1-title': 'exp1_title', 'ed2-title': 'exp2_title', 'ed3-title': 'exp3_title',
-        'ed4-title': 'exp4_title', 'ed5-title': 'exp5_title', 'ed6-title': 'exp6_title',
-        'ed1-body': 'exp1_body', 'ed2-body': 'exp2_body', 'ed3-body': 'exp3_body',
-        'ed4-body': 'exp4_body', 'ed5-body': 'exp5_body', 'ed6-body': 'exp6_body',
-      };
-      Object.entries(map).forEach(([id, key]) => {
-        const el = document.getElementById(id);
-        if (el && t[key]) el.textContent = t[key];
-      });
-      document.title = `${t.nav_expertise} — ${brand}`;
-    }
-
-    document.addEventListener('DOMContentLoaded', initSubPage);
-  </script>
-  <script src="follow-submit.js"></script>
-  <script src="follow-nav.js"></script>
-  <script src="site-data.js" defer></script>
-  <script src="dock.js" defer></script>
-  <script src="assistant.js"></script>
-  <script src="likes.js"></script>
-  <script src="mascot.js" defer></script>
-  <script src="welcome.js" defer></script>
-  <script src="tour.js" defer></script>
-  <script src="pwa.js" defer></script>
-  <script src="search.js" defer></script>
 </body>
 </html>
