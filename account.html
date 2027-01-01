@@ -279,53 +279,43 @@
     });
   </script>
   <script>
-    /* the owner's way in: the dashboard link only appears for the owner's own
-       session, decided by is_owner on the inbox call the page already makes */
-    document.addEventListener('DOMContentLoaded', function () {
-      fetch('/api/inbox', { credentials: 'include' })
+    window.DRRHubInit = function () {
+      var inboxCall = window.__drrInbox || (window.__drrInbox = fetch('/api/inbox', { credentials: 'include' })
         .then(function (r) { return r.ok ? r.json() : null; })
-        .then(function (d) {
-          var box = document.getElementById('ds-owner-link');
-          if (box && d && d.is_owner === true) box.hidden = false;
-          /* the header says who this page belongs to, when the session has a
-             name; without one it keeps the plain wording */
-          var nm = d && d.user && (d.user.name || d.user.display_name);
-          if (nm && String(nm).trim()) {
-            var tag = document.querySelector('.cm-hero .cm-tag');
-            if (tag) {
-              ['data-en', 'data-ar', 'data-fr'].forEach(function (a) { tag.removeAttribute(a); });
-              tag.textContent = String(nm).trim();
-            }
+        .catch(function () { return null; }));
+
+      inboxCall.then(function (d) {
+        var box = document.getElementById('ds-owner-link');
+        if (box && d && d.is_owner === true) box.hidden = false;
+        var nm = d && d.user && (d.user.public_name || d.user.name || d.user.display_name);
+        if (nm && String(nm).trim()) {
+          var tag = document.querySelector('.cm-hero .cm-tag');
+          if (tag) {
+            ['data-en', 'data-ar', 'data-fr'].forEach(function (a) { tag.removeAttribute(a); });
+            tag.textContent = String(nm).trim();
           }
-        })
-        .catch(function () {});
-    });
-  </script>
-  <script>
-    /* the private message sits behind its button: the page opens on his own
-       conversations, and the form is one press away, and one press to close */
-    document.addEventListener('DOMContentLoaded', function () {
+        }
+      }).catch(function () {});
+
       var open = document.getElementById('hub-msg-open');
       var panel = document.getElementById('hub-contact');
-      if (!open || !panel) return;
-      panel.hidden = true;
-      open.addEventListener('click', function () {
-        var show = panel.hidden;
-        panel.hidden = !show;
-        open.setAttribute('aria-expanded', show ? 'true' : 'false');
-        if (!show) return;
-        try { panel.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) { panel.scrollIntoView(); }
-        var first = panel.querySelector('input, textarea');
-        if (first) { try { first.focus({ preventScroll: true }); } catch (e2) {} }
-      });
-    });
-  </script>
+      if (open && panel && open.getAttribute('data-wired') !== '1') {
+        open.setAttribute('data-wired', '1');
+        panel.hidden = true;
+        open.addEventListener('click', function () {
+          var show = panel.hidden;
+          panel.hidden = !show;
+          open.setAttribute('aria-expanded', show ? 'true' : 'false');
+          if (!show) return;
+          try { panel.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) { panel.scrollIntoView(); }
+          var first = panel.querySelector('input, textarea');
+          if (first) { try { first.focus({ preventScroll: true }); } catch (e2) {} }
+        });
+      }
 
-  <script>
-    /* ===== «بياناتي»: export and delete, drawn before any call ===== */
-    (function () {
       var box = document.getElementById('hub-data');
-      if (!box) return;
+      if (!box || box.getAttribute('data-wired') === '1') return;
+      box.setAttribute('data-wired', '1');
       var expBtn = document.getElementById('ds-export');
       var delOpen = document.getElementById('ds-del-open');
       var delBox = document.getElementById('ds-del-box');
@@ -341,20 +331,20 @@
         msg.setAttribute('data-kind', kind || '');
       }
       function line(kind, ar, en) { say(AR ? ar : en, kind); }
+      function getCsrf() {
+        try {
+          var cm = document.cookie.match(/(?:^|;\s*)drr_csrf=([^;]+)/);
+          if (cm && cm[1]) return decodeURIComponent(cm[1]);
+          var m = document.querySelector('meta[name="csrf"]');
+          if (m && m.content) return m.content;
+        } catch (e) {}
+        return '';
+      }
 
-      /* the section exists only for a signed-in visitor who is not the owner */
-      fetch('/api/inbox', { credentials: 'include' })
-        .then(function (r) { return r.ok ? r.json() : null; })
-        .then(function (d) {
-          if (!d || d.ok === false) return;
-          if (d.is_owner === true) return;
-          box.hidden = false;
-          var u = d.user || {};
-          var nm = u.public_name || u.name || u.display_name || '';
-          var tag = document.querySelector('.cm-tag');
-          if (nm && tag) tag.textContent = nm;
-        })
-        .catch(function () {});
+      inboxCall.then(function (d) {
+        if (!d || d.ok === false || d.is_owner === true) return;
+        box.hidden = false;
+      }).catch(function () {});
 
       if (expBtn) expBtn.addEventListener('click', function () {
         expBtn.disabled = true;
@@ -399,11 +389,9 @@
       });
       if (delGo) delGo.addEventListener('click', function () {
         delGo.disabled = true;
-        var csrf = '';
-        try { var m = document.querySelector('meta[name="csrf"]'); if (m) csrf = m.content; } catch (e) {}
         fetch('/api/me/delete', {
           method: 'POST', credentials: 'include',
-          headers: { 'Content-Type': 'application/json', 'x-csrf': csrf },
+          headers: { 'Content-Type': 'application/json', 'x-csrf': getCsrf() },
           body: JSON.stringify({ confirm: true })
         }).then(function (r) {
           return r.json().catch(function () { return {}; }).then(function (d) {
@@ -417,7 +405,6 @@
             throw new Error('failed');
           });
         }).then(function () {
-          /* the log this browser kept goes with the account */
           try {
             localStorage.removeItem('drr_act');
             localStorage.removeItem('drr_pubname');
@@ -435,9 +422,11 @@
           delGo.disabled = false;
         });
       });
-    })();
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', window.DRRHubInit);
+    else window.DRRHubInit();
   </script>
   <p class="pc-foot">PulseCompass — Dr. Ramy Yousry <span>© 2026</span></p>
   <script src="search.js" defer></script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a72075e9e8d20778',t:'MTc5ODYyNzU4NQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a72075e9e8d20778',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</body>
 </html>

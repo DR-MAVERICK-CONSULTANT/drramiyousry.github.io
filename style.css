@@ -3984,6 +3984,9 @@ html.theme-light .follow-card .fp-seg input:checked + span {
    browser input, not simulated in production. */
 html.mascot-takes-over #ai-chat-btn,
 html.mascot-takes-over .ai-chat-btn { display: none !important; }
+@media (min-width: 769px) {
+  .hdr-trig, .hdr-seg-lbl { display: none !important; }
+}
 
 /* ==========================================================================
    MOBILE HEADER — one bar (Dec 2026)

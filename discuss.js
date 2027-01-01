@@ -96,8 +96,8 @@
   function remembered() { try { return localStorage.getItem('drr_pubname') || ''; } catch (e) { return ''; } }
   function remember(n) { try { if (n) localStorage.setItem('drr_pubname', n); } catch (e) {} }
 
-  fetch('/api/inbox', { credentials: 'include' })
-    .then(function (r) { return r.ok ? r.json() : null; })
+  (window.__drrInbox || (window.__drrInbox = fetch('/api/inbox', { credentials: 'include' })
+    .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })))
     .then(function (d) {
       signedIn = !!(d && d.ok !== false);
       me = (signedIn && d.user) || null;
@@ -118,6 +118,16 @@
     sendBtn.disabled = withEmail && !signedIn;
   });
 
+  function readCsrf() {
+    try {
+      var m = document.cookie.match(/(?:^|;\s*)drr_csrf=([^;]+)/);
+      if (m && m[1]) return decodeURIComponent(m[1]);
+      var meta = document.querySelector('meta[name="csrf"]');
+      if (meta && meta.content) return meta.content;
+    } catch (e) {}
+    return '';
+  }
+
   function post(body, name, email) {
     /* the deployed contract: story_url is the story's own address, the same id
        featured and engagement use; the session cookie is what makes a post
@@ -126,7 +136,7 @@
     if (!email && name) payload.name = name;
     return fetch('/api/comment', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'x-csrf': readCsrf() },
       credentials: 'include',
       body: JSON.stringify(payload)
     }).then(function (res) {
@@ -214,8 +224,7 @@
   function saveName(name) {
     if (!signedIn || !name) return Promise.resolve();
     if (myName && name === myName) return Promise.resolve();
-    var csrf = '';
-    try { csrf = document.querySelector('meta[name="csrf"]') ? document.querySelector('meta[name="csrf"]').content : ''; } catch (e) {}
+    var csrf = readCsrf();
     var body = { name: name };
     if (oldBox && oldBox.checked) body.update_existing = true;
     return fetch('/api/me/name', {

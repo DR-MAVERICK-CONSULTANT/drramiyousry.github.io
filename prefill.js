@@ -18,21 +18,20 @@
 
   function session() {
     if (cache) return Promise.resolve(cache);
-    /* entry.js asks the same route on every page; reuse its call instead of
-       sending a second identical request (Dec 2026) */
-    /* /api/inbox answers who is signed in but never the address; the visitor's
-       own export is the one route that hands back their email, and it is their
-       own record, read with their own session. */
-    var call = window.__drrMe || (window.__drrMe = fetch('/api/me/export', { credentials: 'include', cache: 'no-store', headers: { accept: 'application/json' } })
-      .then(function (r) { if (!r.ok) return null; return r.json(); })
+    var inboxCall = window.__drrInbox || (window.__drrInbox = fetch('/api/inbox', { credentials: 'include' })
+      .then(function (r) { return r.ok ? r.json() : null; })
       .catch(function () { return null; }));
-    return call
-      .then(function (d) {
+    return inboxCall.then(function (inx) {
+      if (!inx || inx.ok === false) return null;
+      var call = window.__drrMe || (window.__drrMe = fetch('/api/me/export', { credentials: 'include', cache: 'no-store', headers: { accept: 'application/json' } })
+        .then(function (r) { if (!r.ok) return null; return r.json(); })
+        .catch(function () { return null; }));
+      return call.then(function (d) {
         var me = d && (d.user || d.me);
         cache = (me && me.email) ? { email: String(me.email), name: String(me.name || '') } : null;
         return cache;
-      })
-      .catch(function () { return null; });
+      });
+    }).catch(function () { return null; });
   }
 
   /* الاسم: يتشال من الشاشة، ويفضل في الفورم بالقييمة عشان الإرسال ما ينكسرش */

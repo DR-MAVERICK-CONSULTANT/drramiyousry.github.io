@@ -628,9 +628,12 @@ function initForm() {
       .catch(function () { return null; });
 
     try {
+      var csrf = '';
+      try { var cm = document.cookie.match(/(?:^|;\s*)drr_csrf=([^;]+)/); if (cm && cm[1]) csrf = decodeURIComponent(cm[1]); } catch (e) {}
       const resp = await fetch('/api/contact', {
         method: 'POST',
-        headers: { 'content-type': 'application/json', 'accept': 'application/json' },
+        credentials: 'include',
+        headers: { 'content-type': 'application/json', 'accept': 'application/json', 'x-csrf': csrf },
         body: JSON.stringify(contactPayload)
       });
       const j = await resp.json().catch(() => null);
@@ -739,6 +742,7 @@ function chatLang() {
    data-fr is rewritten here, so a page only needs the markup and no per-page
    script. An element with no value for the chosen language keeps what it has. */
 function localizeDataAttrs(lang) {
+  window.DRRLocalize = localizeDataAttrs;
   const l = (lang || 'en').toLowerCase().slice(0, 2);
   document.querySelectorAll('[data-en]').forEach(el => {
     const tag = el.tagName;
@@ -957,10 +961,12 @@ function initAIChat() {
      here can break the chat: every failure is swallowed. */
   function logChatTurn_(status, question, reply) {
     try {
+      var csrf = '';
+      try { var cm = document.cookie.match(/(?:^|;\s*)drr_csrf=([^;]+)/); if (cm && cm[1]) csrf = decodeURIComponent(cm[1]); } catch (e) {}
       fetch('/api/chat/log', {
         method: 'POST',
-        credentials: 'same-origin',
-        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json', 'x-csrf': csrf },
         keepalive: true,
         body: JSON.stringify({
           conversation_id: chatSessionId_(),

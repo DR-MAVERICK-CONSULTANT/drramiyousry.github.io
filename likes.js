@@ -103,8 +103,22 @@
 
   /* a short line on the card itself, gone after a few seconds: never a success
      state, never a silent no-op */
+  function csrfTok() {
+    try {
+      var m = document.cookie.match(/(?:^|;\s*)drr_csrf=([^;]+)/);
+      if (m && m[1]) return decodeURIComponent(m[1]);
+      var meta = document.querySelector('meta[name="csrf"]');
+      if (meta && meta.content) return meta.content;
+    } catch (e) {}
+    return '';
+  }
+
   function noteOnCard(url, text) {
-    var card = document.querySelector('[data-story="' + url + '"]') || document.querySelector('[data-url="' + url + '"]');
+    var card = null;
+    try {
+      var esc = (window.CSS && CSS.escape) ? CSS.escape(url) : String(url).replace(/["\\]/g, '\\$&');
+      card = document.querySelector('[data-story="' + esc + '"]') || document.querySelector('[data-url="' + esc + '"]');
+    } catch (e) { card = null; }
     if (!card) card = document.querySelector('.ncc, .cm-item');
     if (!card) return;
     var n = card.querySelector('.ncc-note');
@@ -129,7 +143,7 @@
     fetch('/api/like', {
       method: 'POST',
       credentials: 'include',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'x-csrf': csrfTok() },
       body: JSON.stringify({ story_url: url, action: next ? 'like' : 'unlike', type: type })
     }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (d) {

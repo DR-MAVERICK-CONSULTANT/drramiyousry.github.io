@@ -550,8 +550,12 @@
     if (unseen <= 0) return;
     unseen = 0;
     paintDot();
-    fetch('/api/notify/seen', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: '{}' })
-      .catch(function () {});
+    fetch('/api/notify/seen', {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json', 'x-csrf': csrfToken() },
+      body: '{}'
+    }).catch(function () {});
   }
 
   /* the list opens under its own bell, wherever the bell happens to sit:
@@ -702,11 +706,13 @@
   /* the session decides whether the bell is shown at all; the site already
      answers that question for the entry control */
   function who() {
-    fetch('/api/inbox', { credentials: 'include' })
+    var call = window.__drrInbox || (window.__drrInbox = fetch('/api/inbox', { credentials: 'include' })
       .then(function (r) {
-        if (!r.ok) return null;                 /* signed out */
+        if (!r.ok) return null;
         return r.json();
       })
+      .catch(function () { return null; }));
+    call
       .then(function (d) {
         if (d && d.ok !== false) {
           clearGuest();

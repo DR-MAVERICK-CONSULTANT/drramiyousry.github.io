@@ -47,13 +47,21 @@
   var myName = '';
   function remembered() { try { return localStorage.getItem('drr_pubname') || ''; } catch (e) { return ''; } }
   function remember(n) { try { if (n) localStorage.setItem('drr_pubname', n); } catch (e) {} }
+  function readCsrf() {
+    try {
+      var m = document.cookie.match(/(?:^|;\s*)drr_csrf=([^;]+)/);
+      if (m && m[1]) return decodeURIComponent(m[1]);
+      var meta = document.querySelector('meta[name="csrf"]');
+      if (meta && meta.content) return meta.content;
+    } catch (e) {}
+    return '';
+  }
+
   function saveName(name, signed) {
     if (!signed || !name || name === myName) return Promise.resolve();
-    var csrf = '';
-    try { var m = document.querySelector('meta[name="csrf"]'); if (m) csrf = m.content; } catch (e) {}
     return fetch('/api/me/name', {
       method: 'POST', credentials: 'include',
-      headers: { 'Content-Type': 'application/json', 'x-csrf': csrf },
+      headers: { 'Content-Type': 'application/json', 'x-csrf': readCsrf() },
       body: JSON.stringify({ name: name })
     }).then(function (r) { return r.ok ? r.json() : null; })
       .then(function (d) { if (d && d.ok) myName = name; })
@@ -85,7 +93,13 @@
   }
 
   function api(path, opts) {
-    return fetch(path, opts).then(function (r) {
+    var o = opts ? Object.assign({}, opts) : {};
+    var method = String(o.method || 'GET').toUpperCase();
+    if (method !== 'GET' && method !== 'HEAD') {
+      o.headers = Object.assign({ 'x-csrf': readCsrf() }, o.headers || {});
+      if (!o.credentials) o.credentials = 'include';
+    }
+    return fetch(path, o).then(function (r) {
       return r.json().catch(function () { return null; }).then(function (d) {
         return { ok: r.ok, status: r.status, d: d };
       });

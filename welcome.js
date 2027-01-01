@@ -78,8 +78,7 @@
      the screen: the first-visit line steps out of its way and comes back when
      the panel closes (Dec 2026) */
   function panelOpen() {
-    var sel = '.cp-card, .cp-overlay:not([hidden]), #ai-chat-modal.active, .follow-panel:not([hidden]), .drr-welcome-hidden';
-    try { return !!document.querySelector('.cp-card, #ai-chat-modal.active, .follow-panel:not([hidden])'); } catch (e) { return false; }
+    try { return !!document.querySelector('.cp-card, #ai-chat-modal.active, .follow-panel:not([hidden]), .follow-pop:not([hidden])'); } catch (e) { return false; }
   }
   function watchPanels() {
     setInterval(function () {

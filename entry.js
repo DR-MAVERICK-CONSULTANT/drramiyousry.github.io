@@ -101,11 +101,21 @@
     });
   }
 
+  function csrfTok() {
+    try {
+      var m = document.cookie.match(/(?:^|;\s*)drr_csrf=([^;]+)/);
+      if (m && m[1]) return decodeURIComponent(m[1]);
+      var meta = document.querySelector('meta[name="csrf"]');
+      if (meta && meta.content) return meta.content;
+    } catch (e) {}
+    return '';
+  }
+
   function doLogout(row) {
     row.disabled = true;
     fetch('/api/auth/logout', {
       method: 'POST', credentials: 'include',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'x-csrf': csrfTok() },
       body: '{}'
     }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (d) {
@@ -287,12 +297,16 @@
     /* One session call per page load: prefill.js asks the same route, and two
        identical requests went out on every visit. Whichever file runs first
        starts the call, the other reuses it (Dec 2026). */
+    var authSettled = false;
     var call = window.__drrInbox || (window.__drrInbox = fetch('/api/inbox', { credentials: 'include' })
-      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (r) {
+        if (r.status === 401 || r.status === 403 || r.ok) authSettled = true;
+        return r.ok ? r.json() : null;
+      })
       .catch(function () { return null; }));
     call
       .then(function (d) {
-        if (!d) { return ownerProbe(); }
+        if (!d) { if (!authSettled) ownerProbe(); return; }
         state.signedIn = d.ok !== false;
         state.owner = d.is_owner === true;
         /* the session route answered, so its word stands, yes or no: the owner

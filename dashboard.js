@@ -227,6 +227,19 @@
     'بنتأكد من صلاحية الدخول…': 'Checking your access…',
     'خطأ غير معروف': 'Unknown error',
     'تعذّر تحميل جزء من بيانات اللوحة ({why}). باقي الأقسام شغالة، وأي رقم ناقص مكتوب جنبه «غير متاح».': 'Part of the dashboard data could not be loaded ({why}). The other sections work, and any missing figure says «not available» beside it.',
+    'حفظ الملاحظات': 'Save CRM',
+    'ملاحظة متابعة…': 'Follow-up note…',
+    'جديد ': 'New',
+    'قيد المتابعة': 'In progress',
+    'مغلق': 'Closed',
+    'مقترحات الزوار غير متاحة دلوقتي ({why}).': 'Suggestions are not available right now ({why}).',
+    'مفيش مقترحات مرسلة لسه.': 'No visitor suggestions yet.',
+    '{u} جديد · {n} الكل': '{u} unseen · {n} total',
+    'حالة النشرة اليومية غير متاحة ({why}).': 'Digest status is unavailable ({why}).',
+    'مفيش جولات إرسال مسجلة لسه.': 'No digest runs logged yet.',
+    'عرض الكل': 'Expand All',
+    'عرض مجمّع': 'Tabbed View',
+    'مالك #{n}': 'Owner #{n}'
     },
     fr: {
     'غير متاح': 'Indisponible',
@@ -417,6 +430,19 @@
     'بنتأكد من صلاحية الدخول…': 'Vérification de votre accès…',
     'خطأ غير معروف': 'Erreur inconnue',
     'تعذّر تحميل جزء من بيانات اللوحة ({why}). باقي الأقسام شغالة، وأي رقم ناقص مكتوب جنبه «غير متاح».': 'Une partie des données du tableau de bord n\'a pas pu être chargée ({why}). Les autres sections fonctionnent, et tout chiffre manquant affiche « indisponible » à côté.',
+    'حفظ الملاحظات': 'Enregistrer',
+    'ملاحظة متابعة…': 'Note de suivi…',
+    'جديد ': 'Nouveau',
+    'قيد المتابعة': 'En cours',
+    'مغلق': 'Fermé',
+    'مقترحات الزوار غير متاحة دلوقتي ({why}).': 'Suggestions indisponibles ({why}).',
+    'مفيش مقترحات مرسلة لسه.': 'Aucune suggestion pour l\'instant.',
+    '{u} جديد · {n} الكل': '{u} non lu · {n} total',
+    'حالة النشرة اليومية غير متاحة ({why}).': 'Statut du résumé indisponible ({why}).',
+    'مفيش جولات إرسال مسجلة لسه.': 'Aucun envoi enregistré.',
+    'عرض الكل': 'Tout afficher',
+    'عرض مجمّع': 'Vue par onglets',
+    'مالك #{n}': 'Propriétaire #{n}'
     }
   };
 
@@ -641,8 +667,51 @@
     });
   }
 
-  /* ---------- section 2: who asked for something ------------------------- */
-  var REQ = { rows: [], total: 0, offset: 0, next: null, loading: false, loaded: false, err: '' };
+  /* ---------- section 2: who asked for something + synced CRM ------------ */
+  var REQ = { rows: [], total: 0, offset: 0, next: null, loading: false, loaded: false, err: '', meta: {} };
+
+  function reqCrmKey(r) {
+    return 'req|' + String(r.thread_id || r.email || '') + '|' + String(r.created_at || '');
+  }
+
+  function loadReqMeta() {
+    return api('/api/owner/inquiry-meta').then(function (res) {
+      if (res.ok && res.data && res.data.meta) {
+        REQ.meta = res.data.meta;
+        if (REQ.loaded) paintRequests();
+      }
+    }).catch(function () {});
+  }
+
+  function saveReqMeta(key, patch) {
+    var cur = Object.assign({ status: 'new', type: 'inquiry', priority: 'medium', notes: '' }, REQ.meta[key] || {}, patch, { key: key });
+    REQ.meta[key] = cur;
+    return api('/api/owner/inquiry-meta/save', { method: 'POST', body: { items: [cur] } });
+  }
+
+  function exportRequestsCsv() {
+    if (!REQ.rows.length) return;
+    var esc = function (v) {
+      var s = String(v == null ? '' : v);
+      if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+      return '"' + s.replace(/"/g, '""') + '"';
+    };
+    var head = ['Name', 'Email', 'Service', 'Type', 'Date', 'ReplyStatus', 'CRMStatus', 'Notes'];
+    var lines = [head.join(',')];
+    REQ.rows.forEach(function (r) {
+      var m = REQ.meta[reqCrmKey(r)] || {};
+      lines.push([
+        r.name || '', r.email || '', r.service || '', reqKind(r),
+        r.created_at ? arDate(r.created_at, true) : '',
+        r.status || '', m.status || 'new', m.notes || ''
+      ].map(esc).join(','));
+    });
+    var blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'platform-requests-' + new Date().toISOString().slice(0, 10) + '.csv';
+    a.click();
+  }
 
   function reqStatus(st) {
     var s = String(st || '').toLowerCase();
@@ -736,11 +805,37 @@
 
       var tdSt = document.createElement('td');
       tdSt.className = 'ds-req-st';
+      var crmBox = document.createElement('div');
+      crmBox.className = 'ds-req-crm';
       var chip = document.createElement('span');
       var st = reqStatus(r.status);
       chip.className = 'ds-req-chip ' + st.cls;
       chip.textContent = st.text;
-      tdSt.appendChild(chip);
+      crmBox.appendChild(chip);
+
+      var mKey = reqCrmKey(r);
+      var meta = REQ.meta[mKey] || {};
+      var sel = document.createElement('select');
+      sel.className = 'ds-crm-sel';
+      sel.setAttribute('aria-label', 'CRM Status');
+      [['new', say('جديد ')], ['contacted', say('قيد المتابعة')], ['won', say('مغلق')]].forEach(function (opt) {
+        var o = document.createElement('option');
+        o.value = opt[0];
+        o.textContent = opt[1];
+        if ((meta.status || 'new') === opt[0]) o.selected = true;
+        sel.appendChild(o);
+      });
+      var noteIn = document.createElement('input');
+      noteIn.type = 'text';
+      noteIn.className = 'ds-crm-note';
+      noteIn.value = meta.notes || '';
+      noteIn.placeholder = say('ملاحظة متابعة…');
+      var saveCrm = function () { saveReqMeta(mKey, { status: sel.value, notes: noteIn.value.trim(), type: r.kind || 'inquiry' }); };
+      sel.addEventListener('change', saveCrm);
+      noteIn.addEventListener('change', saveCrm);
+      crmBox.appendChild(sel);
+      crmBox.appendChild(noteIn);
+      tdSt.appendChild(crmBox);
       tr.appendChild(tdSt);
 
       var tdGo = document.createElement('td');
@@ -768,6 +863,7 @@
       openThread = id;
       paintMessages();
       paintThread();
+      if (window.DS_ACTIVATE) window.DS_ACTIVATE('#sec-messages');
       var sec = $('sec-messages');
       if (sec && sec.scrollIntoView) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
       return;
@@ -812,34 +908,88 @@
       more.setAttribute('data-wired', '1');
       more.addEventListener('click', function () { more.disabled = true; loadRequests(true).then(function () { more.disabled = false; }); });
     }
+    var exp = $('ds-req-export');
+    if (exp && exp.getAttribute('data-wired') !== '1') {
+      exp.setAttribute('data-wired', '1');
+      exp.addEventListener('click', exportRequestsCsv);
+    }
     paintRequests();
+    loadReqMeta();
     loadRequests(false);
   }
 
-  /* ---------- the in-page nav ------------------------------------------- */
+  /* ---------- the workspace tabs + deep section links ---------------------- */
+  var VIEW_ALL = false;
+  var ACTIVE_PANE = 'overview';
+
   function startNav() {
     var nav = $('ds-nav');
     if (!nav) return;
-    var links = Array.prototype.slice.call(nav.querySelectorAll('a'));
-    function on(href) {
-      links.forEach(function (a) { a.classList.toggle('is-on', a.getAttribute('href') === href); });
+    var tabBtns = Array.prototype.slice.call(nav.querySelectorAll('.ds-tab-btn[data-pane]'));
+    var panes = Array.prototype.slice.call(document.querySelectorAll('#ds-body .ds-pane'));
+    var toggleAllBtn = $('ds-view-all');
+
+    function applyPanes() {
+      panes.forEach(function (pane) {
+        var name = pane.getAttribute('data-pane');
+        pane.hidden = !VIEW_ALL && (name !== ACTIVE_PANE);
+      });
+      tabBtns.forEach(function (b) {
+        var on = VIEW_ALL ? false : (b.getAttribute('data-pane') === ACTIVE_PANE);
+        b.classList.toggle('is-on', on);
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      if (toggleAllBtn) {
+        toggleAllBtn.classList.toggle('is-on', VIEW_ALL);
+        toggleAllBtn.setAttribute('aria-pressed', VIEW_ALL ? 'true' : 'false');
+        toggleAllBtn.textContent = VIEW_ALL ? say('عرض مجمّع') : say('عرض الكل');
+      }
     }
-    nav.addEventListener('click', function (e) {
-      var a = e.target.closest('a');
-      if (!a) return;
-      on(a.getAttribute('href'));
+
+    function activateTarget(hashOrPane) {
+      var raw = String(hashOrPane || '').replace(/^#/, '');
+      if (!raw) return;
+      var matchedPane = panes.filter(function (p) { return p.getAttribute('data-pane') === raw; })[0];
+      if (!matchedPane) {
+        var sec = document.getElementById(raw);
+        if (sec) matchedPane = sec.closest('.ds-pane');
+      }
+      if (matchedPane) {
+        ACTIVE_PANE = matchedPane.getAttribute('data-pane') || ACTIVE_PANE;
+        if (!VIEW_ALL) applyPanes();
+      }
+    }
+    window.DS_ACTIVATE = activateTarget;
+
+    tabBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        VIEW_ALL = false;
+        ACTIVE_PANE = btn.getAttribute('data-pane') || 'overview';
+        applyPanes();
+        window.scrollTo({ top: Math.max(0, (nav.offsetTop || 100) - 86), behavior: 'smooth' });
+      });
     });
-    if (window.IntersectionObserver) {
-      var io = new IntersectionObserver(function (rows) {
-        rows.forEach(function (r) {
-          if (r.isIntersecting) on('#' + r.target.id);
-        });
-      }, { rootMargin: '-45% 0px -50% 0px' });
-      links.forEach(function (a) {
-        var sec = document.getElementById(a.getAttribute('href').slice(1));
-        if (sec) io.observe(sec);
+
+    if (toggleAllBtn) {
+      toggleAllBtn.addEventListener('click', function () {
+        VIEW_ALL = !VIEW_ALL;
+        applyPanes();
       });
     }
+
+    document.querySelectorAll('#ds-tiles a.ds-stat[href^="#"]').forEach(function (tile) {
+      tile.addEventListener('click', function (e) {
+        var href = tile.getAttribute('href');
+        if (!href) return;
+        e.preventDefault();
+        activateTarget(href);
+        var targetEl = document.getElementById(href.slice(1));
+        if (targetEl && targetEl.scrollIntoView) targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+
+    if (location.hash) activateTarget(location.hash);
+    applyPanes();
   }
 
   /* ---------- section 2: the news, with the switch ---------- */
@@ -1075,7 +1225,12 @@
         setState('');
       })
       .catch(function (e) {
+        r.on = !wanted;
         cb.checked = !wanted;
+        syncRow(r, row,
+          row ? row.querySelector('.fc-room') : null,
+          row ? row.querySelector('.fc-publish') : null,
+          row ? row.querySelector('.fc-mark') : null);
         var m = say('التغيير ماوصلش للسيرفر.');
         if (e.message === 'not_owner') m = say('الجلسة مش جلسة المالك.');
         else if (e.message === 'csrf') m = say('رمز الحماية (x-csrf) ناقص، فالسيرفر رفض.');
@@ -1223,15 +1378,17 @@
     if (!list.length) { box.appendChild(note(say('مفيش خبر في الكوميونيتي دلوقتي. اختار من قسم الأخبار.'))); return; }
     list.forEach(function (f) {
       var it = byId[String(f.id)] || null;
+      var rawId = String(f.id || '');
+      var urlGuess = /^Story\s+(https?:\/\/.+)$/i.test(rawId) ? rawId.replace(/^Story\s+/i, '').trim() : (/^https?:\/\//i.test(rawId) ? rawId : '');
       var row = document.createElement('div');
       row.className = 'fc-row is-on';
       var main = document.createElement('div');
       main.className = 'fc-main';
       var a = document.createElement('a');
       a.className = 'fc-title';
-      a.href = (it && it.u) || '#';
+      a.href = (it && it.u) || urlGuess || '#';
       a.target = '_blank'; a.rel = 'noopener noreferrer';
-      a.textContent = (it && it.t) || say('خبر {id}', { id: f.id });
+      a.textContent = (it && it.t) || f.title || (urlGuess ? shortUrl(urlGuess) : say('خبر {id}', { id: rawId }));
       main.appendChild(a);
       var meta = document.createElement('div');
       meta.className = 'fc-meta';
@@ -1250,28 +1407,39 @@
     });
   }
 
-  /* ---------- section 5: followers ---------- */
+  /* ---------- section 5: followers & newsletter subscribers --------------- */
   function paintFollowers() {
     var box = $('ds-followers');
+    var totalEl = $('ds-followers-total');
     if (!box) return;
     box.innerHTML = '';
     box.appendChild(note(say('بنجيب المشتركين…')));
-    api('/api/subscribers').then(function (res) {
+    api('/api/subscribers?limit=200').then(function (res) {
       box.innerHTML = '';
       if (!res.ok) {
+        if (totalEl) totalEl.textContent = '—';
         box.appendChild(note(say('قايمة المشتركين مش متاحة من الفرونت إند. الاشتراك بيتسجل في Follow-submit، ومفيش راوت بيرجّعها للصفحة دلوقتي (الرد: {code}). القسم ده هيفضل كده لحد ما الباك إند يضيف راوت للمالك.', { code: res.status })));
         return;
       }
       var list = (res.data && (res.data.subscribers || res.data.items)) || [];
+      var total = (res.data && typeof res.data.total === 'number') ? res.data.total : list.length;
+      if (totalEl) totalEl.textContent = String(total);
       if (!list.length) { box.appendChild(note(say('مفيش مشتركين في القايمة.'))); return; }
       var count = document.createElement('div');
       count.className = 'ds-follow-count';
-      count.textContent = sayN('{n} مشترك', list.length);
+      count.textContent = sayN('{n} مشترك', total);
       box.appendChild(count);
       list.forEach(function (s) {
         var r = document.createElement('div');
         r.className = 'ds-follow';
-        r.textContent = (s.email || s.address || s) + ' · ' + dateText(s.at || s.created_at || '');
+        var mail = (s && (s.email || s.address)) ? (s.email || s.address) : String(s);
+        var parts = [mail];
+        if (s && s.name) parts.push(s.name);
+        if (s && s.interests) parts.push(s.interests);
+        if (s && s.slot) parts.push(s.slot);
+        var when = s && (s.at || s.created_at) ? dateText(s.at || s.created_at) : '';
+        if (when) parts.push(when);
+        r.textContent = parts.join(' · ');
         box.appendChild(r);
       });
     });
@@ -1339,10 +1507,11 @@
       var x = new URL(u, location.href);
       var p = x.pathname.replace(/\/$/, '');
       var tail = p.split('/').filter(Boolean).pop() || x.hostname;
-      tail = tail.replace(/[-_]+/g, ' ').replace(/\.(html?|php)$/, '');
-      if (tail.length > 46) tail = tail.slice(0, 46) + '…';
+      try { tail = decodeURIComponent(tail); } catch (dErr) {}
+      tail = tail.replace(/[-_]+/g, ' ').replace(/\.(html?|php)$/i, '');
+      if (tail.length > 52) tail = tail.slice(0, 52) + '…';
       return tail;
-    } catch (e) { return String(u).slice(0, 46); }
+    } catch (e) { return String(u).slice(0, 52); }
   }
 
   function el(tag, cls, text) {
@@ -1595,37 +1764,35 @@
         tr.appendChild(ls);
         var st = document.createElement('td');
         st.className = 'ds-u-status';
+        var acts = document.createElement('div');
+        acts.className = 'ds-u-actions';
         var blocked = u.status === 'blocked';
         var badge = document.createElement('span');
+        badge.className = 'ds-u-badge ' + (blocked ? 'is-blocked' : 'is-active');
         badge.textContent = blocked ? say('موقوف') : say('نشط');
-        badge.style.cssText = 'display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;' +
-          (blocked ? 'background:#fde8e8;color:#a11a1a;border:1px solid #f3b7b7' : 'background:#e8f6ec;color:#146b31;border:1px solid #b7e0c3');
-        st.appendChild(badge);
+        acts.appendChild(badge);
         var btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'ds-u-block';
+        btn.className = 'ds-u-block ds-u-btn ' + (blocked ? 'is-unblock' : 'is-block');
         btn.textContent = blocked ? say('رجّع الحساب') : say('إيقاف');
         btn.title = blocked ? say('يرجع الحساب يقدر يدخل تاني') : say('يمنع الحساب من الدخول ويقفل جلسته الحالية');
-        btn.style.cssText = 'margin-inline-start:6px;padding:2px 8px;border-radius:8px;font-size:11px;cursor:pointer;' +
-          (blocked ? 'border:1px solid #b7e0c3;background:#f3fbf5;color:#146b31' : 'border:1px solid #f3b7b7;background:#fff5f5;color:#a11a1a');
         btn.addEventListener('click', function () { toggleBlock(u, btn); });
-        st.appendChild(btn);
+        acts.appendChild(btn);
         var del = document.createElement('button');
         del.type = 'button';
-        del.className = 'ds-u-del';
+        del.className = 'ds-u-del ds-u-btn is-anon';
         del.textContent = say('حذف');
         del.title = say('حذف الحساب مع إخفاء الهوية: المحتوى يفضل، والاسم والإيميل بيتشالوا');
-        del.style.cssText = 'margin-inline-start:6px;padding:2px 8px;border-radius:8px;font-size:11px;cursor:pointer;border:1px solid #e3d3a8;background:#fffdf3;color:#7a5c12';
         del.addEventListener('click', function () { anonymizeAccount(u, del); });
-        st.appendChild(del);
+        acts.appendChild(del);
         var pur = document.createElement('button');
         pur.type = 'button';
-        pur.className = 'ds-u-purge';
+        pur.className = 'ds-u-purge ds-u-btn is-purge';
         pur.textContent = say('مسح نهائي');
         pur.title = say('مسح كامل للبيانات من القاعدة، مفيش رجوع');
-        pur.style.cssText = 'margin-inline-start:6px;padding:2px 8px;border-radius:8px;font-size:11px;cursor:pointer;border:1px solid #c62828;background:#c62828;color:#fff';
         pur.addEventListener('click', function () { purgeAccount(u, pur); });
-        st.appendChild(pur);
+        acts.appendChild(pur);
+        st.appendChild(acts);
         tr.appendChild(st);
         body.appendChild(tr);
       });
@@ -1756,45 +1923,46 @@
     }
     CHAT.rows.forEach(function (c) {
       var wrap = document.createElement('div');
-      wrap.style.cssText = 'border-bottom:1px solid rgba(0,0,0,.07);padding:9px 0';
+      wrap.className = 'ds-chat-item';
       var head = document.createElement('button');
       head.type = 'button';
-      head.style.cssText = 'display:flex;gap:8px;align-items:baseline;width:100%;text-align:start;background:none;border:0;padding:0;cursor:pointer;font:inherit';
+      head.className = 'ds-chat-head';
       var who = document.createElement('b');
+      who.className = 'ds-chat-who';
       who.textContent = c.visitor || (c.signed_in ? chatSay('عضو', 'Member', 'Membre') : chatSay('زائر', 'Visitor', 'Visiteur'));
-      who.style.cssText = 'font-size:13px;white-space:nowrap';
       if (c.email) who.title = c.email;
       head.appendChild(who);
       var q = document.createElement('span');
+      q.className = 'ds-chat-q';
       q.textContent = String(c.first_question || '').slice(0, 90);
-      q.style.cssText = 'flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#444;font-size:12.5px';
       head.appendChild(q);
       var meta = document.createElement('span');
+      meta.className = 'ds-chat-meta';
       meta.textContent = arNo(c.turns) + ' · ' + arDate(c.last_at, true);
-      meta.style.cssText = 'color:#888;font-size:11.5px;white-space:nowrap';
       head.appendChild(meta);
       wrap.appendChild(head);
       var body = document.createElement('div');
-      body.style.cssText = 'margin-top:8px;display:none';
+      body.className = 'ds-chat-body';
+      body.hidden = true;
       head.addEventListener('click', function () {
-        var open = body.style.display !== 'none';
-        body.style.display = open ? 'none' : 'block';
+        var open = !body.hidden;
+        body.hidden = open;
         if (!open && !body.getAttribute('data-filled')) {
           (c.messages || []).forEach(function (m) {
             var row = document.createElement('div');
-            row.style.cssText = 'padding:6px 0;border-top:1px dashed rgba(0,0,0,.08)';
+            row.className = 'ds-chat-turn';
             var qq = document.createElement('div');
+            qq.className = 'ds-chat-turn-q';
             qq.textContent = m.question || '';
-            qq.style.cssText = 'font-size:12.5px;font-weight:600;line-height:1.6';
             row.appendChild(qq);
             if (m.reply) {
               var rr = document.createElement('div');
+              rr.className = 'ds-chat-turn-r';
               rr.textContent = m.reply;
-              rr.style.cssText = 'font-size:12px;color:#555;line-height:1.7;margin-top:3px;white-space:pre-wrap';
               row.appendChild(rr);
             }
             var foot = document.createElement('div');
-            foot.style.cssText = 'font-size:11px;color:#999;margin-top:3px';
+            foot.className = 'ds-chat-turn-f';
             var bits = [arDate(m.at, true)];
             if (m.page) bits.push(m.page);
             if (m.status && m.status !== 'ok') bits.push(m.status === 'refused' ? chatSay('مرفوض', 'refused', 'refusé') : chatSay('خطأ', 'error', 'erreur'));
@@ -1887,27 +2055,26 @@
     items.forEach(function (it) {
       var row = document.createElement('div');
       row.className = 'ds-news-row';
-      row.style.cssText = 'display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid rgba(0,0,0,.06)';
       var main = document.createElement('div');
       main.style.cssText = 'flex:1;min-width:0';
       var hd = headingOf(it);
       var t = document.createElement('a');
-      t.href = it.url || '#';
+      t.className = 'ds-news-link';
+      t.href = /^https?:\/\//i.test(String(it.url || '')) ? it.url : '#';
       t.target = '_blank';
-      t.rel = 'noopener';
+      t.rel = 'noopener noreferrer';
       t.textContent = hd.head || '—';
       t.setAttribute('dir', hd.headAr ? 'rtl' : 'ltr');
-      t.style.cssText = 'display:block;font-weight:600;font-size:13.5px;line-height:1.5;color:inherit;text-decoration:none';
       main.appendChild(t);
       if (hd.second) {
         var sub = document.createElement('div');
+        sub.className = 'ds-news-sub';
         sub.textContent = hd.second;
         sub.setAttribute('dir', hasArabic(hd.second) ? 'rtl' : 'ltr');
-        sub.style.cssText = 'font-size:12px;color:#555;line-height:1.6;margin-top:3px';
         main.appendChild(sub);
       }
       var meta = document.createElement('div');
-      meta.style.cssText = 'font-size:11.5px;color:#777;margin-top:4px;display:flex;gap:8px;flex-wrap:wrap';
+      meta.className = 'ds-news-meta';
       var bits = [];
       bits.push(SECTOR_AR[it.sector] || it.sector || '—');
       if (it.source) bits.push(it.source);
@@ -1918,9 +2085,8 @@
       row.appendChild(main);
       var btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'cm-btn';
+      btn.className = 'cm-btn cm-btn-sm';
       btn.textContent = say('انشر');
-      btn.style.cssText = 'padding:6px 14px;border-radius:9px;white-space:nowrap';
       btn.addEventListener('click', function () { publishNews(it, btn); });
       row.appendChild(btn);
       host.appendChild(row);
@@ -2096,6 +2262,11 @@
   function paintAudit() {
     var me = $('ds-audit-me');
     if (me) me.textContent = AUDIT.me && AUDIT.me.no ? say('إنت مالك {n}', { n: arNo(AUDIT.me.no) }) : '';
+    var badge = $('ds-owner-badge');
+    if (badge && AUDIT.me && AUDIT.me.no) {
+      badge.hidden = false;
+      badge.textContent = say('مالك #{n}', { n: arNo(AUDIT.me.no) });
+    }
     var host = $('ds-audit-list');
     if (!host) return;
     host.textContent = '';
@@ -2109,24 +2280,120 @@
     AUDIT.rows.forEach(function (a) {
       var row = document.createElement('div');
       row.className = 'ds-audit-row';
-      row.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;align-items:baseline;padding:7px 0;border-bottom:1px solid rgba(0,0,0,.06);font-size:12.5px';
       var who = document.createElement('b');
+      who.className = 'ds-audit-who';
       who.textContent = a.owner_no ? say('مالك {n}', { n: arNo(a.owner_no) }) : say('تلقائي');
-      who.style.cssText = 'color:#0f5132;white-space:nowrap';
       who.title = a.email || '';
       row.appendChild(who);
       var act = document.createElement('span');
+      act.className = 'ds-audit-act';
       act.textContent = ACT_LABEL[a.action] || a.action || '—';
       row.appendChild(act);
       var what = document.createElement('span');
-      what.style.cssText = 'color:#555;word-break:break-word';
+      what.className = 'ds-audit-what';
       what.textContent = a.target_label || a.target_id || a.target_type || '';
       row.appendChild(what);
       var when = document.createElement('span');
-      when.style.cssText = 'margin-inline-start:auto;color:#888;white-space:nowrap';
+      when.className = 'ds-audit-when';
       when.textContent = arDate(a.at, true);
       row.appendChild(when);
       host.appendChild(row);
+    });
+  }
+
+  /* ---------- suggestions box & digest health ---------------------------- */
+  var SUG = { items: [], unseen: 0 };
+
+  function paintSuggestions() {
+    var host = $('ds-sug-list');
+    var cnt = $('ds-sug-count');
+    var badge = $('ds-sug-badge');
+    var mark = $('ds-sug-mark');
+    if (cnt) cnt.textContent = SUG.items.length ? say('{u} جديد · {n} الكل', { u: arNo(SUG.unseen), n: arNo(SUG.items.length) }) : '';
+    if (badge) { badge.hidden = !SUG.unseen; badge.textContent = SUG.unseen ? String(SUG.unseen) : ''; }
+    if (mark) mark.hidden = !SUG.unseen;
+    if (!host) return;
+    host.textContent = '';
+    if (!SUG.items.length) { host.appendChild(note(say('مفيش مقترحات مرسلة لسه.'))); return; }
+    SUG.items.forEach(function (it) {
+      var row = document.createElement('div');
+      row.className = 'ds-sug-row' + (!it.seen ? ' is-unseen' : '');
+      var body = document.createElement('div');
+      body.className = 'ds-sug-body';
+      body.textContent = it.body || '';
+      row.appendChild(body);
+      var meta = document.createElement('div');
+      meta.className = 'ds-sug-meta';
+      var parts = [it.name || say('زائر')];
+      if (it.email) parts.push(it.email);
+      if (it.page) parts.push(it.page);
+      if (it.at) parts.push(arDate(it.at, true));
+      meta.textContent = parts.join(' · ');
+      row.appendChild(meta);
+      host.appendChild(row);
+    });
+  }
+
+  function loadSuggestions() {
+    return api('/api/suggest?limit=100').then(function (res) {
+      if (!res.ok || (res.data && res.data.ok === false)) throw new Error((res.data && res.data.error) || ('http_' + res.status));
+      SUG.items = Array.isArray(res.data.items) ? res.data.items : [];
+      SUG.unseen = Number(res.data.unseen || 0);
+      paintSuggestions();
+    }).catch(function (e) {
+      var host = $('ds-sug-list');
+      if (host) { host.textContent = ''; host.appendChild(note(say('مقترحات الزوار غير متاحة دلوقتي ({why}).', { why: e.message }))); }
+    });
+  }
+
+  function startSuggestions() {
+    var mark = $('ds-sug-mark');
+    if (mark && mark.getAttribute('data-wired') !== '1') {
+      mark.setAttribute('data-wired', '1');
+      mark.addEventListener('click', function () {
+        mark.disabled = true;
+        api('/api/suggest/seen', { method: 'POST', body: {} }).then(function () { return loadSuggestions(); })
+          .catch(function () {}).then(function () { mark.disabled = false; });
+      });
+    }
+    loadSuggestions();
+  }
+
+  var DIGEST = { runs: [] };
+
+  function paintDigestStatus() {
+    var host = $('ds-digest-list');
+    var cnt = $('ds-digest-count');
+    if (cnt) cnt.textContent = DIGEST.runs.length ? String(DIGEST.runs.length) : '';
+    if (!host) return;
+    host.textContent = '';
+    if (!DIGEST.runs.length) { host.appendChild(note(say('مفيش جولات إرسال مسجلة لسه.'))); return; }
+    DIGEST.runs.slice(0, 8).forEach(function (r) {
+      var row = document.createElement('div');
+      row.className = 'ds-digest-row';
+      var title = document.createElement('b');
+      title.textContent = (r.slot || 'digest') + ' · ' + (r.status || 'ok');
+      row.appendChild(title);
+      var mid = document.createElement('span');
+      mid.className = 'ds-src';
+      mid.textContent = 'sent: ' + arNo(r.sent || 0) + ' · skipped: ' + arNo(r.skipped || 0) + ' · failed: ' + arNo(r.failed || 0);
+      row.appendChild(mid);
+      var when = document.createElement('span');
+      when.className = 'ds-src';
+      when.textContent = arDate(r.at || r.ran_at || '', true);
+      row.appendChild(when);
+      host.appendChild(row);
+    });
+  }
+
+  function startDigestStatus() {
+    api('/api/owner/digest-status').then(function (res) {
+      if (!res.ok || (res.data && res.data.ok === false)) throw new Error((res.data && res.data.error) || ('http_' + res.status));
+      DIGEST.runs = Array.isArray(res.data.runs) ? res.data.runs : [];
+      paintDigestStatus();
+    }).catch(function (e) {
+      var host = $('ds-digest-list');
+      if (host) { host.textContent = ''; host.appendChild(note(say('حالة النشرة اليومية غير متاحة ({why}).', { why: e.message }))); }
     });
   }
 
@@ -2432,8 +2699,11 @@
       /* a phone head has room for one short line: the long wording is for the
          screens that can hold it, the time itself is on both */
       var wide = (window.innerWidth || 900) >= 560;
-      LIVE.el.textContent = !t ? say('بيتحدّث لوحده')
+      var label = !t ? say('بيتحدّث لوحده')
         : (wide ? say('بيتحدّث لوحده · آخر تحديث {clock}', { clock: clock }) : say('آخر تحديث {clock}', { clock: clock.slice(0, 5) }));
+      LIVE.el.textContent = label;
+      var heroStamp = $('ds-live-stamp');
+      if (heroStamp) heroStamp.textContent = label;
     } catch (e) {}
   }
 
@@ -2565,6 +2835,7 @@
   function start(d) {
     isOwner = true;
     bodyEl.hidden = false;
+    setState('');
     guard('activity', startActivity);
     guard('users', startUsers);
     guard('nav', startNav);
@@ -2575,9 +2846,23 @@
     guard('site stats', startSiteStats);
     guard('news queue', startNewsQueue);
     guard('chats', startChats);
+    guard('suggestions', startSuggestions);
+    guard('digest status', startDigestStatus);
     guard('user detail', startUserDetail);
     guard('language', startLangWatch);
     guard('live', startLive);
+    var refBtn = $('ds-refresh-all');
+    if (refBtn && refBtn.getAttribute('data-wired') !== '1') {
+      refBtn.setAttribute('data-wired', '1');
+      refBtn.addEventListener('click', function () {
+        liveTick();
+        loadAudit();
+        loadSuggestions();
+        loadNewsQueue();
+        startDigestStatus();
+        paintFollowers();
+      });
+    }
     data.threads = d.threads || (d.inbox && d.inbox.threads) || [];
     return Promise.all([
       api('/api/notifications').then(function (r) { return r.ok ? r.data : null; }).catch(function () { return null; }),

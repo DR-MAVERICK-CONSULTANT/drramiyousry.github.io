@@ -251,7 +251,8 @@
     var it = r.it;
     var a = document.createElement('a');
     a.className = 'tn-card tn-' + (it.s || 'ai');
-    a.href = String(it.u || '#');
+    var rawHref = String(it.u || '').trim();
+    a.href = /^https?:\/\//i.test(rawHref) ? rawHref : '#';
     a.target = '_blank';
     a.rel = 'noopener noreferrer';
 

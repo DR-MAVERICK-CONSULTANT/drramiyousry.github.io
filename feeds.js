@@ -1628,9 +1628,12 @@ var COUNTRY_NAMES = {
             body: JSON.stringify({ action: 'gate', name: name, email: email })
           }).then(function (r) { return r.json(); });
         }
+        var csrf = '';
+        try { var cm = document.cookie.match(/(?:^|;\s*)drr_csrf=([^;]+)/); if (cm && cm[1]) csrf = decodeURIComponent(cm[1]); } catch (err) {}
         fetch('/api/gate', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', accept: 'application/json' },
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json', accept: 'application/json', 'x-csrf': csrf },
           body: JSON.stringify({
             name: name,
             email: email,

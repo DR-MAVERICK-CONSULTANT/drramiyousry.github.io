@@ -827,6 +827,12 @@
     if (fm && !fm.hidden && shown(fm)) return true;
     var fp = doc.querySelector('.follow-pop');
     if (fp && !fp.hidden && shown(fp)) return true;
+    var wl = doc.getElementById('drr-welcome');
+    if (wl && !wl.hidden && shown(wl)) return true;
+    var tr = doc.getElementById('tour-card');
+    if (tr && !tr.hidden && shown(tr)) return true;
+    var cp = doc.getElementById('contact-pop');
+    if (cp && !cp.hidden && shown(cp)) return true;
     return false;
   }
 
@@ -1209,25 +1215,67 @@
 (function () {
   try {
     var MQ = '(max-width: 768px), (pointer: coarse) and (max-height: 560px)';
-    if (!window.matchMedia || !window.matchMedia(MQ).matches) return;
+    if (!window.matchMedia) return;
+    var mqList = window.matchMedia(MQ);
 
     var tries = 0;
     var built = false;
+    var langOrigParent = null, langOrigNext = null;
+    var themeOrigParent = null, themeOrigNext = null;
+    var lb = null, tb = null, lp = null, tp = null;
+
+    function restoreDesktop() {
+      document.documentElement.classList.remove('hdr-js');
+      if (lb) lb.style.display = 'none';
+      if (tb) tb.style.display = 'none';
+      if (lp) lp.style.display = 'none';
+      if (tp) tp.style.display = 'none';
+      var langEl = document.getElementById('lang-switcher') || document.querySelector('.lang-switcher');
+      var themeEl = document.querySelector('.theme-wrap');
+      if (langEl && langOrigParent && langEl.parentNode !== langOrigParent) {
+        langOrigParent.insertBefore(langEl, langOrigNext && langOrigNext.parentNode === langOrigParent ? langOrigNext : null);
+      }
+      if (themeEl && themeOrigParent && themeEl.parentNode !== themeOrigParent) {
+        themeOrigParent.insertBefore(themeEl, themeOrigNext && themeOrigNext.parentNode === themeOrigParent ? themeOrigNext : null);
+      }
+      document.querySelectorAll('.hdr-seg-lbl').forEach(function (sp) { sp.style.display = 'none'; });
+    }
+
+    function applyMobile() {
+      if (!built) { build(); return; }
+      var actions = document.querySelector('.nav-actions');
+      var langEl = document.getElementById('lang-switcher') || document.querySelector('.lang-switcher');
+      var themeEl = document.querySelector('.theme-wrap');
+      if (lb) lb.style.display = '';
+      if (tb) tb.style.display = '';
+      if (lp && langEl) { lp.style.display = ''; lp.appendChild(langEl); }
+      if (tp && themeEl) { tp.style.display = ''; tp.appendChild(themeEl); }
+      document.querySelectorAll('.hdr-seg-lbl').forEach(function (sp) { sp.style.display = ''; });
+      if (actions) document.documentElement.classList.add('hdr-js');
+    }
+
+    function onViewportChange() {
+      if (mqList.matches) applyMobile();
+      else restoreDesktop();
+    }
+    if (mqList.addEventListener) mqList.addEventListener('change', onViewportChange);
+    else if (mqList.addListener) mqList.addListener(onViewportChange);
 
     function build() {
+      if (!mqList.matches) return;
       var actions = document.querySelector('.nav-actions');
       var lang = document.getElementById('lang-switcher') || document.querySelector('.lang-switcher');
       var theme = document.querySelector('.theme-wrap');
-      /* some pages carry only one of the two (certifications, discuss): build
-         what is there and still make the one bar */
       if (!actions) {
         if (++tries < 25) setTimeout(build, 160);
         return;
       }
       if (built) return;
       built = true;
+      if (lang) { langOrigParent = lang.parentNode; langOrigNext = lang.nextSibling; }
+      if (theme) { themeOrigParent = theme.parentNode; themeOrigNext = theme.nextSibling; }
 
-      var lb = document.createElement('button');
+      lb = document.createElement('button');
       lb.type = 'button';
       lb.className = 'hdr-trig hdr-lang';
       lb.setAttribute('aria-haspopup', 'true');
@@ -1235,7 +1283,7 @@
       lb.setAttribute('aria-label', 'Language');
       lb.innerHTML = '<span class="hdr-trig-txt">EN</span>';
 
-      var tb = document.createElement('button');
+      tb = document.createElement('button');
       tb.type = 'button';
       tb.className = 'hdr-trig hdr-theme';
       tb.setAttribute('aria-haspopup', 'true');
@@ -1248,9 +1296,9 @@
         '<path d="M12 2.5v2.5M12 19v2.5M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2.5 12H5M19 12h2.5M4.2 19.8 6 18M18 6l1.8-1.8"/></g>' +
         '</svg>';
 
-      var lp = document.createElement('div');
+      lp = document.createElement('div');
       lp.className = 'hdr-panel hdr-lang-panel';
-      var tp = document.createElement('div');
+      tp = document.createElement('div');
       tp.className = 'hdr-panel hdr-theme-panel';
 
       var first = actions.firstChild;

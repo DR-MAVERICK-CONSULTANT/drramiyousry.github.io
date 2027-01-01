@@ -122,10 +122,16 @@
     sendEl.disabled = true;
     var payload = { body: body, page: (location.pathname.split('/').pop() || 'index.html') };
     if (email) payload.email = email;
+    var csrf = '';
+    try {
+      var cm = document.cookie.match(/(?:^|;\s*)drr_csrf=([^;]+)/);
+      if (cm && cm[1]) csrf = decodeURIComponent(cm[1]);
+      else { var mt = document.querySelector('meta[name="csrf"]'); if (mt) csrf = mt.content || ''; }
+    } catch (e) {}
     fetch('/api/suggest', {
       method: 'POST',
       credentials: 'include',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'x-csrf': csrf },
       body: JSON.stringify(payload)
     }).then(function (r) { return r.json().catch(function () { return null; }); })
       .then(function (d) {

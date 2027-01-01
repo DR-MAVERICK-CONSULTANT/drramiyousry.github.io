@@ -328,7 +328,7 @@
       timer = setTimeout(paint, 120);
     });
     input.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') { closePanel(); input.blur(); }
+      if (e.key === 'Escape') { closePanel(); if (narrow() && !bar.hidden) closeBar(); input.blur(); }
       if (e.key === 'Enter') { e.preventDefault(); bump(input.value); paint(); }
     });
     document.addEventListener('click', function (e) {
@@ -337,7 +337,7 @@
       if (panel.contains(e.target) || box.contains(e.target)) return;
       closePanel();
     });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closePanel(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closePanel(); if (narrow() && !bar.hidden) closeBar(); } });
     Array.prototype.forEach.call(document.querySelectorAll('.lang-btn'), function (b) {
       b.addEventListener('click', function () { setTimeout(paint, 150); });
     });

@@ -61,9 +61,76 @@
     var p = panelOf(name);
     var spec = PANELS[name];
     if (!p || !spec.src) return;
+    function initMeTab() {
+      var open = p.querySelector('#hub-msg-open');
+      var panel = p.querySelector('#hub-contact');
+      if (open && panel && open.getAttribute('data-wired') !== '1') {
+        open.setAttribute('data-wired', '1');
+        panel.hidden = true;
+        open.addEventListener('click', function () {
+          var sh = panel.hidden;
+          panel.hidden = !sh;
+          open.setAttribute('aria-expanded', sh ? 'true' : 'false');
+        });
+      }
+      var box = p.querySelector('#hub-data');
+      var inboxCall = window.__drrInbox || (window.__drrInbox = fetch('/api/inbox', { credentials: 'include' })
+        .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }));
+      inboxCall.then(function (d) {
+        if (!d || d.ok === false) return;
+        var ow = p.querySelector('#ds-owner-link');
+        if (ow && d.is_owner === true) ow.hidden = false;
+        if (box && d.is_owner !== true) box.hidden = false;
+      }).catch(function () {});
+      var expBtn = p.querySelector('#ds-export');
+      var delOpen = p.querySelector('#ds-del-open');
+      var delBox = p.querySelector('#ds-del-box');
+      var delOk = p.querySelector('#ds-del-ok');
+      var delGo = p.querySelector('#ds-del-go');
+      var delNo = p.querySelector('#ds-del-cancel');
+      var msgEl = p.querySelector('#ds-data-msg');
+      function sayMsg(tx, k) { if (msgEl) { msgEl.hidden = !tx; msgEl.textContent = tx || ''; msgEl.setAttribute('data-kind', k || ''); } }
+      if (expBtn && expBtn.getAttribute('data-wired') !== '1') {
+        expBtn.setAttribute('data-wired', '1');
+        expBtn.addEventListener('click', function () {
+          expBtn.disabled = true; sayMsg('');
+          fetch('/api/me/export', { credentials: 'include' })
+            .then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.blob(); })
+            .then(function (blob) {
+              var a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+              a.download = 'dr-ramy-my-data-' + new Date().toISOString().slice(0, 10) + '.json';
+              document.body.appendChild(a); a.click();
+              setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+              sayMsg(t('Downloaded.', 'تم التحميل.', 'Téléchargé.'), 'ok');
+            })
+            .catch(function () { sayMsg(t('Could not prepare the file.', 'مش قادرين نجهّز الملف دلوقتي.', 'Impossible de préparer le fichier.'), 'error'); })
+            .then(function () { expBtn.disabled = false; });
+        });
+      }
+      if (delOpen && delBox) delOpen.addEventListener('click', function () { delBox.hidden = false; delOpen.disabled = true; sayMsg(''); });
+      if (delNo && delBox) delNo.addEventListener('click', function () { delBox.hidden = true; delOpen.disabled = false; if (delOk) delOk.checked = false; if (delGo) delGo.disabled = true; sayMsg(''); });
+      if (delOk && delGo) delOk.addEventListener('change', function () { delGo.disabled = !delOk.checked; });
+      if (delGo && delGo.getAttribute('data-wired') !== '1') {
+        delGo.setAttribute('data-wired', '1');
+        delGo.addEventListener('click', function () {
+          delGo.disabled = true;
+          var tok = '';
+          try { var m = document.cookie.match(/(?:^|;\s*)drr_csrf=([^;]+)/); if (m) tok = decodeURIComponent(m[1]); } catch (e) {}
+          fetch('/api/me/delete', {
+            method: 'POST', credentials: 'include',
+            headers: { 'Content-Type': 'application/json', 'x-csrf': tok },
+            body: JSON.stringify({ confirm: true })
+          }).then(function (r) { if (!r.ok) throw new Error(String(r.status)); location.href = 'index.html'; })
+            .catch(function () { delGo.disabled = false; sayMsg(t('Delete failed.', 'الحذف متمّش.', 'Suppression échouée.'), 'error'); });
+        });
+      }
+    }
+
     function paint(html) {
       p.innerHTML = html;
+      if (window.DRRLocalize) { try { window.DRRLocalize(lang()); } catch (e) {} }
       if (window.CM && spec.render) { try { spec.render(window.CM); } catch (e) {} }
+      if (name === 'me') initMeTab();
     }
     if (cache[name]) { paint(cache[name]); return; }
     p.innerHTML = '<p class="cm-note">' + t('Loading…', 'بيتحمّل…', 'Chargement…') + '</p>';

@@ -215,7 +215,36 @@
   function keyOf(r){ return String(r._row || '') + '|' + String(r.Email || '') + '|' + String(r.Timestamp || ''); }
   function loadMeta(){ try { return JSON.parse(localStorage.getItem(META_KEY) || '{}'); } catch(e){ return {}; } }
   function saveMeta(m){ try { localStorage.setItem(META_KEY, JSON.stringify(m)); } catch(e){} }
-  function metaFor(r){ const m = loadMeta(); return m[keyOf(r)] || {}; }
+  function metaFor(r){
+    const k = keyOf(r);
+    const local = loadMeta()[k] || {};
+    if (d1Meta && d1Meta[k]) return Object.assign({}, local, d1Meta[k]);
+    return local;
+  }
+  let d1Meta = {};
+  (async function loadD1Meta(){
+    if (window.self === window.top) {
+      const c = document.querySelector('.admin-close'); if (c) c.style.display = 'inline-flex';
+    } else {
+      const c = document.querySelector('.admin-close'); if (c) c.style.display = 'none';
+    }
+    try {
+      const r = await fetch('/api/owner/inquiry-meta', { credentials: 'include' });
+      if (r.ok) { const j = await r.json(); if (j && j.meta) d1Meta = j.meta; }
+    } catch (e) {}
+  })();
+  function saveD1Meta(key, rec){
+    d1Meta[key] = rec;
+    try {
+      const m = document.cookie.match(/(?:^|;\s*)drr_csrf=([^;]+)/);
+      const tok = m && m[1] ? decodeURIComponent(m[1]) : '';
+      fetch('/api/owner/inquiry-meta/save', {
+        method: 'POST', credentials: 'include',
+        headers: { 'Content-Type': 'application/json', 'x-csrf': tok },
+        body: JSON.stringify({ items: [Object.assign({ key: key }, rec)] })
+      }).catch(function(){});
+    } catch (e) {}
+  }
 
   function opts(list, current){
     return list.map(function(p){
@@ -263,6 +292,7 @@
           rec[input.getAttribute('data-f')] = input.value;
           m[key] = rec;
           saveMeta(m);
+          saveD1Meta(key, rec);
           applyFilters();
         });
       });
@@ -302,7 +332,11 @@
     });
     if (!rows.length) return;
     const cols = Object.keys(rows[0]);
-    const esc = function(v){ return '"' + String(v).replace(/"/g,'""') + '"'; };
+    const esc = function(v){
+      let s = String(v == null ? '' : v);
+      if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+      return '"' + s.replace(/"/g,'""') + '"';
+    };
     const csv = [cols.join(',')].concat(rows.map(function(r){ return cols.map(function(c){ return esc(r[c]); }).join(','); })).join('\n');
     const blob = new Blob([csv], { type:'text/csv;charset=utf-8' });
     const a = document.createElement('a');
@@ -337,7 +371,7 @@
       const data = await api({ action: 'list', token: sessionToken });
 
       if (!data || data.result !== 'success') {
-        container.innerHTML = `<div class="empty-state">❌ ${(data && data.error) || 'Unable to load data.'}</div>`;
+        container.innerHTML = `<div class="empty-state">❌ ${escapeHtml((data && data.error) || 'Unable to load data.')}</div>`;
         return;
       }
 
@@ -361,20 +395,22 @@
         const card = document.createElement('div');
         card.className = 'lead-card' + (isUnread ? ' unread' : '');
         const dateStr = r.Timestamp ? new Date(r.Timestamp).toLocaleString() : '';
+        const safeEmail = /^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+$/.test(String(r.Email || '').trim()) ? String(r.Email || '').trim() : '';
+        const safePhone = String(r.Phone || '').replace(/[^\d+\-() ]+/g, '').trim();
         card.innerHTML = `
           <div class="lead-top">
             <div class="lead-name">${isUnread ? '<span class="dot"></span>' : ''}${escapeHtml(r.Name || 'Unknown')}</div>
-            <div class="lead-date">${dateStr}</div>
+            <div class="lead-date">${escapeHtml(dateStr)}</div>
           </div>
           <div class="lead-meta">
-            ${r.Email ? `<a href="mailto:${escapeAttr(r.Email)}">📧 ${escapeHtml(r.Email)}</a>` : ''}
-            ${r.Phone ? `<a href="tel:${escapeAttr(r.Phone)}">📱 ${escapeHtml(r.Phone)}</a>` : ''}
+            ${safeEmail ? `<a href="mailto:${escapeAttr(safeEmail)}">📧 ${escapeHtml(safeEmail)}</a>` : ''}
+            ${safePhone ? `<a href="tel:${escapeAttr(safePhone)}">📱 ${escapeHtml(safePhone)}</a>` : ''}
             ${r.Interest ? `<span class="lead-tag">${escapeHtml(r.Interest)}</span>` : ''}
           </div>
           ${r.Message ? `<div class="lead-msg">${escapeHtml(r.Message)}</div>` : ''}
-          <div class="lead-tags" data-tags="${keyOf(r)}"></div>
+          <div class="lead-tags" data-tags="${escapeAttr(keyOf(r))}"></div>
           ${classifyHtml(r)}
-          ${isUnread ? `<button class="lead-mark" data-row="${r._row}">✓ Mark as read</button>` : ''}
+          ${isUnread ? `<button class="lead-mark" data-row="${escapeAttr(r._row)}">✓ Mark as read</button>` : ''}
         `;
         card._rowData = r;
         list.appendChild(card);

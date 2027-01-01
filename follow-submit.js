@@ -84,9 +84,12 @@ var FOLLOW_ENDPOINT = 'https://script.google.com/macros/s/AKfycbz4Gleb3gN0nNrZPP
       hp: String(fields.website || '')
     };
 
+    var csrf = '';
+    try { var cm = document.cookie.match(/(?:^|;\s*)drr_csrf=([^;]+)/); if (cm && cm[1]) csrf = decodeURIComponent(cm[1]); } catch (e) {}
     var request = fetch('/api/follow', {
       method: 'POST',
-      headers: { 'content-type': 'application/json', accept: 'application/json' },
+      credentials: 'include',
+      headers: { 'content-type': 'application/json', accept: 'application/json', 'x-csrf': csrf },
       body: JSON.stringify(payload)
     }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (j) {
