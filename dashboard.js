@@ -239,7 +239,8 @@
     'مفيش جولات إرسال مسجلة لسه.': 'No digest runs logged yet.',
     'عرض الكل': 'Expand All',
     'عرض مجمّع': 'Tabbed View',
-    'مالك #{n}': 'Owner #{n}'
+    'مالك #{n}': 'Owner #{n}',
+    'أقسام اللوحة': 'Dashboard sections'
     },
     fr: {
     'غير متاح': 'Indisponible',
@@ -442,7 +443,8 @@
     'مفيش جولات إرسال مسجلة لسه.': 'Aucun envoi enregistré.',
     'عرض الكل': 'Tout afficher',
     'عرض مجمّع': 'Vue par onglets',
-    'مالك #{n}': 'Propriétaire #{n}'
+    'مالك #{n}': 'Propriétaire #{n}',
+    'أقسام اللوحة': 'Sections du tableau de bord'
     }
   };
 
@@ -925,6 +927,7 @@
   function startNav() {
     var nav = $('ds-nav');
     if (!nav) return;
+    nav.setAttribute('aria-label', say('أقسام اللوحة'));
     var tabBtns = Array.prototype.slice.call(nav.querySelectorAll('.ds-tab-btn[data-pane]'));
     var panes = Array.prototype.slice.call(document.querySelectorAll('#ds-body .ds-pane'));
     var toggleAllBtn = $('ds-view-all');
@@ -1965,7 +1968,12 @@
             foot.className = 'ds-chat-turn-f';
             var bits = [arDate(m.at, true)];
             if (m.page) bits.push(m.page);
-            if (m.status && m.status !== 'ok') bits.push(m.status === 'refused' ? chatSay('مرفوض', 'refused', 'refusé') : chatSay('خطأ', 'error', 'erreur'));
+            if (m.status && m.status !== 'ok') {
+              var stLbl = m.status === 'refused' ? chatSay('مرفوض', 'refused', 'refusé')
+                : (m.status === 'local_answer' ? chatSay('رد فوري', 'instant reply', 'réponse instantanée')
+                : chatSay('خطأ', 'error', 'erreur'));
+              bits.push(stLbl);
+            }
             foot.textContent = bits.join(' · ');
             row.appendChild(foot);
             body.appendChild(row);
@@ -2450,6 +2458,17 @@
      own ping landed in the last 90 seconds; the page never guesses. */
   var ONLINE = { rows: [], total: 0, next: null, loading: false, err: '' };
 
+  function fmtDuration(ms) {
+    var sec = Math.max(0, Math.round(Number(ms || 0) / 1000));
+    if (!sec) return '';
+    if (sec < 60) return say('{s} ث', { s: sec });
+    var min = Math.floor(sec / 60);
+    if (min < 60) return say('{m} د', { m: min });
+    var hr = Math.floor(min / 60);
+    var rem = min % 60;
+    return rem ? say('{h} س {m} د', { h: hr, m: rem }) : say('{h} س', { h: hr });
+  }
+
   function paintOnline() {
     var list = $('ds-online-list');
     var msg = $('ds-online-msg');
@@ -2483,7 +2502,8 @@
       row.appendChild(nm);
       var when = document.createElement('span');
       when.className = 'ds-online-when';
-      when.textContent = u.last_seen_at ? arDate(u.last_seen_at, true) : '';
+      var dur = u.duration_ms ? fmtDuration(u.duration_ms) : '';
+      when.textContent = [u.last_seen_at ? arDate(u.last_seen_at, true) : '', dur ? say('جلسة: {d}', { d: dur }) : ''].filter(Boolean).join(' · ');
       row.appendChild(when);
       list.appendChild(row);
     });
@@ -2540,7 +2560,8 @@
     ['comments', say('التعليقات'), ''],
     ['reactions', say('التفاعلات'), say('أول تفاعل محفوظ على كل خبر + النوع الحالي، مش كل تغيير إيموجي.')],
     ['messages', say('الرسايل'), ''],
-    ['room_posts', say('بوستات الغرف'), '']
+    ['room_posts', say('بوستات الغرف'), ''],
+    ['chats', say('محادثات المساعد'), say('أسئلة المستخدم للمساعد الذكي والصفحة اللي سأل منها.')]
   ];
 
   function paintUser() {
@@ -2599,6 +2620,11 @@
             label = (it.slug ? ('[' + it.slug + '] ') : '') + (it.story_title || it.body || '');
           } else if (USER.section === 'messages') {
             label = (it.dir === 'out' ? '→ ' : '← ') + (it.subject || '') + (it.body ? (' · ' + it.body) : '');
+          } else if (USER.section === 'chats') {
+            label = (it.page ? ('[' + it.page + '] ') : '') + (it.question || '');
+          } else if (USER.section === 'logins') {
+            var dStr = it.duration_ms ? fmtDuration(it.duration_ms) : '';
+            label = (it.revoked_at ? say('جلسة منتهية') : say('دخول')) + (dStr ? (' · ' + say('المدة: {d}', { d: dStr })) : '');
           }
           main.textContent = String(label || say('حدث')).slice(0, 160);
           r.appendChild(main);
@@ -2786,6 +2812,8 @@
     guard('news queue', loadNewsQueue);
     guard('followers', paintFollowers);
     guard('live stamp', liveStamp);
+    var nav = $('ds-nav');
+    if (nav) nav.setAttribute('aria-label', say('أقسام اللوحة'));
   }
 
   function startLangWatch() {

@@ -609,6 +609,7 @@ function initForm() {
        message by these two fields, so the service the visitor picked travels
        explicitly instead of hiding inside the subject (Dec 2026) */
     const pickedService = (interestSel && interestSel.value) ? String(interestText || '').trim() : '';
+    const altProof = String((form.dataset && form.dataset.pcAltProof) || '');
     const contactPayload = {
       name: String(fd.get('name') || '').trim(),
       email: String(fd.get('email') || '').trim(),
@@ -616,6 +617,7 @@ function initForm() {
       service: pickedService,
       kind: 'consultation',
       body: phoneValue ? messageValue + '\n\nPhone: ' + phoneValue : messageValue,
+      alt_proof: altProof,
       hp: String(fd.get('website') || '')
     };
     /* The sheet keeps filling exactly as it did before: same endpoint, same
@@ -659,12 +661,32 @@ function initForm() {
         return;
       }
 
+      if (resp.status === 403 && j && j.error === 'alt_email_unverified') {
+        setFormState('error', say(
+          'Please verify the alternate email with the 6-digit code first.',
+          'لازم تأكد البريد البديل بكود التحقق الأول.',
+          'Veuillez vérifier l’autre e-mail avec le code à 6 chiffres.'));
+        if (window.PCPrefill && window.PCPrefill.openAltModal) window.PCPrefill.openAltModal(form);
+        return;
+      }
       if (accepted) {
         form.reset();
-        setFormState('ok', say(
-          "Your message is on its way to Dr. Yousry's inbox.",
-          'رسالتك في طريقها إلى بريد د. رامي.',
-          'Votre message est parti dans la boîte du Dr Yousry.'));
+        if (window.PCPrefill && window.PCPrefill.reapply) window.PCPrefill.reapply(form);
+        setFormState('ok', (j && j.same_account_email === false)
+          ? say(
+            'Request sent using your verified alternate email and linked to your signed-in account.',
+            'تم إرسال الطلب عبر بريدك البديل المؤكَّد، ومربوطاً بحسابك المسجّل.',
+            'Demande envoyée avec votre e-mail vérifié et liée à votre compte.')
+          : say(
+            (j && j.same_account_email === true)
+              ? "Your request is confirmed under your signed-in account email and sent to Dr. Yousry's inbox."
+              : "Your message is on its way to Dr. Yousry's inbox.",
+            (j && j.same_account_email === true)
+              ? 'تم تأكيد الطلب على نفس بريدك المسجّل وأُرسل إلى بريد د. رامي.'
+              : 'رسالتك في طريقها إلى بريد د. رامي.',
+            (j && j.same_account_email === true)
+              ? 'Votre demande est confirmée sur l’e-mail de votre compte.'
+              : 'Votre message est parti dans la boîte du Dr Yousry.'));
       } else {
         setFormState('error', say(
           'We could not send it just now. Try WhatsApp or LinkedIn instead.',
@@ -995,6 +1017,22 @@ function initAIChat() {
     }
   }
 
+  function chatVisitorId_() {
+    try {
+      var k = 'drr_chat_visitor';
+      var v = localStorage.getItem(k);
+      if (!v) {
+        v = (window.crypto && crypto.randomUUID)
+          ? crypto.randomUUID()
+          : 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+        localStorage.setItem(k, v);
+      }
+      return v;
+    } catch (e) {
+      return chatSessionId_();
+    }
+  }
+
   /* ---- the hero network ------------------------------------------------
      Drawn inside the hero only. Mounted once, re-mounted when the theme or the
      width changes, paused while the hero is off screen, and frozen to a still
@@ -1059,9 +1097,106 @@ function initAIChat() {
   window.closeAIChat = closeChat;
 
   const chatReady = AI_CHAT_WEBAPP_URL && AI_CHAT_WEBAPP_URL.startsWith('https://script.google.com/');
+  const chatImgBtn = document.getElementById('chat-img-btn');
+  const chatImgFile = document.getElementById('chat-img-file');
+  const chatImgPreview = document.getElementById('chat-img-preview');
+  const chatImgThumb = document.getElementById('chat-img-thumb');
+  const chatImgName = document.getElementById('chat-img-name');
+  const chatImgClear = document.getElementById('chat-img-clear');
+  let pendingImage = null;
 
   if (chatInput) chatInput.disabled = !chatReady;
   if (chatSendBtn) chatSendBtn.disabled = !chatReady;
+  if (chatImgBtn) {
+    chatImgBtn.disabled = !chatReady;
+    var lblImg = chatSay('Attach an image', 'إرفاق صورة', 'Joindre une image');
+    chatImgBtn.setAttribute('aria-label', lblImg);
+    chatImgBtn.title = lblImg;
+  }
+
+  function clearPendingImage() {
+    pendingImage = null;
+    if (chatImgFile) chatImgFile.value = '';
+    if (chatImgThumb) chatImgThumb.src = '';
+    if (chatImgName) chatImgName.textContent = '';
+    if (chatImgPreview) chatImgPreview.hidden = true;
+    if (chatImgBtn) chatImgBtn.classList.remove('has-img');
+  }
+
+  function compressChatImage(file) {
+    return new Promise(function (resolve, reject) {
+      if (!file || !/^image\/(png|jpeg|jpg|webp)$/i.test(file.type || '')) {
+        reject(new Error('unsupported_type'));
+        return;
+      }
+      if (file.size > 10 * 1024 * 1024) {
+        reject(new Error('file_too_large'));
+        return;
+      }
+      var reader = new FileReader();
+      reader.onerror = function () { reject(new Error('read_failed')); };
+      reader.onload = function () {
+        var img = new Image();
+        img.onerror = function () { reject(new Error('decode_failed')); };
+        img.onload = function () {
+          try {
+            var maxDim = 1024;
+            var w = img.naturalWidth || img.width || 1;
+            var h = img.naturalHeight || img.height || 1;
+            var scale = Math.min(1, maxDim / Math.max(w, h));
+            var cw = Math.max(1, Math.round(w * scale));
+            var ch = Math.max(1, Math.round(h * scale));
+            var canvas = document.createElement('canvas');
+            canvas.width = cw;
+            canvas.height = ch;
+            var ctx = canvas.getContext('2d');
+            if (!ctx) { reject(new Error('no_canvas')); return; }
+            ctx.drawImage(img, 0, 0, cw, ch);
+            var dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+            var comma = dataUrl.indexOf(',');
+            var b64 = comma >= 0 ? dataUrl.slice(comma + 1) : '';
+            if (!b64 || b64.length > 2500000) {
+              dataUrl = canvas.toDataURL('image/jpeg', 0.65);
+              comma = dataUrl.indexOf(',');
+              b64 = comma >= 0 ? dataUrl.slice(comma + 1) : '';
+            }
+            if (!b64 || b64.length > 2500000) {
+              reject(new Error('too_large'));
+              return;
+            }
+            resolve({ mimeType: 'image/jpeg', data: b64, dataUrl: dataUrl, name: file.name || 'image.jpg' });
+          } catch (err) { reject(err); }
+        };
+        img.src = String(reader.result || '');
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  chatImgBtn?.addEventListener('click', function () {
+    if (!chatReady || !chatImgFile) return;
+    chatImgFile.click();
+  });
+  chatImgClear?.addEventListener('click', clearPendingImage);
+  chatImgFile?.addEventListener('change', async function () {
+    const file = chatImgFile.files && chatImgFile.files[0];
+    if (!file) return;
+    try {
+      const processed = await compressChatImage(file);
+      pendingImage = processed;
+      if (chatImgThumb) chatImgThumb.src = processed.dataUrl;
+      if (chatImgName) chatImgName.textContent = processed.name;
+      if (chatImgPreview) chatImgPreview.hidden = false;
+      if (chatImgBtn) chatImgBtn.classList.add('has-img');
+    } catch (err) {
+      clearPendingImage();
+      appendMessage(chatSay(
+        'Please attach a valid PNG, JPEG, or WebP image (under 10 MB).',
+        'يرجى اختيار صورة صالحة بصيغة PNG أو JPEG أو WebP (أقل من 10 ميجابايت).',
+        'Veuillez joindre une image PNG, JPEG ou WebP valide (moins de 10 Mo).'
+      ), 'bot');
+    }
+  });
 
   const comingSoonMsg = document.getElementById('ai-coming');
   if (comingSoonMsg) comingSoonMsg.parentElement.style.display = chatReady ? 'none' : '';
@@ -1072,18 +1207,96 @@ function initAIChat() {
   const chatHistory = [];
   const CHAT_HISTORY_MAX = 6;
 
+  function msgLang(text) {
+    if (/[\u0600-\u06FF]/.test(String(text || ''))) return 'ar';
+    return chatLang();
+  }
+
+  function tryLocalChatReply_(text) {
+    const raw = String(text || '').trim();
+    if (!raw || /https?:\/\//i.test(raw)) return null;
+    const low = raw.toLowerCase();
+    const l = msgLang(raw);
+    const sayL = function (en, ar, fr) { return l === 'ar' ? ar : (l === 'fr' ? fr : en); };
+
+    /* 1. Direct contact / WhatsApp / Email / LinkedIn / message request
+       (explicitly excludes PhD dissertation "رسالة الدكتوراه" or cybersecurity terms like "email phishing") */
+    const blockedTopic = /(دكتوراه|ماجستير|phd|thesis|dissertation|phishing|تصيد|أخبار|اخبار|مقال|كتاب|books?|articles?)/i.test(low);
+    const explicitChannel = /(whatsapp|واتساب|واتس|linkedin|لينكد)/i.test(low);
+    const wantsReach = /(contact|reach|talk to|speak to|message|call|email|téléphone|contacter|joindre|تواصل|اتصال|اتصل|اتواصل|أتواصل|اكلم|أكلم|راسل|رقم\s*(?:تواصل|تليفون|موبايل|هاتف|واتس)|ابعت\s*(?:رسالة|لينك|رابط|رقم)|ارسل\s*رسالة|بريد\s*(?:إلكتروني|الكتروني|التواصل|رسمي)|إيميل|ايميل)/i.test(low);
+    const wantsContact = explicitChannel || (wantsReach && !blockedTopic);
+    const isExternalSearch = /(amazon|goodreads|springer|elsevier|youtube)/i.test(low);
+    if (wantsContact && !isExternalSearch) {
+      return {
+        reply: sayL(
+          'You can reach Dr. Ramy Yousry directly via WhatsApp (Egypt +201143150888, US +14489958107, UK +447358890600), official email cyber.security.consultant2030@gmail.com, LinkedIn, or the site Contact form below:',
+          'يمكنك التواصل مع د. رامي يسري مباشرة عبر واتساب (مصر 201143150888+، أمريكا 14489958107+، بريطانيا 447358890600+)، أو البريد الرسمي cyber.security.consultant2030@gmail.com، أو لينكدإن، أو نموذج التواصل مباشرة من الأزرار بالأسفل:',
+          'Vous pouvez joindre le Dr Ramy Yousry via WhatsApp (Égypte +201143150888, USA +14489958107, UK +447358890600), par e-mail (cyber.security.consultant2030@gmail.com), LinkedIn ou le formulaire ci-dessous :'
+        ),
+        sources: [
+          { url: 'https://wa.me/201143150888', label: sayL('🇪🇬 WhatsApp Egypt', '🇪🇬 واتساب مصر', '🇪🇬 WhatsApp Égypte') },
+          { url: 'https://wa.me/14489958107', label: sayL('🇺🇸 WhatsApp US', '🇺🇸 واتساب أمريكا', '🇺🇸 WhatsApp USA') },
+          { url: 'https://wa.me/447358890600', label: sayL('🇬🇧 WhatsApp UK', '🇬🇧 واتساب بريطانيا', '🇬🇧 WhatsApp UK') },
+          { url: 'mailto:cyber.security.consultant2030@gmail.com', label: sayL('✉️ Official Email', '✉️ البريد الرسمي', '✉️ E-mail officiel') },
+          { url: 'https://www.linkedin.com/in/ramy-yousry', label: 'LinkedIn' },
+          { url: '#contact', label: sayL('📝 Open Contact Form', '📝 فتح نموذج التواصل', '📝 Ouvrir le formulaire') }
+        ]
+      };
+    }
+
+    /* 2. Direct 14+ destination locator (when visitor asks where/link/page/section) */
+    const wantsNav = /(فين|أين|اين|رابط|لينك|صفحة|صفحتك|قسم|مكان|وديني|وصلني|أشوف|اشوف|where|link|page|section|go to|open|show me|find|où|lien|adresse)/i.test(low);
+    if (wantsNav && !isExternalSearch) {
+      for (let i = 0; i < AI_LOCAL_DESTINATIONS.length; i++) {
+        const dest = AI_LOCAL_DESTINATIONS[i];
+        if (dest.re.test(low)) {
+          const tab = AI_CHAT_SOURCE_LABELS[dest.url] || {};
+          const label = tab[l] || tab.en || dest.url;
+          return {
+            reply: sayL(
+              'You can go straight to ' + label + ' using the link below:',
+              'يمكنك الانتقال مباشرة إلى ' + label + ' من الرابط التالي:',
+              'Vous pouvez accéder directement à ' + label + ' via le lien ci-dessous :'
+            ),
+            sources: [{ url: dest.url, label: label }]
+          };
+        }
+      }
+    }
+    return null;
+  }
+
   async function sendMessage(prefilled) {
     /* called with a string when a suggested question is tapped, and with a
        click event (or nothing) from the send button and the Enter key */
-    const text = (typeof prefilled === 'string' ? prefilled : chatInput.value).trim();
-    if (!text) return;
+    const rawText = (typeof prefilled === 'string' ? prefilled : (chatInput ? chatInput.value : '')).trim();
+    const attached = (typeof prefilled === 'string') ? null : pendingImage;
+    if (!rawText && !attached) return;
+    const text = rawText || chatSay('Analyze this image', 'حلل هذه الصورة', 'Analysez cette image');
 
     /* the questions are an invitation, not part of the conversation: once
        something is sent they leave the thread */
     if (suggestWrap) suggestWrap.style.display = 'none';
 
-    appendMessage(text, 'user');
-    chatInput.value = '';
+    appendMessage(text, 'user', false, attached ? attached.dataUrl : null);
+    if (typeof prefilled !== 'string') {
+      if (chatInput) chatInput.value = '';
+      clearPendingImage();
+    }
+
+    if (!attached) {
+      const localRes = tryLocalChatReply_(text);
+      if (localRes) {
+        const localId = appendMessage('...', 'bot', true);
+        updateMessage(localId, localRes.reply, localRes.sources);
+        logChatTurn_('local_answer', text, localRes.reply);
+        chatHistory.push({ role: 'user', text: text.slice(0, 500) });
+        chatHistory.push({ role: 'bot', text: String(localRes.reply).slice(0, 500) });
+        while (chatHistory.length > CHAT_HISTORY_MAX * 2) chatHistory.shift();
+        return;
+      }
+    }
+
     const loadingId = appendMessage('...', 'bot', true);
 
     if (!chatReady) {
@@ -1097,12 +1310,23 @@ function initAIChat() {
 
     setChatBusy(true);
     try {
+      const reqPayload = {
+        action: 'chat',
+        message: text,
+        lang: currentLang,
+        session: chatSessionId_(),
+        visitor: chatVisitorId_(),
+        history: chatHistory.slice(-CHAT_HISTORY_MAX)
+      };
+      if (attached && attached.data) {
+        reqPayload.image = { mimeType: attached.mimeType || 'image/jpeg', data: attached.data };
+      }
       // The backend holds the Gemini key and the assistant's instructions.
       const response = await fetch(AI_CHAT_WEBAPP_URL, {
         method: 'POST',
         // text/plain keeps this a "simple" CORS request to Apps Script.
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ action: 'chat', message: text, lang: currentLang, session: chatSessionId_(), history: chatHistory.slice(-CHAT_HISTORY_MAX) })
+        body: JSON.stringify(reqPayload)
       });
 
       const data = await response.json();
@@ -1143,14 +1367,16 @@ function initAIChat() {
       b.disabled = !!on;
       b.setAttribute('aria-busy', on ? 'true' : 'false');
     }
+    const imgB = document.getElementById('chat-img-btn');
+    if (imgB && chatReady) imgB.disabled = !!on;
     const inp = document.getElementById('chat-input');
     if (inp && !inp.dataset.locked) inp.disabled = !!on;
   }
 
-  function appendMessage(text, sender, isLoading = false) {
+  function appendMessage(text, sender, isLoading = false, imageDataUrl = null) {
     const msgDiv = document.createElement('div');
     msgDiv.className = `chat-msg ${sender}`;
-    const id = 'msg-' + Date.now();
+    const id = 'msg-' + Date.now() + '-' + Math.floor(Math.random() * 1000);
     /* While an answer is in flight the bubble carries the three bouncing dots
        that style.css has always defined, so the visitor sees it working rather
        than a frozen panel. They stay until the answer or the error replaces
@@ -1160,7 +1386,18 @@ function initAIChat() {
         + '<span class="typing-dots" aria-hidden="true"><span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span></span>'
         + '<span class="sr-only">' + (currentLang === 'ar' ? 'جارٍ الكتابة' : 'Working') + '</span></div>';
     } else {
-      msgDiv.innerHTML = `<div class="msg-bubble" id="${id}">${escapeHtml(text)}</div>`;
+      const bubble = document.createElement('div');
+      bubble.className = 'msg-bubble';
+      bubble.id = id;
+      bubble.textContent = text;
+      if (imageDataUrl && /^data:image\/(png|jpeg|jpg|webp);base64,/i.test(imageDataUrl)) {
+        const im = document.createElement('img');
+        im.className = 'msg-attached-thumb';
+        im.src = imageDataUrl;
+        im.alt = '';
+        bubble.appendChild(im);
+      }
+      msgDiv.appendChild(bubble);
     }
     
     const quickActions = suggestWrap;
@@ -1190,11 +1427,11 @@ function initAIChat() {
     return String(str).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   }
 
-  /* The only addresses this page will ever draw as a link, matched character for
-     character. A reply may carry other text; it stays plain text. */
+  /* All official site pages & portfolio sections + validated external HTTPS news URLs */
   const AI_CHAT_SOURCES = [
     'https://ramyyousry.com/home.html',
     'https://ramyyousry.com/news.html',
+    'https://ramyyousry.com/topnews.html',
     'https://ramyyousry.com/books.html',
     'https://ramyyousry.com/articles.html',
     'https://ramyyousry.com/certifications.html',
@@ -1202,12 +1439,32 @@ function initAIChat() {
     'https://ramyyousry.com/experience.html',
     'https://ramyyousry.com/expertise.html',
     'https://ramyyousry.com/portfolio.html',
+    'https://ramyyousry.com/portfolio.html#comp-ai',
+    'https://ramyyousry.com/portfolio.html#comp-agents',
+    'https://ramyyousry.com/portfolio.html#comp-cyber',
+    'https://ramyyousry.com/portfolio.html#comp-forensics',
+    'https://ramyyousry.com/portfolio.html#comp-infra',
+    'https://ramyyousry.com/portfolio.html#comp-training',
+    'https://ramyyousry.com/portfolio.html#materials',
+    'https://ramyyousry.com/portfolio.html#lectures',
+    'https://ramyyousry.com/portfolio.html#research',
+    'https://ramyyousry.com/portfolio.html#career',
+    'https://ramyyousry.com/portfolio.html#credentials',
     'https://ramyyousry.com/gallery.html',
-    'https://ramyyousry.com/privacy.html'
+    'https://ramyyousry.com/community.html',
+    'https://ramyyousry.com/account.html',
+    'https://ramyyousry.com/privacy.html',
+    'https://wa.me/201143150888',
+    'https://wa.me/14489958107',
+    'https://wa.me/447358890600',
+    'https://www.linkedin.com/in/ramy-yousry',
+    'mailto:cyber.security.consultant2030@gmail.com',
+    '#contact'
   ];
   const AI_CHAT_SOURCE_LABELS = {
     'https://ramyyousry.com/home.html': { ar: 'الصفحة الرئيسية', en: 'the home page', fr: 'la page d\u2019accueil' },
-    'https://ramyyousry.com/news.html': { ar: 'Top News', en: 'Top News', fr: 'Top News' },
+    'https://ramyyousry.com/news.html': { ar: 'صفحة الأخبار (Top News)', en: 'Top News page', fr: 'la page Top News' },
+    'https://ramyyousry.com/topnews.html': { ar: 'أبرز الأخبار', en: 'Top News Highlights', fr: 'À la une (Top News)' },
     'https://ramyyousry.com/books.html': { ar: 'صفحة الكتب', en: 'the Books page', fr: 'la page des livres' },
     'https://ramyyousry.com/articles.html': { ar: 'صفحة المقالات', en: 'the Articles page', fr: 'la page des articles' },
     'https://ramyyousry.com/certifications.html': { ar: 'صفحة الشهادات', en: 'the Certifications page', fr: 'la page des certifications' },
@@ -1215,19 +1472,75 @@ function initAIChat() {
     'https://ramyyousry.com/experience.html': { ar: 'صفحة المسيرة المهنية', en: 'the Career page', fr: 'la page du parcours' },
     'https://ramyyousry.com/expertise.html': { ar: 'صفحة الخبرات', en: 'the Expertise page', fr: 'la page des expertises' },
     'https://ramyyousry.com/portfolio.html': { ar: 'صفحة الأعمال', en: 'the Portfolio page', fr: 'la page du portfolio' },
-    'https://ramyyousry.com/gallery.html': { ar: 'صفحة الصور', en: 'the Gallery page', fr: 'la page de la galerie' },
+    'https://ramyyousry.com/portfolio.html#comp-ai': { ar: 'حوكمة الذكاء الاصطناعي والتحول الرقمي', en: 'AI Governance & Digital Transformation', fr: 'Gouvernance IA et transformation' },
+    'https://ramyyousry.com/portfolio.html#comp-agents': { ar: 'هندسة الأوامر ووكلاء الذكاء الاصطناعي', en: 'Prompt Engineering & AI Agents', fr: 'Ingénierie de prompts et agents IA' },
+    'https://ramyyousry.com/portfolio.html#comp-cyber': { ar: 'الأمن السيبراني والتهديدات الرقمية', en: 'Cybersecurity & Digital Threats', fr: 'Cybersécurité et menaces' },
+    'https://ramyyousry.com/portfolio.html#comp-forensics': { ar: 'الأدلة الجنائية الرقمية', en: 'Digital Forensics', fr: 'Criminalistique numérique' },
+    'https://ramyyousry.com/portfolio.html#comp-infra': { ar: 'حماية البنية التحتية الحرجة', en: 'Critical Infrastructure Protection', fr: 'Infrastructures critiques' },
+    'https://ramyyousry.com/portfolio.html#comp-training': { ar: 'التدريب وبناء المناهج', en: 'Training & Curriculum Development', fr: 'Formation et programmes' },
+    'https://ramyyousry.com/portfolio.html#materials': { ar: 'المواد العلمية', en: 'Scientific Materials', fr: 'Supports scientifiques' },
+    'https://ramyyousry.com/portfolio.html#lectures': { ar: 'المحاضرات المسجلة', en: 'Recorded Lectures', fr: 'Conférences enregistrées' },
+    'https://ramyyousry.com/portfolio.html#research': { ar: 'الأبحاث والمسابقات', en: 'Research & Competitions', fr: 'Recherche et compétitions' },
+    'https://ramyyousry.com/portfolio.html#career': { ar: 'المسار الأكاديمي والوظيفي', en: 'Career & Academic Qualifications', fr: 'Parcours académique' },
+    'https://ramyyousry.com/portfolio.html#credentials': { ar: 'الشهادات والجوائز', en: 'Certificates & Awards', fr: 'Certificats et distinctions' },
+    'https://ramyyousry.com/gallery.html': { ar: 'صفحة الصور والمعرض', en: 'the Gallery page', fr: 'la page de la galerie' },
+    'https://ramyyousry.com/community.html': { ar: 'الكوميونيتي والغرف التفاعلية', en: 'Community & Discussion Rooms', fr: 'Communauté et salles' },
+    'https://ramyyousry.com/account.html': { ar: 'صفحتي وحساب العضو', en: 'My Page / Account', fr: 'Ma page / Compte' },
     'https://ramyyousry.com/privacy.html': { ar: 'صفحة الخصوصية', en: 'the Privacy page', fr: 'la page de confidentialité' }
   };
+  const AI_LOCAL_DESTINATIONS = [
+    { url: 'https://ramyyousry.com/portfolio.html#comp-agents', re: /(prompt engineering|ai agents|هندسة الأوامر|هندسة الاوامر|وكلاء الذكاء)/i },
+    { url: 'https://ramyyousry.com/portfolio.html#comp-ai', re: /(ai governance|digital transformation|حوكمة الذكاء|حوكمة|التحول الرقمي)/i },
+    { url: 'https://ramyyousry.com/portfolio.html#comp-forensics', re: /(forensic|الأدلة الجنائية|الادلة الجنائية|تحقيق سيبراني)/i },
+    { url: 'https://ramyyousry.com/portfolio.html#comp-infra', re: /(critical infrastructure|البنية التحتية|بنية تحتية)/i },
+    { url: 'https://ramyyousry.com/portfolio.html#comp-cyber', re: /(cybersecurity|cyber threats|الأمن السيبراني|الامن السيبراني|السيبراني)/i },
+    { url: 'https://ramyyousry.com/portfolio.html#comp-training', re: /(curriculum|دورات تدريبية|برامج التدريب|تدريب|training)/i },
+    { url: 'https://ramyyousry.com/portfolio.html#lectures', re: /(recorded lectures|lectures|المحاضرات المسجلة|المحاضرات|محاضرة)/i },
+    { url: 'https://ramyyousry.com/portfolio.html#materials', re: /(scientific materials|المواد العلمية|مواد علمية|مناهج)/i },
+    { url: 'https://ramyyousry.com/portfolio.html#research', re: /(research|competitions|الأبحاث|الابحاث|بحث علمي|مسابقات)/i },
+    { url: 'https://ramyyousry.com/topnews.html', re: /(top news highlights|أبرز الأخبار|ابرز الاخبار|توب نيوز|topnews)/i },
+    { url: 'https://ramyyousry.com/news.html', re: /(top news|الأخبار|الاخبار|news|actualités)/i },
+    { url: 'https://ramyyousry.com/community.html', re: /(community|rooms|الكوميونيتي|المجتمع|الغرف|غرف النقاش|communauté)/i },
+    { url: 'https://ramyyousry.com/account.html', re: /(my page|account|login|sign in|صفحتي|حسابي|تسجيل الدخول|mon compte)/i },
+    { url: 'https://ramyyousry.com/books.html', re: /(books|book|الكتب|المؤلفات|كتاب|livres)/i },
+    { url: 'https://ramyyousry.com/articles.html', re: /(articles|article|المقالات|مقال)/i },
+    { url: 'https://ramyyousry.com/certifications.html', re: /(certifications|certificat|الشهادات|شهادات|اعتمادات)/i },
+    { url: 'https://ramyyousry.com/conferences.html', re: /(conferences|conference|المؤتمرات|مؤتمر|conférences)/i },
+    { url: 'https://ramyyousry.com/experience.html', re: /(career|experience|المسيرة|السيرة|parcours)/i },
+    { url: 'https://ramyyousry.com/expertise.html', re: /(expertise|الخبرات|التخصصات|expertises)/i },
+    { url: 'https://ramyyousry.com/portfolio.html', re: /(portfolio|الأعمال|الاعمال|البورتفوليو|بورتفوليو)/i },
+    { url: 'https://ramyyousry.com/gallery.html', re: /(gallery|photos|المعرض|الصور|الجاليري|galerie)/i },
+    { url: 'https://ramyyousry.com/privacy.html', re: /(privacy|الخصوصية|confidentialité)/i },
+    { url: 'https://ramyyousry.com/home.html', re: /(home page|homepage|الرئيسية|accueil)/i }
+  ];
 
-  /* only an exact allowlisted address becomes a link, with the page's own label */
+  function isSafeExternalSourceUrl(rawUrl) {
+    try {
+      var u = new URL(String(rawUrl || '').trim());
+      if (u.protocol !== 'https:') return false;
+      var h = (u.hostname || '').toLowerCase();
+      if (!h || h === 'localhost' || /^127\.|^10\.|^192\.168\.|^0\./.test(h)) return false;
+      return true;
+    } catch (e) { return false; }
+  }
+
+  /* Accepts exact allowlisted destinations + safe external https:// news URLs returned by backend */
   function chatSourceLinks(sources) {
     if (!Array.isArray(sources)) return [];
     const out = [];
+    const seen = new Set();
     sources.forEach(function (s) {
       if (!s || typeof s.url !== 'string') return;
-      if (AI_CHAT_SOURCES.indexOf(s.url) === -1) return;
-      const tab = AI_CHAT_SOURCE_LABELS[s.url] || {};
-      out.push({ url: s.url, label: tab[chatLang()] || tab.en || s.url });
+      const url = s.url.trim();
+      if (!url || seen.has(url)) return;
+      const allowed = AI_CHAT_SOURCES.indexOf(url) !== -1 || isSafeExternalSourceUrl(url);
+      if (!allowed) return;
+      seen.add(url);
+      const tab = AI_CHAT_SOURCE_LABELS[url];
+      const lbl = (typeof s.label === 'string' && s.label.trim())
+        ? s.label.trim().slice(0, 80)
+        : (tab ? (tab[chatLang()] || tab.en || url) : url);
+      out.push({ url: url, label: lbl });
     });
     return out;
   }
@@ -1242,11 +1555,21 @@ function initAIChat() {
   }
 
   function chatSourceAnchor(link) {
+    if (link.url === '#contact') {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'msg-source-link';
+      btn.setAttribute('data-contact-open', '');
+      btn.textContent = link.label;
+      return btn;
+    }
     const a = document.createElement('a');
     a.className = 'msg-source-link';
     a.href = link.url;
-    a.target = '_blank';
-    a.rel = 'noopener noreferrer';
+    if (/^https:/i.test(link.url)) {
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+    }
     a.textContent = link.label;
     return a;
   }
@@ -1566,22 +1889,37 @@ function setSubEl(id, text) {
       submitBtn.disabled = true;
       status.className = 'fp-status is-sending';
       status.textContent = t('Sending…', 'جارٍ الإرسال…', 'Envoi…');
+      var altProof = String((form.dataset && form.dataset.pcAltProof) || '');
       window.FollowSubmit.submit({
         name: name, email: email, phone: phone, interests: interests, slot: slot,
         channel: 'email',
+        alt_proof: altProof,
         consent: t('I agree to receive the news digest by email.', 'أوافق على استلام ملخص الأخبار بالإيميل.', 'J’accepte de recevoir le résumé par e-mail.'),
         lang: lang()
-      }).then(function () {
+      }).then(function (res) {
         form.classList.add('is-done');
         status.className = 'fp-status is-ok';
-        status.textContent = t('Done. Check your inbox to confirm.', 'تم. راجع إيميلك لتأكيد الاشتراك.', 'C’est fait. Vérifiez votre boîte pour confirmer.');
+        status.textContent = (res && res.same_account_email === false)
+          ? t('Alternate email verified. Check that new inbox for the Follow confirmation email.',
+              'تم تأكيد البريد البديل وإرسال إيميل تأكيد الاشتراك إليه — راجع بريدك الجديد واضغط على رابط التأكيد.',
+              'E-mail vérifié. Consultez cette nouvelle boîte pour confirmer votre suivi.')
+          : (res && res.same_account_email === true)
+            ? t('Follow confirmed on your account email. Check your inbox to confirm.',
+                'تم تسجيل المتابعة على نفس بريدك المسجّل — راجع إيميلك لتأكيد الاشتراك.',
+                'Suivi confirmé sur l’e-mail de votre compte. Vérifiez votre boîte.')
+            : t('Done. Check your inbox to confirm.', 'تم. راجع إيميلك لتأكيد الاشتراك.', 'C’est fait. Vérifiez votre boîte pour confirmer.');
         submitBtn.textContent = t('Followed ✓', 'تم الاشتراك ✓', 'Inscrit ✓');
         setTimeout(closePop, 2600);
       }).catch(function (err) {
         submitBtn.disabled = false;
         status.className = 'fp-status is-error';
         var code = (err && err.code) || '';
-        if (code === 'already_following') {
+        if (code === 'alt_email_unverified') {
+          status.textContent = t('Please verify the alternate email with the 6-digit code first.',
+            'لازم تأكد البريد البديل بكود التحقق الأول.',
+            'Veuillez d’abord vérifier l’autre e-mail par code.');
+          if (window.PCPrefill && window.PCPrefill.openAltModal) window.PCPrefill.openAltModal(form);
+        } else if (code === 'already_following') {
           status.textContent = t('This email already follows the news. You do not need to follow again.',
             'الإيميل ده متابع الأخبار بالفعل. مش محتاج تسجّل تاني.',
             'Cet e-mail suit déjà l’actualité. Inutile de s’inscrire à nouveau.');

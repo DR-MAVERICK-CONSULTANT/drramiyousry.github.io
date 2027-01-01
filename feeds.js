@@ -1630,6 +1630,7 @@ var COUNTRY_NAMES = {
         }
         var csrf = '';
         try { var cm = document.cookie.match(/(?:^|;\s*)drr_csrf=([^;]+)/); if (cm && cm[1]) csrf = decodeURIComponent(cm[1]); } catch (err) {}
+        var altProof = String((form.dataset && form.dataset.pcAltProof) || '');
         fetch('/api/gate', {
           method: 'POST',
           credentials: 'include',
@@ -1639,6 +1640,7 @@ var COUNTRY_NAMES = {
             email: email,
             album: '',
             page: location.pathname,
+            alt_proof: altProof,
             hp: ''
           })
         }).then(function (r) {
@@ -1659,9 +1661,15 @@ var COUNTRY_NAMES = {
             msg.className = 'gate-msg ok';
             msg.textContent = t3('Request sent. You will get a reply once it is reviewed.', 'طلبك وصل. هتوصلك الموافقة بعد المراجعة.', 'Demande envoyée. Vous recevrez une réponse après examen.');
             form.reset();
+            if (window.PCPrefill && window.PCPrefill.reapply) window.PCPrefill.reapply(form);
           } else { throw new Error('bad'); }
-        }).catch(function () {
+        }).catch(function (err) {
           msg.className = 'gate-msg err';
+          if (err && err.message === 'alt_email_unverified') {
+            msg.textContent = t3('Please verify the alternate email first.', 'لازم تأكد البريد البديل بكود التحقق الأول.', 'Veuillez vérifier l’autre e-mail d’abord.');
+            if (window.PCPrefill && window.PCPrefill.openAltModal) window.PCPrefill.openAltModal(form);
+            return;
+          }
           msg.textContent = t3('Could not send. Try again later.', 'مش اتظبط. جرّب تاني بعد شوية.', 'Envoi impossible. Réessayez plus tard.');
         });
       });

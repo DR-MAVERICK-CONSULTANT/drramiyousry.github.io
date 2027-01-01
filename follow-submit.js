@@ -45,12 +45,14 @@ var FOLLOW_ENDPOINT = 'https://script.google.com/macros/s/AKfycbz4Gleb3gN0nNrZPP
     return fd;
   }
 
-  /* the sheet's copy of the row: fire-and-forget, never decides the outcome */
+  /* the sheet's copy + confirmation email trigger */
   function sheetCopy(fields) {
-    if (!FOLLOW_ENDPOINT) return;
+    if (!FOLLOW_ENDPOINT) return Promise.resolve();
     try {
-      fetch(FOLLOW_ENDPOINT, { method: 'POST', body: formData(fields) }).catch(function () {});
-    } catch (e) {}
+      return fetch(FOLLOW_ENDPOINT, { method: 'POST', body: formData(fields) })
+        .then(function (r) { return r.json().catch(function () { return null; }); })
+        .catch(function () { return null; });
+    } catch (e) { return Promise.resolve(); }
   }
 
   /* the old path, whole: when the deployed worker does not carry /api/follow
@@ -81,6 +83,7 @@ var FOLLOW_ENDPOINT = 'https://script.google.com/macros/s/AKfycbz4Gleb3gN0nNrZPP
       channel: String(fields.channel || 'email'),
       phone: String(fields.phone || ''),
       page: String(fields.page || (location.pathname + location.hash)),
+      alt_proof: String(fields.alt_proof || ''),
       hp: String(fields.website || '')
     };
 
@@ -97,10 +100,15 @@ var FOLLOW_ENDPOINT = 'https://script.google.com/macros/s/AKfycbz4Gleb3gN0nNrZPP
       });
     }).then(function (res) {
       var body = res.body || {};
-      /* landed in the dashboard: the sheet still keeps its own copy */
+      /* landed in the dashboard: also ensure the follow confirmation link email goes out */
       if (body.ok === true) {
-        sheetCopy(fields);
-        return body;
+        return Promise.race([
+          sheetCopy(fields),
+          new Promise(function (resolve) { setTimeout(resolve, 2500); })
+        ]).then(function (mailRes) {
+          if (mailRes && typeof mailRes === 'object') body.confirm_mail = mailRes;
+          return body;
+        });
       }
       /* the route is not on the deployed worker yet: the old subscribe path
          answers instead, and a success there is a success here */

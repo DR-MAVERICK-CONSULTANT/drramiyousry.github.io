@@ -8,7 +8,7 @@
    Nothing here touches the Apps Script endpoints: those stay network-only and
    the page falls back to the last snapshot it stored itself.
    ===================================================================== */
-var VERSION = 'drr-v39';
+var VERSION = 'drr-v42';
 var SHELL = VERSION + '-shell';
 
 var PRECACHE = [
@@ -90,7 +90,7 @@ self.addEventListener('fetch', function (e) {
 
   if (req.mode === 'navigate' || isPage(url)) {
     e.respondWith(
-      fetch(req).then(function (res) {
+      fetch(new Request(req, { cache: 'no-cache' })).then(function (res) {
         var copy = res.clone();
         caches.open(SHELL).then(function (c) { c.put(req, copy); });
         return res;
@@ -105,13 +105,13 @@ self.addEventListener('fetch', function (e) {
 
   if (url.origin === self.location.origin) {
     /* Code is network-first: a page must never keep running yesterday's
-       script after a new one is uploaded. Images, fonts and the rest stay
-       cache-first, where speed matters and staleness does not. */
+       script after a new one is uploaded. Bypass browser max-age HTTP cache
+       with cache:'no-cache' so Cloudflare ETag / updated files apply at once. */
     var isCode = /\.(js|css|webmanifest)$/.test(url.pathname);
 
     if (isCode) {
       e.respondWith(
-        fetch(req).then(function (res) {
+        fetch(new Request(req, { cache: 'no-cache' })).then(function (res) {
           if (res && res.status === 200) {
             var copy = res.clone();
             caches.open(SHELL).then(function (c) { c.put(req, copy); });

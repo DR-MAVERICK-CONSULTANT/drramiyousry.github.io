@@ -1614,8 +1614,13 @@ html.theme-light body.ds-page .cm-tabs { background: transparent; }
 /* =====================================================================
    REDESIGNED OWNER DASHBOARD WORKSPACES & CONTRAST FIXES
    ===================================================================== */
-body.ds-page .ds-wrap { padding-bottom: 132px; }
-@media (max-width: 720px) { body.ds-page .ds-wrap { padding-bottom: 152px; } }
+body.ds-page { --top-bar-height: 0px; }
+body.ds-page .navbar { top: 0 !important; }
+body.ds-page .nav-logo:has(.pc-mark) .pc-mark { margin-block: 0 !important; transform: none !important; width: 38px !important; height: 38px !important; }
+body.ds-page .subpage-content.ds-wrap { padding: 108px 16px 168px !important; }
+@media (max-width: 900px) { body.ds-page .subpage-content.ds-wrap { padding: 92px 12px 176px !important; } }
+body.ds-page .ds-wrap .ds-nav { top: 76px; }
+@media (max-width: 768px) { body.ds-page .ds-wrap .ds-nav { top: 54px; } }
 
 .ds-hero-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 .ds-hero-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
